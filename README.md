@@ -1,75 +1,142 @@
-# Class-Scoped Accountability App
+# Study Pods
 
-> See that someone else in your class is making progress too — without ever having to talk to them.
+> グループ課題を、チームで分けて、最後まで終わらせる。
+> Split your group project, share the work, and finish it together.
 
-A class-scoped accountability app for university students. Students in the same class are auto-paired into pods of 3 and can passively see each other's progress. No chat, no coordination, no social overhead.
+Study Pods is a progress board for university group projects. A small team from the same class splits its project into tasks, each with one owner, and everyone can see who is doing what and how far it has got. There is no chat, no ranking and no competition, and progress is counted for you wherever possible.
 
-**Semester capstone project.** Build window: 14 Jul – 28 Aug 2026 (7 one-week sprints).
-Planning, sprints, and the decision log live in Notion. Code and code-level issues live here.
+- **Live:** https://www.study-pods.org (installable as a home-screen app)
+- **Languages:** Japanese (default) and English
+- **Status:** feature-complete for a pilot with one Japanese university class; the phone rehearsal and smoke test come next (`docs/rehearsal.md`, `docs/smoke-test.md`).
+- **Origin:** a solo-built university capstone project. Planning and the decision log live in Notion; code and code-level issues live here.
+
+---
+
+## What it does
+
+**For students**
+- Join a class with the teacher's code or QR, then start a team, join one with a team code, or ask to join one. Teams are small: up to 6 by default, and the teacher can set 2 to 10.
+- A shared project split into tasks. Each task has an owner, a due date and its own measure: done or not, a count (such as slides), or characters written.
+- Progress with almost no effort:
+  - Connect Google once and the app counts your Doc, Slides or Sheet every 5 minutes. It keeps only the number, never the text.
+  - Write inside the app with 「Study Pods で書く」.
+  - Log by hand with ＋記録.
+- A task turns done the moment it reaches its target, with a short pod animation.
+- Check-ins every few days, meeting polls that show who can make which time, team links, task order, and a timeline.
+- Light ways to stay in touch:
+  - 声かけ: a one-tap nudge to a teammate
+  - 「困っています」 on a task, when you're stuck
+  - お休み, when you're taking a break
+  - live online status, which you can turn off
+- Notifications that are safe on a lock screen: a task is due tomorrow, it's check-in day, a poll has started, the teacher posted.
+
+**For teachers**
+- A summary of every team (on track or behind, % done, recent activity) and a read-only view of each team's board.
+- Make, move, swap and auto-split teams; set the team size limit; give every team the same class projects; set milestones; post announcements; export a CSV.
+
+**Privacy, by design**
+- Teammates see each other's task numbers, never the text anyone writes or the memos on progress entries.
+- The teacher sees the team boards but never your writing, memos, nudges or online status.
+- These rules are enforced in the database with Postgres Row Level Security, not only in the app. See [SECURITY.md](./SECURITY.md).
 
 ---
 
 ## Stack
 
-| Layer | Choice | Why |
-|---|---|---|
-| Framework | **Next.js (App Router) + TypeScript** | One repo for frontend + API. TypeScript catches a whole class of bugs before runtime. |
-| Database | **Postgres (Supabase)** | Relational data (users ↔ classes ↔ pods ↔ logs) is a natural fit. |
-| Auth | **Supabase Auth** (email magic link) | No passwords to store, hash, or leak. |
-| Authorization | **Postgres Row Level Security (RLS)** | Access rules enforced *in the database*, not just in app code. See [SECURITY.md](./SECURITY.md). |
-| Hosting | **Vercel** | Zero-config for Next.js; free tier is enough. |
-| CI | **GitHub Actions** | Lint, typecheck, build, test on every PR. |
+| Layer | Choice |
+|---|---|
+| App | **Next.js 16** (App Router) + **React 19** + **TypeScript**, **Tailwind CSS 4** |
+| Language | **next-intl**: Japanese and English, no locale in the URL |
+| Data and auth | **Supabase**: Postgres, Auth (6-digit code or magic link, university email only), **Row Level Security** on every table, Realtime Presence, pg_cron |
+| Background work | **Supabase Edge Functions** (Deno): `send-nudge-push` (Web Push) and `sync-google-progress` (Google counting) |
+| Editor | **Tiptap 3** (ProseMirror); .docx export in the browser |
+| Installed app | PWA: service worker, home-screen icons, offline ＋記録 queue |
+| Hosting and CI | **Vercel**; **GitHub Actions** runs lint, typecheck, tests and build on every PR |
+| Tests | **Vitest** for the logic; SQL tests in `supabase/tests/` for the database rules |
+
+Node 24 everywhere (`engines` in `package.json`).
 
 ---
 
 ## Local setup
 
 ```bash
-git clone https://github.com/<ORG>/<REPO>.git
-cd <REPO>
-npm install
+git clone https://github.com/class-accountability-app/class-accountability.git
+cd class-accountability
+npm ci
 cp .env.example .env.local   # then fill in your own values
-npm run dev
+npm run dev                  # http://localhost:3000
 ```
 
-Open http://localhost:3000
+You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (0001 to 0054, applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
 
-> **Never commit `.env.local`.** It is gitignored. Secrets go in Vercel/GitHub environment settings, never in the repo.
+> **Never commit `.env.local`.** Real values live in Vercel's environment settings. The app never holds the Supabase service-role key: only the anon key, which is public by design because RLS protects the data.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Typecheck |
+| `npm test` | Unit tests (Vitest) |
+| `npm run build` | Production build |
+| `node scripts/axe-public.mjs [url]` | Accessibility check (WCAG 2.1 AA) of the public pages |
+| `node scripts/make-icons.mjs` | Re-render every app icon from `docs/icons/sp-mark.svg` |
+
+Run lint, typecheck, tests and build before every push; CI runs all four.
 
 ---
 
 ## Project structure
 
 ```
-/app              Next.js App Router (pages + API routes)
-/components       Reusable UI
-/lib              Supabase client, helpers, projections
-/supabase
-  /migrations     SQL schema + RLS policies (version-controlled)
-/docs             Architecture notes, ADR pointers
-/.github          CI, PR/issue templates
+app/                  Next.js App Router: pages, server actions, API routes
+components/           UI (board, team, teacher tools, landing, editor parts)
+lib/                  Pure rules and helpers, most with *.test.ts beside them
+messages/             ja.json and en.json: every user-facing string
+i18n/                 Locale detection (cookie, then Accept-Language)
+proxy.ts              Request interception (auth checks); Next 16's middleware
+public/               Service worker, offline page, icons
+supabase/
+  migrations/         Schema, RLS policies and functions (0001–0054)
+  tests/              One SQL file per rule set; each runs and rolls back
+  functions/          Edge Functions: push sending and Google counting
+scripts/              Icon rendering and the accessibility check
+docs/                 Brand guide, smoke test, rehearsal, demo reset, plans, mockups
 ```
 
 ---
 
-## Data model (v0.1)
+## Documentation
 
-`User` · `Class` · `ClassMembership` · `Pairing` (pod of 3) · `Target` · `ProgressLog` · `Nudge`
-
-Full definitions in Notion → **Data Model (v0.1)**. Schema changes go through `/supabase/migrations`, never by clicking around in the Supabase dashboard — otherwise the schema exists only in someone's browser history.
+| File | What's in it |
+|---|---|
+| [CLAUDE.md](./CLAUDE.md) | The full technical record: every migration, rule and decision, in order |
+| [SECURITY.md](./SECURITY.md) | The security model: RLS, keys, the email restriction |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Branches, PRs and checks |
+| [docs/brand.md](./docs/brand.md) | Identity: the pod mark, colours, type, voice |
+| [docs/smoke-test.md](./docs/smoke-test.md) | Every feature to try with test accounts, and what to expect |
+| [docs/rehearsal.md](./docs/rehearsal.md) | The pre-pilot checklist on real phones |
+| [docs/demo-reset.md](./docs/demo-reset.md) | Clearing test data (dry run by default) |
+| [docs/plans/](./docs/plans/) | Plans of record for the larger changes |
 
 ---
 
 ## Workflow
 
-Branch → commit → PR → review → merge. See [CONTRIBUTING.md](./CONTRIBUTING.md).
-
-`main` is protected. Nobody pushes to it directly, including you.
+Branch, then commit, then open a PR, let CI pass, then merge. `main` is protected: nobody pushes to it directly. Schema changes go only through `supabase/migrations/`, never through the Supabase dashboard. Each migration that changes a rule adds a test in `supabase/tests/`.
 
 ---
 
 ## Scope
 
-**MVP:** auth, create/join class, auto-pairing into pods of 3, targets + deadlines, manual progress logging, shared pod view, Google Docs auto-tracking (bonus), "stuck on" nudge, churn detection (display-only).
+**In:**
+- classes and teams
+- group projects with tasks, owners and due dates
+- automatic and manual progress, and the in-app editor
+- check-ins, meeting polls and notifications
+- teacher tools
+- the research figures for the capstone: counts only, anonymous, with opt-out
 
-**Explicitly out of scope:** peer report feedback, cross-university stranger matching, open chat, gamification. These are future work — deliberately, not accidentally. Reasoning is in the Notion Decision Log.
+**Deliberately out:** open chat, gamification (points, streaks, leaderboards), matching strangers across universities, and peer report feedback. These were decided, not forgotten; the reasoning is in the Notion decision log.
