@@ -6,55 +6,74 @@
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
 <title>Study Pods へようこそ</title>
+<!--
+  Supabase → Authentication → Emails → Confirm signup (a first login).
+  Subject: Study Pods へようこそ（ログインコード）
+  Soft pastel brand (docs/brand.md). Email clients ignore the app's CSS, so
+  the brand's tokens are written as their hex values here:
+  Porcelain #f5f4f7 page, white card, Umbra #1f1f1f ink and button, muted
+  #4a4a4a, border #d9d6dd, Penna #bac8e0 for the code (your own), Hudson
+  #ebdbd3 behind the mark. The code is never in the preview line, which
+  shows on lock screens (the same rule as the app's pushes).
+-->
 </head>
-<body style="margin:0;padding:0;background-color:#f3e9d6;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">コード {{ .Token }} を入力してログインしてください（1時間有効）&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3e9d6;">
+<body style="margin:0;padding:0;background-color:#f5f4f7;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Study Pods へようこそ。はじめてのログインコードです。 Welcome to Study Pods.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f4f7;">
 <tr><td align="center" style="padding:32px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#fbf6ea;border:1px solid #d9c69a;border-top:4px solid #b5583f;border-radius:4px;">
-<tr><td style="padding:28px 32px 0 32px;font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;color:#3a2f22;">Study Pods</td></tr>
-<tr><td style="padding:24px 32px 0 32px;">
-<h1 style="margin:0;font-family:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Shippori Mincho',Georgia,serif;font-size:24px;line-height:1.5;font-weight:700;color:#3a2f22;">Study Pods へようこそ</h1>
-<p style="margin:12px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:15px;line-height:1.8;color:#4a3d2c;">はじめてのログインです。Study Pods の画面に、このコードを入力してください。</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+<tr><td style="padding:0 4px 16px 4px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="vertical-align:middle;"><img src="https://www.study-pods.org/icons/icon-192.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:10px;"></td>
+<td style="vertical-align:middle;padding-left:10px;font-family:'Outfit','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:19px;font-weight:600;letter-spacing:-0.2px;color:#1f1f1f;">Study Pods</td>
+</tr></table>
 </td></tr>
-<tr><td style="padding:24px 32px 0 32px;">
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background-color:#ffffff;border:1px solid #e6e4e9;border-radius:20px;">
+<tr><td style="padding:28px 28px 0 28px;">
+<h1 style="margin:0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:24px;line-height:1.4;font-weight:700;color:#1f1f1f;">Study Pods へようこそ</h1>
+<p style="margin:10px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:15px;line-height:1.8;color:#1f1f1f;">はじめてのログインです。Study Pods の画面に、このコードを入力してください。</p>
+</td></tr>
+
+<tr><td style="padding:20px 28px 0 28px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" style="padding:22px 12px 18px 12px;background-color:#fffdf7;border:1.5px dashed #b9a57c;border-radius:4px;">
-<div style="font-family:'Courier New',Courier,monospace;font-size:40px;line-height:1.2;font-weight:700;letter-spacing:10px;color:#3a2f22;">{{ .Token }}</div>
-<div style="margin-top:8px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:13px;line-height:1.6;color:#6b5636;">有効期限：1時間</div>
+<tr><td align="center" style="padding:20px 12px 16px 12px;background-color:#bac8e0;border-radius:16px;">
+<div style="font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;font-size:38px;line-height:1.2;font-weight:700;letter-spacing:8px;color:#1f1f1f;">{{ .Token }}</div>
+<div style="margin-top:6px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.6;color:#1f1f1f;">有効期限：15分</div>
 </td></tr>
 </table>
 </td></tr>
-<tr><td style="padding:24px 32px 0 32px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr>
-<td style="border-top:1px solid #d9c69a;font-size:0;line-height:0;">&nbsp;</td>
-<td width="1" style="padding:0 12px;white-space:nowrap;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:13px;color:#6b5636;line-height:1;position:relative;top:-7px;">または</td>
-<td style="border-top:1px solid #d9c69a;font-size:0;line-height:0;">&nbsp;</td>
-</tr>
-</table>
+
+<tr><td style="padding:20px 28px 0 28px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.7;color:#4a4a4a;">
+ホーム画面に追加したアプリでは、下のボタンではなく<strong style="color:#1f1f1f;">このコード</strong>を入力してください（ボタンは Safari などのブラウザで開きます）。
 </td></tr>
-<tr><td align="center" style="padding:12px 32px 0 32px;">
+
+<tr><td align="center" style="padding:20px 28px 0 28px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" bgcolor="#b5583f" style="border-radius:3px;box-shadow:0 2px 0 rgba(58,47,34,0.35);">
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" target="_blank" style="display:inline-block;padding:15px 36px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:3px;">ボタンでログインする</a>
+<tr><td align="center" bgcolor="#1f1f1f" style="border-radius:999px;">
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" target="_blank" style="display:inline-block;padding:14px 32px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px;">ボタンでログインする</a>
 </td></tr>
 </table>
-<p style="margin:12px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:13px;line-height:1.7;color:#6b5636;">ボタンを押すと、開いたブラウザでログインします。<br>コードとボタンは、どちらか一方だけ使えます。</p>
+<p style="margin:10px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.7;color:#4a4a4a;">コードとボタンは、どちらか一方だけ使えます。</p>
 </td></tr>
-<tr><td style="padding:28px 32px 0 32px;"><div style="border-top:1px solid #d9c69a;font-size:0;line-height:0;">&nbsp;</div></td></tr>
-<tr><td style="padding:18px 32px 0 32px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:13px;line-height:1.8;color:#6b5636;">
-心当たりがない場合は、このメールを無視してください。コードを知らなければ、誰もあなたのアカウントにログインできません。
+
+<tr><td style="padding:24px 28px 0 28px;"><div style="border-top:1px solid #d9d6dd;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+<tr><td style="padding:16px 28px 0 28px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.8;color:#4a4a4a;">
+心当たりがない場合は、このメールを無視してください。このコードを知らなければ、誰もあなたのアカウントにログインできません。コードは誰にも教えないでください。
 </td></tr>
-<tr><td lang="en" style="padding:12px 32px 28px 32px;font-family:Arial,sans-serif;font-size:12px;line-height:1.7;color:#6b5636;">
-Your Study Pods login code is above. Enter it on the login screen, or use the button. It expires in 1 hour. If you didn&#39;t ask for it, you can ignore this email.
-</td></tr>
-</table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td align="center" style="padding:18px 12px 0 12px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Meiryo','Zen Kaku Gothic New',Arial,sans-serif;font-size:12px;line-height:1.8;color:#6b5636;">
-このメールは {{ .Email }} 宛てに送信されました。<br>Study Pods ・ 同じ授業の、小さな学習グループ ・ <a href="https://www.study-pods.org" style="color:#9c4830;">www.study-pods.org</a>
+<tr><td lang="en" style="padding:12px 28px 26px 28px;font-family:'Outfit',Arial,sans-serif;font-size:12px;line-height:1.7;color:#4a4a4a;">
+Welcome to Study Pods. Your first login code is above. Enter it on the login screen, or use the button (in the home-screen app, use the code). It expires in 15 minutes. If you didn&#39;t ask for it, ignore this email and don&#39;t share the code.
 </td></tr>
 </table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+<tr><td align="center" style="padding:16px 12px 0 12px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:12px;line-height:1.8;color:#4a4a4a;">
+このメールは {{ .Email }} 宛てに送信されました。<br>Study Pods ・ グループ課題のための、チームの進捗ボード ・ <a href="https://www.study-pods.org" style="color:#1f1f1f;">www.study-pods.org</a>
+</td></tr>
+</table>
+
 </td></tr>
 </table>
 </body>
