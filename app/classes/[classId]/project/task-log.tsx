@@ -91,7 +91,7 @@ export function TaskLog({
       done('saved')
       // 0054: this entry took the task to its target, so it is done now. The
       // celebration lives in the layout: this form disappears on refresh.
-      if ('reached' in result && result.reached) celebrateTaskDone(title)
+      if ('reached' in result && result.reached) celebrateTaskDone(title, { taskId, userId })
       router.refresh()
     })
   }

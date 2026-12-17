@@ -172,8 +172,8 @@ export function Editor({
   useEffect(() => {
     if (celebrated.current || targetAmount === null || state.status !== 'saved' || count < targetAmount) return
     celebrated.current = true
-    celebrateTaskDone(title)
-  }, [state.status, count, targetAmount, title])
+    celebrateTaskDone(title, { taskId, userId })
+  }, [state.status, count, targetAmount, title, taskId, userId])
 
   // PDF: the print page reads the saved text, so wait for the save first.
   useEffect(() => {

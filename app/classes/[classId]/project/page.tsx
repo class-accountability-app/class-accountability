@@ -44,6 +44,8 @@ import { OwnerCard } from '@/components/team/owner-card'
 import { TeamCodeForm } from '@/components/team/team-code-form'
 import { NudgeForm } from '@/components/nudges/nudge-form'
 import { NudgeList, NudgeListProvider, type NudgeItem } from '@/components/nudges/nudge-list'
+import { BackgroundDoneCheck } from '@/components/project/background-done-check'
+import { isRecentFinish } from '@/lib/celebrate'
 
 const GOOGLE_RESULTS = ['connected', 'denied', 'failed', 'unavailable'] as const
 
@@ -334,6 +336,26 @@ export default async function ProjectPage({
     return { id: m.id, name: m.name, total: theirs.length, done: theirs.filter((x) => x.status === 'done').length }
   })
 
+  // 目標に届きました for my tasks finished while the app was closed (0054: a
+  // Google sync or an offline entry sent later). Only tasks that reached their
+  // target count, so one I marked done by hand under its target never
+  // celebrates; the browser skips any this device already celebrated.
+  const doneAt = new Map(
+    ((activityTasks as { id: string; done_at: string | null }[] | null) ?? []).map((r) => [r.id, r.done_at])
+  )
+  const recentFinishes = boardTasks
+    .filter(
+      (x) =>
+        x.ownerId === user.id &&
+        x.status === 'done' &&
+        x.metric !== 'status' &&
+        x.targetAmount !== null &&
+        x.total >= x.targetAmount &&
+        isRecentFinish(doneAt.get(x.id) ?? null, now)
+    )
+    .sort((a, b) => (doneAt.get(b.id) ?? '').localeCompare(doneAt.get(a.id) ?? ''))
+    .map((x) => ({ id: x.id, title: x.title }))
+
   // 前回から変わったこと: teammates' recent events, as sentences. The browser
   // keeps only the ones newer than this device's last visit.
   const tChanged = await getTranslations('whatChanged')
@@ -459,6 +481,7 @@ export default async function ProjectPage({
       )}
 
       <WhatChanged projectId={project.id} items={changes} />
+      <BackgroundDoneCheck userId={user.id} done={recentFinishes} />
 
       <ClassAnnouncements classId={classId} />
       {inviteOnTop && inviteCard}
