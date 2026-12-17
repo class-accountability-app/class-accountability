@@ -5,72 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>Study Pods へようこそ</title>
+<title>Study Pods へようこそ / Welcome</title>
 <!--
-  Supabase → Authentication → Emails → Confirm signup (a first login).
-  Subject: Study Pods へようこそ（ログインコード）
-  Soft pastel brand (docs/brand.md). Email clients ignore the app's CSS, so
-  the brand's tokens are written as their hex values here:
-  Porcelain #f5f4f7 page, white card, Umbra #1f1f1f ink and button, muted
-  #4a4a4a, border #d9d6dd, Penna #bac8e0 for the code (your own), Hudson
-  #ebdbd3 behind the mark. The code is never in the preview line, which
-  shows on lock screens (the same rule as the app's pushes).
+  Supabase → Authentication → Emails → Confirm signup (a first login)
+  Subject: Study Pods へようこそ / Welcome
+  Generated layout (docs/auth-email/README.md): every line is Japanese with
+  its English right under it. Soft pastel brand (docs/brand.md), written as
+  hex because email clients ignore the app's CSS: Porcelain #f5f4f7 page,
+  white card, Umbra #1f1f1f ink and button, muted #4a4a4a, Penna #bac8e0 for the
+  code, Hudson #ebdbd3 for the iPhone tip. The code is never in the subject
+  or the preview line, which show on lock screens.
 -->
 </head>
 <body style="margin:0;padding:0;background-color:#f5f4f7;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Study Pods へようこそ。はじめてのログインコードです。 Welcome to Study Pods.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Study Pods へようこそ。はじめてのログインコードです。 Welcome to Study Pods: your first login code.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f5f4f7;">
-<tr><td align="center" style="padding:32px 12px;">
+<tr><td align="center" style="padding:28px 12px 32px 12px;">
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
-<tr><td style="padding:0 4px 16px 4px;">
+<tr><td style="padding:0 4px 14px 4px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="vertical-align:middle;"><img src="https://www.study-pods.org/icons/icon-192.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:10px;"></td>
-<td style="vertical-align:middle;padding-left:10px;font-family:'Outfit','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:19px;font-weight:600;letter-spacing:-0.2px;color:#1f1f1f;">Study Pods</td>
+<td style="vertical-align:middle;padding-left:10px;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:19px;font-weight:600;letter-spacing:-0.2px;color:#1f1f1f;">Study Pods</td>
 </tr></table>
 </td></tr>
 </table>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background-color:#ffffff;border:1px solid #e6e4e9;border-radius:20px;">
+
 <tr><td style="padding:28px 28px 0 28px;">
 <h1 style="margin:0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:24px;line-height:1.4;font-weight:700;color:#1f1f1f;">Study Pods へようこそ</h1>
-<p style="margin:10px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:15px;line-height:1.8;color:#1f1f1f;">はじめてのログインです。Study Pods の画面に、このコードを入力してください。</p>
+<p lang="en" style="margin:2px 0 0 0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:17px;line-height:1.4;font-weight:600;color:#4a4a4a;">Welcome to Study Pods</p>
+<p style="margin:14px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:16px;line-height:1.75;font-weight:400;color:#1f1f1f;text-align:left;"><span style="display:inline-block;">はじめてのログインです。</span><span style="display:inline-block;">このコードを入力してください。</span></p><p lang="en" style="margin:2px 0 0 0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.6;color:#4a4a4a;text-align:left;">This is your first login. Enter this code to finish.</p>
 </td></tr>
 
 <tr><td style="padding:20px 28px 0 28px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" style="padding:20px 12px 16px 12px;background-color:#bac8e0;border-radius:16px;">
-<div style="font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;font-size:38px;line-height:1.2;font-weight:700;letter-spacing:8px;color:#1f1f1f;">{{ .Token }}</div>
-<div style="margin-top:6px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.6;color:#1f1f1f;">有効期限：15分</div>
+<tr><td align="center" style="padding:22px 12px 18px 12px;background-color:#bac8e0;border-radius:16px;">
+<div style="font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;font-size:40px;line-height:1.15;font-weight:700;letter-spacing:8px;color:#1f1f1f;">{{ .Token }}</div>
+<div style="margin-top:8px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:14px;line-height:1.6;color:#1f1f1f;">有効期限 15分<span lang="en" style="font-family:'Outfit','Helvetica Neue',Arial,sans-serif;"> &nbsp;·&nbsp; Expires in 15 minutes</span></div>
 </td></tr>
 </table>
 </td></tr>
 
-<tr><td style="padding:20px 28px 0 28px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.7;color:#4a4a4a;">
-ホーム画面に追加したアプリでは、下のボタンではなく<strong style="color:#1f1f1f;">このコード</strong>を入力してください（ボタンは Safari などのブラウザで開きます）。
-</td></tr>
-
-<tr><td align="center" style="padding:20px 28px 0 28px;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr><td align="center" style="padding:22px 28px 0 28px;">
+<p style="margin:0px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:15px;line-height:1.75;font-weight:400;color:#1f1f1f;text-align:center;"><span style="display:inline-block;">コードの代わりに、</span><span style="display:inline-block;">ボタンでもログインできます。</span></p><p lang="en" style="margin:2px 0 0 0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;color:#4a4a4a;text-align:center;">Or log in with the button instead.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
 <tr><td align="center" bgcolor="#1f1f1f" style="border-radius:999px;">
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" target="_blank" style="display:inline-block;padding:14px 32px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:15px;font-weight:700;line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px;">ボタンでログインする</a>
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:16px;font-weight:700;line-height:1.3;color:#ffffff;text-decoration:none;border-radius:999px;">ログインする<span lang="en" style="font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-weight:600;"> &nbsp;/&nbsp; Log in</span></a>
 </td></tr>
 </table>
-<p style="margin:10px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.7;color:#4a4a4a;">コードとボタンは、どちらか一方だけ使えます。</p>
 </td></tr>
 
-<tr><td style="padding:24px 28px 0 28px;"><div style="border-top:1px solid #d9d6dd;font-size:0;line-height:0;">&nbsp;</div></td></tr>
-<tr><td style="padding:16px 28px 0 28px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:13px;line-height:1.8;color:#4a4a4a;">
-心当たりがない場合は、このメールを無視してください。このコードを知らなければ、誰もあなたのアカウントにログインできません。コードは誰にも教えないでください。
+<tr><td style="padding:22px 28px 0 28px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:14px 16px;background-color:#ebdbd3;border-radius:14px;">
+<p style="margin:0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:14px;line-height:1.7;font-weight:700;color:#1f1f1f;"><span style="display:inline-block;">ホーム画面のアプリを</span><span style="display:inline-block;">使っているとき</span></p>
+<p lang="en" style="margin:0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.5;font-weight:600;color:#4a4a4a;">Using the home-screen app?</p>
+<p style="margin:6px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:14px;line-height:1.75;font-weight:400;color:#1f1f1f;text-align:left;"><span style="display:inline-block;">ボタンではなく、</span><span style="display:inline-block;">コードを入力してください。</span><span style="display:inline-block;">ボタンはブラウザで開きます。</span></p><p lang="en" style="margin:2px 0 0 0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;color:#4a4a4a;text-align:left;">Type the code there. The button opens your browser instead.</p>
 </td></tr>
-<tr><td lang="en" style="padding:12px 28px 26px 28px;font-family:'Outfit',Arial,sans-serif;font-size:12px;line-height:1.7;color:#4a4a4a;">
-Welcome to Study Pods. Your first login code is above. Enter it on the login screen, or use the button (in the home-screen app, use the code). It expires in 15 minutes. If you didn&#39;t ask for it, ignore this email and don&#39;t share the code.
+</table>
+</td></tr>
+
+<tr><td style="padding:22px 28px 0 28px;"><div style="border-top:1px solid #d9d6dd;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+<tr><td style="padding:16px 28px 26px 28px;">
+<p style="margin:0px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:14px;line-height:1.75;font-weight:400;color:#1f1f1f;text-align:left;"><span style="display:inline-block;">心当たりがない場合は、</span><span style="display:inline-block;">このメールを無視してください。</span></p><p lang="en" style="margin:2px 0 0 0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;color:#4a4a4a;text-align:left;">Didn&#39;t ask for this? You can ignore this email.</p>
+<p style="margin:10px 0 0 0;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:14px;line-height:1.75;font-weight:400;color:#1f1f1f;text-align:left;"><span style="display:inline-block;">コードは誰にも</span><span style="display:inline-block;">教えないでください。</span></p><p lang="en" style="margin:2px 0 0 0;font-family:'Outfit','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;color:#4a4a4a;text-align:left;">Never share this code with anyone.</p>
 </td></tr>
 </table>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
 <tr><td align="center" style="padding:16px 12px 0 12px;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',Arial,sans-serif;font-size:12px;line-height:1.8;color:#4a4a4a;">
-このメールは {{ .Email }} 宛てに送信されました。<br>Study Pods ・ グループ課題のための、チームの進捗ボード ・ <a href="https://www.study-pods.org" style="color:#1f1f1f;">www.study-pods.org</a>
+<span style="display:inline-block;">このメールは {{ .Email }} 宛てに</span><span style="display:inline-block;">送信されました。</span><br><span lang="en" style="font-family:'Outfit','Helvetica Neue',Arial,sans-serif;">Sent to {{ .Email }}.</span><br>Study Pods ・ <a href="https://www.study-pods.org" style="color:#1f1f1f;">www.study-pods.org</a>
 </td></tr>
 </table>
 

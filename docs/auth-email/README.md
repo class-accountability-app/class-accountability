@@ -2,6 +2,10 @@
 
 The two emails Supabase Auth sends: `magic-link.html` (every login) and `confirm-signup.html` (a student's first login). Both carry the 6-digit code and a button. They use the soft pastel brand of `docs/brand.md` (redone 2026-12-17; before that they used the notebook look).
 
+**Bilingual.** Every part is in Japanese with its English right under it, in smaller grey type: heading, instructions, code box, button, tip and safety lines. One email serves both groups, since Supabase sends the same template to everyone. Japanese lines break only between phrases (each phrase is an unbreakable `inline-block` span), so a phone never splits a word; mail apps that ignore this just wrap as usual.
+
+When you edit one, change the Japanese and English of a pair together, make the same change in the other file, and look at both at 390 px wide before pasting.
+
 The templates live in the Supabase dashboard; these files are their source. When one changes here, paste it there too.
 
 **Never in an email:**
@@ -39,8 +43,8 @@ Authentication → Emails → Templates:
 
 | Template | Subject | Body |
 |---|---|---|
-| Magic Link | `Study Pods ログインコード` | `magic-link.html` |
-| Confirm signup | `Study Pods へようこそ（ログインコード）` | `confirm-signup.html` |
+| Magic Link | `Study Pods ログインコード / Login code` | `magic-link.html` |
+| Confirm signup | `Study Pods へようこそ / Welcome` | `confirm-signup.html` |
 
 Paste the whole file into the body: the comment at the top is harmless.
 
@@ -68,4 +72,5 @@ Use test accounts only (`private.allowed_test_emails`), never a student's.
 5. **Home-screen app on iPhone.** The code works there; the button opens Safari instead, as the email says.
 6. **Reading on a phone.**
    - The code's blue box and the button are easy to read in Japanese and English.
+   - No Japanese line breaks in the middle of a word; each English line sits right under its Japanese.
    - The mark shows, or with images blocked, the email still reads well without it.
