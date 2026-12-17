@@ -10,13 +10,14 @@ The templates live in the Supabase dashboard; these files are their source. When
 
 **Never in an email:**
 - the code in the subject or the hidden preview line. Both show on lock screens, the same rule as the app's pushes (CLAUDE.md, 0018).
-- anything about the student beyond their own address.
+- anything about the student, not even their own address (Supabase's deliverability advice; the footer used to say who it was sent to, removed 2026-12-17).
 
 ---
 
 ## 1. Send from our own domain (do this before the pilot)
 
 Supabase's built-in sender is for testing only.
+- **Team only:** it delivers only to addresses on the Supabase project's team, so students get no email at all until custom SMTP is on.
 - **Rate limit:** it allows only a handful of emails per hour for the whole project (see the current number under Authentication → Rate Limits).
 - **Spam:** its mail often lands in university spam folders.
 
@@ -43,19 +44,18 @@ Authentication → Emails → Templates:
 
 | Template | Subject | Body |
 |---|---|---|
-| Magic Link | `Study Pods ログインコード / Login code` | `magic-link.html` |
-| Confirm signup | `Study Pods へようこそ / Welcome` | `confirm-signup.html` |
+| Magic link or OTP | `Study Pods ログインコード / Login code` | `magic-link.html` |
+| Confirm sign up | `Study Pods へようこそ / Welcome` | `confirm-signup.html` |
 
 Paste the whole file into the body: the comment at the top is harmless.
 
 **Template variables:**
 - `{{ .Token }}`: the code
 - `{{ .TokenHash }}`, `{{ .SiteURL }}`, `{{ .RedirectTo }}`: the button, which goes to the app's `/auth/confirm`
-- `{{ .Email }}`: the footer
 
 ## 3. Settings to match the text
 
-Authentication → Providers → Email:
+Authentication → Sign In / Providers → Email:
 - **Email OTP expiration: `900` seconds (15 minutes).** Both templates say 15分 / 15 minutes. If you choose another value, change those words in both files and paste them again.
 - **Email OTP length: 6.** The login screen expects 6 digits.
 
