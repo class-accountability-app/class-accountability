@@ -119,6 +119,7 @@ docs/                 Brand guide, smoke test, rehearsal, demo reset, plans, moc
 | [docs/smoke-test.md](./docs/smoke-test.md) | Every feature to try with test accounts, and what to expect |
 | [docs/rehearsal.md](./docs/rehearsal.md) | The pre-pilot checklist on real phones |
 | [docs/demo-reset.md](./docs/demo-reset.md) | Clearing test data (dry run by default) |
+| [docs/auth-email/](./docs/auth-email/) | The login emails and how to set up sending from study-pods.org |
 | [docs/plans/](./docs/plans/) | Plans of record for the larger changes |
 
 ---

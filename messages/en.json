@@ -102,7 +102,7 @@
     "ignore": "If you didn't ask to log in, just close this page. Nothing will happen.",
     "expiredEyebrow": "Log in",
     "expiredTitle": "This button no longer works",
-    "expiredBody": "It expired after 1 hour, or you already logged in with the code or the button.",
+    "expiredBody": "It expired after 15 minutes, or you already logged in with the code or the button.",
     "newCode": "Get a new code",
     "openHome": "Open Home",
     "expiredHint": "If you're already logged in, \"Open Home\" takes you straight in."
