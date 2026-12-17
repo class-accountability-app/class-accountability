@@ -18,14 +18,14 @@ const SHOW_MS = 5200
 
 export function DoneCelebration() {
   const t = useTranslations('project.done')
-  const [shown, setShown] = useState<{ title: string; key: number } | null>(null)
+  const [shown, setShown] = useState<{ title: string; more: number; key: number } | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     const onDone = (e: Event) => {
       const detail = (e as CustomEvent<TaskDoneDetail>).detail
       if (!detail || typeof detail.title !== 'string') return
-      setShown({ title: detail.title, key: Date.now() })
+      setShown({ title: detail.title, more: typeof detail.more === 'number' && detail.more > 0 ? detail.more : 0, key: Date.now() })
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => setShown(null), SHOW_MS)
     }
@@ -78,7 +78,7 @@ export function DoneCelebration() {
           </svg>
           <div className="min-w-0 flex-1">
             <p className="font-heading text-[17px] leading-7 font-bold text-ink">{t('title')}</p>
-            <p className="text-[13px] leading-6 text-ink [overflow-wrap:anywhere]">{t('body', { title: shown.title })}</p>
+            <p className="text-[13px] leading-6 text-ink [overflow-wrap:anywhere]">{shown.more > 0 ? t('bodyMany', { title: shown.title, count: shown.more }) : t('body', { title: shown.title })}</p>
           </div>
           <button
             type="button"

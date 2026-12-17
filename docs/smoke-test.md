@@ -156,6 +156,12 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   more on a done task shows no card. With the phone's reduced motion on, the
   card appears without moving. Writing in Study Pods past a target shows the same
   card once the save finishes.
+- [ ] 4.0b (2026-12-17) Close the app. Finish one of `A`'s counted tasks without
+  opening it: type in its linked Google Doc until the target, or log offline
+  and reconnect later. Then open the board. **Expect:** about half a second
+  later the 「目標に届きました」 card plays once for that task (two at once say
+  「ほか1件」); reopening the board doesn't play it again. On a phone that had
+  never opened the board before, nothing plays the first time.
 - [ ] 4.1 `A` ＋記録 on a counted task (chips, then 記録する). **Expect:**
   「記録しました」; the bar moves; teammates see the new total (live).
 - [ ] 4.2 Double-tap 記録する quickly. **Expect:** one entry, not two.

@@ -10,14 +10,18 @@ const { chromium } = load('playwright')
 const axe = load('axe-core')
 
 const base = process.argv[2] ?? 'http://localhost:3000'
-const PAGES = ['/', '/login', '/privacy', '/offline.html']
+// Every page a logged-out visitor can reach: the landing page, login (also
+// as reached from a class link, which adds the join context), the privacy
+// policy, the offline page and the 404 page.
+const PAGES = ['/', '/login', '/join/K7M3Q9TX', '/privacy', '/offline.html', '/no-such-page']
 
 await (async () => {
   const browser = await chromium.launch()
   let failed = 0
-  for (const locale of ['ja', 'en']) {
+  // Phone and desktop widths: the wide layouts (side menu, columns) differ.
+  for (const [locale, width] of [['ja', 390], ['en', 390], ['ja', 1280], ['en', 1280]]) {
     // Reduced motion: the landing page's fade-ins would otherwise be measured mid-way.
-    const ctx = await browser.newContext({ locale, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
+    const ctx = await browser.newContext({ locale, reducedMotion: 'reduce', viewport: { width, height: 844 } })
     await ctx.addCookies([{ name: 'locale', value: locale, url: base }])
     const page = await ctx.newPage()
     for (const path of PAGES) {
@@ -28,9 +32,9 @@ await (async () => {
       )
       for (const v of violations) {
         failed++
-        console.log(`${locale} ${path}: ${v.impact} ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`)
+        console.log(`${locale} ${width} ${path}: ${v.impact} ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`)
       }
-      if (violations.length === 0) console.log(`${locale} ${path}: ok`)
+      if (violations.length === 0) console.log(`${locale} ${width} ${path}: ok`)
     }
     await ctx.close()
   }

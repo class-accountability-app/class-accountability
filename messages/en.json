@@ -1294,6 +1294,7 @@
     "done": {
       "title": "Target reached",
       "body": "“{title}” is now done. Nice work.",
+      "bodyMany": "“{title}” and {count} more are now done. Nice work.",
       "close": "Close"
     }
   },
