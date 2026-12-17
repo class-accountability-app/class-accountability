@@ -7,15 +7,17 @@ import { loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
 import { saveLoginAttempt, type LoginAttempt } from '@/lib/auth/login-code'
 import { sendLoginCode } from './send-code'
 
-// Screen 01: ask for the university email and send the code.
+// Screen 01: ask for the email address and send the code.
 export function EmailStep({
   next,
   authFailed,
   onSent,
+  universityOnly,
 }: {
   next: string
   authFailed: 'authFailed' | 'authOtherBrowser' | null
   onSent: (attempt: LoginAttempt) => void
+  universityOnly: boolean
 }) {
   const t = useTranslations('login')
   const tCommon = useTranslations('common')
@@ -29,7 +31,8 @@ export function EmailStep({
     if (error) emailRef.current?.focus()
   }, [error])
 
-  // No domain check here: the signup trigger enforces the domain, and
+  // No domain check here: the signup trigger enforces the domain while the
+  // university-only switch is on (0056), and
   // loginErrorKeyFor turns its failure into the friendly message. Checking
   // first would lock out any older account on another domain.
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -45,7 +48,7 @@ export function EmailStep({
     startTransition(async () => {
       const { error } = await sendLoginCode(address, next)
       if (error) {
-        setError(loginErrorKeyFor(error, address))
+        setError(loginErrorKeyFor(error, address, universityOnly))
         return
       }
       const attempt = { email: address, sentAt: Date.now(), next }
@@ -85,7 +88,7 @@ export function EmailStep({
           />
           <FieldError id="login-email-error" error={error} />
           <p id="login-email-hint" className="text-[13px] text-muted">
-            {t('emailHint')}
+            {t(universityOnly ? 'emailHint' : 'emailHintAny')}
           </p>
         </div>
         <button

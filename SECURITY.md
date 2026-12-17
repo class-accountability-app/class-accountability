@@ -16,11 +16,11 @@ Ranked by *likelihood × damage*, not by how dramatic they sound.
 | 2 | **Leaked secrets** — API keys committed to the repo | Anyone with the Supabase service key bypasses every rule below | `.env` gitignored; secret scanning in CI; keys only in Vercel/GitHub env |
 | 3 | **Over-broad Google OAuth scope** — app can read a user's entire Drive | We only need *one* doc's word count. Asking for full Drive access is both a privacy violation and an enormous blast radius if we're breached | Request `drive.file` scope only (§3) |
 | 4 | **Account takeover** | Attacker sees someone's academic progress; poses as a podmate | Magic-link auth (no passwords to steal), short session expiry |
-| 5 | **Fake enrollment** — a non-student joins a class | Trust-based for MVP; a known, *accepted* limitation | University email domain check; documented as a limitation |
+| 5 | **Fake enrollment** — a non-student joins a class | Trust-based for MVP; a known, *accepted* limitation | Class and team codes are the gate. The university email domain check is a switch (0056), **off since 2026-12-17** so anyone can sign up; one SQL line turns it back on. Documented as a limitation |
 | 6 | **Abuse via the nudge field** — harassment through the one free-text input | It's the only user-to-user text channel; it *will* be the abuse vector if there is one | Length cap, rate limit, report/block, no rich content |
 | 7 | XSS / injection | Standard web risks | React escapes by default; parameterized queries only; no `dangerouslySetInnerHTML` |
 
-**Explicitly not defended against:** a determined attacker with a valid university email who joins a class they aren't in. MVP enrollment verification is trust-based. Say this out loud in the report — a stated, reasoned limitation is a strength; a silent gap is a failure.
+**Explicitly not defended against:** someone who gets a class or team code and joins a class they aren't in. While sign-up is open (0056), that includes people without a university email; with the switch on, only a valid university email gets in. MVP enrollment verification is trust-based. Say this out loud in the report — a stated, reasoned limitation is a strength; a silent gap is a failure.
 
 ---
 

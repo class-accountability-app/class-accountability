@@ -27,6 +27,14 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 
 - [ ] 1.1 `A` opens the site, enters the email, gets the code mail. **Expect:**
   6-digit code and a button; the code screen links to Gmail and Outlook.
+- [ ] 1.1b (0056) Sign up with a personal address (not @andrew.ac.jp) that
+  has never logged in. **Expect:** while sign-up is open, the login screen's
+  hint says any address works, the code mail arrives and the account works
+  like any other. Then, as the project owner, `update private.signup_settings
+  set university_only = true;` and try another new personal address.
+  **Expect:** the hint says only @andrew.ac.jp, and sending the code shows
+  「@andrew.ac.jp のメールアドレスだけ使えます…」. Set it back to `false`
+  afterwards if sign-up should stay open.
 - [ ] 1.2 `A` enters the code. **Expect:** 「表示名を決めましょう」; saving a
   name goes to Home.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the

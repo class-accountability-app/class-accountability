@@ -71,10 +71,11 @@
   "login": {
     "eyebrow": "Log in",
     "title": "Log in to Study Pods",
-    "intro": "No password needed. We'll email a 6-digit login code and a login link to your university address.",
-    "emailLabel": "University email",
+    "intro": "No password needed. We'll email a 6-digit login code and a login link to your address.",
+    "emailLabel": "Email",
     "emailPlaceholder": "e.g. 23b0000@andrew.ac.jp",
     "emailHint": "Only @andrew.ac.jp addresses can be used.",
+    "emailHintAny": "Your university email (@andrew.ac.jp) or any other address works.",
     "submit": "Send login code",
     "codeTitle": "Check your inbox",
     "codeBody": "We sent a 6-digit code to <strong>{email}</strong>. You can log in by opening the link in the email, or by entering the code here.",
@@ -634,10 +635,10 @@
       "titleLine2": "share the work,",
       "titleLine3": "and finish it together.",
       "body": "Study Pods helps small teams of classmates (usually up to six) split a group presentation or report into tasks. Everyone sees who is doing what and how far it has got. No rankings, no competition.",
-      "cta": "Log in with your university email",
+      "cta": "Log in with your email",
       "note": "start here!",
       "how": "See how it works",
-      "ctaHint": "We’ll send a login code to your @andrew.ac.jp address"
+      "ctaHint": "We’ll send a login code to your email address"
     },
     "demo": {
       "description": "A demo of the app: join a class, form a team, make tasks from a template, share progress and nudge a teammate",
@@ -749,18 +750,18 @@
       "teacherQ": "What can my teacher see?",
       "teacherA": "Students’ display names and teams, a summary per team, and each team's project (tasks and who owns them, progress numbers, check-ins). View only: a teacher can't change anything. Never anyone’s writing, memos on progress entries, or nudges.",
       "passwordQ": "Do I need a password?",
-      "passwordA": "No. You log in with a 6-digit code (or the button) sent to your university email.",
+      "passwordA": "No. You log in with a 6-digit code (or the button) sent to your email.",
       "podSizeQ": "How many people can be in a team?",
       "podSizeA": "Usually up to six. Your teacher can set it anywhere from 2 to 10 for the class. Small groups make it easier to notice how everyone is doing.",
       "docsQ": "What if I don’t use Google Docs?",
       "docsA": "Yes. You can also log your progress yourself.",
       "anyClassQ": "Does it work for any class?",
-      "anyClassA": "Yes. With an @andrew.ac.jp address, you can create or join a class for any course."
+      "anyClassA": "Yes. You can create or join a class for any course."
     },
     "closing": {
       "heading": "Start your next assignment in a team.",
-      "body": "No password needed. We’ll send a login code to your @andrew.ac.jp address.",
-      "cta": "Log in with your university email"
+      "body": "No password needed. We’ll send a login code to your email address.",
+      "cta": "Log in with your email"
     },
     "accountDeleted": "Your account has been deleted"
   },
@@ -771,7 +772,7 @@
     "intro": "Study Pods (“the service”) is a study app built and run by a student. This page explains what the service collects, how it’s used, and who can see it.",
     "collectHeading": "1. What we collect",
     "accountLabel": "Account:",
-    "accountText": "your university email address (@andrew.ac.jp) and display name",
+    "accountText": "your email address and display name",
     "membershipLabel": "Membership:",
     "membershipText": "the classes and teams you join",
     "contentLabel": "What you enter:",

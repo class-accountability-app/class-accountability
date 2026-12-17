@@ -141,7 +141,8 @@ export function errorKeyFor(
   return 'generic'
 }
 
-// Mirrors allowed_domain in the signup trigger (0007_remove_dev_email_whitelist.sql).
+// Mirrors allowed_domain in the signup trigger (0031, 0056). The trigger
+// refuses other domains only while the university-only switch is on (0056).
 export const UNIVERSITY_EMAIL_DOMAIN = 'andrew.ac.jp'
 
 // supabase-js turns every HTTP 500 from Auth into an AuthRetryableFetchError
@@ -149,9 +150,12 @@ export const UNIVERSITY_EMAIL_DOMAIN = 'andrew.ac.jp'
 // arrives. The trigger is the only expected 500 and fires only for other
 // domains, so a 500 for a non-university address means "wrong domain". We
 // only interpret a failure here; we never block an address before sending,
-// so an older account on another domain can still sign in.
-export function loginErrorKeyFor(error: RawError, email: string): ErrorKey {
+// so an older account on another domain can still sign in. While sign-up is
+// open to any address (`universityOnly` false), nothing refuses a domain, so
+// such a failure is a plain error, never "wrong domain".
+export function loginErrorKeyFor(error: RawError, email: string, universityOnly = true): ErrorKey {
   const key = errorKeyFor(error)
+  if (!universityOnly) return key === 'emailDomain' ? 'generic' : key
   const domain = email.trim().toLowerCase().split('@').pop()
   if (key === 'generic' && error?.status === 500 && domain !== UNIVERSITY_EMAIL_DOMAIN) {
     return 'emailDomain'
@@ -169,9 +173,9 @@ export function codeErrorKeyFor(error: RawError): ErrorKey {
 
 // Resending the code. Supabase lets one address request an email once every
 // 60 seconds; the countdown normally prevents that, so hitting it is rare.
-export function resendErrorKeyFor(error: RawError, email: string): ErrorKey {
+export function resendErrorKeyFor(error: RawError, email: string, universityOnly = true): ErrorKey {
   if (error?.code === 'over_email_send_rate_limit') return 'resendTooSoon'
-  return loginErrorKeyFor(error, email)
+  return loginErrorKeyFor(error, email, universityOnly)
 }
 
 // The email button (/auth/confirm). "expired" shows screen 15: the token is

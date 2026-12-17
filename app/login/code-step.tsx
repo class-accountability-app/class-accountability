@@ -23,10 +23,12 @@ export function CodeStep({
   attempt,
   onAttemptChange,
   onChangeEmail,
+  universityOnly,
 }: {
   attempt: LoginAttempt
   onAttemptChange: (attempt: LoginAttempt) => void
   onChangeEmail: () => void
+  universityOnly: boolean
 }) {
   const t = useTranslations('login')
   const tCommon = useTranslations('common')
@@ -116,7 +118,7 @@ export function CodeStep({
     const { error } = await sendLoginCode(attempt.email, attempt.next)
     setResending(false)
     if (error) {
-      setResendError(resendErrorKeyFor(error, attempt.email))
+      setResendError(resendErrorKeyFor(error, attempt.email, universityOnly))
       return
     }
     const updated = { ...attempt, sentAt: Date.now() }

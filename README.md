@@ -15,7 +15,7 @@ Study Pods is a progress board for university group projects. A small team from 
 ## What it does
 
 **For students**
-- Log in with a 6-digit code (or a button) sent to your university email. The email is in Japanese and English, and the code never shows on a lock screen.
+- Log in with a 6-digit code (or a button) sent to your email. Any address works for now; the university-only rule (@andrew.ac.jp) is a switch in the database. The email is in Japanese and English, and the code never shows on a lock screen.
 - Join a class with the teacher's code or QR, then start a team, join one with a team code, or ask to join one. Teams are small: up to 6 by default, and the teacher can set 2 to 10.
 - A shared project split into tasks. Each task has an owner, a due date and its own measure: done or not, a count (such as slides), or characters written.
 - Progress with almost no effort:
@@ -51,7 +51,7 @@ Study Pods is a progress board for university group projects. A small team from 
 |---|---|
 | App | **Next.js 16** (App Router) + **React 19** + **TypeScript**, **Tailwind CSS 4** |
 | Language | **next-intl**: Japanese and English, no locale in the URL |
-| Data and auth | **Supabase**: Postgres, Auth (6-digit code or magic link, university email only), **Row Level Security** on every table, Realtime Presence, pg_cron |
+| Data and auth | **Supabase**: Postgres, Auth (6-digit code or magic link; any email for now, university-only behind a switch), **Row Level Security** on every table, Realtime Presence, pg_cron |
 | Background work | **Supabase Edge Functions** (Deno): `send-nudge-push` (Web Push) and `sync-google-progress` (Google counting) |
 | Editor | **Tiptap 3** (ProseMirror); .docx export in the browser |
 | Installed app | PWA: service worker, home-screen icons, offline ＋記録 queue |
@@ -72,7 +72,7 @@ cp .env.example .env.local   # then fill in your own values
 npm run dev                  # http://localhost:3000
 ```
 
-You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (0001 to 0055, applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
+You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (0001 to 0056, applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
 
 > **Never commit `.env.local`.** Real values live in Vercel's environment settings. The app never holds the Supabase service-role key: only the anon key, which is public by design because RLS protects the data.
 
@@ -103,7 +103,7 @@ i18n/                 Locale detection (cookie, then Accept-Language)
 proxy.ts              Request interception (auth checks); Next 16's middleware
 public/               Service worker, offline page, icons
 supabase/
-  migrations/         Schema, RLS policies and functions (0001–0055)
+  migrations/         Schema, RLS policies and functions (0001–0056)
   tests/              One SQL file per rule set; each runs and rolls back
   functions/          Edge Functions: push sending and Google counting
 scripts/              Icon rendering and the accessibility check
@@ -117,7 +117,7 @@ docs/                 Brand guide, smoke test, rehearsal, demo reset, plans, moc
 | File | What's in it |
 |---|---|
 | [CLAUDE.md](./CLAUDE.md) | The full technical record: every migration, rule and decision, in order |
-| [SECURITY.md](./SECURITY.md) | The security model: RLS, keys, the email restriction |
+| [SECURITY.md](./SECURITY.md) | The security model: RLS, keys, the email switch |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Branches, PRs and checks |
 | [docs/brand.md](./docs/brand.md) | Identity: the pod mark, colours, type, voice |
 | [docs/smoke-test.md](./docs/smoke-test.md) | Every feature to try with test accounts, and what to expect |
