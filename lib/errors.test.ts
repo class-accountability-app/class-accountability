@@ -87,6 +87,29 @@ describe('loginErrorKeyFor (signInWithOtp in the browser)', () => {
       )
     ).toBe('emailDomain')
   })
+
+  describe('while sign-up is open to any address (0056 switch off)', () => {
+    it('never blames the domain for a 500', () => {
+      expect(loginErrorKeyFor(retryable500, 'taro@gmail.com', false)).toBe('generic')
+      expect(loginErrorKeyFor({ message: 'Database error saving new user', status: 500 }, 'taro@gmail.com', false)).toBe(
+        'generic'
+      )
+    })
+
+    it('still maps rate limits and invalid addresses', () => {
+      expect(loginErrorKeyFor({ message: 'Too many requests', status: 429 }, 'taro@gmail.com', false)).toBe(
+        'rateLimited'
+      )
+      expect(
+        loginErrorKeyFor({ code: 'email_address_invalid', message: 'x', status: 400 }, 'a@b', false)
+      ).toBe('emailInvalid')
+    })
+
+    it('passes the switch through when resending', () => {
+      expect(resendErrorKeyFor(retryable500, 'taro@gmail.com', false)).toBe('generic')
+      expect(resendErrorKeyFor(retryable500, 'taro@gmail.com')).toBe('emailDomain')
+    })
+  })
 })
 
 describe('errorKeyFor (client login)', () => {
