@@ -7,7 +7,7 @@ Study Pods is a progress board for university group projects. A small team from 
 
 - **Live:** https://www.study-pods.org (installable as a home-screen app)
 - **Languages:** Japanese (default) and English
-- **Status:** feature-complete for a pilot with one Japanese university class; the phone rehearsal and smoke test come next (`docs/rehearsal.md`, `docs/smoke-test.md`).
+- **Status:** feature-complete for a pilot with one Japanese university class. Before the pilot: sending login emails from study-pods.org (`docs/auth-email/README.md`), then the phone rehearsal and smoke test (`docs/rehearsal.md`, `docs/smoke-test.md`).
 - **Origin:** a solo-built university capstone project. Planning and the decision log live in Notion; code and code-level issues live here.
 
 ---
@@ -15,13 +15,14 @@ Study Pods is a progress board for university group projects. A small team from 
 ## What it does
 
 **For students**
+- Log in with a 6-digit code (or a button) sent to your university email. The email is in Japanese and English, and the code never shows on a lock screen.
 - Join a class with the teacher's code or QR, then start a team, join one with a team code, or ask to join one. Teams are small: up to 6 by default, and the teacher can set 2 to 10.
 - A shared project split into tasks. Each task has an owner, a due date and its own measure: done or not, a count (such as slides), or characters written.
 - Progress with almost no effort:
   - Connect Google once and the app counts your Doc, Slides or Sheet every 5 minutes. It keeps only the number, never the text.
   - Write inside the app with 「Study Pods で書く」.
   - Log by hand with ＋記録.
-- A task turns done the moment it reaches its target, with a short pod animation.
+- A task turns done the moment it reaches its target, with a short pod animation. If it finishes while the app is closed (a Google count, or an offline entry sent later), you see the animation the next time you open the board.
 - Check-ins every few days, meeting polls that show who can make which time, team links, task order, and a timeline.
 - Light ways to stay in touch:
   - 声かけ: a one-tap nudge to a teammate
@@ -33,6 +34,9 @@ Study Pods is a progress board for university group projects. A small team from 
 **For teachers**
 - A summary of every team (on track or behind, % done, recent activity) and a read-only view of each team's board.
 - Make, move, swap and auto-split teams; set the team size limit; give every team the same class projects; set milestones; post announcements; export a CSV.
+
+**Accessible**
+- The public pages pass an axe check (WCAG 2.1 AA) at phone and desktop width, in Japanese and English. Form fields are at least 16px with visible labels, and nothing moves under reduced motion.
 
 **Privacy, by design**
 - Teammates see each other's task numbers, never the text anyone writes or the memos on progress entries.
@@ -68,7 +72,7 @@ cp .env.example .env.local   # then fill in your own values
 npm run dev                  # http://localhost:3000
 ```
 
-You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (0001 to 0054, applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
+You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (0001 to 0055, applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
 
 > **Never commit `.env.local`.** Real values live in Vercel's environment settings. The app never holds the Supabase service-role key: only the anon key, which is public by design because RLS protects the data.
 
@@ -81,7 +85,7 @@ You need your own Supabase project for a working app. The schema is in `supabase
 | `npx tsc --noEmit` | Typecheck |
 | `npm test` | Unit tests (Vitest) |
 | `npm run build` | Production build |
-| `node scripts/axe-public.mjs [url]` | Accessibility check (WCAG 2.1 AA) of the public pages |
+| `node scripts/axe-public.mjs [url]` | Accessibility check (WCAG 2.1 AA) of the public pages, at 390 and 1280 px in ja and en, against a running production build |
 | `node scripts/make-icons.mjs` | Re-render every app icon from `docs/icons/sp-mark.svg` |
 
 Run lint, typecheck, tests and build before every push; CI runs all four.
@@ -99,7 +103,7 @@ i18n/                 Locale detection (cookie, then Accept-Language)
 proxy.ts              Request interception (auth checks); Next 16's middleware
 public/               Service worker, offline page, icons
 supabase/
-  migrations/         Schema, RLS policies and functions (0001–0054)
+  migrations/         Schema, RLS policies and functions (0001–0055)
   tests/              One SQL file per rule set; each runs and rolls back
   functions/          Edge Functions: push sending and Google counting
 scripts/              Icon rendering and the accessibility check
@@ -119,7 +123,7 @@ docs/                 Brand guide, smoke test, rehearsal, demo reset, plans, moc
 | [docs/smoke-test.md](./docs/smoke-test.md) | Every feature to try with test accounts, and what to expect |
 | [docs/rehearsal.md](./docs/rehearsal.md) | The pre-pilot checklist on real phones |
 | [docs/demo-reset.md](./docs/demo-reset.md) | Clearing test data (dry run by default) |
-| [docs/auth-email/](./docs/auth-email/) | The login emails and how to set up sending from study-pods.org |
+| [docs/auth-email/](./docs/auth-email/) | The two login emails (Japanese and English) and how to set up sending from study-pods.org |
 | [docs/plans/](./docs/plans/) | Plans of record for the larger changes |
 
 ---
