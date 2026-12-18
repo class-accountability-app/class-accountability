@@ -42,6 +42,7 @@ Study Pods is a progress board for university group projects. A small team from 
 - Teammates see each other's task numbers, never the text anyone writes or the memos on progress entries.
 - The teacher sees the team boards but never your writing, memos, nudges or online status.
 - These rules are enforced in the database with Postgres Row Level Security, not only in the app. See [SECURITY.md](./SECURITY.md).
+- The privacy policy is at `/privacy`. A first draft of the terms of service (利用規約) is at `/terms`, marked as a draft until it is reviewed.
 
 ---
 

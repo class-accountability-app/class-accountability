@@ -1,8 +1,11 @@
-// The project's contact address: the delete-account page, the privacy policy
-// and the public footer all use it.
+// The project's contact address: the delete-account page, the privacy policy,
+// the terms and the public footer all use it.
 export const CONTACT_EMAIL = 'contact@study-pods.org'
 
 export const PRIVACY_POLICY_PATH = '/privacy'
+
+// 利用規約 (a draft since 2026-12-17).
+export const TERMS_PATH = '/terms'
 
 // 設定 → アカウントを削除.
 export const DELETE_ACCOUNT_PATH = '/settings/delete-account'

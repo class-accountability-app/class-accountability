@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { PRIVACY_POLICY_PATH } from '@/lib/contact'
+import { PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 import { loadLoginAttempt, type LoginAttempt } from '@/lib/auth/login-code'
 import { safeNextPath } from '@/lib/auth/next-path'
 import { clearAll } from '@/lib/local-draft'
@@ -52,9 +52,12 @@ export function LoginFlow({ universityOnly }: { universityOnly: boolean }) {
       ) : (
         <EmailStep next={next} authFailed={authFailed} onSent={setAttempt} universityOnly={universityOnly} />
       )}
-      <p className="mt-2 text-sm">
+      <p className="mt-2 flex flex-wrap gap-x-6 text-sm">
         <Link href={PRIVACY_POLICY_PATH} className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4">
           {t('privacy')}
+        </Link>
+        <Link href={TERMS_PATH} className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4">
+          {t('terms')}
         </Link>
       </p>
     </div>
