@@ -6,11 +6,12 @@
 const PUBLIC_PREFIXES = ['/login', '/auth']
 
 // Single pages: the landing page (logged in, / is Home: the page decides),
-// the privacy policy, what crawlers ask for, and the installed-app files
+// the privacy policy and the terms, what crawlers ask for, and the installed-app files
 // (the proxy's matcher already skips those; this is the backstop).
 const PUBLIC_EXACT = new Set([
   '/',
   '/privacy',
+  '/terms',
   '/robots.txt',
   '/sitemap.xml',
   '/manifest.webmanifest',
@@ -24,7 +25,7 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 // Pages anyone can read before choosing a display name, so /welcome doesn't
-// get in the way (the privacy policy is linked from the login page).
+// get in the way (both are linked from the login page).
 export function skipsNameCheck(pathname: string): boolean {
-  return pathname === '/privacy'
+  return pathname === '/privacy' || pathname === '/terms'
 }
