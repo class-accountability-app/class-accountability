@@ -8,6 +8,8 @@
 > - **Department license:** per teacher account, by invoice, switched on by the project owner with SQL.
 > - **Existing classes, the pilot's included:** free through 31 March 2027, without using up the teacher's free class.
 > - **A class without a plan** keeps working for its students; it only takes no new ones.
+> - **Refunds:** in full while no new student has joined the class since the payment; afterwards only a double payment or a semester lost to our fault. No auto-renewal; prices include tax.
+> - **特商法 page:** the seller's name is a placeholder until the author fills in `SELLER_NAME` (`lib/legal.ts`); address and phone are "disclosed on request". A live Stripe key shows no card button until the name is there.
 > - Built in three PRs: 1) the database rules and the teacher's Plan card (migration 0057), 2) Stripe card payments (0058, setup in `docs/stripe-setup.md`), 3) `/pricing`, `/legal` (特商法), the terms' payment section, the privacy policy and the FAQ.
 > - Still the author's to do before the first payment: a Stripe account, Vercel Pro, Supabase Pro, the 特商法 details, the tax office (開業届, インボイス), and the university's rules on owning capstone work.
 >

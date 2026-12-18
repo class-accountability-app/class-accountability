@@ -134,12 +134,21 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   The owner runs the invoice SQL from 0057's header. **Expect:** the card turns olive and the
   student can join.
 - [ ] 2.10 (0058, Stripe in **test mode**, `docs/stripe-setup.md` done) On a class without a plan,
-  `O` taps 「カードで支払う（3,000円）」. **Expect:** Stripe's page in the app's language, ¥3,000,
-  the class and semester in the item's name. Pay with `4242 4242 4242 4242`. **Expect:** back on the
+  `O` reads the box above the buttons: this class for this semester, 3,000円（税込）, no renewal,
+  the refund rule, links to 利用規約 and 特定商取引法に基づく表記. `O` taps 「カードで支払う（3,000円）」.
+  **Expect:** Stripe's page in the app's language, ¥3,000, the class and semester (with years) in the
+  item's name, and the refund line above the pay button. Pay with `4242 4242 4242 4242`. **Expect:** back on the
   class page, 「お支払いを確認しています」 at most for a few seconds, then the card is olive and says
   paid until the end of the semester; Stripe's webhook log shows 200; `private.payments` has one row
   with outcome `recorded`; a student can join. Tap Back to Stripe's page and pay again (or resend the
   event from Stripe). **Expect:** no second plan; a resent event is `duplicate`.
+- [ ] 2.11 (pricing and 特商法, logged out) Open `/pricing` and `/legal` in ja and en. **Expect:**
+  students free; first class each semester free; 3,000円（税込）; the refund rule worded the same on
+  both pages; 「カードでのお支払いは準備中です」 while no Stripe key is set; on `/legal` the seller is
+  ［準備中］ with a notice until `SELLER_NAME` is set. The footer of `/`, `/privacy`, `/terms`,
+  `/pricing` and `/legal` links all four pages; the landing FAQ's 「無料ですか？」 links to `/pricing`;
+  設定 has 「料金・特定商取引法に基づく表記」. The terms' section 3 and the privacy policy's
+  payment lines (集める情報, Stripe under 外部サービス, the 7-year records) are there.
 
 ## 3. Project and tasks
 

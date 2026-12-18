@@ -5,6 +5,7 @@ import {
   formatClock,
   formatDate,
   formatDateTime,
+  formatDateWithYear,
   formatDayAgo,
   formatTimeAgo,
   tokyoDaysAgo,
@@ -13,6 +14,14 @@ import {
 
 // Instants are written in UTC; comments give the Tokyo (UTC+9) wall time.
 const at = (iso: string) => new Date(iso)
+
+describe('formatDateWithYear', () => {
+  it('keeps the year, on the Tokyo calendar', () => {
+    expect(formatDateWithYear('2027-03-31', 'ja')).toBe('2027年3月31日')
+    expect(formatDateWithYear('2027-03-31', 'en')).toBe('31 Mar 2027')
+    expect(formatDateWithYear('2026-12-31T16:00:00Z', 'ja')).toBe('2027年1月1日')
+  })
+})
 
 describe('formatDate', () => {
   it('formats a timestamp as a Tokyo calendar date', () => {
