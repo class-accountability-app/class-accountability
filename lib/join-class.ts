@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { toErrorKey, type ActionResult } from '@/lib/errors'
+import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
 import { afterJoinHref, type MemberRole } from '@/lib/first-run'
 import { readFirstRunFacts } from '@/lib/first-run-facts'
 
@@ -19,7 +19,7 @@ export async function joinClassAndGo(
 
   const { data: classId, error } = await supabase.rpc('join_class_by_code', { code })
   if (error) {
-    return { error: toErrorKey('joinClassByCode', error) }
+    return { error: toErrorKey('joinClassByCode', error, { [DB_CODES.classNeedsPlan]: 'classNeedsPlan' }) }
   }
   if (!classId) {
     return { error: 'joinCodeInvalid' }

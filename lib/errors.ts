@@ -66,6 +66,11 @@ const TEAM_LINKS_FULL = 'SP019'
 // Raised by add_class_project (0045_class_project_list.sql): a class lists at
 // most 10 projects.
 const CLASS_PROJECTS_FULL = 'SP020'
+// Raised by join_class_by_code and join_pod_by_code (0057_class_plans.sql): the
+// class has no plan this semester, so it takes no new students.
+const CLASS_NEEDS_PLAN = 'SP021'
+// Raised by use_free_class (0057): this semester's free class is already used.
+const FREE_CLASS_USED = 'SP022'
 
 export const DB_CODES = {
   uniqueViolation: PG_UNIQUE_VIOLATION,
@@ -92,6 +97,8 @@ export const DB_CODES = {
   planningInvalid: PLANNING_INVALID,
   teamLinksFull: TEAM_LINKS_FULL,
   classProjectsFull: CLASS_PROJECTS_FULL,
+  classNeedsPlan: CLASS_NEEDS_PLAN,
+  freeClassUsed: FREE_CLASS_USED,
 } as const
 
 const EMAIL_PATTERN = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g

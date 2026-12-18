@@ -138,7 +138,24 @@
     "universityLabel": "University",
     "termLabel": "Term",
     "termPlaceholder": "e.g. 2026 Fall",
-    "submit": "Create class"
+    "submit": "Create class",
+    "planNote": "Your first class each semester is free. Each further class is ¥{price, number} per semester. Students never pay."
+  },
+  "classPlan": {
+    "heading": "Plan for this class",
+    "term": "This semester: {term}",
+    "free": "This is your free class this semester. Students can join until {date}.",
+    "legacy": "Free until {date}, because this class was made before paid plans began.",
+    "paid": "Paid for this semester. Students can join until {date}.",
+    "invoice": "Ask for an invoice",
+    "license": "Covered by your department license until {date}.",
+    "none": "No plan this semester. Students already in the class can keep working, but nobody new can join.",
+    "price": "Your first class each semester is free. Each further class is ¥{price, number} per semester (April–September or October–March). Students never pay.",
+    "freeAvailable": "You haven’t used this semester’s free class yet.",
+    "useFree": "Make this my free class",
+    "invoiceHint": "Opens an email to us with this class’s details. We’ll reply with a quote and an invoice, and turn the plan on once it’s paid.",
+    "invoiceSubject": "Study Pods invoice request: {name}",
+    "invoiceBody": "Class: {name}\nClass ID: {id}\nSemester: {term}\n\nName for the invoice (university or department):\nPostal address for the invoice:\n"
   },
   "pods": {
     "invitationsHeading": "Invitations for you",
@@ -399,7 +416,9 @@
     "stuckNoteRequired": "Write one line about what you're stuck on.",
     "stuckNoteTooLong": "Keep it to 80 characters or fewer.",
     "awayDateInvalid": "Pick a day from today up to 30 days ahead.",
-    "teamSizeInvalid": "Choose a team size limit from 2 to 10."
+    "teamSizeInvalid": "Choose a team size limit from 2 to 10.",
+    "classNeedsPlan": "This class isn’t taking new students right now. Please ask your teacher.",
+    "freeClassUsed": "You’ve already used your free class this semester."
   },
   "welcome": {
     "eyebrow": "Welcome",

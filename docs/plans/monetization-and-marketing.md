@@ -2,6 +2,15 @@
 
 > **Draft, not decided.** Written with the author on 2026-12-17 as a starting point for discussion. Nothing in the product changes because of this file. Log each decision in the Notion decision log as it is made, then update this file.
 >
+> **Decided on 2026-12-18 (the author):** monetization starts now, without waiting for the pilot to end (this overrides "don't charge during the pilot" in sections 1, 6 and 8).
+> - **Free:** one active class per teacher per semester (April–September, October–March), every feature. Students never pay.
+> - **Class plan:** ¥3,000 per extra class per semester, by card (Stripe Checkout, PR 2) or by invoice.
+> - **Department license:** per teacher account, by invoice, switched on by the project owner with SQL.
+> - **Existing classes, the pilot's included:** free through 31 March 2027, without using up the teacher's free class.
+> - **A class without a plan** keeps working for its students; it only takes no new ones.
+> - Built in three PRs: 1) the database rules and the teacher's Plan card (migration 0057), 2) Stripe card payments, 3) `/pricing`, `/legal` (特商法), the terms' payment section, the privacy policy and the FAQ.
+> - Still the author's to do before the first payment: a Stripe account, Vercel Pro, Supabase Pro, the 特商法 details, the tax office (開業届, インボイス), and the university's rules on owning capstone work.
+>
 > The author's starting answers (2026-12-17):
 > - **Goal:** cover the running costs and stay small.
 > - **Who pays:** teachers and universities, never students.

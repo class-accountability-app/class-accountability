@@ -122,6 +122,14 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   いない○人を自動で分ける」, 「お知らせを送る」, 「この目安を消す」; the team
   summary's link reads 「このチームのボードを見る（見るだけ）」.
 
+- [ ] 2.9 (0057) `O` opens the class page. **Expect:** 「このクラスのプラン」 at the top of the tools,
+  olive: a class made before 0057 says it is free until 2027-03-31; a class made since says it is
+  the free class. `O` makes a second class. **Expect:** its card is Hudson, says no new students can
+  join, and offers 「請求書での支払いを依頼する」 (opens an email with the class's name, ID and
+  semester). A student entering that class's code sees 「このクラスは今、新しい学生を受け付けていません」.
+  The owner runs the invoice SQL from 0057's header. **Expect:** the card turns olive and the
+  student can join.
+
 ## 3. Project and tasks
 
 - [ ] 3.1 `A` opens the board → start a project from a template (e.g. 発表).
