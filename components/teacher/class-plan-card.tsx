@@ -7,18 +7,24 @@ import type { ErrorKey } from '@/lib/errors'
 import { CLASS_PLAN_PRICE_YEN, invoiceRequestHref, planView, type ClassPlanStatus } from '@/lib/class-plan'
 import { FieldError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
-import { chooseFreeClass } from '@/app/classes/[classId]/organizer-actions'
+import { chooseFreeClass, startCardPayment } from '@/app/classes/[classId]/organizer-actions'
 
 // このクラスのプラン (0057), on the organizer's class page. Says in words
 // whether the class is covered this semester and until when (olive), or that
 // it takes no new students (Hudson), and offers the ways to cover it: this
-// semester's free class, or an invoice by email. Students never see it.
+// semester's free class, a card payment on Stripe Checkout (0058, only once
+// STRIPE_SECRET_KEY is set), or an invoice by email. Back from Stripe
+// (`paidReturn`) before the webhook has landed, it says the payment is being
+// confirmed. One filled button: the free class when it is available, else the
+// card. Students never see it.
 export function ClassPlanCard({
   classId,
   className,
   status,
   termLabel,
   coveredUntilLabel,
+  cardEnabled,
+  paidReturn,
 }: {
   classId: string
   className: string
@@ -26,6 +32,8 @@ export function ClassPlanCard({
   // Dates already formatted on the server (lib/date.ts).
   termLabel: string
   coveredUntilLabel: string | null
+  cardEnabled: boolean
+  paidReturn: boolean
 }) {
   const t = useTranslations('classPlan')
   const id = useId()
@@ -43,6 +51,15 @@ export function ClassPlanCard({
         return
       }
       router.refresh()
+    })
+  }
+
+  function payByCard() {
+    setError(null)
+    startTransition(async () => {
+      // On success the action sends the browser to Stripe.
+      const result = await startCardPayment(classId)
+      if (result.error) setError(result.error)
     })
   }
 
@@ -65,6 +82,14 @@ export function ClassPlanCard({
           ? t('none')
           : t(status.kind, { date: coveredUntilLabel ?? '' })}
       </p>
+      {view.canPay && paidReturn && (
+        <div role="status" className="flex flex-col gap-2 rounded-lg bg-surface px-3 py-2">
+          <p className="text-sm leading-7 text-ink">{t('checking')}</p>
+          <button type="button" onClick={() => router.refresh()} className={secondaryButtonClass}>
+            {t('reload')}
+          </button>
+        </div>
+      )}
       {view.canPay && (
         <>
           <p className="text-[13px] leading-6 text-ink">{t('price', { price: CLASS_PLAN_PRICE_YEN })}</p>
@@ -75,10 +100,29 @@ export function ClassPlanCard({
                 {t('useFree')}
               </button>
             )}
-            <a href={invoiceHref} className={view.canUseFree ? secondaryButtonClass : primaryButtonClass}>
+            {cardEnabled && (
+              <button
+                type="button"
+                onClick={payByCard}
+                disabled={isPending}
+                aria-describedby={`${id}-card-hint`}
+                className={view.canUseFree ? secondaryButtonClass : primaryButtonClass}
+              >
+                {t('payCard', { price: CLASS_PLAN_PRICE_YEN })}
+              </button>
+            )}
+            <a
+              href={invoiceHref}
+              className={view.canUseFree || cardEnabled ? secondaryButtonClass : primaryButtonClass}
+            >
               {t('invoice')}
             </a>
           </div>
+          {cardEnabled && (
+            <p id={`${id}-card-hint`} className="text-[13px] leading-6 text-ink">
+              {t('payCardHint')}
+            </p>
+          )}
           <p className="text-[13px] leading-6 text-ink">{t('invoiceHint')}</p>
           <FieldError id={`${id}-error`} error={error} />
         </>

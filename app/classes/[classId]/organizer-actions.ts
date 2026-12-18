@@ -1,12 +1,25 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
 import { ANNOUNCEMENT_MAX, TEAM_NAME_MAX } from '@/lib/organizer'
 import { isAutoSplitSize, isTeamSizeLimit } from '@/lib/team-size'
 import { loadTeamLimit } from './team-limit'
 import { isMilestoneInput } from '@/lib/planning'
+import { loadClassPlan } from './class-plan'
+import { appOrigin } from '@/lib/app-origin'
+import { formatDate } from '@/lib/date'
+import type { Locale } from '@/i18n/config'
+import {
+  STRIPE_CHECKOUT_URL,
+  cardPaymentsEnabled,
+  checkoutIdempotencyKey,
+  checkoutParams,
+  checkoutUrlFrom,
+} from '@/lib/stripe-checkout'
 
 // The organizer's team tools (0036). The database checks that the caller is
 // this class's organizer and keeps every team rule (students only, one team
@@ -94,6 +107,66 @@ export async function chooseFreeClass(classId: string): Promise<ActionResult> {
   }
   refresh(classId)
   return { error: null }
+}
+
+// カードで支払う (0058): a Stripe Checkout page for this class and semester.
+// Only the class's organizer, and only while the class has no plan. The
+// payment itself is recorded by the stripe-webhook Edge Function, never here.
+export async function startCardPayment(classId: string): Promise<ActionResult> {
+  const secret = process.env.STRIPE_SECRET_KEY
+  if (!cardPaymentsEnabled() || !secret) return { error: 'paymentUnavailable' }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'signedOut' }
+
+  // class_plan_status returns a row only to the class's organizer.
+  const plan = await loadClassPlan(supabase, classId)
+  if (!plan) return { error: 'notAllowed' }
+  if (plan.kind !== null) return { error: 'alreadyCovered' }
+
+  const { data: cls } = await supabase.from('classes').select('name').eq('id', classId).maybeSingle()
+  if (!cls) return { error: 'notAllowed' }
+
+  const locale = (await getLocale()) as Locale
+  const t = await getTranslations('classPlan')
+  const term = `${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`
+  const params = checkoutParams({
+    origin: await appOrigin(),
+    classId,
+    termStart: plan.term_start,
+    productName: t('productName', { name: cls.name, term }),
+    locale: locale === 'en' ? 'en' : 'ja',
+  })
+
+  let url: string | null = null
+  try {
+    const response = await fetch(STRIPE_CHECKOUT_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Idempotency-Key': checkoutIdempotencyKey(classId, plan.term_start, user.id),
+      },
+      body: params,
+      cache: 'no-store',
+    })
+    if (!response.ok) {
+      // Stripe's error type only: its message can echo what was sent.
+      const body = (await response.json().catch(() => null)) as { error?: { type?: string } } | null
+      console.error(`[startCardPayment] stripe status=${response.status} type=${body?.error?.type ?? 'none'}`)
+      return { error: 'paymentUnavailable' }
+    }
+    url = checkoutUrlFrom(await response.json())
+  } catch (e) {
+    console.error(`[startCardPayment] stripe unreachable error=${(e as Error).name}`)
+    return { error: 'paymentUnavailable' }
+  }
+  if (!url) return { error: 'paymentUnavailable' }
+  // Outside the try: redirect() works by throwing.
+  redirect(url)
 }
 
 export async function renameTeam(classId: string, podId: string, name: string): Promise<ActionResult> {

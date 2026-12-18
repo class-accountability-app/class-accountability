@@ -153,9 +153,14 @@
     "price": "Your first class each semester is free. Each further class is ¥{price, number} per semester (April–September or October–March). Students never pay.",
     "freeAvailable": "You haven’t used this semester’s free class yet.",
     "useFree": "Make this my free class",
+    "payCard": "Pay ¥{price, number} by card",
+    "payCardHint": "You’ll go to Stripe’s secure payment page and come back here. We never see your card number.",
+    "checking": "Thanks. We’re confirming your payment; this usually takes a few seconds.",
+    "reload": "Check again",
     "invoiceHint": "Opens an email to us with this class’s details. We’ll reply with a quote and an invoice, and turn the plan on once it’s paid.",
     "invoiceSubject": "Study Pods invoice request: {name}",
-    "invoiceBody": "Class: {name}\nClass ID: {id}\nSemester: {term}\n\nName for the invoice (university or department):\nPostal address for the invoice:\n"
+    "invoiceBody": "Class: {name}\nClass ID: {id}\nSemester: {term}\n\nName for the invoice (university or department):\nPostal address for the invoice:\n",
+    "productName": "Study Pods class plan: {name} ({term})"
   },
   "pods": {
     "invitationsHeading": "Invitations for you",
@@ -418,7 +423,9 @@
     "awayDateInvalid": "Pick a day from today up to 30 days ahead.",
     "teamSizeInvalid": "Choose a team size limit from 2 to 10.",
     "classNeedsPlan": "This class isn’t taking new students right now. Please ask your teacher.",
-    "freeClassUsed": "You’ve already used your free class this semester."
+    "freeClassUsed": "You’ve already used your free class this semester.",
+    "paymentUnavailable": "Card payment isn’t available right now. Please try again later, or ask for an invoice.",
+    "alreadyCovered": "This class already has a plan this semester. Nothing was charged."
   },
   "welcome": {
     "eyebrow": "Welcome",
