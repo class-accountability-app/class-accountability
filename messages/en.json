@@ -115,7 +115,8 @@
     "joinByCodeHeading": "Join with a code",
     "myClassesHeading": "Your classes",
     "noClasses": "You haven't joined a class yet. Open the link or QR code from your class, or enter the code above.",
-    "teachersCreate": "Classes are created by teachers and organizers. Join with the link, QR code or class code you were given.",
+    "teachersCreate": "Students: join with the link, QR code or class code you were given.",
+    "teacherLink": "Teachers: you can start creating classes from Settings",
     "organizerMeta": "{term} · Organizer",
     "teachingHeading": "Classes you teach ({count})",
     "studyingHeading": "Classes you're in ({count})",
@@ -359,7 +360,7 @@
     "logHoursInvalid": "Enter a number greater than 0 (up to two decimals, e.g. 1.5).",
     "logNotFound": "This log wasn’t found. It may already have been deleted.",
     "logFailed": "Couldn’t save your log. Check your connection and try again.",
-    "classCreateNotAllowed": "Only approved accounts can create classes. Join with the link, QR code or class code you were given.",
+    "classCreateNotAllowed": "To create a class, register as a teacher first: Settings → “Use it in your course (teachers)”.",
     "organizerNoPod": "Class organizers can’t be in teams.",
     "organizerNoTargets": "Class organizers can’t set targets in this class.",
     "organizerHasStudents": "You organize a class that still has students, so you can’t delete your account. Please contact us.",
@@ -487,6 +488,20 @@
       "current": "You've told your team you're away until {date}.",
       "cleared": "Cancelled.",
       "saved": "Your team can see it now."
+    },
+    "teacher": {
+      "heading": "Use it in your course (teachers)",
+      "intro": "Register as a teacher to create classes and invite your students.",
+      "open": "Register as a teacher",
+      "confirmTitle": "Register as a teacher?",
+      "pointCreate": "You can create classes and hand out their join link or QR code.",
+      "pointSee": "In your own classes you see each team's board (tasks, owners, progress, check-ins). You never see what students write, their notes or their nudges.",
+      "pointPlan": "One class per semester is free. Each further class is ¥{price, number} per semester. Students never pay.",
+      "pointStudent": "Classes you take as a student keep working as before.",
+      "confirm": "Register and create a class",
+      "cancel": "Not now",
+      "done": "You're registered as a teacher.",
+      "createLink": "Create a class"
     },
     "terms": "Terms of service"
   },
@@ -796,12 +811,12 @@
   },
   "privacy": {
     "effective": "Effective 31 October 2026",
-    "updated": "Last updated 16 November 2026",
+    "updated": "Last updated 19 December 2026",
     "title": "Privacy policy",
     "intro": "Study Pods (“the service”) is a study app built and run by a student. This page explains what the service collects, how it’s used, and who can see it.",
     "collectHeading": "1. What we collect",
     "accountLabel": "Account:",
-    "accountText": "your email address and display name",
+    "accountText": "your email address and display name, and, if you register as a teacher, when you did",
     "membershipLabel": "Membership:",
     "membershipText": "the classes and teams you join",
     "contentLabel": "What you enter:",
@@ -889,6 +904,7 @@
     "team1": "What you share with your team (tasks, numbers, check-ins and the like) is seen by your teammates.",
     "team2": "Your class’s teacher can view each team’s board (view only). What a teacher can and can’t see is in the <privacy>privacy policy</privacy>.",
     "team3": "The teacher can make teams, and move students to another team or out of one. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
+    "team4": "Teachers register themselves in Settings → “Use it in your course (teachers)”. We don't check who a teacher is: take a class code or link only from the teacher who gave it to you.",
     "googleHeading": "7. Google connection",
     "google1": "Connecting Google is optional. The service works without it.",
     "google2": "When connected, the service can reach only the files you pick or that it creates, and keeps only counts of characters, slides or rows, never the text.",
@@ -1783,7 +1799,8 @@
     "why": "Enter the class code your teacher gave you.",
     "close": "Close",
     "buttonCode": "Join a class with a code",
-    "createNew": "Create a new class"
+    "createNew": "Create a new class",
+    "teacherLink": "Teachers: create classes from Settings → “Use it in your course”"
   },
   "errorPage": {
     "title": "This page didn't load",

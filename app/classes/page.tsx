@@ -137,7 +137,14 @@ export default async function ClassesPage() {
         <header className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 px-0.5">
           <div className="min-w-0">
             <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('title')}</h1>
-            {!canCreate && <p className="pt-1 text-sm leading-7 text-muted">{t('teachersCreate')}</p>}
+            {!canCreate && (
+              <p className="pt-1 text-sm leading-7 text-muted">
+                {t('teachersCreate')}{' '}
+                <Link href="/settings#teacher" className="text-accent-text underline underline-offset-4">
+                  {t('teacherLink')}
+                </Link>
+              </p>
+            )}
           </div>
           <JoinClassButton canCreate={canCreate} />
         </header>
