@@ -13,7 +13,7 @@ const base = process.argv[2] ?? 'http://localhost:3000'
 // Every page a logged-out visitor can reach: the landing page, login (also
 // as reached from a class link, which adds the join context), the privacy
 // policy, the offline page and the 404 page.
-const PAGES = ['/', '/login', '/join/K7M3Q9TX', '/privacy', '/offline.html', '/no-such-page']
+const PAGES = ['/', '/login', '/join/K7M3Q9TX', '/privacy', '/terms', '/offline.html', '/no-such-page']
 
 await (async () => {
   const browser = await chromium.launch()

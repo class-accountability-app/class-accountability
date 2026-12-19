@@ -5,7 +5,8 @@
     "landingTitle": "Study Pods | Small study groups, scoped to your class",
     "landingDescription": "Study Pods puts a few students from the same class into a team, so you can see how far along everyone is on assignments and reports.",
     "ogImageAlt": "Study Pods: small study groups, scoped to your class",
-    "privacyTitle": "Privacy policy | Study Pods"
+    "privacyTitle": "Privacy policy | Study Pods",
+    "termsTitle": "Terms of service | Study Pods"
   },
   "common": {
     "listSeparator": ", ",
@@ -479,7 +480,8 @@
       "current": "You've told your team you're away until {date}.",
       "cleared": "Cancelled.",
       "saved": "Your team can see it now."
-    }
+    },
+    "terms": "Terms of service"
   },
   "nudgesPage": {
     "title": "Nudges",
@@ -645,7 +647,8 @@
     "tagline": "A project built and run by a student.",
     "privacy": "Privacy policy",
     "contact": "Contact: ",
-    "copyright": "© 2026 Study Pods"
+    "copyright": "© 2026 Study Pods",
+    "terms": "Terms of service"
   },
   "landing": {
     "hero": {
@@ -842,6 +845,65 @@
     "teamCodeText": "a team’s code and QR code are shown only to that team’s members. Anyone who has the code can join that team (and, if they aren’t in the class yet, the class as a student). Any member can make a new code at any time, and the old one stops working.",
     "presenceLabel": "When you open the app, and the online dot:",
     "presenceText": "While the app is open, we record once a minute when you last opened it. While the app is on screen, it also joins a live connection for each of your teams so teammates see at once that you have it open (nothing about this connection is stored, and the only thing sent is your account’s identifier). Teammates see only the day you last opened it (not the time) and whether you have it open right now (a green dot). You can turn the green dot off in Settings under “Show when I’m online”; then the live connection doesn’t announce you either. Teachers and other classmates can’t see this, and it isn’t used for research."
+  },
+  "terms": {
+    "draftDate": "Draft: 17 December 2026 (no effective date yet)",
+    "title": "Terms of service",
+    "draftLabel": "This is a draft.",
+    "draftNote": "It may change until it has been reviewed by a teacher or an expert and an effective date is set. Nothing about how Study Pods works today changes.",
+    "intro": "These terms of service (“these terms”) are the rules for using Study Pods (“the service”).",
+    "aboutHeading": "1. The service and who runs it",
+    "aboutText": "Study Pods is a study app for group projects, built and run by a single student (“we”) as part of a university capstone project. It is not run by a company. How personal information is handled is set out in the <privacy>privacy policy</privacy>, which applies together with these terms.",
+    "accountHeading": "2. Your account",
+    "account1": "You log in with a code or a button sent to your email address. There is no password.",
+    "account2": "Use your account yourself only. Don’t share it, and don’t pretend to be someone else.",
+    "account3": "Keep the email account you log in with to yourself: anyone who can read it can log in as you.",
+    "account4": "We may limit sign-up to university email addresses.",
+    "account5": "If you are under 18, get a parent’s or guardian’s consent first.",
+    "priceHeading": "3. Price",
+    "priceText": "Study Pods is currently free. If paid features or plans are introduced in the future, we’ll announce them in advance on this page and in the app. You will never be charged without agreeing first.",
+    "prohibitedHeading": "4. What you must not do",
+    "prohibitedIntro": "When using the service, you must not:",
+    "prohibited1": "break the law or your university’s rules",
+    "prohibited2": "hurt or harass anyone, including through task names, team names, check-in or meeting notes, team links or announcements",
+    "prohibited3": "pretend to be someone else",
+    "prohibited4": "try to access another person’s account or data without permission",
+    "prohibited5": "try to get around the service’s security or limits, such as team size or rate limits",
+    "prohibited6": "overload the service, or access it in bulk by automated means",
+    "prohibited7": "send or post malware or harmful links",
+    "prohibited8": "use it for advertising, solicitation or spam",
+    "prohibited9": "post content that infringes other people’s rights, such as copyright",
+    "academicNote": "Your university’s rules for coursework, such as academic integrity, are between you and your class. The service does not check or guarantee them.",
+    "contentHeading": "5. What you write",
+    "content1": "You keep the rights to what you write in the service: tasks, notes, check-ins, text written in Study Pods, and so on.",
+    "content2": "We handle it only as far as needed to run the service: storing it, showing it, sharing it with your team and keeping backups. Research uses only aggregated figures, as the privacy policy says.",
+    "content3": "You are responsible for what you write. What your teammates and teacher can see is listed under “4. Who can see what” in the <privacy>privacy policy</privacy>.",
+    "teamHeading": "6. Teams and teachers",
+    "team1": "What you share with your team (tasks, numbers, check-ins and the like) is seen by your teammates.",
+    "team2": "Your class’s teacher can view each team’s board (view only). What a teacher can and can’t see is in the <privacy>privacy policy</privacy>.",
+    "team3": "The teacher can make teams, and move students to another team or out of one. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
+    "googleHeading": "7. Google connection",
+    "google1": "Connecting Google is optional. The service works without it.",
+    "google2": "When connected, the service can reach only the files you pick or that it creates, and keeps only counts of characters, slides or rows, never the text.",
+    "google3": "Your use of Google’s services is governed by Google’s terms.",
+    "google4": "You can disconnect at any time in Settings.",
+    "changeHeading": "8. Changes, interruptions and ending",
+    "change1": "Because this is a free service run by a student, its features may change, it may be unavailable for maintenance or outages, and it may end.",
+    "change2": "If it ends, we’ll tell you as early as we can, normally at least 30 days before. All data is then deleted within 30 days, as the privacy policy says.",
+    "change3": "Keep your own copy of important writing, for example with the .docx export.",
+    "leaveHeading": "9. Deleting your account and suspension",
+    "leave1": "You can delete your account at any time in Settings → Delete account. That screen lists what is deleted.",
+    "leave2": "If you break these terms, we may suspend your account or remove the content concerned. We’ll tell you first, except in an emergency.",
+    "liabilityHeading": "10. Disclaimer",
+    "liability1": "The service is provided as is. We don’t guarantee that it is free of bugs, that it fits a particular purpose, or any grade or result.",
+    "liability2": "We work to keep your data safe, but data can still be lost through failures.",
+    "liability3": "Unless we acted intentionally or with gross negligence, our liability for damage arising from use of the service is limited to direct and ordinary damage.",
+    "termsChangeHeading": "11. Changes to these terms",
+    "termsChangeText": "If these terms change, we’ll post what changes and when it takes effect on this page before that date. Changes that affect you significantly will also be announced in the app.",
+    "lawHeading": "12. Governing law and courts",
+    "lawText": "These terms are governed by the laws of Japan. If a dispute arises about the service, we’ll first try to settle it by talking. The competent court is [to be decided in review].",
+    "contactHeading": "13. Contact",
+    "back": "← Back to the home page"
   },
   "deleteAccount": {
     "title": "Delete account",

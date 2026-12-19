@@ -194,7 +194,7 @@ Each item becomes its own plan and PR when Phase 2 starts.
 - **Plan limits in the database,** for example the number of active classes per organizer, enforced by a trigger like every other rule (CLAUDE.md rule 3). They are never only hidden in the UI.
 - **A billing record per class or organizer.** Who paid, for which semester, and how (card or invoice).
 - **Card payments via Stripe Billing** (3.6% per domestic card payment at the time of writing **(check)**). Universities pay a manual invoice by bank transfer instead.
-- **Pages:** `/terms` (利用規約) and `/legal` (特定商取引法に基づく表記), both in ja and en.
+- **Pages:** `/terms` (利用規約) and `/legal` (特定商取引法に基づく表記), both in ja and en. A first draft of `/terms` exists since 2026-12-17 (no payment terms yet); `/legal` is still to do.
 - **Privacy policy:** add what is kept about payments (no card numbers: Stripe holds them).
 - **A "for teachers" landing section** and a demo class with sample teams, so a teacher can see the board before signing up.
 - **The FAQ's 「現在は無料で使えます」** becomes "free for students; teachers' first class free".
