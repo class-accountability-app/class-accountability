@@ -42,6 +42,7 @@ Students log in with a 6-digit code or a button sent to their email, often on a 
 - Run lint + typecheck + test + build locally before every push; CI runs all four.
 - `node scripts/axe-public.mjs [baseUrl]` — axe (WCAG 2.1 AA) on the pages that need no login, against a running production build (K3). Logged-in pages: the author checks them in Chrome DevTools.
 - Demo reset: `docs/demo-reset.md` (keeps organizers and their classes; dry run by default).
+- Backups on the free plan: `docs/backup.md` (the author runs `supabase db dump` on their PC before each live migration; dumps never leave that PC and are deleted after 30 days, as the privacy policy promises).
 - Smoke test before a pilot: `docs/smoke-test.md` (the author runs it with test accounts; every feature, with what to expect).
 
 ### RLS tests
