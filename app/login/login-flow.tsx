@@ -52,7 +52,8 @@ export function LoginFlow({ universityOnly }: { universityOnly: boolean }) {
       ) : (
         <EmailStep next={next} authFailed={authFailed} onSent={setAttempt} universityOnly={universityOnly} />
       )}
-      <p className="mt-2 flex flex-wrap gap-x-6 text-sm">
+      <p className="mt-4 text-sm leading-6 text-ink">{t('consent')}</p>
+      <p className="mt-1 flex flex-wrap gap-x-6 text-sm">
         <Link href={PRIVACY_POLICY_PATH} className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4">
           {t('privacy')}
         </Link>
