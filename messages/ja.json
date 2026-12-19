@@ -154,9 +154,14 @@
     "price": "学期ごとに最初の1クラスは無料です。2つ目からは1クラス1学期（4〜9月または10〜3月）{price, number}円です。学生が払うことはありません。",
     "freeAvailable": "今学期の無料クラスはまだ使っていません。",
     "useFree": "このクラスを無料クラスにする",
+    "payCard": "カードで支払う（{price, number}円）",
+    "payCardHint": "Stripe の安全な支払いページに移動し、終わるとこのページに戻ります。カード番号は Study Pods には届きません。",
+    "checking": "ありがとうございます。お支払いを確認しています。ふつうは数秒で終わります。",
+    "reload": "もう一度確認する",
     "invoiceHint": "このクラスの情報が入ったメールが開きます。見積書と請求書をお送りし、お支払いの確認後にプランを有効にします。",
     "invoiceSubject": "Study Pods 請求書の依頼：{name}",
-    "invoiceBody": "クラス：{name}\nクラスID：{id}\n学期：{term}\n\n請求書の宛名（大学名・学部名など）：\n請求書の送付先住所：\n"
+    "invoiceBody": "クラス：{name}\nクラスID：{id}\n学期：{term}\n\n請求書の宛名（大学名・学部名など）：\n請求書の送付先住所：\n",
+    "productName": "Study Pods クラスプラン：{name}（{term}）"
   },
   "pods": {
     "invitationsHeading": "あなたへの招待",
@@ -419,7 +424,9 @@
     "awayDateInvalid": "今日から30日先までの日を選んでください。",
     "teamSizeInvalid": "チームの人数の上限は、2〜10人から選んでください。",
     "classNeedsPlan": "このクラスは今、新しい学生を受け付けていません。先生に確認してください。",
-    "freeClassUsed": "今学期の無料クラスはすでに使っています。"
+    "freeClassUsed": "今学期の無料クラスはすでに使っています。",
+    "paymentUnavailable": "今はカードでお支払いいただけません。時間をおいて試すか、請求書での支払いを依頼してください。",
+    "alreadyCovered": "このクラスには今学期のプランがすでにあります。料金はかかっていません。"
   },
   "welcome": {
     "eyebrow": "ようこそ",

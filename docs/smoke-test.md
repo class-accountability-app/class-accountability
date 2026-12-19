@@ -133,6 +133,13 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   semester). A student entering that class's code sees 「このクラスは今、新しい学生を受け付けていません」.
   The owner runs the invoice SQL from 0057's header. **Expect:** the card turns olive and the
   student can join.
+- [ ] 2.10 (0058, Stripe in **test mode**, `docs/stripe-setup.md` done) On a class without a plan,
+  `O` taps 「カードで支払う（3,000円）」. **Expect:** Stripe's page in the app's language, ¥3,000,
+  the class and semester in the item's name. Pay with `4242 4242 4242 4242`. **Expect:** back on the
+  class page, 「お支払いを確認しています」 at most for a few seconds, then the card is olive and says
+  paid until the end of the semester; Stripe's webhook log shows 200; `private.payments` has one row
+  with outcome `recorded`; a student can join. Tap Back to Stripe's page and pay again (or resend the
+  event from Stripe). **Expect:** no second plan; a resent event is `duplicate`.
 
 ## 3. Project and tasks
 

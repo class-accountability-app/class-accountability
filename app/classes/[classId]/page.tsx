@@ -6,6 +6,7 @@ import { ClassPlanCard } from '@/components/teacher/class-plan-card'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimitInfo } from './team-limit'
 import { loadClassPlan } from './class-plan'
+import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
 import { AnnouncementManager, type Announcement } from '@/components/teacher/announcement-manager'
 import { MilestoneManager, type MilestoneStatus } from '@/components/teacher/milestone-manager'
 import { ClassAnnouncements } from '@/components/class-announcements'
@@ -56,10 +57,15 @@ type Invitation = {
 // columns from 1024px. The organizer branch is above.
 export default async function ClassPodsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ classId: string }>
+  searchParams: Promise<{ paid?: string }>
 }) {
   const { classId } = await params
+  // Back from Stripe Checkout (0058): the Plan card says the payment is being
+  // confirmed until the webhook has added the plan.
+  const paidReturn = (await searchParams).paid === '1'
   const supabase = await createClient()
   const {
     data: { user },
@@ -213,6 +219,8 @@ export default async function ClassPodsPage({
                   status={plan}
                   termLabel={`${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`}
                   coveredUntilLabel={plan.covered_until ? formatDate(plan.covered_until, locale) : null}
+                  cardEnabled={cardPaymentsEnabled()}
+                  paidReturn={paidReturn}
                 />
               )}
               {hasTools && (
