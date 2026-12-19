@@ -3,15 +3,15 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { CONTACT_EMAIL, PRIVACY_POLICY_PATH } from '@/lib/contact'
+import { CONTACT_EMAIL, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 
-// The footer of the public pages: the landing page (logged out) and the
-// privacy policy. Rendered by the root layout after <main>, so it is the
+// The footer of the public pages: the landing page (logged out), the
+// privacy policy and the terms. Rendered by the root layout after <main>, so it is the
 // page's contentinfo landmark.
 export function PublicFooter({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('publicFooter')
   const pathname = usePathname()
-  const shown = pathname === PRIVACY_POLICY_PATH || (pathname === '/' && !signedIn)
+  const shown = pathname === PRIVACY_POLICY_PATH || pathname === TERMS_PATH || (pathname === '/' && !signedIn)
   if (!shown) return null
 
   return (
@@ -28,6 +28,12 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
               className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
             >
               {t('privacy')}
+            </Link>
+            <Link
+              href={TERMS_PATH}
+              className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
+            >
+              {t('terms')}
             </Link>
             <span className="inline-flex min-h-11 flex-wrap items-center text-ink">
               {t('contact')}

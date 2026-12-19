@@ -6,7 +6,7 @@ import { setLocale } from '@/i18n/actions'
 import { locales, type Locale } from '@/i18n/config'
 import { addDaysYmd, formatDate, tokyoToday } from '@/lib/date'
 import { AWAY_MAX_DAYS, isAway } from '@/lib/away'
-import { DELETE_ACCOUNT_PATH, PRIVACY_POLICY_PATH } from '@/lib/contact'
+import { DELETE_ACCOUNT_PATH, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 import { feedbackUrl } from '@/lib/feedback'
 import { DisplayNameForm } from './display-name-form'
 import { InstallRow } from './install-row'
@@ -175,6 +175,10 @@ export default async function SettingsPage() {
           )}
           <Link href={PRIVACY_POLICY_PATH} className={`${rowClass} border-b border-border text-ink`}>
             {t('privacyPolicy')}
+            <Chevron />
+          </Link>
+          <Link href={TERMS_PATH} className={`${rowClass} border-b border-border text-ink`}>
+            {t('terms')}
             <Chevron />
           </Link>
           {/* Deleting by email is still possible; the page says how. */}
