@@ -1,0 +1,436 @@
+<!doctype html>
+<!--
+  Study Pods: 見積書・請求書・納品書・領収書 (2026-12-19).
+  Open this file in Chrome or Edge on your own computer (double-click), fill it
+  in and print to PDF. No build, no install, nothing is loaded from the network
+  (the Content-Security-Policy below forbids it). Your own details (name,
+  address, bank) are kept only in this browser's localStorage, never in this
+  file or the repo. How to use it: docs/invoices/README.md.
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Study Pods 書類（見積書・請求書・納品書・領収書）</title>
+<style>
+  :root {
+    --page: #f5f4f7;
+    --ink: #1f1f1f;
+    --muted: #5c5b61;
+    --line: #c9c7cf;
+    --hudson: #ebdbd3;
+    --penna: #bac8e0;
+    --error: #a3261b;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); font-size: 16px; line-height: 1.7; }
+
+  /* The form: screen only. */
+  .form { max-width: 210mm; margin: 0 auto; padding: 24px 16px 8px; }
+  .form h1 { font-size: 22px; margin: 0 0 4px; }
+  .form > p { margin: 0 0 16px; color: var(--muted); }
+  fieldset { border: 1px solid var(--line); border-radius: 16px; background: #fff; margin: 0 0 16px; padding: 16px 20px 20px; }
+  legend { font-weight: 700; padding: 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 16px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+  label.wide { grid-column: 1 / -1; }
+  input, select, textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  textarea { min-height: 64px; resize: vertical; }
+  .hint { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.6; margin: 8px 0 0; }
+  .warn { font-size: 14px; color: var(--error); margin: 8px 0 0; }
+  .warn:empty { display: none; }
+  button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .rows { width: 100%; border-collapse: collapse; }
+  .rows th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 0 6px 4px 0; }
+  .rows td { padding: 0 6px 8px 0; vertical-align: top; }
+  .rows input, .rows select { width: 100%; }
+  .rows .n { width: 5.5em; }
+  .rows .u { width: 7.5em; }
+  .print-bar { position: sticky; bottom: 0; background: var(--page); padding: 12px 0 16px; border-top: 1px solid var(--line); }
+
+  /* The A4 sheet: what prints. */
+  .sheet { width: 210mm; min-height: 297mm; margin: 8px auto 40px; background: #fff; padding: 18mm 18mm 16mm; box-shadow: 0 1px 4px rgba(0,0,0,.12); font-size: 10.5pt; line-height: 1.65; position: relative; }
+  .doc-title { text-align: center; font-size: 22pt; font-weight: 700; letter-spacing: .6em; text-indent: .6em; margin: 0 0 6mm; }
+  .meta { position: absolute; top: 18mm; right: 18mm; text-align: right; font-size: 9.5pt; }
+  .head { display: flex; justify-content: space-between; gap: 10mm; margin-top: 4mm; }
+  .to { flex: 1; }
+  .to-name { font-size: 14pt; font-weight: 700; border-bottom: 1.5px solid var(--ink); padding-bottom: 1mm; margin: 0 0 4mm; }
+  .lead { margin: 0 0 4mm; }
+  .amount { display: flex; align-items: baseline; gap: 6mm; border: 1.5px solid var(--ink); padding: 3mm 5mm; }
+  .amount .label { font-weight: 700; }
+  .amount .value { font-size: 17pt; font-weight: 700; }
+  .amount .tax { font-size: 9.5pt; }
+  .from { width: 64mm; font-size: 9.5pt; }
+  .from .brand { display: flex; align-items: center; gap: 2mm; margin-bottom: 1.5mm; font-weight: 700; font-size: 10pt; }
+  .from .brand svg { width: 9mm; height: 9mm; }
+  .from .name { font-size: 11pt; font-weight: 700; }
+  .from p { margin: 0; white-space: pre-line; }
+  table.items { width: 100%; border-collapse: collapse; margin-top: 8mm; table-layout: fixed; }
+  table.items col.c-qty { width: 15mm; }
+  table.items col.c-unit { width: 28mm; }
+  table.items col.c-amount { width: 30mm; }
+  table.items th { text-align: left; }
+  table.items th, table.items td { border: 1px solid var(--line); padding: 2mm 3mm; }
+  table.items th { background: var(--hudson); font-weight: 700; font-size: 9.5pt; }
+  table.items td.num, table.items th.num { text-align: right; white-space: nowrap; }
+  table.items tfoot td { font-weight: 700; }
+  .details { margin-top: 6mm; display: grid; grid-template-columns: 30mm 1fr; gap: 1.5mm 4mm; }
+  .details dt { font-weight: 700; }
+  .details dd { margin: 0; white-space: pre-line; }
+  .note { margin-top: 6mm; border-top: 1px solid var(--line); padding-top: 3mm; white-space: pre-line; }
+  .note:empty { display: none; }
+  .hidden { display: none !important; }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .form, .print-bar { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; width: auto; min-height: 0; }
+    table.items th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<main class="form" id="form">
+  <h1>Study Pods の書類をつくる</h1>
+  <p>見積書・請求書・納品書・領収書を A4 で作り、ブラウザの印刷から PDF に保存します。この画面の入力欄は印刷されません。</p>
+
+  <fieldset>
+    <legend>あなたの情報（この端末のブラウザにだけ保存）</legend>
+    <div class="grid">
+      <label>氏名（販売事業者）<input id="s_name" autocomplete="name"></label>
+      <label>電話番号<input id="s_phone" type="tel" autocomplete="tel"></label>
+      <label class="wide">住所<textarea id="s_address" autocomplete="street-address"></textarea></label>
+      <label>メールアドレス<input id="s_email" type="email" autocomplete="email" value="contact@study-pods.org"></label>
+      <label>適格請求書発行事業者の登録番号（任意）<input id="s_tnum" inputmode="numeric" aria-describedby="tnum_hint tnum_warn"></label>
+    </div>
+    <p class="hint" id="tnum_hint">例：T1234567890123。インボイス登録をしていない場合は空欄にしてください。空欄のときは消費税額の行を出さず、税込の金額だけを書きます。</p>
+    <p class="warn" id="tnum_warn" role="alert"></p>
+    <div class="grid" style="margin-top:12px">
+      <label>振込先：銀行名<input id="s_bank"></label>
+      <label>支店名<input id="s_branch"></label>
+      <label>口座の種類<select id="s_acctype"><option>普通</option><option>当座</option></select></label>
+      <label>口座番号<input id="s_accnum" inputmode="numeric"></label>
+      <label class="wide">口座名義（カナ）<input id="s_accname"></label>
+    </div>
+    <p class="hint">入力した内容は、このファイルではなく、このブラウザの中（localStorage）にだけ保存されます。ほかの人のパソコンでは使わないでください。</p>
+    <div class="buttons"><button type="button" id="forget">この端末から消す</button></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>書類</legend>
+    <div class="grid">
+      <label>種類
+        <select id="kind">
+          <option value="quote">見積書</option>
+          <option value="invoice">請求書</option>
+          <option value="delivery">納品書</option>
+          <option value="receipt">領収書</option>
+        </select>
+      </label>
+      <label>発行日<input id="issue" type="date"></label>
+      <label>番号<input id="number" aria-describedby="number_hint"></label>
+      <label class="wide">宛名（例：〇〇大学 〇〇学部）<input id="to" aria-describedby="to_hint"></label>
+      <label id="valid_wrap">有効期限<input id="valid" type="date"></label>
+      <label id="due_wrap">お支払期限<input id="due" type="date"></label>
+      <label id="tx_wrap"><span id="tx_label">取引日（ご利用開始日）</span><input id="tx" type="date"></label>
+    </div>
+    <p class="hint" id="number_hint">番号は種類と発行日から自動で付きます。同じ日に2通目を作るときは、末尾が自動で増えます（印刷したときに記録）。手で書き換えることもできます。</p>
+    <p class="hint" id="to_hint">「御中」は自動で付きます。個人あての場合は「様」で終えてください。</p>
+    <p class="hint" id="stamp_hint">PDF をメールで送る領収書には収入印紙はいりません。紙に印刷して渡す場合、5万円以上なら収入印紙が必要です。</p>
+    <p class="warn" id="bank_warn" role="alert"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>品目</legend>
+    <table class="rows">
+      <thead><tr><th>クラス名</th><th>学期</th><th class="n">数量</th><th class="u">単価（税込）</th><th><span class="hidden">削除</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="buttons"><button type="button" id="add_row">＋ 行を追加</button></div>
+    <label class="wide" style="margin-top:12px">備考（印刷されます）<textarea id="note"></textarea></label>
+  </fieldset>
+
+  <div class="print-bar buttons">
+    <button type="button" class="primary" id="print">印刷・PDF に保存</button>
+  </div>
+</main>
+
+<article class="sheet" id="sheet" aria-label="印刷される書類">
+  <div class="meta">
+    <div>No. <span id="p_number"></span></div>
+    <div>発行日 <span id="p_issue"></span></div>
+  </div>
+  <h2 class="doc-title" id="p_title"></h2>
+  <div class="head">
+    <div class="to">
+      <p class="to-name" id="p_to"></p>
+      <p class="lead" id="p_lead"></p>
+      <div class="amount">
+        <span class="label" id="p_amount_label"></span>
+        <span class="value" id="p_total"></span>
+        <span class="tax" id="p_tax_short"></span>
+      </div>
+    </div>
+    <div class="from">
+      <div class="brand">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="26" fill="#ebdbd3"/><g transform="translate(-2.2 6.5) rotate(-25 50 50)"><path d="M10 50 Q50 20 90 50 Q50 80 10 50 Z" fill="#1f1f1f"/><path d="M89 49 q7 -2 8 -10" fill="none" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="50" r="6.2" fill="#ebdbd3"/><circle cx="44" cy="50" r="6.2" fill="#ebdbd3"/><circle cx="58" cy="50" r="6.2" fill="#ebdbd3"/><circle cx="72" cy="50" r="6.2" fill="#bac8e0"/></g></svg>
+        Study Pods
+      </div>
+      <p class="name" id="p_s_name"></p>
+      <p id="p_s_address"></p>
+      <p id="p_s_phone"></p>
+      <p id="p_s_email"></p>
+      <p id="p_s_tnum"></p>
+    </div>
+  </div>
+
+  <table class="items">
+    <colgroup><col><col class="c-qty"><col class="c-unit"><col class="c-amount"></colgroup>
+    <thead><tr><th>品目</th><th class="num">数量</th><th class="num">単価（税込）</th><th class="num">金額（税込）</th></tr></thead>
+    <tbody id="p_rows"></tbody>
+    <tfoot>
+      <tr><td colspan="3">合計（税込）</td><td class="num" id="p_total2"></td></tr>
+      <tr class="p_tax_row"><td colspan="3">10％対象（税込）</td><td class="num" id="p_tax_base"></td></tr>
+      <tr class="p_tax_row"><td colspan="3">うち消費税（10％）</td><td class="num" id="p_tax_line"></td></tr>
+    </tfoot>
+  </table>
+
+  <dl class="details" id="p_details"></dl>
+  <div class="note" id="p_note"></div>
+</article>
+
+<script>
+(() => {
+  'use strict'
+  const $ = (id) => document.getElementById(id)
+  const SELLER_KEY = 'sp-invoice-seller'
+  const SEQ_KEY = 'sp-invoice-seq'
+  const SELLER_FIELDS = ['s_name', 's_phone', 's_address', 's_email', 's_tnum', 's_bank', 's_branch', 's_acctype', 's_accnum', 's_accname']
+  const PRICE = 3000
+  const KINDS = {
+    quote: { title: '見積書', prefix: 'Q', lead: '下記のとおりお見積もり申し上げます。', amount: 'お見積金額' },
+    invoice: { title: '請求書', prefix: 'I', lead: '下記のとおりご請求申し上げます。', amount: 'ご請求金額' },
+    delivery: { title: '納品書', prefix: 'D', lead: '下記のとおり納品いたしました。', amount: '金額' },
+    receipt: { title: '領収書', prefix: 'R', lead: '下記の金額、正に領収いたしました。', amount: '領収金額' },
+  }
+
+  // Storage can be blocked (private windows): everything still works, it just isn't remembered.
+  const store = {
+    get(key) { try { return JSON.parse(localStorage.getItem(key) || 'null') } catch { return null } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* not remembered */ } },
+    remove(key) { try { localStorage.removeItem(key) } catch { /* nothing to remove */ } },
+  }
+
+  // Dates on the Tokyo calendar, as YYYY-MM-DD.
+  function tokyoToday() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  }
+  function ymdParts(ymd) { const [y, m, d] = ymd.split('-').map(Number); return { y, m, d } }
+  function fmt(ymd) { if (!ymd) return ''; const { y, m, d } = ymdParts(ymd); return `${y}年${m}月${d}日` }
+  function pad(n) { return String(n).padStart(2, '0') }
+  function addDays(ymd, days) {
+    const { y, m, d } = ymdParts(ymd)
+    const t = new Date(Date.UTC(y, m - 1, d + days))
+    return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`
+  }
+  function endOfNextMonth(ymd) {
+    const { y, m } = ymdParts(ymd)
+    const t = new Date(Date.UTC(y, m + 1, 0)) // day 0 of the month after next = last day of next month
+    return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`
+  }
+  // Semesters as on /pricing: April–September, October–March.
+  function termsFrom(ymd) {
+    const { y, m } = ymdParts(ymd)
+    let start = m >= 4 && m <= 9 ? { y, half: 1 } : { y: m >= 10 ? y : y - 1, half: 2 }
+    const out = []
+    for (let i = 0; i < 3; i++) {
+      out.push(start.half === 1 ? `${start.y}年4月〜9月` : `${start.y}年10月〜${start.y + 1}年3月`)
+      start = start.half === 1 ? { y: start.y, half: 2 } : { y: start.y + 1, half: 1 }
+    }
+    return out
+  }
+  const yen = (n) => `${n.toLocaleString('ja-JP')}円`
+  // 適格請求書: tax on a tax-included total, rounded down once per document.
+  const taxIncluded10 = (total) => Math.floor((total * 10) / 110)
+  const tnumValid = (v) => /^T\d{13}$/.test(v)
+
+  // ---- Rows ----
+  function addRow(values = {}) {
+    const tr = document.createElement('tr')
+    const terms = termsFrom($('issue').value || tokyoToday())
+    tr.innerHTML = '<td><input class="r_class" aria-label="クラス名"></td><td><select class="r_term" aria-label="学期"></select></td><td><input class="r_qty n" type="number" min="1" step="1" inputmode="numeric" aria-label="数量"></td><td><input class="r_unit u" type="number" min="0" step="1" inputmode="numeric" aria-label="単価（税込）"></td><td><button type="button" class="r_del" aria-label="この行を消す">×</button></td>'
+    const sel = tr.querySelector('.r_term')
+    for (const term of terms) { const o = document.createElement('option'); o.textContent = term; sel.append(o) }
+    tr.querySelector('.r_class').value = values.cls || ''
+    if (values.term) sel.value = values.term
+    tr.querySelector('.r_qty').value = values.qty || 1
+    tr.querySelector('.r_unit').value = values.unit ?? PRICE
+    tr.querySelector('.r_del').addEventListener('click', () => { if ($('rows').children.length > 1) { tr.remove(); render() } })
+    $('rows').append(tr)
+  }
+  function readRows() {
+    return [...$('rows').children].map((tr) => {
+      const cls = tr.querySelector('.r_class').value.trim()
+      const term = tr.querySelector('.r_term').value
+      const qty = Math.max(0, Math.floor(Number(tr.querySelector('.r_qty').value) || 0))
+      const unit = Math.max(0, Math.floor(Number(tr.querySelector('.r_unit').value) || 0))
+      const label = `Study Pods クラスプラン（${cls || 'クラス名'}・${term}）`
+      return { label, qty, unit, amount: qty * unit }
+    })
+  }
+
+  // ---- Numbering ----
+  function nextSeq(issue) { const seq = store.get(SEQ_KEY) || {}; return (seq[issue] || 0) + 1 }
+  function autoNumber() {
+    const issue = $('issue').value || tokyoToday()
+    return `${KINDS[$('kind').value].prefix}-${issue.replaceAll('-', '')}-${pad(nextSeq(issue))}`
+  }
+  let numberEdited = false
+
+  // ---- Render ----
+  function setText(id, text) { $(id).textContent = text }
+  function addDetail(dl, term, value) {
+    if (!value) return
+    const dt = document.createElement('dt'); dt.textContent = term
+    const dd = document.createElement('dd'); dd.textContent = value
+    dl.append(dt, dd)
+  }
+
+  function render() {
+    const kind = $('kind').value
+    const k = KINDS[kind]
+    const issue = $('issue').value
+    if (!numberEdited) $('number').value = autoNumber()
+    const tnum = $('s_tnum').value.trim().toUpperCase()
+    const qualified = tnumValid(tnum)
+    setText('tnum_warn', tnum && !qualified ? '登録番号は「T」と13桁の数字です。正しくない番号は印刷されません。' : '')
+
+    // Which form fields apply.
+    $('valid_wrap').classList.toggle('hidden', kind !== 'quote')
+    $('due_wrap').classList.toggle('hidden', kind !== 'invoice')
+    $('tx_wrap').classList.toggle('hidden', kind === 'quote')
+    setText('tx_label', kind === 'delivery' ? '納品日（ご利用開始日）' : '取引日（ご利用開始日）')
+    $('stamp_hint').classList.toggle('hidden', kind !== 'receipt')
+    const bankMissing = kind === 'invoice' && !($('s_bank').value && $('s_accnum').value && $('s_accname').value)
+    setText('bank_warn', bankMissing ? '請求書には振込先（銀行名・口座番号・口座名義）を入れてください。' : '')
+
+    // Sheet.
+    setText('p_title', k.title)
+    setText('p_number', $('number').value)
+    setText('p_issue', fmt(issue))
+    const to = $('to').value.trim()
+    setText('p_to', to ? (/(様|御中)$/.test(to) ? to : `${to} 御中`) : '　')
+    setText('p_lead', k.lead)
+    setText('p_amount_label', k.amount)
+
+    const rows = readRows()
+    const total = rows.reduce((sum, r) => sum + r.amount, 0)
+    const tax = taxIncluded10(total)
+    const showTax = qualified
+    setText('p_total', `${yen(total)}（税込）`)
+    setText('p_tax_short', showTax ? `うち消費税 ${yen(tax)}` : '')
+    setText('p_total2', yen(total))
+    for (const row of document.querySelectorAll('.p_tax_row')) row.classList.toggle('hidden', !showTax)
+    setText('p_tax_base', showTax ? yen(total) : '')
+    setText('p_tax_line', showTax ? yen(tax) : '')
+
+    const body = $('p_rows')
+    body.replaceChildren()
+    for (const r of rows) {
+      const tr = document.createElement('tr')
+      for (const [text, num] of [[r.label, false], [String(r.qty), true], [yen(r.unit), true], [yen(r.amount), true]]) {
+        const td = document.createElement('td'); td.textContent = text; if (num) td.className = 'num'; tr.append(td)
+      }
+      body.append(tr)
+    }
+
+    setText('p_s_name', $('s_name').value.trim())
+    setText('p_s_address', $('s_address').value.trim())
+    setText('p_s_phone', $('s_phone').value.trim() ? `TEL ${$('s_phone').value.trim()}` : '')
+    setText('p_s_email', $('s_email').value.trim())
+    setText('p_s_tnum', qualified ? `登録番号 ${tnum}` : '')
+
+    const dl = $('p_details')
+    dl.replaceChildren()
+    if (kind === 'quote') {
+      addDetail(dl, '有効期限', fmt($('valid').value))
+      addDetail(dl, 'お支払方法', '銀行振込（ご注文のあと請求書をお送りします）')
+    }
+    if (kind === 'invoice') {
+      addDetail(dl, '取引日', fmt($('tx').value))
+      addDetail(dl, 'お支払期限', fmt($('due').value))
+      const bank = [$('s_bank').value.trim(), $('s_branch').value.trim(), `${$('s_acctype').value} ${$('s_accnum').value.trim()}`].filter((s) => s.trim()).join('　')
+      addDetail(dl, 'お振込先', [bank, $('s_accname').value.trim() && `口座名義 ${$('s_accname').value.trim()}`].filter(Boolean).join('\n'))
+      addDetail(dl, '', '振込手数料はご負担くださいますようお願いいたします。')
+    }
+    if (kind === 'delivery') {
+      addDetail(dl, '納品日', fmt($('tx').value))
+      addDetail(dl, '納品内容', '上記クラスでの Study Pods の利用（各学期の終わりまで）')
+    }
+    if (kind === 'receipt') {
+      addDetail(dl, '但し書き', 'Study Pods クラスプラン利用料として')
+      addDetail(dl, '取引日', fmt($('tx').value))
+      addDetail(dl, 'お支払方法', '銀行振込')
+    }
+    if (qualified && (kind === 'invoice' || kind === 'receipt')) addDetail(dl, '適用税率', '10％（すべての品目）')
+    setText('p_note', $('note').value.trim())
+  }
+
+  // ---- Wiring ----
+  function saveSeller() {
+    const data = {}
+    for (const id of SELLER_FIELDS) data[id] = $(id).value
+    store.set(SELLER_KEY, data)
+  }
+  const saved = store.get(SELLER_KEY)
+  if (saved) for (const id of SELLER_FIELDS) if (typeof saved[id] === 'string') $(id).value = saved[id]
+
+  const today = tokyoToday()
+  $('issue').value = today
+  $('valid').value = addDays(today, 30)
+  $('due').value = endOfNextMonth(today)
+  $('tx').value = today
+  addRow()
+
+  $('form').addEventListener('input', (e) => {
+    if (e.target.id === 'number') numberEdited = $('number').value !== ''
+    if (SELLER_FIELDS.includes(e.target.id)) saveSeller()
+    render()
+  })
+  $('form').addEventListener('change', (e) => {
+    if (SELLER_FIELDS.includes(e.target.id)) saveSeller()
+    render()
+  })
+  $('add_row').addEventListener('click', () => { addRow(); render() })
+  $('forget').addEventListener('click', () => {
+    if (!confirm('この端末に保存したあなたの情報と番号の記録を消しますか？')) return
+    store.remove(SELLER_KEY)
+    store.remove(SEQ_KEY)
+    for (const id of SELLER_FIELDS) $(id).value = id === 's_email' ? 'contact@study-pods.org' : id === 's_acctype' ? '普通' : ''
+    render()
+  })
+  $('print').addEventListener('click', () => window.print())
+  // Once printed, the number is used: the next document of that day gets the next one.
+  window.addEventListener('afterprint', () => {
+    const m = /-(\d{8})-(\d+)$/.exec($('number').value)
+    const issue = $('issue').value
+    if (m && issue && m[1] === issue.replaceAll('-', '')) {
+      const seq = store.get(SEQ_KEY) || {}
+      seq[issue] = Math.max(seq[issue] || 0, Number(m[2]))
+      store.set(SEQ_KEY, seq)
+    }
+    numberEdited = false
+    render()
+  })
+  render()
+})()
+</script>
+</body>
+</html>

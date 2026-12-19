@@ -868,10 +868,8 @@
     "presenceText": "While the app is open, we record once a minute when you last opened it. While the app is on screen, it also joins a live connection for each of your teams so teammates see at once that you have it open (nothing about this connection is stored, and the only thing sent is your account’s identifier). Teammates see only the day you last opened it (not the time) and whether you have it open right now (a green dot). You can turn the green dot off in Settings under “Show when I’m online”; then the live connection doesn’t announce you either. Teachers and other classmates can’t see this, and it isn’t used for research."
   },
   "terms": {
-    "draftDate": "Draft: 17 December 2026 (no effective date yet)",
+    "effective": "Effective 1 January 2027",
     "title": "Terms of service",
-    "draftLabel": "This is a draft.",
-    "draftNote": "It may change until it has been reviewed by a teacher or an expert and an effective date is set. Nothing about how Study Pods works today changes.",
     "intro": "These terms of service (“these terms”) are the rules for using Study Pods (“the service”).",
     "aboutHeading": "1. The service and who runs it",
     "aboutText": "Study Pods is a study app for group projects, built and run by a single student (“we”) as part of a university capstone project. It is not run by a company. How personal information is handled is set out in the <privacy>privacy policy</privacy>, which applies together with these terms.",
@@ -928,7 +926,7 @@
     "termsChangeHeading": "11. Changes to these terms",
     "termsChangeText": "If these terms change, we’ll post what changes and when it takes effect on this page before that date. Changes that affect you significantly will also be announced in the app.",
     "lawHeading": "12. Governing law and courts",
-    "lawText": "These terms are governed by the laws of Japan. If a dispute arises about the service, we’ll first try to settle it by talking. The competent court is [to be decided in review].",
+    "lawText": "These terms are governed by the laws of Japan. If a dispute arises about the service, we’ll first try to settle it by talking. If it has to go to court, the district court with jurisdiction over the operator’s address is the exclusive court of first instance.",
     "contactHeading": "13. Contact",
     "back": "← Back to the home page"
   },

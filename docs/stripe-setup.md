@@ -17,7 +17,7 @@ Everything in the app is ready. These are the only steps left, in order:
 7. **Stripe's public details** (Settings → Business → Public details): the statement descriptor (e.g. `STUDY PODS`), the support email `contact@study-pods.org`, and the website `https://www.study-pods.org` with its terms (`/terms`), privacy (`/privacy`) and 特商法 (`/legal`) pages. Stripe Japan reviews the 特商法 page before live payouts.
 8. **Live mode:** "Steps" 9.
 
-Invoices need none of this: the Plan card's 「請求書での支払いを依頼する」 works today, and the owner adds an `invoice` plan by SQL (see the header of `0057_class_plans.sql`).
+Invoices need none of this: the Plan card's 「請求書での支払いを依頼する」 works today. Make the 見積書, 請求書, 納品書 and 領収書 with `docs/invoices/invoice.html` (how: `docs/invoices/README.md`), and add the `invoice` plan by SQL once the transfer arrives (see the header of `0057_class_plans.sql`).
 
 ## How it fits together
 
