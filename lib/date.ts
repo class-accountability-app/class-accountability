@@ -128,6 +128,17 @@ export function formatDate(value: DateInput, locale: Locale): string {
   }).format(toDate(value))
 }
 
+// 2027年3月31日 / 31 Mar 2027: for dates that must not be read as this year's
+// (the legacy plans' last day, the semester on a Stripe receipt).
+export function formatDateWithYear(value: DateInput, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === 'ja' ? 'ja' : 'en-GB', {
+    timeZone: APP_TIME_ZONE,
+    year: 'numeric',
+    month: locale === 'ja' ? 'long' : 'short',
+    day: 'numeric',
+  }).format(toDate(value))
+}
+
 function formatTime(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, {
     timeZone: APP_TIME_ZONE,

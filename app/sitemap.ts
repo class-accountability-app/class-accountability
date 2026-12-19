@@ -7,6 +7,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${origin}/`, changeFrequency: 'monthly', priority: 1 },
     { url: `${origin}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${origin}/pricing`, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${origin}/legal`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${origin}/terms`, changeFrequency: 'yearly', priority: 0.3 },
   ]
 }

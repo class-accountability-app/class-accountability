@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { CONTACT_EMAIL, PRIVACY_POLICY_PATH } from '@/lib/contact'
+import { CONTACT_EMAIL, LEGAL_PATH, PRICING_PATH, PRIVACY_POLICY_PATH } from '@/lib/contact'
 
-// 利用規約 (terms of service), public and in both languages. A DRAFT of
-// 2026-12-17 for the author or an adviser to review: no effective date and no
-// payment terms yet. It must agree with the privacy policy (app/privacy): where
+// 利用規約 (terms of service), public and in both languages. Drafted
+// 2026-12-17, in force from 1 January 2027 (the author's choice of 2026-12-19);
+// a change needs a new effective date announced before it (section 11).
+// Section 3 holds the class plans' payment terms (2026-12-18), which must agree
+// with /pricing and /legal. It must agree with the privacy policy (app/privacy): where
 // they overlap (who sees what, deletion, research, Google), the terms point
 // there instead of repeating it.
 
@@ -33,6 +35,7 @@ const mail = 'text-accent-text underline underline-offset-4'
 // Each list's items, in order, as keys of the terms messages.
 const LISTS = {
   account: ['account1', 'account2', 'account3', 'account4', 'account5'],
+  price: ['price1', 'price2', 'price3', 'price4', 'price5', 'price6', 'price7'],
   prohibited: [
     'prohibited1',
     'prohibited2',
@@ -60,22 +63,28 @@ export default async function TermsPage() {
       {chunks}
     </Link>
   )
+  const pricingLink = (chunks: ReactNode) => (
+    <Link href={PRICING_PATH} className={mail}>
+      {chunks}
+    </Link>
+  )
+  const legalLink = (chunks: ReactNode) => (
+    <Link href={LEGAL_PATH} className={mail}>
+      {chunks}
+    </Link>
+  )
   const items = (prefix: keyof typeof LISTS) => (
     <ul className={list}>
       {LISTS[prefix].map((key) => (
-        <li key={key}>{t.rich(key, { privacy: privacyLink })}</li>
+        <li key={key}>{t.rich(key, { privacy: privacyLink, pricing: pricingLink, legal: legalLink })}</li>
       ))}
     </ul>
   )
 
   return (
     <article className={`mx-auto w-full max-w-[760px] px-5 pt-12 pb-16 text-ink lg:px-0 lg:pt-[88px] lg:pb-28 ${bodyText}`}>
-      <p className="mb-3 font-meta text-sm text-muted">{t('draftDate')}</p>
+      <p className="mb-3 font-meta text-sm text-muted">{t('effective')}</p>
       <h1 className="font-heading text-[34px] leading-[1.35] font-bold text-ink lg:text-[42px]">{t('title')}</h1>
-      <p className="mt-6 rounded-lg border border-border bg-surface px-5 py-4">
-        <strong className="font-semibold">{t('draftLabel')}</strong>
-        {(locale === 'ja' ? '' : ' ') + t('draftNote')}
-      </p>
       <p className="mt-6">{t('intro')}</p>
 
       <H2>{t('aboutHeading')}</H2>
@@ -85,7 +94,7 @@ export default async function TermsPage() {
       {items('account')}
 
       <H2>{t('priceHeading')}</H2>
-      <p>{t('priceText')}</p>
+      {items('price')}
 
       <H2>{t('prohibitedHeading')}</H2>
       <p className="mb-3">{t('prohibitedIntro')}</p>

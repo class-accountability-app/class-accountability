@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cardPaymentsEnabled, checkoutIdempotencyKey, checkoutParams, checkoutUrlFrom } from './stripe-checkout'
+import { sellerReady } from './legal'
 
 const input = {
   origin: 'https://www.study-pods.org',
@@ -7,6 +8,7 @@ const input = {
   termStart: '2026-10-01',
   productName: 'Study Pods クラスプラン：統計 201',
   locale: 'ja' as const,
+  note: '学生が参加する前なら全額返金します。',
 }
 
 describe('cardPaymentsEnabled', () => {
@@ -15,7 +17,18 @@ describe('cardPaymentsEnabled', () => {
     expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: '' })).toBe(false)
     expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'pk_test_abc' })).toBe(false)
     expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_test_abc123' })).toBe(true)
-    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'rk_live_abc123' })).toBe(true)
+    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'rk_live_abc123' }, 'Taro Yamada')).toBe(true)
+  })
+
+  it('takes a live key only once the seller is named on /legal', () => {
+    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_test_abc123' }, null)).toBe(true)
+    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' }, null)).toBe(false)
+    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' }, '  ')).toBe(false)
+    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' }, '山田 太郎')).toBe(true)
+  })
+
+  it('reads SELLER_NAME by default, which stays empty until the author fills it in', () => {
+    expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' })).toBe(sellerReady())
   })
 })
 
@@ -28,6 +41,11 @@ describe('checkoutParams', () => {
     expect(p.get('line_items[0][price_data][currency]')).toBe('jpy')
     expect(p.get('line_items[0][price_data][unit_amount]')).toBe('3000')
     expect(p.get('line_items[0][price_data][product_data][name]')).toBe(input.productName)
+  })
+
+  it('shows the refund rule above the pay button', () => {
+    expect(p.get('custom_text[submit][message]')).toBe(input.note)
+    expect(checkoutParams({ ...input, note: 'x'.repeat(1500) }).get('custom_text[submit][message]')).toHaveLength(1200)
   })
 
   it('carries the class and term the webhook needs', () => {
