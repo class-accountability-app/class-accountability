@@ -38,7 +38,10 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 1.1c (2026-12-17) Logged out, open the login page's 「利用規約」 link.
   **Expect:** `/terms` opens without a login, says 「施行日：2027年1月1日」 (no draft
   notice), section 12 names the court of the operator's address, and its
-  footer links to the privacy policy, the terms, pricing and /legal. Switch to English: the
+  footer links to the privacy policy, the terms, pricing and /legal. The login
+  page says 「続けると、利用規約とプライバシーポリシーに同意したことになります」. After
+  logging in, Home shows 「利用規約ができました」 once (until 2027-03-31);
+  「わかりました」 hides it on that device. Switch to English: the
   whole page changes.
 - [ ] 1.2 `A` enters the code. **Expect:** 「表示名を決めましょう」; saving a
   name goes to Home.
