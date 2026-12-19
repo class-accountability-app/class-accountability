@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { TeamSummary } from '@/components/teacher/team-summary'
 import { TeamManager } from '@/components/teacher/team-manager'
 import { TeamSizeSetting } from '@/components/teacher/team-size-setting'
+import { ClassPlanCard } from '@/components/teacher/class-plan-card'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimitInfo } from './team-limit'
+import { loadClassPlan } from './class-plan'
 import { AnnouncementManager, type Announcement } from '@/components/teacher/announcement-manager'
 import { MilestoneManager, type MilestoneStatus } from '@/components/teacher/milestone-manager'
 import { ClassAnnouncements } from '@/components/class-announcements'
@@ -121,6 +123,7 @@ export default async function ClassPodsPage({
       { data: announcementRows },
       { data: milestoneRows, error: milestoneError },
       { data: creator },
+      plan,
     ] = await Promise.all([
       supabase.rpc('class_by_join_code', { code: cls.join_code }).maybeSingle<{ member_count: number }>(),
       // 0045: the class's list of projects, oldest first.
@@ -142,6 +145,8 @@ export default async function ClassPodsPage({
       supabase.rpc('class_milestone_status', { p_class: classId }),
       // 0015: only approved accounts create classes; they may make any number.
       supabase.from('profiles').select('can_create_classes').eq('id', user.id).maybeSingle(),
+      // 0057: this semester's plan (null before the migration: no card).
+      loadClassPlan(supabase, classId),
     ])
     const tTeacher = await getTranslations('teacher')
     const locale = (await getLocale()) as Locale
@@ -201,6 +206,15 @@ export default async function ClassPodsPage({
               />
             </div>
             <aside aria-label={tTeacher('manageLabel')} className="flex min-w-0 flex-col gap-7">
+              {plan && (
+                <ClassPlanCard
+                  classId={classId}
+                  className={cls.name}
+                  status={plan}
+                  termLabel={`${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`}
+                  coveredUntilLabel={plan.covered_until ? formatDate(plan.covered_until, locale) : null}
+                />
+              )}
               {hasTools && (
                 <>
                   {teamLimit.stored && (

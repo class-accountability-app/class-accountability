@@ -79,6 +79,23 @@ export async function setTeamSizeLimit(classId: string, limit: number): Promise<
   return { error: null }
 }
 
+// このクラスを無料クラスにする (0057): this semester's free class goes on this
+// class. The database checks the organizer and that the free class is unused.
+export async function chooseFreeClass(classId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('use_free_class', { p_class: classId })
+  if (error) {
+    return {
+      error: toErrorKey('chooseFreeClass', error, {
+        [DB_CODES.freeClassUsed]: 'freeClassUsed',
+        [DB_CODES.insufficientPrivilege]: 'notAllowed',
+      }),
+    }
+  }
+  refresh(classId)
+  return { error: null }
+}
+
 export async function renameTeam(classId: string, podId: string, name: string): Promise<ActionResult> {
   if (!nameOk(name)) return { error: 'teamNameTooLong' }
   const supabase = await createClient()

@@ -23,6 +23,7 @@ export async function joinTeamByCode(_prev: ActionResult, formData: FormData): P
         [DB_CODES.teamCodeUnknown]: 'teamCodeInvalid',
         [DB_CODES.onePodPerClass]: 'alreadyInPod',
         [DB_CODES.organizerNoPod]: 'organizerNoPod',
+        [DB_CODES.classNeedsPlan]: 'classNeedsPlan',
       }),
     }
   }

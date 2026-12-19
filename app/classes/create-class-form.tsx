@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
+import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { createClass } from './actions'
 
 const FIELDS = ['name', 'university', 'term'] as const
@@ -83,6 +84,7 @@ export function CreateClassForm() {
         {isPending ? tCommon('creating') : t('submit')}
       </button>
       <FormError error={formError} />
+      <p className="text-[13px] leading-6 text-muted">{t('planNote', { price: CLASS_PLAN_PRICE_YEN })}</p>
     </form>
   )
 }
