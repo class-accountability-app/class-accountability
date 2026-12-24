@@ -71,6 +71,11 @@ const CLASS_PROJECTS_FULL = 'SP020'
 const CLASS_NEEDS_PLAN = 'SP021'
 // Raised by use_free_class (0057): this semester's free class is already used.
 const FREE_CLASS_USED = 'SP022'
+// Raised by class_memberships_refuse_closed (0064_leave_and_fix_class.sql):
+// the class is closed and takes no new students, whatever the way in.
+const CLASS_CLOSED = 'SP023'
+// Raised by delete_class (0064): it still has students, or a paid plan.
+const CLASS_NOT_DELETABLE = 'SP024'
 
 export const DB_CODES = {
   uniqueViolation: PG_UNIQUE_VIOLATION,
@@ -99,6 +104,8 @@ export const DB_CODES = {
   classProjectsFull: CLASS_PROJECTS_FULL,
   classNeedsPlan: CLASS_NEEDS_PLAN,
   freeClassUsed: FREE_CLASS_USED,
+  classClosed: CLASS_CLOSED,
+  classNotDeletable: CLASS_NOT_DELETABLE,
 } as const
 
 const EMAIL_PATTERN = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g
@@ -141,6 +148,7 @@ export function errorKeyFor(
   const code = error?.code
   if (code && byCode[code]) return byCode[code]
   if (code === PROJECT_FINISHED) return 'projectFinished'
+  if (code === CLASS_CLOSED) return 'classClosed'
   if (isEmailDomainError(error)) return 'emailDomain'
   if (code === 'email_address_invalid') return 'emailInvalid'
   if ((code && RATE_LIMIT_CODES.has(code)) || error?.status === 429) return 'rateLimited'

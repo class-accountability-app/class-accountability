@@ -35,6 +35,9 @@ import { InviteDisclosure } from './invite-disclosure'
 import { loadTeamInvite } from '@/app/team/load'
 import { TeamInviteCard } from '@/components/team/team-invite-card'
 import { TEAM_INVITE_ID, inviteFirst } from '@/lib/team-invite'
+import { ClassSettings } from '@/components/teacher/class-settings'
+import { LeaveClass } from './leave-class'
+import { loadClosedClasses } from '../closed'
 
 
 type ClassProjectRow = { id: string; title: string; deadline: string | null; checkin_every_days: number; tasks: unknown }
@@ -102,7 +105,10 @@ export default async function ClassPodsPage({
   }
 
   // 0053: the class's team size limit (6 until the migration adds it).
-  const teamLimit = await loadTeamLimitInfo(supabase, classId)
+  // 0064: whether the class is closed (`stored` false before the migration:
+  // no leaving, settings or closing yet).
+  const [teamLimit, closedClasses] = await Promise.all([loadTeamLimitInfo(supabase, classId), loadClosedClasses(supabase)])
+  const closed = closedClasses.closed.has(classId)
 
   const url = joinUrl(await appOrigin(), cls.join_code)
   const shortUrl = shortJoinUrl(url)
@@ -177,6 +183,12 @@ export default async function ClassPodsPage({
                 {t('studentCount', { count: Number(byCode?.member_count ?? 0) })}
               </p>
               <p className="text-sm leading-[1.8] text-muted">{t('organizerNote')}</p>
+              {/* The settings are the last thing on a long page. */}
+              {closedClasses.stored && hasTools && (
+                <a href="#class-settings" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline underline-offset-4">
+                  {tTeacher('settingsLink')}
+                </a>
+              )}
             </div>
             <div className="flex flex-wrap gap-3">
               {/* With one class the クラス tab opens it directly, so the
@@ -186,9 +198,11 @@ export default async function ClassPodsPage({
                   ＋ {tTeacher('newClass')}
                 </Link>
               )}
-              <a href="#invite" className={secondaryButtonClass}>
-                {tTeacher('inviteLink')}
-              </a>
+              {!closed && (
+                <a href="#invite" className={secondaryButtonClass}>
+                  {tTeacher('inviteLink')}
+                </a>
+              )}
               {hasTools && (
                 <a href="#announcements" className={primaryButtonClass}>
                   {tTeacher('announceLink')}
@@ -212,7 +226,7 @@ export default async function ClassPodsPage({
               />
             </div>
             <aside aria-label={tTeacher('manageLabel')} className="flex min-w-0 flex-col gap-7">
-              {plan && (
+              {plan && !closed && (
                 <ClassPlanCard
                   classId={classId}
                   className={cls.name}
@@ -243,9 +257,19 @@ export default async function ClassPodsPage({
               {!milestoneError && milestoneRows && (
                 <MilestoneManager classId={classId} milestones={milestoneRows as MilestoneStatus[]} />
               )}
-              <div id="invite" className="scroll-mt-4">
-                {inviteCard}
-              </div>
+              {!closed && (
+                <div id="invite" className="scroll-mt-4">
+                  {inviteCard}
+                </div>
+              )}
+              {closedClasses.stored && hasTools && (
+                <ClassSettings
+                  classId={classId}
+                  details={{ name: cls.name, university: cls.university, term: cls.term }}
+                  students={(rosterRows as RosterRow[]).map((r) => ({ id: r.user_id, name: r.display_name }))}
+                  closed={closed}
+                />
+              )}
             </aside>
           </div>
         </div>
@@ -341,7 +365,8 @@ export default async function ClassPodsPage({
   const myPodSize = myPodId ? (membersByPod.get(myPodId) ?? []).length : null
   // チームに招待する (0028): my team's code and QR, here as well as on the
   // board, while there is room. Null (card hidden) if the code can't be read.
-  const teamInvite = myPodId && myPodSize !== null && !isTeamFull(myPodSize, teamLimit.limit) ? await loadTeamInvite(supabase, myPodId) : null
+  // Hidden in a closed class (0064): a code would fail for anyone new.
+  const teamInvite = !closed && myPodId && myPodSize !== null && !isTeamFull(myPodSize, teamLimit.limit) ? await loadTeamInvite(supabase, myPodId) : null
   const step = nextStep({
     classes: [
       {
@@ -390,9 +415,9 @@ export default async function ClassPodsPage({
             )}
           </header>
 
-          <div className="min-w-0 lg:col-span-2">
-            {/* The team's code and QR are on this page: no trip to the board. */}
-            <NextStepCard step={step} inviteHref={teamInvite ? `#${TEAM_INVITE_ID}` : undefined} />
+          <div className="min-w-0 empty:hidden lg:col-span-2">
+            {/* Nothing to push in a closed class (0064). The team's code and QR are on this page: no trip to the board. */}
+            {!closed && <NextStepCard step={step} inviteHref={teamInvite ? `#${TEAM_INVITE_ID}` : undefined} />}
           </div>
 
           <div className="min-w-0 lg:col-span-2 empty:hidden">
@@ -500,6 +525,7 @@ export default async function ClassPodsPage({
           </div>
 
           <aside aria-label={t('inviteHeading')} className="flex min-w-0 flex-col gap-7">
+            {!closed && (
             <section id="invite" aria-labelledby="invite-heading" className="flex scroll-mt-4 flex-col">
               <div className="px-0.5">
                 <h2 id="invite-heading" className="font-heading text-[17px] leading-7 font-bold text-ink">
@@ -510,6 +536,7 @@ export default async function ClassPodsPage({
               </div>
               <InviteDisclosure label={t('showLinkQr')}>{inviteCard}</InviteDisclosure>
             </section>
+            )}
 
             {/* Asking to join another pod only makes sense while you have none. */}
             {myPods.length === 0 && (
@@ -545,6 +572,10 @@ export default async function ClassPodsPage({
                   </ul>
                 )}
               </section>
+            )}
+
+            {closedClasses.stored && (
+              <LeaveClass classId={classId} name={cls.name} team={myPodSize === null ? 'none' : myPodSize === 1 ? 'alone' : 'stays'} />
             )}
           </aside>
         </div>

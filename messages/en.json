@@ -135,7 +135,10 @@
     "organizerMark": "Organizer",
     "actionOpen": "Go to team board",
     "actionFindTeam": "Open and find a team",
-    "actionManage": "Manage class"
+    "actionManage": "Manage class",
+    "closedOn": "This class closed on {date}.",
+    "closedNote": "Nobody new can join and automatic reminders have stopped. Team boards still work as before.",
+    "endedHeading": "Closed classes ({count})"
   },
   "classForm": {
     "nameLabel": "Class name",
@@ -376,7 +379,7 @@
     "classCreateNotAllowed": "To create a class, register as a teacher first: Settings → “Use it in your course (teachers)”.",
     "organizerNoPod": "Class organizers can’t be in teams.",
     "organizerNoTargets": "Class organizers can’t set targets in this class.",
-    "organizerHasStudents": "You organize a class that still has students, so you can’t delete your account. Please contact us.",
+    "organizerHasStudents": "You can’t delete your account while you run an open class that has students. Close the class first.",
     "confirmWordMismatch": "Type “delete” to confirm.",
     "documentTooLong": "A document can be up to 100,000 characters. Please shorten it a little.",
     "documentInvalid": "This couldn’t be saved. Please reload the page. What you wrote is still on this device.",
@@ -445,7 +448,12 @@
     "taskNotDeletable": "This task can’t be deleted. Only its owner can delete it.",
     "entryNotFound": "This entry couldn’t be found. It may have been deleted.",
     "entryLocked": "This entry can’t be changed. Please reload the page.",
-    "projectNotDeletable": "This project can’t be deleted. If teammates have work in it, use “Finish project” instead."
+    "projectNotDeletable": "This project can’t be deleted. If teammates have work in it, use “Finish project” instead.",
+    "classClosed": "This class is closed, so nobody new can join. Please ask your teacher.",
+    "classNotDeletable": "A class that has students or a paid plan can’t be deleted.",
+    "classFieldTooLong": "Use 100 characters or fewer.",
+    "notInClass": "You’re not in this class.",
+    "studentNotInClass": "This student is no longer in the class."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -932,7 +940,7 @@
     "priceText": "Students never pay. For teachers and others who create classes, the first class each semester is free and each further class is ¥{price, number} per semester, tax included. If the price changes, we’ll tell you in advance.",
     "back": "← Back to the home page",
     "organizerLabel": "Whoever created the class (e.g. a teacher):",
-    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team or out of one, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
+    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team, take a student out of a team or the class, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
     "teamCodeLabel": "Team codes:",
     "teamCodeText": "a team’s code and QR code are shown only to that team’s members. Anyone who has the code can join that team (and, if they aren’t in the class yet, the class as a student). Any member can make a new code at any time, and the old one stops working.",
     "presenceLabel": "When you open the app, and the online dot:",
@@ -975,7 +983,7 @@
     "teamHeading": "6. Teams and teachers",
     "team1": "What you share with your team (tasks, numbers, check-ins and the like) is seen by your teammates.",
     "team2": "Your class’s teacher can view each team’s board (view only). What a teacher can and can’t see is in the <privacy>privacy policy</privacy>.",
-    "team3": "The teacher can make teams, and move students to another team or out of one. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
+    "team3": "The teacher can make teams, and move students to another team, take them out of a team or the class, and close the class. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
     "team4": "Teachers register themselves in Settings → “Use it in your course (teachers)”. We don't check who a teacher is: take a class code or link only from the teacher who gave it to you.",
     "googleHeading": "7. Google connection",
     "google1": "Connecting Google is optional. The service works without it.",
@@ -1019,7 +1027,10 @@
     "itemDocuments": "Text you wrote in Study Pods, and its history",
     "itemProgress": "Your progress entries and check-ins",
     "itemMeetings": "Your answers to meeting polls",
-    "itemConnections": "Your Google connection, notification settings, calendar URL, online status and away dates"
+    "itemConnections": "Your Google connection, notification settings, calendar URL, online status and away dates",
+    "organizerClose": "You can’t delete your account while you run an open class that has students. First close the class under “Class settings” on its page. A closed class stays with its students. If you need help, email us.",
+    "organizerToClasses": "Go to your classes",
+    "closedStay": "Your closed classes stay with their students, without a teacher. Each one is deleted when its last student leaves."
   },
   "targetCard": {
     "due": "Due {date}",
@@ -1696,6 +1707,7 @@
     "googleStuck": "{count} of {links} Google links haven’t been counted for over a day. Automatic counting may have stopped; please tell the developer.",
     "classKicker": "Class",
     "organizerRole": "Organizer",
+    "settingsLink": "Class settings (correct the name, remove a student, close)",
     "inviteLink": "Go to the student join link and QR",
     "announceLink": "Write an announcement",
     "manageLabel": "Manage the class",
@@ -2151,5 +2163,50 @@
     "name": "Study Pods",
     "due": "Due: {title}",
     "checkin": "Check-in day: {project}"
+  },
+  "leaveClass": {
+    "open": "Leave this class",
+    "title": "Leave “{name}”?",
+    "body": {
+      "none": "You won’t see this class’s page any more. You can join again with the class link or code.",
+      "stays": "You also leave your team. Your tasks go back to unassigned, and the numbers you logged stay with the team. You won’t be able to open text you wrote in Study Pods, so export anything you want to keep first. You can join again with the class link or code.",
+      "alone": "You’re the only one in your team, so the team and its project go too, with everything logged and written in them. This can’t be undone. Export any text you want to keep first."
+    },
+    "confirm": "Leave the class"
+  },
+  "classSettings": {
+    "heading": "Class settings",
+    "details": {
+      "open": "Correct the name, university or term",
+      "save": "Save changes",
+      "saved": "Saved."
+    },
+    "remove": {
+      "open": "Remove a student from the class",
+      "label": "Student to remove",
+      "choose": "Choose a student",
+      "ask": "Remove {name} from the class",
+      "title": "Remove {name} from the class?",
+      "body": "They also leave their team and can’t see the class’s pages any more. Their tasks go back to unassigned, and the numbers they logged stay with the team. If they are the only one in their team, the team and its project go too. Anyone who has the class link or code can join again.",
+      "confirm": "Remove from the class",
+      "done": "{name} was removed from the class."
+    },
+    "close": {
+      "open": "Close this class",
+      "hint": "For when the course is over. You can reopen it later.",
+      "title": "Close “{name}”?",
+      "body": "Nobody new can join and automatic reminders stop. Students can still use their team’s board and their own text as before. Nothing is deleted, and you can reopen the class later.",
+      "confirm": "Close the class"
+    },
+    "reopen": {
+      "button": "Reopen the class",
+      "hint": "New students can join again, and automatic reminders start again."
+    },
+    "delete": {
+      "open": "Delete this class",
+      "title": "Delete “{name}”?",
+      "body": "This class has no students, so you can delete it. Its projects, announcements and join link go too. This can’t be undone.",
+      "confirm": "Delete the class"
+    }
   }
 }

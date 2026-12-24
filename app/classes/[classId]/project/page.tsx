@@ -26,6 +26,7 @@ import { boardActivity } from '@/lib/board-activity'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
 import type { BoardTask, SourceRow } from './board/types'
 import { loadTeamInvite } from '@/app/team/load'
+import { loadClosedClasses } from '../../closed'
 import { TeamInviteCard } from '@/components/team/team-invite-card'
 import { ClassAnnouncements } from '@/components/class-announcements'
 import { TaskTimeline } from '@/components/project/task-timeline'
@@ -141,7 +142,9 @@ export default async function ProjectPage({
   ) : null
   // チームに招待する (0028): the code and QR while there is room (the
   // class's team size limit, 0053).
-  const invite = !isTeamFull(members.length, await loadTeamLimit(supabase, classId)) ? await loadTeamInvite(supabase, pod.podId) : null
+  // Nor in a closed class (0064), where a code fails for anyone new.
+  const [limit, { closed }] = await Promise.all([loadTeamLimit(supabase, classId), loadClosedClasses(supabase)])
+  const invite = !closed.has(classId) && !isTeamFull(members.length, limit) ? await loadTeamInvite(supabase, pod.podId) : null
   const inviteCard = invite && (
     <TeamInviteCard
       podId={pod.podId}

@@ -5,10 +5,8 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
+import { checkClassDetails, type ClassField as Field } from '@/lib/class-details'
 import { createClass } from './actions'
-
-const FIELDS = ['name', 'university', 'term'] as const
-type Field = (typeof FIELDS)[number]
 
 const inputClass =
   'rounded-lg border border-border bg-surface px-3 py-3 text-ink placeholder:text-muted'
@@ -28,12 +26,9 @@ export function CreateClassForm() {
     setFormError(null)
     const formData = new FormData(e.currentTarget)
 
-    const missing: Partial<Record<Field, ErrorKey>> = {}
-    for (const field of FIELDS) {
-      if (!formData.get(field)?.toString().trim()) missing[field] = 'required'
-    }
-    setFieldErrors(missing)
-    if (Object.keys(missing).length > 0) return
+    const { errors } = checkClassDetails(Object.fromEntries(formData))
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
 
     startTransition(async () => {
       const { error } = await createClass(formData)
