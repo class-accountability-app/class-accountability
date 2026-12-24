@@ -9,6 +9,7 @@ import { tidyTotal } from '@/lib/project-board'
 import type { TaskMetric, TaskStatus } from '@/lib/tasks'
 import { otherProjects, otherTeams, type TeamProjectRow } from '@/lib/teacher-board'
 import { ProgressBar } from '@/components/progress-bar'
+import { secondaryButtonClass } from '@/components/buttons'
 import { STATUS_PILL_CLASS, taskValueText } from '../../project/load'
 
 type BoardTask = {
@@ -113,6 +114,10 @@ export default async function TeacherTeamBoard({ params }: { params: Promise<{ c
             {board.project.deadline ? t('due', { date: formatDate(board.project.deadline, locale) }) : t('noDeadline')}
             {board.project.status === 'done' && ` · ${t('finished')}`}
           </p>
+          {/* 0061: the printable report (figures this page already shows). */}
+          <Link href={`/classes/${classId}/teams/${projectId}/report`} className={`${secondaryButtonClass} mt-3 self-start`}>
+            {t('report')}
+          </Link>
         </div>
 
         {sameProject.length > 1 && (
