@@ -21,7 +21,12 @@ const PUBLIC_EXACT = new Set([
   '/offline.html',
 ])
 
+// A student's calendar feed (0062): calendar apps can't log in, so the token in
+// the address is the permission, and the database checks it.
+const CALENDAR_FEED = /^\/api\/calendar\/[0-9a-f]{64}\.ics$/
+
 export function isPublicPath(pathname: string): boolean {
+  if (CALENDAR_FEED.test(pathname)) return true
   if (PUBLIC_EXACT.has(pathname)) return true
   return PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 }

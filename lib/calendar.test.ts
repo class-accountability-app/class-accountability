@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { googleCalendarUrl, icsFile } from './calendar'
+import { foldLine, googleCalendarUrl, icsFile } from './calendar'
 
 const meeting = {
   kind: 'meeting' as const,
@@ -33,5 +33,13 @@ describe('calendar', () => {
     expect(ics).toContain('SUMMARY:中間チェック\\, 1\r\n')
     expect(ics).toContain('UID:abc@study-pods.org')
     expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true)
+  })
+
+  it('folds long lines at 75 bytes without breaking a character', () => {
+    const line = `SUMMARY:${'締切と打ち合わせ'.repeat(12)}🎓end`
+    const folded = foldLine(line)
+    for (const part of folded.split('\r\n')) expect(new TextEncoder().encode(part).length).toBeLessThanOrEqual(75)
+    expect(folded.replace(/\r\n /g, '')).toBe(line)
+    expect(foldLine('SUMMARY:short')).toBe('SUMMARY:short')
   })
 })

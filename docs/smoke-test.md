@@ -52,6 +52,13 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   logging in; the demo says 「デモ（架空のデータ）」 at the top and looks like the
   board in section 2. 「先生としてはじめる」 with a new account goes login → name
   → 「先生として登録しますか？」, without the student/teacher question.
+- [ ] 1.2e (0062) As a student in a team with a due date on an own task: 設定 →
+  「カレンダーに予定を表示」 → 「カレンダー用のURLをつくる」, copy it, and add it in
+  Google Calendar on a computer (and with 「カレンダーアプリで開く」 on an iPhone).
+  **Expect:** a 「Study Pods」 calendar with my own due dates, confirmed meetings
+  and check-in days, nothing of a teammate's. After reloading 設定 the URL is
+  gone and the card says when a calendar last read it. 「オフにする」, then open
+  the copied URL in a private window: a 404.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the
   whole UI changes, no untranslated keys (`project.xyz`-style text).
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the
