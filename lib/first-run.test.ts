@@ -7,6 +7,11 @@ import {
   podStepHref,
   startStepRedirect,
   startsFirstRun,
+  TEACHER_START_PATH,
+  afterNameHref,
+  asksWelcomeRole,
+  welcomeHref,
+  welcomeRole,
 } from './first-run'
 
 const CLASS = '3f1c2b4a-0d5e-4c6f-8a7b-9c0d1e2f3a4b'
@@ -95,5 +100,45 @@ describe('joinCodeFromNext', () => {
     expect(joinCodeFromNext('/join/%E0%A4%A')).toBeNull()
     expect(joinCodeFromNext(null)).toBeNull()
     expect(joinCodeFromNext('https://evil.example/join/ABCDEFGH')).toBeNull()
+  })
+})
+
+describe('the student or teacher question', () => {
+  it('is asked of anyone who did not come by an invitation', () => {
+    for (const next of ['/', '/classes', '/join/', '/joiner/x', '/nudges?x=/join/K7M3Q9TX']) {
+      expect(asksWelcomeRole(next)).toBe(true)
+      expect(welcomeRole(next, undefined)).toBeNull()
+    }
+  })
+
+  it('is skipped for a class or team invitation: a student, whatever the URL claims', () => {
+    for (const next of ['/join/K7M3Q9TX', '/team/K7M3Q9TX', '/join/K7M3Q9TX?utm=x']) {
+      expect(asksWelcomeRole(next)).toBe(false)
+      expect(welcomeRole(next, 'teacher')).toBe('student')
+    }
+  })
+
+  it("is skipped for someone who came for the teacher's page", () => {
+    expect(asksWelcomeRole(TEACHER_START_PATH)).toBe(false)
+    expect(welcomeRole(TEACHER_START_PATH, 'student')).toBe('teacher')
+    expect(asksWelcomeRole('/start/teachers')).toBe(true)
+  })
+
+  it('takes only the two answers', () => {
+    expect(welcomeRole('/', 'student')).toBe('student')
+    expect(welcomeRole('/', 'teacher')).toBe('teacher')
+    for (const bad of ['admin', '', ['teacher'], null]) expect(welcomeRole('/', bad)).toBeNull()
+  })
+
+  it('sends a teacher to the confirm step and a student where they were going', () => {
+    expect(afterNameHref('/classes', 'teacher')).toBe(TEACHER_START_PATH)
+    expect(afterNameHref('/classes', 'student')).toBe('/classes')
+    expect(afterNameHref('/', null)).toBe('/')
+  })
+
+  it('keeps the wanted page in the links between the steps', () => {
+    expect(welcomeHref('/')).toBe('/welcome')
+    expect(welcomeHref('/', 'teacher')).toBe('/welcome?role=teacher')
+    expect(welcomeHref('/classes?a=1&b=2', 'student')).toBe('/welcome?role=student&next=%2Fclasses%3Fa%3D1%26b%3D2')
   })
 })

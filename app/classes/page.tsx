@@ -149,7 +149,9 @@ export default async function ClassesPage() {
           <JoinClassButton canCreate={canCreate} />
         </header>
 
-        {rows.length === 0 && (
+        {/* A teacher without a class comes here to create one: the code form stays
+            behind ＋ above, so the create form is the first thing. */}
+        {rows.length === 0 && !canCreate && (
           <section aria-labelledby="join-by-code" className="rule-card flex flex-col gap-3 px-5 py-5">
             <h2 id="join-by-code" className="font-heading text-[17px] leading-7 font-bold text-ink">
               {t('joinByCodeHeading')}

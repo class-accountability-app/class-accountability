@@ -4,7 +4,8 @@
 // the words and the button.
 //
 // In order, the first that applies:
-//   no class as a student    → join (or share the link, for an organizer)
+//   no class as a student    → join; share the link, for an organizer; create
+//                              a class, for a teacher who has none yet (0059)
 //   invited to a team        → see the invitation
 //   a team without a project → start the project
 //   no team                  → start or join a team
@@ -26,6 +27,7 @@ export type NextStepClass = {
 
 export type NextStep =
   | { kind: 'join' }
+  | { kind: 'createClass' }
   | { kind: 'share'; classId: string; className: string }
   | { kind: 'invitation'; classId: string; className: string }
   | { kind: 'startProject'; classId: string; className: string }
@@ -35,16 +37,20 @@ export type NextStep =
 
 export function nextStep({
   classes,
+  canCreate = false,
 }: {
   // In the order the student joined them.
   classes: NextStepClass[]
+  // The account may create classes (profiles.can_create_classes).
+  canCreate?: boolean
 }): NextStep {
   const studying = classes.filter((c) => !c.organizer)
   if (studying.length === 0) {
     const organized = classes.find((c) => c.organizer)
-    return organized ? { kind: 'share', classId: organized.id, className: organized.name } : { kind: 'join' }
+    if (organized) return { kind: 'share', classId: organized.id, className: organized.name }
+    return { kind: canCreate ? 'createClass' : 'join' }
   }
-  const step = (kind: Exclude<NextStep['kind'], 'join'>, c: NextStepClass) =>
+  const step = (kind: Exclude<NextStep['kind'], 'join' | 'createClass'>, c: NextStepClass) =>
     ({ kind, classId: c.id, className: c.name }) as NextStep
 
   const invited = studying.find((c) => c.podSize === null && c.invited)

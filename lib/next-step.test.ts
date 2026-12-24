@@ -18,6 +18,12 @@ describe('nextStep', () => {
     expect(run([cls('O', { organizer: true, podSize: null })])).toEqual({ kind: 'share', classId: 'O', className: 'Class O' })
   })
 
+  it('a teacher without a class → create one; with any class, the usual step', () => {
+    expect(nextStep({ classes: [], canCreate: true })).toEqual({ kind: 'createClass' })
+    expect(nextStep({ classes: [cls('O', { organizer: true, podSize: null })], canCreate: true })).toMatchObject({ kind: 'share' })
+    expect(nextStep({ classes: [cls('A')], canCreate: true })).toMatchObject({ kind: 'openProject' })
+  })
+
   it('an invitation comes first, while I have no team there', () => {
     expect(run([cls('A', { podSize: null, invited: true, project: 'none' })])).toMatchObject({ kind: 'invitation', classId: 'A' })
     expect(run([cls('A', { invited: true })])).toMatchObject({ kind: 'openProject' })
