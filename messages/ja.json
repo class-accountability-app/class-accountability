@@ -319,7 +319,11 @@
     "sent": "声かけを送りました。",
     "messageLabel": "メッセージ",
     "messagePlaceholder": "例：進み具合はどうですか？困っていることはありますか？",
-    "submit": "送る"
+    "submit": "送る",
+    "openTo": "{name}さんに声をかける",
+    "dialogTitle": "{name}さんに声をかける",
+    "dialogHint": "相手の「声かけ」に届きます。同じ人には24時間に3回まで送れます。",
+    "close": "閉じる"
   },
   "errors": {
     "generic": "問題が発生しました。少し時間をおいて、もう一度お試しください。",

@@ -319,7 +319,11 @@
     "sent": "Nudge sent.",
     "messageLabel": "Message",
     "messagePlaceholder": "e.g. How's it going? Anything you're stuck on?",
-    "submit": "Send nudge"
+    "submit": "Send nudge",
+    "openTo": "{name}: send a nudge",
+    "dialogTitle": "Nudge {name}",
+    "dialogHint": "It goes to their Nudges. You can send the same person up to 3 in 24 hours.",
+    "close": "Close"
   },
   "errors": {
     "generic": "Something went wrong. Please try again in a moment.",
