@@ -6,7 +6,10 @@
     "landingDescription": "Study Pods puts a few students from the same class into a team, so you can see how far along everyone is on assignments and reports.",
     "ogImageAlt": "Study Pods: small study groups, scoped to your class",
     "privacyTitle": "Privacy policy | Study Pods",
-    "termsTitle": "Terms of service | Study Pods"
+    "termsTitle": "Terms of service | Study Pods",
+    "teachersTitle": "For teachers | Study Pods",
+    "teachersDescription": "See each team’s progress on group projects. One class each semester is free, and students never pay.",
+    "teacherDemoTitle": "Demo board (made-up data) | Study Pods"
   },
   "common": {
     "listSeparator": ", ",
@@ -692,7 +695,8 @@
     "privacy": "Privacy policy",
     "contact": "Contact: ",
     "copyright": "© 2026 Study Pods",
-    "terms": "Terms of service"
+    "terms": "Terms of service",
+    "teachers": "For teachers"
   },
   "landing": {
     "hero": {
@@ -806,13 +810,15 @@
       "code": "K7M3 Q9TX",
       "present": "Show in class",
       "qrNote": "Ready to drop into a slide or a notice",
-      "figureLabel": "Example: the join link study-pods.org/join/K7M3Q9TX for Statistics 201, the code K7M3 Q9TX, a QR code and a Show in class button"
+      "figureLabel": "Example: the join link study-pods.org/join/K7M3Q9TX for Statistics 201, the code K7M3 Q9TX, a QR code and a Show in class button",
+      "teachers": "For teachers: what you see, and the price",
+      "demo": "Demo of a teacher’s board"
     },
     "faq": {
       "eyebrow": "Questions",
       "heading": "Before you start",
       "freeQ": "Is it free?",
-      "freeA": "Yes, it’s currently free.",
+      "freeA": "Students never pay. Teachers get one class free each semester; each further class is ¥{price, number} per semester, tax included.",
       "teacherQ": "What can my teacher see?",
       "teacherA": "Students’ display names and teams, a summary per team, and each team's project (tasks and who owns them, progress numbers, the day each was finished, check-ins). View only: a teacher can't change anything. Never anyone’s writing, memos on progress entries, or nudges.",
       "passwordQ": "Do I need a password?",
@@ -1987,5 +1993,63 @@
     "membersNote": "Current members of the team. Tasks of anyone who left show as unassigned. Tasks finished before 13 November 2026 have no recorded done date.",
     "meetings": "Meetings held",
     "noMeetings": "No meetings were held."
+  },
+  "forTeachers": {
+    "eyebrow": "For teachers",
+    "title": "See how group projects are going between classes.",
+    "lead": "Students split their team’s project into tasks. You see who is doing what, and how far along it is, team by team. No chat and no rankings.",
+    "start": "Start as a teacher",
+    "demoLink": "See a demo board",
+    "startHint": "All you need is an email address. One class each semester is free.",
+    "sees": {
+      "heading": "What you see, and what you don’t",
+      "lead": "Students are told the same thing in the app and in the privacy policy.",
+      "yesTitle": "You see",
+      "yes1": "Students’ display names and which team they’re in",
+      "yes2": "Each team’s tasks and who owns them, progress numbers, and the day each was finished",
+      "yes3": "Check-ins: the progress and note students share with their team every few days",
+      "yes4": "Meetings (title and time) and the team’s links",
+      "noTitle": "You don’t see",
+      "no1": "Text written in Study Pods, or what’s inside Google files",
+      "no2": "Memos on progress entries, or nudges",
+      "no3": "“I’m stuck” notes, breaks, or who is online",
+      "no4": "Answers to meeting polls, or meeting notes",
+      "no5": "Email addresses",
+      "note": "A team’s board is view only: you can’t change its tasks or numbers."
+    },
+    "steps": {
+      "heading": "Set up in three steps",
+      "title1": "Register as a teacher",
+      "body1": "Log in with a code sent to your email, choose a display name and register. There’s no password.",
+      "title2": "Create a class and its project",
+      "body2": "Set a deadline and tasks, and every team in the class gets the same project. Templates for presentations, reports and more are included.",
+      "title3": "Invite your students",
+      "body3": "Show the join link or QR code in class. Students can form their own teams, or you can split the class automatically."
+    },
+    "during": {
+      "heading": "Once the course is running",
+      "paceTitle": "Notice teams that are falling behind",
+      "paceBody": "Each team’s progress is compared with the days left and marked “{onTrack}” or “{behind}”.",
+      "announceTitle": "Send an announcement to the whole class",
+      "announceBody": "It appears on students’ boards, and as a notification for those who turned notifications on.",
+      "reportTitle": "Print a report at the end",
+      "reportBody": "It lists how each task ended and, per member, tasks owned, tasks finished and check-ins shared. It doesn’t give grades."
+    },
+    "price": {
+      "heading": "Price",
+      "free": "Your first class each semester is free.",
+      "paid": "Each further class is ¥{price, number} per semester, tax included.",
+      "students": "Students never pay, and the price doesn’t depend on how many you have.",
+      "term": "Semesters run April–September and October–March."
+    },
+    "question": "Questions? Write to <email></email>.",
+    "demo": {
+      "label": "Demo (made-up data)",
+      "note": "This is a sample of the screen a teacher sees. Every name, number and link is invented; no real student’s data is shown.",
+      "back": "← Back to the page for teachers",
+      "closing": "Use it with your own class",
+      "closingBody": "Register as a teacher and create a class. One class each semester is free."
+    },
+    "home": "← Back to the top page"
   }
 }

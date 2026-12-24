@@ -47,6 +47,11 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   the name, then 「先生として登録しますか？」. 「あとで決める」 goes to Home and
   registers nothing. 「登録して、クラスを作る」 opens the create-class form, and
   Home says 「最初のクラスを作りましょう」 until the first class exists.
+- [ ] 1.2d (2026-12-24) Logged out, the landing page's 「先生の方へ：見えるもの・
+  料金」 and 「先生に見えるボードのデモ」. **Expect:** both pages open without
+  logging in; the demo says 「デモ（架空のデータ）」 at the top and looks like the
+  board in section 2. 「先生としてはじめる」 with a new account goes login → name
+  → 「先生として登録しますか？」, without the student/teacher question.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the
   whole UI changes, no untranslated keys (`project.xyz`-style text).
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the

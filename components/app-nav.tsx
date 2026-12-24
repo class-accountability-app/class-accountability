@@ -156,7 +156,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
 
 // Logged-out visitors on the landing page and the privacy policy get the
 // design's ログイン button in the header. Not on /login itself.
-const SHOWS_HEADER_LOG_IN = new Set(['/', '/privacy'])
+const SHOWS_HEADER_LOG_IN = new Set(['/', '/privacy', '/teachers', '/teachers/demo'])
 
 export function HeaderLogIn() {
   const t = useTranslations('nav')
