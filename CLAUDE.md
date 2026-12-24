@@ -39,7 +39,8 @@ Students log in with a 6-digit code or a button sent to their email, often on a 
 - `npx tsc --noEmit` — typecheck
 - `npm test` — unit tests (Vitest)
 - `npm run build` — production build
-- Run lint + typecheck + test + build locally before every push; CI runs all four.
+- Run lint + typecheck + test + build locally before every push; CI runs all four, plus the RLS tests.
+- `bash scripts/test-rls.sh [name ...]` — the RLS tests on a throwaway local Postgres (needs Postgres 16+ installed; on Windows use WSL, or let CI run them)
 - `node scripts/axe-public.mjs [baseUrl]` — axe (WCAG 2.1 AA) on the pages that need no login, against a running production build (K3). Logged-in pages: the author checks them in Chrome DevTools.
 - Demo reset: `docs/demo-reset.md` (keeps organizers and their classes; dry run by default).
 - Backups on the free plan: `docs/backup.md` (the author runs `supabase db dump` on their PC before each live migration; dumps never leave that PC and are deleted after 30 days, as the privacy policy promises).
@@ -49,9 +50,10 @@ Students log in with a 6-digit code or a button sent to their email, often on a 
 
 `supabase/tests/*.sql` check what the database allows each kind of user (own row, podmate, classmate, outsider, logged out). Each file is ONE transaction that ends in `ROLLBACK`: it creates throwaway `rls-test-*@andrew.ac.jp` users, impersonates them with `set local role authenticated` + `request.jwt.claims`, and raises `FAIL: …` on the first broken rule. Success is a final row reading `all RLS tests passed`.
 
-- Run a file as one script: Supabase MCP `execute_sql` or the dashboard's SQL editor (no Docker or `psql` needed). CI does not run them, since CI has no database.
-- It runs on the live project, so ask first. Before and after, `select count(*)` from `auth.users`, `profiles` and `nudges` and confirm the counts match.
-- When a migration changes a policy, trigger or grant, add checks for it here in the same PR.
+- CI runs them all on every PR (job "Database privacy tests", since 2026-12-24): `scripts/test-rls.sh` takes an empty Postgres 17, prepares it like Supabase (`supabase/tests/ci/stubs.sql`: roles, default grants, stand-ins for `auth`, `vault`, `net`, `cron` and `realtime`; never run it on the live project), replays every migration as the non-superuser `postgres`, then runs every `rls_*.sql`. A file passes only if it prints the success row and leaves nothing behind. A new test file is picked up by its name; a migration that uses something new from Supabase needs a stand-in there.
+- The stand-ins can differ from Supabase, so a migration still gets its dry run (`dry*.sql`, not run by CI) on the live project before it is applied. Run a file there as one script: Supabase MCP `execute_sql` or the dashboard's SQL editor (no Docker or `psql` needed).
+- A run on the live project needs asking first. Before and after, `select count(*)` from `auth.users`, `profiles` and `nudges` and confirm the counts match.
+- When a migration changes a policy, trigger or grant, add checks for it here in the same PR. When it removes a table, repair the tests that used it in the same PR (0032 didn't, and five files stopped working unnoticed).
 
 ## Non-negotiable rules
 

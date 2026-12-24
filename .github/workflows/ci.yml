@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
 
-# Least-privilege default: neither job needs more than reading repo contents
+# Least-privilege default: no job needs more than reading repo contents
 # (no PR comments, no pushes, no other GitHub API writes).
 permissions:
   contents: read
@@ -103,3 +103,32 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
         continue-on-error: true
+
+  privacy:
+    name: Database privacy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # An empty Postgres that lives only for this job: no secrets, no network
+    # access to the live project. The same major version as the live project;
+    # change both together when Supabase is upgraded.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replay every migration, then run every RLS test
+        run: bash scripts/test-rls.sh
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
