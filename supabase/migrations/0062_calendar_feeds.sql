@@ -6,7 +6,7 @@
 --
 -- A calendar app can't log in, so whoever holds the URL can read the feed.
 -- That is why:
---   * the URL carries a random 256-bit token, and only its sha256 is stored: a
+--   * the URL carries a long random token (244 bits), and only its sha256 is stored: a
 --     copy of the table can't be turned back into a working URL, and the app
 --     can show the URL only once, when it is made;
 --   * a student has at most one feed; making a new one kills the old URL, and
