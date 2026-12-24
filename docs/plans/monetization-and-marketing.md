@@ -9,7 +9,7 @@
 > - **Existing classes, the pilot's included:** free through 31 March 2027, without using up the teacher's free class.
 > - **A class without a plan** keeps working for its students; it only takes no new ones.
 > - Built in three PRs: 1) the database rules and the teacher's Plan card (migration 0057), 2) Stripe card payments (0058, setup in `docs/stripe-setup.md`), 3) `/pricing`, `/legal` (特商法), the terms' payment section, the privacy policy and the FAQ.
-> - Still the author's to do before the first payment: a Stripe account, Vercel Pro, Supabase Pro, the 特商法 details, the tax office (開業届, インボイス), and the university's rules on owning capstone work.
+> - Still the author's to do before the first payment: a Stripe account, Vercel Pro, Supabase Pro (until then, backups by hand: `docs/backup.md`), the 特商法 details, the tax office (開業届, インボイス), and the university's rules on owning capstone work.
 >
 > The author's starting answers (2026-12-17):
 > - **Goal:** cover the running costs and stay small.

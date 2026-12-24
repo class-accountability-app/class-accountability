@@ -96,6 +96,10 @@ jobs:
           done
           exit $fail
 
+      - name: Check new migrations set search_path and use (select auth.uid())
+        # From 0057 on; 0060 fixed what older migrations left behind.
+        run: bash scripts/check-migration-safety.sh 0057
+
       - name: Audit dependencies
         run: npm audit --audit-level=high
         continue-on-error: true
