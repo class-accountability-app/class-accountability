@@ -1,7 +1,7 @@
 import type { MemberState } from '@/lib/team-status'
 
 // One shape per state, so it reads without colour: a filled dot is here now
-// (vivid green, the only use of --online besides the online words and pill),
+// (vivid green, used only for online: the dot, the words, the pill; and the logo's last pea),
 // a thick ring was here today, a thin ring is not here, a dashed ring is on a
 // break. Always next to the word.
 const DOT: Record<MemberState, string> = {
