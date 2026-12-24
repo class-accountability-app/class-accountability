@@ -117,7 +117,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
   const current = activeTab(pathname)
 
   return (
-    <div className="hidden w-[120px] shrink-0 md:block">
+    <div className="print-hidden hidden w-[120px] shrink-0 md:block">
       <nav
         aria-label={t('main')}
         className="tab-bar sticky top-4 mt-4 ml-4 w-24 rounded-[28px] bg-ink py-4"

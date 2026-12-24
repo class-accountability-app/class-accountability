@@ -1561,7 +1561,14 @@
       "checkins": "Check-ins this round"
     },
     "newClass": "Create another class",
-    "openBoard": "View this team’s board (view only)"
+    "openBoard": "View this team’s board (view only)",
+    "finished": {
+      "heading": "Finished projects",
+      "why": "Open a finished project's board or its report from here.",
+      "on": "Finished {date}",
+      "openReport": "Open the report (print or PDF)",
+      "openBoard": "View the board (read-only)"
+    }
   },
   "teamJoin": {
     "eyebrow": "Team invitation",
@@ -1862,7 +1869,8 @@
     "meetings": "Meetings",
     "meetingOpen": "Time not decided yet",
     "links": "Team links",
-    "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses."
+    "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses.",
+    "report": "Print a report"
   },
   "teacherViewNotice": {
     "title": "What your teacher can see has changed",
@@ -1890,5 +1898,50 @@
     "ownerToday": "Opened today",
     "ownerAway": "Away",
     "ownerOffline": "Offline"
+  },
+  "teacherReport": {
+    "kicker": "Project report",
+    "hint": "Print it, or choose “Save as PDF” in the print dialog to get a file. The buttons on this screen are not printed.",
+    "print": "Print or save as PDF",
+    "back": "Back to the team's board",
+    "period": "{start} – {end}",
+    "periodOpen": "From {start} (no deadline)",
+    "finishedOn": "Finished {date}",
+    "asOf": "As of {date} (still running)",
+    "made": "Made on {date}",
+    "summary": "Summary",
+    "stats": {
+      "percent": "Overall progress",
+      "tasksDone": "Tasks done",
+      "ofTotal": "{count} / {total}",
+      "doneLate": "Done after the due date",
+      "overdue": "Past due, not done",
+      "checkins": "Check-ins",
+      "meetings": "Meetings held"
+    },
+    "tasks": "Tasks",
+    "col": {
+      "task": "Task",
+      "owner": "Owner",
+      "progress": "Progress",
+      "due": "Due",
+      "doneOn": "Done on",
+      "result": "Result",
+      "name": "Name",
+      "owned": "Tasks owned",
+      "done": "Done",
+      "checkins": "Check-ins"
+    },
+    "outcome": {
+      "done": "Done",
+      "doneLate": "Done late",
+      "overdue": "Past due",
+      "open": "Not done"
+    },
+    "none": "—",
+    "members": "By member",
+    "membersNote": "Current members of the team. Tasks of anyone who left show as unassigned. Tasks finished before 13 November 2026 have no recorded done date.",
+    "meetings": "Meetings held",
+    "noMeetings": "No meetings were held."
   }
 }

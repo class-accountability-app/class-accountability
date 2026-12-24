@@ -1561,7 +1561,14 @@
       "checkins": "今回のチェックイン"
     },
     "newClass": "新しいクラスを作る",
-    "openBoard": "このチームのボードを見る（見るだけ）"
+    "openBoard": "このチームのボードを見る（見るだけ）",
+    "finished": {
+      "heading": "終わったプロジェクト",
+      "why": "完了したプロジェクトは、ここからボードとレポートを見られます。",
+      "on": "{date}に完了",
+      "openReport": "レポートを開く（印刷・PDF）",
+      "openBoard": "ボードを見る（見るだけ）"
+    }
   },
   "teamJoin": {
     "eyebrow": "チームへの招待",
@@ -1862,7 +1869,8 @@
     "meetings": "打ち合わせ",
     "meetingOpen": "日程を調整中",
     "links": "チームのリンク",
-    "notShown": "「Study Pods で書く」の本文、Google のファイルの中身、記録のメモ、声かけ、メールアドレスは表示されません。"
+    "notShown": "「Study Pods で書く」の本文、Google のファイルの中身、記録のメモ、声かけ、メールアドレスは表示されません。",
+    "report": "レポートを印刷する"
   },
   "teacherViewNotice": {
     "title": "先生に見えるものが変わりました",
@@ -1890,5 +1898,50 @@
     "ownerToday": "今日開きました",
     "ownerAway": "お休み",
     "ownerOffline": "オフライン"
+  },
+  "teacherReport": {
+    "kicker": "プロジェクトのレポート",
+    "hint": "印刷するか、印刷の画面で「PDFに保存」を選ぶとファイルにできます。この画面のボタンは印刷されません。",
+    "print": "印刷・PDFにする",
+    "back": "チームのボードにもどる",
+    "period": "期間：{start}〜{end}",
+    "periodOpen": "期間：{start}〜（締切なし）",
+    "finishedOn": "{date}に完了",
+    "asOf": "{date}時点（まだ進行中）",
+    "made": "作成日 {date}",
+    "summary": "まとめ",
+    "stats": {
+      "percent": "全体の進み具合",
+      "tasksDone": "完了したタスク",
+      "ofTotal": "{count} / {total}",
+      "doneLate": "締切のあとに完了",
+      "overdue": "締切を過ぎて未完了",
+      "checkins": "チェックイン",
+      "meetings": "行った打ち合わせ"
+    },
+    "tasks": "タスク",
+    "col": {
+      "task": "タスク",
+      "owner": "担当",
+      "progress": "進み具合",
+      "due": "締切",
+      "doneOn": "完了日",
+      "result": "結果",
+      "name": "名前",
+      "owned": "担当したタスク",
+      "done": "完了",
+      "checkins": "チェックイン"
+    },
+    "outcome": {
+      "done": "完了",
+      "doneLate": "締切のあとに完了",
+      "overdue": "締切を過ぎて未完了",
+      "open": "未完了"
+    },
+    "none": "—",
+    "members": "メンバーごと",
+    "membersNote": "いまチームにいるメンバーです。チームを離れた人のタスクは「担当なし」になっています。完了日は 2026年11月13日より前に終えたタスクには記録がありません。",
+    "meetings": "行った打ち合わせ",
+    "noMeetings": "行った打ち合わせはありません。"
   }
 }

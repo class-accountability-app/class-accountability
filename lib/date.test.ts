@@ -4,6 +4,7 @@ import {
   daysBetweenYmd,
   formatClock,
   formatDate,
+  formatFullDate,
   formatDateTime,
   formatDayAgo,
   formatTimeAgo,
@@ -13,6 +14,14 @@ import {
 
 // Instants are written in UTC; comments give the Tokyo (UTC+9) wall time.
 const at = (iso: string) => new Date(iso)
+
+describe('formatFullDate', () => {
+  it('adds the year, on the Tokyo date', () => {
+    expect(formatFullDate('2026-12-31T16:00:00Z', 'ja')).toBe('2027年1月1日')
+    expect(formatFullDate('2026-12-31T16:00:00Z', 'en')).toBe('Jan 1, 2027')
+    expect(formatFullDate('2026-01-20', 'ja')).toBe('2026年1月20日')
+  })
+})
 
 describe('formatDate', () => {
   it('formats a timestamp as a Tokyo calendar date', () => {
