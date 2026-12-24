@@ -38,5 +38,17 @@ test('two students share a project: join, log progress, finish a task, check in'
   await yui.page.waitForURL(/\/checkins$/)
   await ken.page.getByRole('link', { name: t('project.checkin.feed') }).first().click()
   await expect(ken.page.getByText('Slides are ready')).toBeVisible()
+
+  // Yui fixes the note; Ken sees the new words and can't change them.
+  await button(yui.page, t('project.feed.noteEdit')).click()
+  await yui.page.getByLabel(t('project.checkin.noteLabel')).fill('Slides are done')
+  await button(yui.page, t('project.feed.noteSave')).click()
+  await expect(yui.page.getByText(t('project.feed.noteSaved'))).toBeVisible()
+  await expect(yui.page.getByText('Slides are done')).toBeVisible()
+  await expectNoSidewaysScroll(yui.page)
+  await ken.page.reload()
+  await expect(ken.page.getByText('Slides are done')).toBeVisible()
+  await expect(ken.page.getByText('Slides are ready')).toHaveCount(0)
+  await expect(button(ken.page, t('project.feed.noteEdit'))).toHaveCount(0)
   await expectNoSidewaysScroll(ken.page)
 })

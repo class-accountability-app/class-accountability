@@ -283,3 +283,29 @@ export async function deleteProject(classId: string, projectId: string): Promise
   refresh(classId)
   return { error: null }
 }
+
+// The note on my own check-in (0066). The database lets only its writer change
+// it, only the words, and only for this round and the one before.
+export async function updateCheckinNote(classId: string, checkinId: string, note: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'signedOut' }
+
+  const clean = note.trim()
+  if ([...clean].length > NOTE_MAX) return { error: 'tooLong' }
+
+  const { error } = await supabase.rpc('update_checkin_note', { p_checkin: checkinId, p_note: clean })
+  if (error) {
+    return {
+      error: toErrorKey('updateCheckinNote', error, {
+        [DB_CODES.insufficientPrivilege]: 'checkinNoteLocked',
+        [DB_CODES.checkViolation]: 'tooLong',
+      }),
+    }
+  }
+  refresh(classId)
+  revalidatePath(`/classes/${classId}/project/checkins`)
+  return { error: null }
+}

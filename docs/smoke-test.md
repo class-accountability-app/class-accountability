@@ -287,8 +287,12 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 6.1 `A` 「チェックインする」 with a note (try a starter prompt chip).
   **Expect:** it appears in 「みんなのチェックイン」; a second one in the same round is
   refused.
+- [ ] 6.1b (0066) `A` 「ひと言を直す」 on their own card there, and saves other
+  words. **Expect:** `B` and the teacher's board show the new words, the
+  numbers stay the same, and `B` has no such button on `A`'s card.
 - [ ] 6.2 タイムライン: open it. **Expect:** a bar per task with a due date; a
-  late one in red; 「カレンダーに追加」 opens Google Calendar.
+  late one in red; 「カレンダーに追加」 opens Google Calendar; the link at the
+  bottom leads to 「カレンダーに予定を表示」 in 設定.
 - [ ] 6.3 タスクの順番: set "B's task after A's task". **Expect:** 「待っています：…」
   on B's task until A's is done; a loop is refused.
 - [ ] 6.4 Give one person 3+ more open tasks than another. **Expect:** the

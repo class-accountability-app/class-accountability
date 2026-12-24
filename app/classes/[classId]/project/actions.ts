@@ -441,7 +441,8 @@ export async function logTaskProgress(
 }
 
 // チェックインする: submit_checkin (0022) builds my snapshot in the database
-// from my tasks, so the numbers can't be forged here; only the note is mine.
+// from my tasks, so the numbers can't be forged here; only the note is mine
+// (and can be corrected later: updateCheckinNote, 0066).
 export async function submitCheckin(classId: string, projectId: string, note: string): Promise<ActionResult> {
   const supabase = await createClient()
   const {

@@ -246,74 +246,6 @@
     "projectionWithDeadline": "At {pace} a day over the last 7 days, you'd finish around {finish}. The deadline is {deadline}.",
     "podWeek": "Your team this week: +{amount}"
   },
-  "targetForm": {
-    "titleLabel": "Title",
-    "titlePlaceholder": "e.g. Final report",
-    "typeLabel": "Type",
-    "amountPlaceholder": {
-      "word_count": "e.g. 2000",
-      "study_hours": "e.g. 10",
-      "character_count": "e.g. 2000"
-    },
-    "deadlineLabel": "Deadline (optional)",
-    "submit": "Create target",
-    "pageTitle": "New target",
-    "templatesHeading": "Start from a template",
-    "templates": {
-      "report2000": "Report, 2,000 characters",
-      "report4000": "Report, 4,000 characters",
-      "study10": "Exam study, 10 hours",
-      "submit": "Hand in an assignment",
-      "custom": "Set my own"
-    },
-    "templatesHint": "A template fills in the fields below. You can change anything afterwards.",
-    "templateTitles": {
-      "report": "Final report",
-      "examStudy": "Exam study",
-      "submit": "Hand in the assignment"
-    },
-    "typeSegments": {
-      "character_count": "Characters",
-      "word_count": "Words",
-      "study_hours": "Hours",
-      "task": "Task"
-    },
-    "amountHeading": "Target",
-    "unitSuffix": {
-      "character_count": "characters",
-      "word_count": "words",
-      "study_hours": "hours"
-    },
-    "inputModeLabel": "How to log",
-    "inputModes": {
-      "manual": "Log it myself",
-      "document": "Write in Study Pods"
-    },
-    "inputModeHint": {
-      "manual": "You enter the characters you wrote with + Log.",
-      "document": "Write on this target’s page and the character count is logged automatically. Only you can read the text; your teammates see only the count."
-    },
-    "presetsLegend": "How to start",
-    "presets": {
-      "report": "Report length",
-      "write": "Write the report here",
-      "study": "Study hours",
-      "submit": "Just hand it in"
-    },
-    "amountLabel": {
-      "character_count": "Target characters",
-      "word_count": "Target words",
-      "study_hours": "Target hours"
-    },
-    "moreOptions": "More options"
-  },
-  "comments": {
-    "label": "Comment",
-    "placeholder": "e.g. Nice work!",
-    "post": "Post",
-    "delete": "Delete",
-    "author": "{name}:"
-  },
   "nudges": {
     "heading": "Nudges",
     "empty": "No nudges yet.",
@@ -453,7 +385,8 @@
     "classNotDeletable": "A class that has students or a paid plan can’t be deleted.",
     "classFieldTooLong": "Use 100 characters or fewer.",
     "notInClass": "You’re not in this class.",
-    "studentNotInClass": "This student is no longer in the class."
+    "studentNotInClass": "This student is no longer in the class.",
+    "checkinNoteLocked": "This note can no longer be changed. You can fix only your own notes, for this check-in and the previous one."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -668,84 +601,6 @@
     "placeholder": "e.g. K7M3 Q9TX",
     "submit": "Join",
     "hint": "The 8-character code from your teacher. You can also paste the link."
-  },
-  "quickLog": {
-    "open": "+ Log",
-    "openLabel": "Log progress on {title}",
-    "complete": "Mark done",
-    "completeLabel": "Mark {title} done",
-    "sheetTitle": "Log {title}",
-    "editTitle": "Edit a log for {title}",
-    "close": "Close",
-    "current": "Now {amount}",
-    "currentTaskOpen": "Now: not done yet",
-    "currentTaskDone": "Now: done",
-    "amountLabel": {
-      "character_count": "Characters written today",
-      "word_count": "Words written today",
-      "study_hours": "Hours studied today"
-    },
-    "editAmountLabel": {
-      "character_count": "Characters written",
-      "word_count": "Words written",
-      "study_hours": "Hours studied"
-    },
-    "unit": {
-      "character_count": "chars",
-      "word_count": "words",
-      "study_hours": "hours"
-    },
-    "chipsLabel": "Add a common amount",
-    "chip": "+{amount, number}",
-    "memoLabel": "Note (optional)",
-    "memoPlaceholder": "e.g. Finished the introduction",
-    "submit": "Log it",
-    "save": "Save",
-    "preview": "You’ll be at {amount} ({percent}%)",
-    "previewNoGoal": "Your total will be {amount}",
-    "previewTask": "This marks it done",
-    "editPreview": "You’ll be at {amount} ({percent}%) after this change",
-    "editPreviewNoGoal": "Your total will be {amount} after this change",
-    "editTaskNote": "For a done log, only the note can be edited.",
-    "toast": {
-      "logged": "Logged {amount}",
-      "loggedTask": "Marked “{title}” done",
-      "shared": "Shared with your team",
-      "undo": "Undo",
-      "undoing": "Undoing…",
-      "undone": "Log undone",
-      "updated": "Log updated",
-      "deleted": "Log deleted",
-      "retry": "Try again",
-      "dismiss": "Dismiss",
-      "milestone": {
-        "25": "A quarter of the way there ({progress})",
-        "50": "Halfway there ({progress})",
-        "75": "Three quarters done ({progress})",
-        "100": "Target reached! ({progress})"
-      }
-    },
-    "recent": {
-      "heading": "Your recent logs",
-      "empty": "No logs yet.",
-      "amount": "+{amount}",
-      "taskDone": "“{title}” done",
-      "meta": "{when} · {memo}",
-      "edit": "Edit",
-      "editLabel": "Edit the log from {when}",
-      "delete": "Delete",
-      "deleteLabel": "Delete the log from {when}",
-      "confirm": "Delete this log?",
-      "confirmComments": "{count, plural, one {# comment on it will be deleted too.} other {# comments on it will be deleted too.}}",
-      "confirmYes": "Delete",
-      "confirmNo": "Keep it",
-      "amountMinus": "−{amount}",
-      "fromEditor": "Logged automatically from your writing"
-    },
-    "stickyOpen": "+ Log: {title}",
-    "stickyComplete": "Mark as done: {title}",
-    "write": "Write",
-    "stickyWrite": "Keep writing: {title}"
   },
   "publicFooter": {
     "tagline": "A project built and run by a student.",
@@ -1039,46 +894,6 @@
     "organizerToClasses": "Go to your classes",
     "closedStay": "Your closed classes stay with their students, without a teacher. Each one is deleted when its last student leaves."
   },
-  "targetCard": {
-    "due": "Due {date}",
-    "noDeadline": "No deadline",
-    "dueToday": "Due today",
-    "daysLeft": "{count, plural, one {# day} other {# days}} left",
-    "overdue": "Past the deadline",
-    "week": "+{amount} this week",
-    "remaining": "{amount} to go",
-    "pace": "About {amount} a day gets you there",
-    "paceToday": "{amount} today gets you there",
-    "next": "{amount} more to reach {percent}%",
-    "done": "Done",
-    "barLabel": "{progress} ({percent}%)",
-    "finished": "Finished targets ({count})"
-  },
-  "week": {
-    "heading": "This week",
-    "nothingYet": "Nothing logged yet",
-    "daysLogged": "{count, plural, one {# day} other {# days}} with a log this week",
-    "first": "+{amount}",
-    "more": " · {amount}",
-    "daysNone": "No logs yet this week"
-  },
-  "podGlance": {
-    "heading": "Your team",
-    "noPod": "Join a team to see your teammates here.",
-    "findPod": "Open your classes",
-    "alone": "No one else here yet.",
-    "invite": "Invite classmates",
-    "lastLogged": "Last logged: {when}",
-    "noLogs": "No logs yet",
-    "week": "+{amount} this week",
-    "separator": " · ",
-    "nudge": "Nudge",
-    "nudgeWho": ": {name}",
-    "nudgeLimit": "Nudges are limited to 3 per 24 hours",
-    "why": "How far everyone has got.",
-    "progressLink": "See your team’s progress",
-    "progressLinkSub": "{className}: targets, recent logs, comments"
-  },
   "nextStep": {
     "label": "Next step",
     "join": {
@@ -1341,7 +1156,12 @@
       "waiting": "Not shared yet: {names}",
       "nudge": "Send a nudge",
       "previous": "See the previous check-in",
-      "current": "Back to this check-in"
+      "current": "Back to this check-in",
+      "noteEdit": "Fix my note",
+      "noteAdd": "Add a note",
+      "noteSave": "Save note",
+      "noteSaved": "Note saved.",
+      "noteFine": "Only the note can change. Your task numbers and statuses stay as they were when you shared."
     },
     "meetings": {
       "title": "Meetings",
@@ -1906,7 +1726,9 @@
     "count": "{count} tasks",
     "late": "{date} (past its due date)",
     "addToCalendar": "Add to calendar",
-    "todayLine": "The black line is today."
+    "todayLine": "The black line is today.",
+    "feedNote": "You can also see all your due dates, meetings and check-in days in your own calendar.",
+    "feedLink": "Set it up in Settings"
   },
   "planning": {
     "orderHeading": "Task order",
