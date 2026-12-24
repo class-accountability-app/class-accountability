@@ -265,6 +265,25 @@ html:lang(ja) body {
   }
 }
 
+/* The nudge popup on phones (nudge-dialog.tsx): the page behind it doesn't
+   scroll, and the dimming reaches past the page's fixed area, which iPhone
+   Safari moves while the keyboard is open. */
+.nudge-sheet::backdrop {
+  inset: -100vh 0;
+}
+
+/* One clear 3px line around the box, not a ring around a border. */
+.nudge-sheet textarea:focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+@media (max-width: 39.99rem) {
+  html:has(.nudge-sheet[open]) {
+    overflow: hidden;
+  }
+}
+
 /* The toast fades in; it can fire several times in a row, so a transition
    (it retargets) rather than keyframes. */
 .quick-toast {
