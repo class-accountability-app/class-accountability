@@ -54,6 +54,16 @@ export async function setClassClosed(classId: string, closed: boolean): Promise<
   return { error: null }
 }
 
+// 新しいコードにする (0065): the old class link, QR and code stop working, and
+// so do the class's team codes, which let people into the class too.
+export async function renewClassCode(classId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('new_class_join_code', { p_class: classId })
+  if (error) return { error: toErrorKey('renewClassCode', error) }
+  refresh()
+  return { error: null }
+}
+
 // Only a class without students and without a paid plan.
 export async function deleteClass(classId: string): Promise<ActionResult> {
   const supabase = await createClient()
