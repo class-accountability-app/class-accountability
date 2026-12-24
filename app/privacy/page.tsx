@@ -59,6 +59,7 @@ export default async function PrivacyPage() {
         <Labelled label={t('contentLabel')}>{space + t('contentText')}</Labelled>
         <Labelled label={t('googleLabel')}>{space + t('googleText')}</Labelled>
         <Labelled label={t('notifyLabel')}>{space + t('notifyText')}</Labelled>
+        <Labelled label={t('calendarLabel')}>{space + t('calendarText')}</Labelled>
         <Labelled label={t('cookieLabel')}>{space + t('cookieText')}</Labelled>
       </ul>
       <p className="mt-3">{t('noText')}</p>

@@ -528,7 +528,34 @@
       "done": "You're registered as a teacher.",
       "createLink": "Create a class"
     },
-    "terms": "Terms of service"
+    "terms": "Terms of service",
+    "calendar": {
+      "heading": "Show dates in your calendar",
+      "intro": "See the due dates of your own tasks, your team’s meetings and your check-in days in the calendar you already use. When a date changes, your calendar follows.",
+      "privacy": "This uses a private URL. Anyone who has it can see these dates and the names of the tasks, meetings and projects, so don’t share it. It never includes your teammates’ names, any numbers or notes.",
+      "make": "Create my calendar URL",
+      "urlLabel": "Your private URL",
+      "once": "This URL is shown only now. If you lose it, you can create a new one.",
+      "copy": "Copy URL",
+      "copied": "Copied.",
+      "copyFailed": "Couldn’t copy. Select the URL and copy it yourself.",
+      "googleHeading": "Google Calendar (on a computer)",
+      "google1": "Open Google’s <link>“From URL” page</link>.",
+      "google2": "Paste the URL and press “Add calendar”. It then shows up in Google Calendar on your phone too.",
+      "googleNote": "Google Calendar can take about a day to pick up a change. For anything urgent, check the app.",
+      "appleHeading": "Calendar on iPhone or Mac",
+      "appleBody": "Press the button below and choose “Subscribe”.",
+      "appleOpen": "Open in the calendar app",
+      "on": "This is on.",
+      "lastRead": "Last read by a calendar: {when}",
+      "neverRead": "No calendar has read it yet.",
+      "reset": "Create a new URL",
+      "off": "Turn off",
+      "cancel": "Cancel",
+      "resetConfirm": "Creating a new URL stops the old one from working. You’ll need to add the new URL to your calendar again.",
+      "offConfirm": "Turning this off stops the URL from working right away. To clear events already in your calendar, remove “Study Pods” in the calendar’s settings.",
+      "turnedOff": "Turned off."
+    }
   },
   "nudgesPage": {
     "title": "Nudges",
@@ -894,7 +921,9 @@
     "teamCodeLabel": "Team codes:",
     "teamCodeText": "a team’s code and QR code are shown only to that team’s members. Anyone who has the code can join that team (and, if they aren’t in the class yet, the class as a student). Any member can make a new code at any time, and the old one stops working.",
     "presenceLabel": "When you open the app, and the online dot:",
-    "presenceText": "While the app is open, we record once a minute when you last opened it. While the app is on screen, it also joins a live connection for each of your teams so teammates see at once that you have it open (nothing about this connection is stored, and the only thing sent is your account’s identifier). Teammates see only the day you last opened it (not the time) and whether you have it open right now (a green dot). You can turn the green dot off in Settings under “Show when I’m online”; then the live connection doesn’t announce you either. Teachers and other classmates can’t see this, and it isn’t used for research."
+    "presenceText": "While the app is open, we record once a minute when you last opened it. While the app is on screen, it also joins a live connection for each of your teams so teammates see at once that you have it open (nothing about this connection is stored, and the only thing sent is your account’s identifier). Teammates see only the day you last opened it (not the time) and whether you have it open right now (a green dot). You can turn the green dot off in Settings under “Show when I’m online”; then the live connection doesn’t announce you either. Teachers and other classmates can’t see this, and it isn’t used for research.",
+    "calendarLabel": "If you show dates in your calendar:",
+    "calendarText": "data to recognise your private URL (not the URL itself), when you made it and when a calendar last read it. Anyone who has the URL, and the calendar service you add it to (Google, Apple and so on), can see the due dates of your own tasks, your team’s meetings and your check-in days, with their names (task, meeting and project). It never includes your teammates’ names, numbers, notes or anything you wrote. You can replace the URL or turn it off in 設定 at any time."
   },
   "terms": {
     "draftDate": "Draft: 24 December 2026 (no effective date yet)",
@@ -975,7 +1004,7 @@
     "itemDocuments": "Text you wrote in Study Pods, and its history",
     "itemProgress": "Your progress entries and check-ins",
     "itemMeetings": "Your answers to meeting polls",
-    "itemConnections": "Your Google connection, notification settings, online status and away dates"
+    "itemConnections": "Your Google connection, notification settings, calendar URL, online status and away dates"
   },
   "targetCard": {
     "due": "Due {date}",
@@ -2051,5 +2080,10 @@
       "closingBody": "Register as a teacher and create a class. One class each semester is free."
     },
     "home": "← Back to the top page"
+  },
+  "calendarFeed": {
+    "name": "Study Pods",
+    "due": "Due: {title}",
+    "checkin": "Check-in day: {project}"
   }
 }

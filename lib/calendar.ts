@@ -12,8 +12,8 @@ function nextDay(ymd: string): string {
 }
 
 export type CalendarEvent =
-  | { kind: 'meeting'; title: string; start: Date; minutes: number; url: string }
-  | { kind: 'due'; title: string; date: string; url: string }
+  | { kind: 'meeting'; title: string; start: Date; minutes: number; url: string; description?: string }
+  | { kind: 'due'; title: string; date: string; url: string; description?: string }
 
 function range(e: CalendarEvent): string {
   if (e.kind === 'due') return `${day(e.date)}/${day(nextDay(e.date))}`
@@ -28,23 +28,62 @@ export function googleCalendarUrl(e: CalendarEvent): string {
 // RFC 5545 text: escape \ ; , and newlines.
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 
-export function icsFile(e: CalendarEvent, uid: string, now: Date = new Date()): string {
+// RFC 5545: a line is at most 75 bytes; a longer one goes on after CRLF and a
+// space. Never cut inside a character (Japanese is 3 bytes each in UTF-8).
+export function foldLine(line: string): string {
+  const out: string[] = []
+  let current = ''
+  let bytes = 0
+  for (const char of line) {
+    const size = new TextEncoder().encode(char).length
+    if (bytes + size > 75) {
+      out.push(current)
+      current = ' '
+      bytes = 1
+    }
+    current += char
+    bytes += size
+  }
+  out.push(current)
+  return out.join('\r\n')
+}
+
+function eventLines(e: CalendarEvent, uid: string, now: Date): string[] {
   const when =
     e.kind === 'due'
-      ? [`DTSTART;VALUE=DATE:${day(e.date)}`, `DTEND;VALUE=DATE:${day(nextDay(e.date))}`]
+      ? // All day, and "free": a due date must not make the day look busy.
+        [`DTSTART;VALUE=DATE:${day(e.date)}`, `DTEND;VALUE=DATE:${day(nextDay(e.date))}`, 'TRANSP:TRANSPARENT']
       : [`DTSTART:${stamp(e.start)}`, `DTEND:${stamp(new Date(e.start.getTime() + e.minutes * 60_000))}`]
   return [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Study Pods//JA',
     'BEGIN:VEVENT',
     `UID:${uid}@study-pods.org`,
     `DTSTAMP:${stamp(now)}`,
     ...when,
     `SUMMARY:${esc(e.title)}`,
+    ...(e.description ? [`DESCRIPTION:${esc(e.description)}`] : []),
     `URL:${e.url}`,
     'END:VEVENT',
-    'END:VCALENDAR',
-    '',
-  ].join('\r\n')
+  ]
+}
+
+const file = (lines: string[]) =>
+  ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Study Pods//JA', ...lines, 'END:VCALENDAR', ''].map(foldLine).join('\r\n')
+
+// One event, to download.
+export function icsFile(e: CalendarEvent, uid: string, now: Date = new Date()): string {
+  return file(eventLines(e, uid, now))
+}
+
+// A calendar to subscribe to (0062): its name, how often to read it again (a
+// wish: Google decides for itself) and any number of events. The uid stays the
+// same between reads, so an event that moves is updated, not added twice.
+export function icsCalendar(name: string, events: { event: CalendarEvent; uid: string }[], now: Date = new Date()): string {
+  return file([
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${esc(name)}`,
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
+    'X-PUBLISHED-TTL:PT1H',
+    ...events.flatMap(({ event, uid }) => eventLines(event, uid, now)),
+  ])
 }

@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { setLocale } from '@/i18n/actions'
 import { locales, type Locale } from '@/i18n/config'
-import { addDaysYmd, formatDate, tokyoToday } from '@/lib/date'
+import { addDaysYmd, formatDate, formatTimeAgo, tokyoToday } from '@/lib/date'
 import { AWAY_MAX_DAYS, isAway } from '@/lib/away'
 import { DELETE_ACCOUNT_PATH, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 import { feedbackUrl } from '@/lib/feedback'
@@ -14,6 +14,7 @@ import { PushRow } from './push-row'
 import { GoogleRow } from './google-row'
 import { OnlineRow } from './online-row'
 import { AwayRow } from './away-row'
+import { CalendarRow } from './calendar-row'
 import { TeacherRow, TEACHER_ROW_ID } from './teacher-row'
 import { SignOutForm } from '@/components/sign-out-form'
 
@@ -55,7 +56,7 @@ export default async function SettingsPage() {
     redirect('/login')
   }
 
-  const [{ data: profile }, t, tGoogle, locale, { data: hasGoogle }, { data: presence }, { data: awayRow, error: awayError }] = await Promise.all([
+  const [{ data: profile }, t, tGoogle, locale, { data: hasGoogle }, { data: presence }, { data: awayRow, error: awayError }, { data: feed, error: feedError }, { data: myTeam }] = await Promise.all([
     supabase.from('profiles').select('display_name, can_create_classes').eq('id', user.id).single(),
     getTranslations('settings'),
     getTranslations('google'),
@@ -64,9 +65,16 @@ export default async function SettingsPage() {
     supabase.from('member_presence').select('share_online').eq('user_id', user.id).maybeSingle(),
     // 0049: my own away day (errors before that migration: the row is hidden).
     supabase.from('member_presence').select('away_until').eq('user_id', user.id).maybeSingle(),
+    // 0062: my calendar feed (errors before that migration: hidden).
+    supabase.from('calendar_feeds').select('created_at, last_fetched_at').eq('user_id', user.id).maybeSingle(),
+    supabase.from('pairing_members').select('pairing_id').eq('user_id', user.id).limit(1).maybeSingle(),
   ])
   const today = tokyoToday()
   const awayUntil = isAway(awayRow?.away_until) ? (awayRow!.away_until as string) : null
+
+  // The feed holds a team's dates, so a teacher who is in no team has no use
+  // for it. Someone who has a feed always sees it, to turn it off.
+  const showCalendar = !feedError && (feed !== null || myTeam !== null || profile?.can_create_classes !== true)
 
   const emailNoteId = 'settings-email-note'
 
@@ -123,6 +131,18 @@ export default async function SettingsPage() {
           </h2>
           <GoogleRow connected={hasGoogle === true} />
         </section>
+
+        {showCalendar && (
+          <section aria-labelledby="settings-calendar" className={`${sectionClass} gap-2.5 px-5 py-5`}>
+            <h2 id="settings-calendar" className="font-heading text-xl font-bold text-ink">
+              {t('calendar.heading')}
+            </h2>
+            <CalendarRow
+              on={feed !== null}
+              lastRead={feed?.last_fetched_at ? formatTimeAgo(feed.last_fetched_at, locale as Locale) : null}
+            />
+          </section>
+        )}
 
         <section
           id={TEACHER_ROW_ID}
