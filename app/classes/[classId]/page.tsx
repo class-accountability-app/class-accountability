@@ -121,6 +121,7 @@ export default async function ClassPodsPage({
       groupedCode={groupedCode(cls.join_code)}
       classTitle={cls.name}
       qrSvg={svg}
+      renewClassId={membership.role === 'organizer' ? classId : undefined}
     />
   )
 

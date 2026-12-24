@@ -370,6 +370,11 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 11.7 (0064) `O` makes a new class and deletes it again while it is empty.
   **Expect:** it is gone. A class with students shows no delete.
 
+- [ ] 11.8 (0065) `O` removes `C`, then 「戻れないように、新しいコードにする」 →
+  「新しいコードにする」 → confirm. **Expect:** a new link and QR; `C` can't come
+  back with the old class link or the old team link; `A` and `B` stay in the
+  class and see a new team code on the board. The new link works.
+
 ## After
 
 - Count `auth.users` again if you used new test addresses; run

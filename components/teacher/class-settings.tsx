@@ -59,7 +59,7 @@ export function ClassSettings({
               {t('remove.open')}
               <FoldArrow />
             </summary>
-            <RemoveStudent classId={classId} students={students} />
+            <RemoveStudent classId={classId} students={students} closed={closed} />
           </details>
         )}
       </div>
@@ -159,7 +159,7 @@ function DetailsForm({ classId, details }: { classId: string; details: ClassDeta
   )
 }
 
-function RemoveStudent({ classId, students }: { classId: string; students: Student[] }) {
+function RemoveStudent({ classId, students, closed }: { classId: string; students: Student[]; closed: boolean }) {
   const t = useTranslations('classSettings.remove')
   const router = useRouter()
   const id = useId()
@@ -204,9 +204,15 @@ function RemoveStudent({ classId, students }: { classId: string; students: Stude
         />
       )}
       {removed && (
-        <p role="status" className="text-[13px] text-status-active">
+        <p role="status" className="text-[13px] leading-6 text-status-active">
           {t('done', { name: removed })}
         </p>
+      )}
+      {/* They still know the code; a closed class takes nobody anyway. */}
+      {removed && !closed && (
+        <a href="#invite" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4">
+          {t('renewLink')}
+        </a>
       )}
     </div>
   )

@@ -654,7 +654,14 @@
     "present": "Show in class",
     "anyMemberCanShare": "Anyone in this class can share this link.",
     "close": "Close",
-    "codeLabel": "Code"
+    "codeLabel": "Code",
+    "renew": {
+      "open": "Make a new code",
+      "title": "Make a new class code?",
+      "body": "The current link, QR code and code stop working right away. Replace the QR code on any slides or posters. Team codes also let people into the class, so every team in this class gets a new code too. Students already in the class stay.",
+      "confirm": "Make a new code",
+      "done": "The class has a new code. Use the link and QR code above."
+    }
   },
   "codeJoin": {
     "label": "Class code",
@@ -2187,9 +2194,10 @@
       "choose": "Choose a student",
       "ask": "Remove {name} from the class",
       "title": "Remove {name} from the class?",
-      "body": "They also leave their team and can’t see the class’s pages any more. Their tasks go back to unassigned, and the numbers they logged stay with the team. If they are the only one in their team, the team and its project go too. Anyone who has the class link or code can join again.",
+      "body": "They also leave their team and can’t see the class’s pages any more. Their tasks go back to unassigned, and the numbers they logged stay with the team. If they are the only one in their team, the team and its project go too. Anyone who knows the class code or a team code can join again. To prevent that, make a new code after removing them.",
       "confirm": "Remove from the class",
-      "done": "{name} was removed from the class."
+      "done": "{name} was removed from the class.",
+      "renewLink": "Make a new code so they can’t come back"
     },
     "close": {
       "open": "Close this class",

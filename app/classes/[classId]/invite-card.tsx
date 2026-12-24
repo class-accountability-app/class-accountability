@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { RuleSnap } from '@/components/rule-snap'
+import { RenewClassCode } from '@/components/teacher/renew-class-code'
 
 // クラスに招待する (screen 06): the join link, its QR code, and the
 // full-screen view for the classroom projector.
@@ -17,6 +18,7 @@ export function InviteCard({
   groupedCode,
   classTitle,
   qrSvg,
+  renewClassId,
 }: {
   url: string
   shortUrl: string
@@ -24,6 +26,8 @@ export function InviteCard({
   groupedCode: string
   classTitle: string
   qrSvg: string
+  /** The organizer only: offers 新しいコードにする (0065). */
+  renewClassId?: string
 }) {
   const t = useTranslations('invite')
   const id = useId()
@@ -124,6 +128,8 @@ export function InviteCard({
           <p className="text-[13px] leading-7 text-muted">{t('anyMemberCanShare')}</p>
         </div>
       </RuleSnap>
+
+      {renewClassId && <RenewClassCode classId={renewClassId} code={code} />}
 
       {presenting && (
         <PresentDialog
