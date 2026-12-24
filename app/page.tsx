@@ -12,6 +12,7 @@ import { formatDateWithWeekday } from '@/lib/date'
 import { NextStepCard } from '@/components/next-step-card'
 import { JoinClassButton } from '@/components/join-class-button'
 import { Landing } from '@/components/landing/landing'
+import { loadClosedClasses } from './classes/closed'
 
 // / is the page crawlers and link previews see (always logged out), so it is
 // indexed and carries the landing title and description.
@@ -65,14 +66,19 @@ export default async function Home({
   // Project first: a student whose team has a project sees its summary here
   // (components/home/project-home.tsx), the one due soonest. RLS returns only
   // the projects of pods I am in.
-  const { data: projectRows } = await supabase
-    .from('projects')
-    .select('deadline, created_at, pairings!inner(class_id, status)')
-    .eq('pairings.status', 'active')
-    .eq('status', 'active')
+  const [{ data: projectRows }, { closed }] = await Promise.all([
+    supabase
+      .from('projects')
+      .select('deadline, created_at, pairings!inner(class_id, status)')
+      .eq('pairings.status', 'active')
+      .eq('status', 'active'),
+    // 0064: a closed class is left out of Home; クラス still lists it.
+    loadClosedClasses(supabase),
+  ])
   const homeProject = pickHomeProject(
-    ((projectRows ?? []) as unknown as { deadline: string | null; created_at: string; pairings: { class_id: string } }[]).map(
-      (r) => ({ classId: r.pairings.class_id, deadline: r.deadline, createdAt: r.created_at })
+    ((projectRows ?? []) as unknown as { deadline: string | null; created_at: string; pairings: { class_id: string } }[])
+      .filter((r) => !closed.has(r.pairings.class_id))
+      .map((r) => ({ classId: r.pairings.class_id, deadline: r.deadline, createdAt: r.created_at })
     )
   )
 
@@ -108,7 +114,7 @@ export default async function Home({
   )
   const invitedTo = new Set((invites ?? []).map((i) => i.class_id))
   const classes = ((memberships as MembershipRow[] | null) ?? [])
-    .filter((m) => m.classes)
+    .filter((m) => m.classes && !closed.has(m.class_id))
     .map((m) => ({
       id: m.class_id,
       name: m.classes!.name,

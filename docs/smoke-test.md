@@ -357,6 +357,19 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 11.3 Sign out of `A` with something queued offline or an unsaved draft.
   **Expect:** a warning first.
 
+- [ ] 11.4 (0064) `C` opens the class page → 「このクラスを抜ける」 at the
+  bottom. **Expect:** it says what happens to the team and tasks; afterwards
+  the class is gone from Home and クラス, C's tasks are 「担当なし」 and the
+  numbers stay. `C` joins again with the class code.
+- [ ] 11.5 (0064) `O`: class page → 「クラスの設定へ」. Correct the class name.
+  **Expect:** students see the new name. 「学生をクラスから外す」 → `C` → C no
+  longer sees the class.
+- [ ] 11.6 (0064) `O` 「このクラスを終了する」. **Expect:** a notice on every page
+  of the class, 「終わったクラス」 on クラス, no invite link; `C` can't join with
+  the code and is told why; `A`'s board still works. 「クラスを再開する」 undoes it.
+- [ ] 11.7 (0064) `O` makes a new class and deletes it again while it is empty.
+  **Expect:** it is gone. A class with students shows no delete.
+
 ## After
 
 - Count `auth.users` again if you used new test addresses; run
