@@ -8,7 +8,7 @@ import type { JSONContent } from '@tiptap/core'
 import { createClient } from '@/lib/supabase/server'
 import { EMPTY_DOCUMENT } from '@/lib/doc-schema'
 import { DocView } from '@/components/doc-view'
-import { PrintButton } from './print-button'
+import { PrintButton } from '@/components/print-button'
 
 type Params = Promise<{ classId: string; taskId: string }>
 

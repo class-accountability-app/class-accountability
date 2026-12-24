@@ -777,7 +777,7 @@
       "freeQ": "Is it free?",
       "freeA": "Yes, it’s currently free.",
       "teacherQ": "What can my teacher see?",
-      "teacherA": "Students’ display names and teams, a summary per team, and each team's project (tasks and who owns them, progress numbers, check-ins). View only: a teacher can't change anything. Never anyone’s writing, memos on progress entries, or nudges.",
+      "teacherA": "Students’ display names and teams, a summary per team, and each team's project (tasks and who owns them, progress numbers, the day each was finished, check-ins). View only: a teacher can't change anything. Never anyone’s writing, memos on progress entries, or nudges.",
       "passwordQ": "Do I need a password?",
       "passwordA": "No. You log in with a 6-digit code (or the button) sent to your email.",
       "podSizeQ": "How many people can be in a team?",
@@ -796,7 +796,7 @@
   },
   "privacy": {
     "effective": "Effective 31 October 2026",
-    "updated": "Last updated 16 November 2026",
+    "updated": "Last updated 24 December 2026",
     "title": "Privacy policy",
     "intro": "Study Pods (“the service”) is a study app built and run by a student. This page explains what the service collects, how it’s used, and who can see it.",
     "collectHeading": "1. What we collect",
@@ -847,7 +847,7 @@
     "priceText": "Study Pods is currently free. If paid features are ever introduced, we’ll tell you in advance.",
     "back": "← Back to the home page",
     "organizerLabel": "Whoever created the class (e.g. a teacher):",
-    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team or out of one, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
+    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team or out of one, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
     "teamCodeLabel": "Team codes:",
     "teamCodeText": "a team’s code and QR code are shown only to that team’s members. Anyone who has the code can join that team (and, if they aren’t in the class yet, the class as a student). Any member can make a new code at any time, and the old one stops working.",
     "presenceLabel": "When you open the app, and the online dot:",
@@ -1329,7 +1329,7 @@
       "open": "See the meeting"
     },
     "membersWhyLive": "Who is doing what. Teammates’ numbers are live. The text itself and the memos on your logs stay yours.",
-    "teacherSees": "Your teacher sees who is in the team (display names) and this project's tasks, owners, progress numbers and check-ins, view only. Never your writing, memos on progress entries, or nudges.",
+    "teacherSees": "Your teacher sees who is in the team (display names) and this project's tasks, owners, progress numbers, finish days and check-ins, view only. Never your writing, memos on progress entries, or nudges.",
     "writeInApp": "Write in Study Pods (counts characters for you)",
     "keepWriting": "Write",
     "finish": {
@@ -1527,7 +1527,7 @@
     "noActivity": "nothing logged yet",
     "checkins": "check-ins {count}/{members}",
     "noProject": "No project yet",
-    "privacy": "You see each team's members by display name and each team's board (tasks, owners, progress numbers, check-ins). Writing, memos on progress entries and email addresses are never shown.",
+    "privacy": "You see each team's members by display name and each team's board and report (tasks, owners, progress numbers, finish days, check-ins). Writing, memos on progress entries and email addresses are never shown.",
     "pace": {
       "onTrack": "On track",
       "behind": "Behind",
@@ -1561,7 +1561,14 @@
       "checkins": "Check-ins this round"
     },
     "newClass": "Create another class",
-    "openBoard": "View this team’s board (view only)"
+    "openBoard": "View this team’s board (view only)",
+    "finished": {
+      "heading": "Finished projects",
+      "why": "Open a finished project's board or its report from here.",
+      "on": "Finished {date}",
+      "openReport": "Open the report (print or PDF)",
+      "openBoard": "View the board (read-only)"
+    }
   },
   "teamJoin": {
     "eyebrow": "Team invitation",
@@ -1862,11 +1869,12 @@
     "meetings": "Meetings",
     "meetingOpen": "Time not decided yet",
     "links": "Team links",
-    "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses."
+    "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses.",
+    "report": "Print a report"
   },
   "teacherViewNotice": {
     "title": "What your teacher can see has changed",
-    "body": "Your teacher can now view each team's project (view only): tasks and who owns them, each task's progress numbers, check-ins from now on (including notes), meeting times and team links.",
+    "body": "Your teacher can now view each team's project (view only): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins from now on (including notes), meeting times and team links.",
     "notSeen": "Your teacher cannot see earlier check-ins, text written in Study Pods, the contents of Google files, or nudges.",
     "ok": "Got it",
     "policy": "Read the privacy policy"
@@ -1890,5 +1898,50 @@
     "ownerToday": "Opened today",
     "ownerAway": "Away",
     "ownerOffline": "Offline"
+  },
+  "teacherReport": {
+    "kicker": "Project report",
+    "hint": "Print it, or choose “Save as PDF” in the print dialog to get a file. The buttons on this screen are not printed.",
+    "print": "Print or save as PDF",
+    "back": "Back to the team's board",
+    "period": "{start} – {end}",
+    "periodOpen": "From {start} (no deadline)",
+    "finishedOn": "Finished {date}",
+    "asOf": "As of {date} (still running)",
+    "made": "Made on {date}",
+    "summary": "Summary",
+    "stats": {
+      "percent": "Overall progress",
+      "tasksDone": "Tasks done",
+      "ofTotal": "{count} / {total}",
+      "doneLate": "Done after the due date",
+      "overdue": "Past due, not done",
+      "checkins": "Check-ins",
+      "meetings": "Meetings held"
+    },
+    "tasks": "Tasks",
+    "col": {
+      "task": "Task",
+      "owner": "Owner",
+      "progress": "Progress",
+      "due": "Due",
+      "doneOn": "Done on",
+      "result": "Result",
+      "name": "Name",
+      "owned": "Tasks owned",
+      "done": "Done",
+      "checkins": "Check-ins"
+    },
+    "outcome": {
+      "done": "Done",
+      "doneLate": "Done late",
+      "overdue": "Past due",
+      "open": "Not done"
+    },
+    "none": "—",
+    "members": "By member",
+    "membersNote": "Current members of the team. Tasks of anyone who left show as unassigned. Tasks finished before 13 November 2026 have no recorded done date.",
+    "meetings": "Meetings held",
+    "noMeetings": "No meetings were held."
   }
 }
