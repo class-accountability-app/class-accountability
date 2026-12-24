@@ -308,7 +308,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
   minute (unless 23:00–07:00 JST: then at 07:00).
 - [ ] 8.2b On Home, `B` presses `A`'s card in チームのいま. **Expect:** a popup
   「Aさんに声をかける」; after 送る it says 声かけを送りました. `B`'s own card
-  does nothing. With both apps open, both read オンライン; an hour after `A`
+  does nothing. On an iPhone: the popup opens without the keyboard, a ready
+  message fills the box in one tap, and after tapping the box the name, the
+  box and 送る all stay visible above the keyboard. With both apps open, both read オンライン; an hour after `A`
   closes the app, `A` reads 今日開きました, not まだ開いていません.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.

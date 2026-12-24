@@ -5,39 +5,25 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { emptyActionClass } from '@/components/empty-state'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { sendNudge } from '@/app/classes/[classId]/project/nudge-actions'
 import { useAddNudge } from './nudge-list'
 
-// The message box and its buttons: inline on the board (NudgeForm) and in the
-// dialog a teammate's name opens (nudge-dialog.tsx). `large` gives the
-// dialog's 48px buttons.
-export function NudgeFields({
+// Sending a nudge, shared by the board's inline form (below) and the popup a
+// teammate's name opens (nudge-dialog.tsx).
+export function useSendNudge({
   podId,
   fromUserId,
   toUserId,
-  large = false,
   onSent,
-  onCancel,
 }: {
   podId: string
   fromUserId: string
   toUserId: string
-  large?: boolean
   onSent: () => void
-  onCancel: () => void
 }) {
-  const t = useTranslations('nudges')
-  const tCommon = useTranslations('common')
-  const id = useId()
-  const formRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
   const addNudge = useAddNudge()
-  useFocusFirstInvalid(formRef, error)
-
-  const fieldId = `${id}-message`
-  const errorId = `${fieldId}-error`
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -73,10 +59,36 @@ export function NudgeFields({
     })
   }
 
+  return { isPending, error, handleSubmit }
+}
+
+function NudgeFields({
+  podId,
+  fromUserId,
+  toUserId,
+  onSent,
+  onCancel,
+}: {
+  podId: string
+  fromUserId: string
+  toUserId: string
+  onSent: () => void
+  onCancel: () => void
+}) {
+  const t = useTranslations('nudges')
+  const tCommon = useTranslations('common')
+  const id = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  const { isPending, error, handleSubmit } = useSendNudge({ podId, fromUserId, toUserId, onSent })
+  useFocusFirstInvalid(formRef, error)
+
+  const fieldId = `${id}-message`
+  const errorId = `${fieldId}-error`
+
   return (
     // w-full makes the open form wrap onto its own line under the name
     // (the card's header row is flex-wrap), instead of widening the row.
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className={`flex w-full flex-col text-left ${large ? 'gap-3' : 'gap-2'}`}>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-2 text-left">
       <label htmlFor={fieldId} className="text-sm font-medium text-ink">
         {t('messageLabel')}
       </label>
@@ -84,7 +96,7 @@ export function NudgeFields({
         id={fieldId}
         name="content"
         maxLength={280}
-        rows={large ? 3 : 2}
+        rows={2}
         placeholder={t('messagePlaceholder')}
         className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-ink placeholder:text-muted"
         {...describedField(error, errorId)}
@@ -94,18 +106,14 @@ export function NudgeFields({
         <button
           type="submit"
           disabled={isPending}
-          className={
-            large
-              ? primaryButtonClass
-              : 'btn rounded-full bg-accent px-3 py-2 text-xs font-medium text-white disabled:opacity-50'
-          }
+          className="btn rounded-full bg-accent px-3 py-2 text-xs font-medium text-white disabled:opacity-50"
         >
           {isPending ? tCommon('sending') : t('submit')}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className={large ? secondaryButtonClass : 'text-xs text-muted underline underline-offset-2'}
+          className="text-xs text-muted underline underline-offset-2"
         >
           {tCommon('cancel')}
         </button>

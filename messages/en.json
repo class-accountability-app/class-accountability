@@ -322,7 +322,13 @@
     "submit": "Send nudge",
     "openTo": "{name}: send a nudge",
     "dialogTitle": "Nudge {name}",
-    "dialogHint": "It goes to their Nudges. You can send the same person up to 3 in 24 hours.",
+    "dialogHint": "It goes to their Nudges. Up to 3 to the same person in 24 hours.",
+    "dialogPlaceholder": "Or write your own",
+    "quickLabel": "Ready messages",
+    "quickHow": "How's it going?",
+    "quickStuck": "Stuck on anything?",
+    "quickHelp": "Can I help with anything?",
+    "quickThanks": "Thanks, that helped!",
     "close": "Close"
   },
   "errors": {

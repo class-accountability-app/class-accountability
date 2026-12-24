@@ -322,7 +322,13 @@
     "submit": "送る",
     "openTo": "{name}さんに声をかける",
     "dialogTitle": "{name}さんに声をかける",
-    "dialogHint": "相手の「声かけ」に届きます。同じ人には24時間に3回まで送れます。",
+    "dialogHint": "相手の「声かけ」に届きます。同じ人には24時間に3回までです。",
+    "dialogPlaceholder": "自分の言葉で書くこともできます",
+    "quickLabel": "タップで入るメッセージ",
+    "quickHow": "進み具合はどうですか？",
+    "quickStuck": "困っていることはありますか？",
+    "quickHelp": "手伝えることはありますか？",
+    "quickThanks": "ありがとう、助かりました！",
     "close": "閉じる"
   },
   "errors": {
