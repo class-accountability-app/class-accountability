@@ -35,6 +35,29 @@ type Fixtures = {
   signUp: (name: string, options?: { path?: string; teacher?: boolean; invited?: 'class' | 'team' }) => Promise<Person>
 }
 
+// While a page loads, React holds streamed content in hidden <div id="S:…">
+// boxes until it is in place, and for a moment the same words can be in the
+// page twice (one of them never visible to anyone). Opening or reloading a
+// page here waits until no box holds text (the not-found page leaves an empty
+// one), so a test sees what a person sees.
+const settled = (page: Page) =>
+  page.waitForFunction(() => [...document.querySelectorAll('[hidden][id^="S:"]')].every((box) => !box.textContent))
+
+function loadsCompletely(page: Page) {
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+  page.goto = async (...args) => {
+    const response = await goto(...args)
+    await settled(page)
+    return response
+  }
+  page.reload = async (...args) => {
+    const response = await reload(...args)
+    await settled(page)
+    return response
+  }
+}
+
 export const test = base.extend<Fixtures>({
   t: async ({ locale }, provide) => {
     await provide(wordsFor(locale))
@@ -45,6 +68,7 @@ export const test = base.extend<Fixtures>({
     const pages: Page[] = []
     await provide(async () => {
       const page = await (await browser.newContext()).newPage()
+      loadsCompletely(page)
       page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`))
       page.on('response', (response) => {
         if (response.status() >= 500) problems.push(`${response.status()} ${response.request().method()} ${response.url()}`)
@@ -62,6 +86,8 @@ export const test = base.extend<Fixtures>({
       const email = `${crypto.randomUUID()}@example.com`
       await page.goto(`/login?next=${encodeURIComponent(path)}`)
       await logIn(page, t, email)
+      await page.waitForURL((url) => url.pathname !== '/login')
+      await settled(page)
       if (!invited) {
         await page.getByRole('link', { name: t(`welcome.role.${teacher ? 'teacher' : 'student'}.title`) }).click()
       }
