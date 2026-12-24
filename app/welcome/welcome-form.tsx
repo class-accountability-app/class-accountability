@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import type { WelcomeRole } from '@/lib/first-run'
 import { normalizeDisplayName } from '@/lib/display-name'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { chooseNameAndJoin } from './actions'
@@ -12,10 +13,12 @@ export function WelcomeForm({
   currentName,
   next,
   joining,
+  role,
 }: {
   currentName: string
   next: string
   joining: boolean
+  role: WelcomeRole
 }) {
   const t = useTranslations('welcome')
   const id = useId()
@@ -50,6 +53,7 @@ export function WelcomeForm({
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-7">
       <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="role" value={role} />
       <div className="flex flex-col gap-2">
         <label htmlFor={fieldId} className="text-sm font-semibold text-ink">
           {t('label')}

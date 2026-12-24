@@ -440,7 +440,29 @@
     "note": "Only people in your team can see your progress.",
     "classLine": "{className} · {term}",
     "join": "Join with this name",
-    "joining": "Joining…"
+    "joining": "Joining…",
+    "bodyTeacher": "This is your name in Study Pods. “{current}” is part of your email address.",
+    "role": {
+      "eyebrow": "Welcome",
+      "title": "How will you use Study Pods?",
+      "student": {
+        "title": "I’m taking a class (student)",
+        "body": "Join your class and work on projects with your team."
+      },
+      "teacher": {
+        "title": "I’m teaching a class (teacher)",
+        "body": "Create a class and see how each team is doing."
+      },
+      "note": "You can change this later. You can also register as a teacher in Settings.",
+      "changeFromStudent": "Not a student? Continue as a teacher",
+      "changeFromTeacher": "Not a teacher? Continue as a student"
+    },
+    "teacherStart": {
+      "eyebrow": "For teachers",
+      "title": "Register as a teacher?",
+      "later": "Decide later",
+      "laterNote": "To register later, open “Use it in your course (teachers)” in Settings."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1024,6 +1046,11 @@
       "title": "Keep the project moving",
       "why": "Work on your tasks and log them on your team’s board in {className}.",
       "action": "Open the board"
+    },
+    "createClass": {
+      "title": "Create your first class",
+      "why": "Your class comes with a link and a QR code to invite students.",
+      "action": "Create a class"
     }
   },
   "signOut": {

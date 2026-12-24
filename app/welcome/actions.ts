@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { ActionResult } from '@/lib/errors'
 import { safeNextPath } from '@/lib/auth/next-path'
-import { joinCodeFromNext } from '@/lib/first-run'
+import { afterNameHref, joinCodeFromNext, welcomeRole } from '@/lib/first-run'
 import { joinClassAndGo } from '@/lib/join-class'
 import { saveDisplayName } from '@/lib/save-display-name'
 
@@ -19,7 +19,9 @@ export async function chooseNameAndJoin(formData: FormData): Promise<ActionResul
 
   const next = safeNextPath(formData.get('next')?.toString())
   const code = joinCodeFromNext(next)
-  if (!code) redirect(next)
+  // A teacher goes to the confirm step (/start/teacher); nothing about the
+  // answer is saved here.
+  if (!code) redirect(afterNameHref(next, welcomeRole(next, formData.get('role'))))
 
   const supabase = await createClient()
   const {

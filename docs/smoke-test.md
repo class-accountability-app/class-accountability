@@ -39,8 +39,14 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   **Expect:** `/terms` opens without a login, says it is a draft, and its
   footer links to the privacy policy and the terms. Switch to English: the
   whole page changes.
-- [ ] 1.2 `A` enters the code. **Expect:** 「表示名を決めましょう」; saving a
-  name goes to Home.
+- [ ] 1.2 `A` enters the code. **Expect:** 「Study Pods をどう使いますか？」;
+  choosing 学生 shows 「表示名を決めましょう」, and saving a name goes to Home.
+- [ ] 1.2b A new account that opens a class link (or a team link) first.
+  **Expect:** no question: straight to the name.
+- [ ] 1.2c (needs 0057 and 0059) A new account that chooses 先生. **Expect:**
+  the name, then 「先生として登録しますか？」. 「あとで決める」 goes to Home and
+  registers nothing. 「登録して、クラスを作る」 opens the create-class form, and
+  Home says 「最初のクラスを作りましょう」 until the first class exists.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the
   whole UI changes, no untranslated keys (`project.xyz`-style text).
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the

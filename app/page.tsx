@@ -118,7 +118,7 @@ export default async function Home({
       invited: invitedTo.has(m.class_id),
       project: (homeProject?.classId === m.class_id ? 'started' : 'none') as 'started' | 'none',
     }))
-  const step = nextStep({ classes })
+  const step = nextStep({ classes, canCreate: profile?.can_create_classes === true })
   const tClasses = await getTranslations('classes')
 
   // Soft pastel (2026-11-06): the date as a small line above a big
