@@ -217,6 +217,19 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   two sentences, wait for 「保存しました」. **Expect:** the count on the board
   matches the editor's; teammates see the count, never the text.
 
+- [ ] 4.5 (0063) `A` logs 1000 by mistake on a counted task with goal 10: it
+  turns 完了. Board → 「編集」 on that task → 自分の記録 → 「直す」 → 3, 「記録を
+  保存」. **Expect:** 「記録を直しました。目標に届かなくなったので、タスクは進行中に
+  戻りました。」 and the right total on the board. 「削除」 on an entry asks first,
+  then takes it off the total. On a task linked to Google, no 「直す」, only why.
+- [ ] 4.6 (0063) `B` opens 「編集」 on `A`'s task. **Expect:** the name, goal and
+  due day can be changed; no entries of `A`'s and no delete button. On a task
+  nobody owns, 「このタスクを削除する」 asks first and then removes it.
+- [ ] 4.7 (0063) Board → 「プロジェクトを編集」. **Expect:** name, deadline and
+  check-in rhythm can be changed. With a teammate's work in the project, or one
+  the teacher set up, a line says why it can't be deleted; a new project only
+  `A` has touched can be deleted by `A`.
+
 ## 5. Google (0023, 0026, 0040; templates and one file per task, 2026-11-08)
 
 Headings never count: only body text and tables do. So compare with Google

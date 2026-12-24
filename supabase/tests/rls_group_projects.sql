@@ -520,12 +520,22 @@ begin
   end if;
 end $$;
 
--- The creator deletes the project; its tasks, progress and check-ins go with it.
+-- 0063: B logged and checked in here, so not even the creator deletes it.
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-8000-0000000022a1","role":"authenticated"}', true);
 set local role authenticated;
-delete from public.projects where id = '00000000-0000-4000-8000-000000220001';
+do $$
+begin
+  delete from public.projects where id = '00000000-0000-4000-8000-000000220001';
+  if found then
+    raise exception 'FAIL: the creator deleted a project with a teammate''s work in it';
+  end if;
+end $$;
 reset role;
+
+-- When a project does go (as the table owner here), its tasks, progress and
+-- check-ins go with it.
+delete from public.projects where id = '00000000-0000-4000-8000-000000220001';
 
 do $$
 begin

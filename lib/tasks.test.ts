@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkTask, isTaskMetric, isTaskStatus, TITLE_MAX, UNIT_MAX, type TaskInput, parseWholeAmount } from './tasks'
+import { checkTask, isTaskMetric, isTaskStatus, TITLE_MAX, UNIT_MAX, type TaskInput, parseDueDay, parseWholeAmount, statusAfterCorrection } from './tasks'
 
 const base: TaskInput = { title: 'Slides', metric: 'count', unit: 'slides', targetAmount: 12, inputMode: 'manual' }
 
@@ -75,6 +75,46 @@ describe('parseWholeAmount', () => {
   it('refuses zero, negatives, decimals and anything else', () => {
     for (const raw of ['', '0', '-3', '1.5', '1e3', 'abc', '99999999999999999999']) {
       expect(parseWholeAmount(raw)).toBeNull()
+    }
+  })
+})
+
+describe('statusAfterCorrection', () => {
+  const at = (total: number, target: number | null = 10) => ({ total, target })
+
+  it('reopens a task that a typo had finished', () => {
+    expect(statusAfterCorrection('done', at(1000), at(4))).toBe('doing')
+  })
+  it('finishes a task when the correction reaches the goal', () => {
+    expect(statusAfterCorrection('doing', at(1), at(10))).toBe('done')
+  })
+  it('follows a moved goal both ways', () => {
+    expect(statusAfterCorrection('done', at(10, 10), at(10, 20))).toBe('doing')
+    expect(statusAfterCorrection('doing', at(10, 20), at(10, 10))).toBe('done')
+  })
+  it('reopens when the goal is taken away', () => {
+    expect(statusAfterCorrection('done', at(10, 10), at(10, null))).toBe('doing')
+  })
+  it('leaves a task someone marked done below its goal', () => {
+    expect(statusAfterCorrection('done', at(6), at(5))).toBe('done')
+  })
+  it('leaves everything else alone', () => {
+    expect(statusAfterCorrection('doing', at(3), at(5))).toBe('doing')
+    expect(statusAfterCorrection('done', at(12), at(11))).toBe('done')
+    expect(statusAfterCorrection('todo', at(3, null), at(0, null))).toBe('todo')
+    // Reopened by hand above the goal: stays open.
+    expect(statusAfterCorrection('doing', at(12), at(11))).toBe('doing')
+  })
+})
+
+describe('parseDueDay', () => {
+  it('takes a day or none', () => {
+    expect(parseDueDay('2026-12-31')).toBe('2026-12-31')
+    expect(parseDueDay('  ')).toBeNull()
+  })
+  it('refuses what is not a day', () => {
+    for (const raw of ['2026-02-30', '2026-13-01', '31/12/2026', 'soon', '2026-1-1']) {
+      expect(parseDueDay(raw)).toBeUndefined()
     }
   })
 })
