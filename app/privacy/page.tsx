@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { CONTACT_EMAIL } from '@/lib/contact'
 
 // The privacy policy (docs/mockups/phase1/17-privacy.dc.html), public and in
@@ -120,7 +121,7 @@ export default async function PrivacyPage() {
       <p>{t('changesText')}</p>
 
       <H2>{t('priceHeading')}</H2>
-      <p>{t('priceText')}</p>
+      <p>{t('priceText', { price: CLASS_PLAN_PRICE_YEN })}</p>
 
       <p className="mt-14">
         <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent-text underline underline-offset-4">
