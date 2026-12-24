@@ -2,9 +2,10 @@
 
 A walk through every feature, end to end, on the live site. Most of what
 shipped between 2026-10-30 and 2026-11-02 is covered by unit tests and the
-RLS tests in `supabase/tests/`, but not by anyone tapping through it. This
-script is for the author: the assistant never signs in as anyone (CLAUDE.md,
-Working style).
+RLS tests in `supabase/tests/`, and the main steps by the browser tests in
+`e2e/` (made-up people, a made-up database), but not by anyone tapping
+through it on a real phone against the live project. This script is for the
+author: the assistant never signs in as anyone (CLAUDE.md, Working style).
 
 **You need**
 - The organizer account (`O`).

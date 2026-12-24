@@ -73,7 +73,7 @@ cp .env.example .env.local   # then fill in your own values
 npm run dev                  # http://localhost:3000
 ```
 
-You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (0001 to 0056, applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
+You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
 
 > **Never commit `.env.local`.** Real values live in Vercel's environment settings. The app never holds the Supabase service-role key: only the anon key, which is public by design because RLS protects the data.
 
@@ -86,10 +86,12 @@ You need your own Supabase project for a working app. The schema is in `supabase
 | `npx tsc --noEmit` | Typecheck |
 | `npm test` | Unit tests (Vitest) |
 | `npm run build` | Production build |
+| `bash scripts/test-rls.sh` | Database privacy tests on a throwaway Postgres (Linux or WSL) |
+| `bash scripts/test-e2e.sh` | Browser tests of the logged-in screens with made-up people, on a throwaway database (Linux or WSL) |
 | `node scripts/axe-public.mjs [url]` | Accessibility check (WCAG 2.1 AA) of the public pages, at 390 and 1280 px in ja and en, against a running production build |
 | `node scripts/make-icons.mjs` | Re-render every app icon from `docs/icons/sp-mark.svg` |
 
-Run lint, typecheck, tests and build before every push; CI runs all four.
+Run lint, typecheck, tests and build before every push; CI runs all four, plus the privacy and browser tests.
 
 ---
 
@@ -104,10 +106,11 @@ i18n/                 Locale detection (cookie, then Accept-Language)
 proxy.ts              Request interception (auth checks); Next 16's middleware
 public/               Service worker, offline page, icons
 supabase/
-  migrations/         Schema, RLS policies and functions (0001–0056)
+  migrations/         Schema, RLS policies and functions, in order
   tests/              One SQL file per rule set; each runs and rolls back
   functions/          Edge Functions: push sending and Google counting
-scripts/              Icon rendering and the accessibility check
+e2e/                  Browser tests: made-up people, a throwaway database
+scripts/              Test runners, icon rendering, the accessibility check
 docs/                 Brand guide, smoke test, rehearsal, demo reset, plans, mockups
 ```
 
