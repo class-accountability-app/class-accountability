@@ -5,26 +5,31 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { emptyActionClass } from '@/components/empty-state'
+import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { sendNudge } from '@/app/classes/[classId]/project/nudge-actions'
 import { useAddNudge } from './nudge-list'
 
-// `block` shows the closed state as a full-width button (an empty state's action).
-export function NudgeForm({
+// The message box and its buttons: inline on the board (NudgeForm) and in the
+// dialog a teammate's name opens (nudge-dialog.tsx). `large` gives the
+// dialog's 48px buttons.
+export function NudgeFields({
   podId,
   fromUserId,
   toUserId,
-  block = false,
+  large = false,
+  onSent,
+  onCancel,
 }: {
   podId: string
   fromUserId: string
   toUserId: string
-  block?: boolean
+  large?: boolean
+  onSent: () => void
+  onCancel: () => void
 }) {
   const t = useTranslations('nudges')
   const tCommon = useTranslations('common')
   const id = useId()
-  const [isOpen, setIsOpen] = useState(false)
-  const [sent, setSent] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
@@ -64,12 +69,66 @@ export function NudgeForm({
         setError(result.error)
         return
       }
-      formRef.current?.reset()
-      setIsOpen(false)
-      setSent(true)
-      setTimeout(() => setSent(false), 3000)
+      onSent()
     })
   }
+
+  return (
+    // w-full makes the open form wrap onto its own line under the name
+    // (the card's header row is flex-wrap), instead of widening the row.
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className={`flex w-full flex-col text-left ${large ? 'gap-3' : 'gap-2'}`}>
+      <label htmlFor={fieldId} className="text-sm font-medium text-ink">
+        {t('messageLabel')}
+      </label>
+      <textarea
+        id={fieldId}
+        name="content"
+        maxLength={280}
+        rows={large ? 3 : 2}
+        placeholder={t('messagePlaceholder')}
+        className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-ink placeholder:text-muted"
+        {...describedField(error, errorId)}
+      />
+      <FieldError id={errorId} error={error} />
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={isPending}
+          className={
+            large
+              ? primaryButtonClass
+              : 'btn rounded-full bg-accent px-3 py-2 text-xs font-medium text-white disabled:opacity-50'
+          }
+        >
+          {isPending ? tCommon('sending') : t('submit')}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className={large ? secondaryButtonClass : 'text-xs text-muted underline underline-offset-2'}
+        >
+          {tCommon('cancel')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
+// `block` shows the closed state as a full-width button (an empty state's action).
+export function NudgeForm({
+  podId,
+  fromUserId,
+  toUserId,
+  block = false,
+}: {
+  podId: string
+  fromUserId: string
+  toUserId: string
+  block?: boolean
+}) {
+  const t = useTranslations('nudges')
+  const [isOpen, setIsOpen] = useState(false)
+  const [sent, setSent] = useState(false)
 
   if (!isOpen) {
     return (
@@ -96,41 +155,16 @@ export function NudgeForm({
   }
 
   return (
-    // w-full makes the open form wrap onto its own line under the name
-    // (the card's header row is flex-wrap), instead of widening the row.
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-2 text-left">
-      <label htmlFor={fieldId} className="text-sm font-medium text-ink">
-        {t('messageLabel')}
-      </label>
-      <textarea
-        id={fieldId}
-        name="content"
-        maxLength={280}
-        rows={2}
-        placeholder={t('messagePlaceholder')}
-        className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-ink placeholder:text-muted"
-        {...describedField(error, errorId)}
-      />
-      <FieldError id={errorId} error={error} />
-      <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="btn rounded-full bg-accent px-3 py-2 text-xs font-medium text-white disabled:opacity-50"
-        >
-          {isPending ? tCommon('sending') : t('submit')}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setIsOpen(false)
-            setError(null)
-          }}
-          className="text-xs text-muted underline underline-offset-2"
-        >
-          {tCommon('cancel')}
-        </button>
-      </div>
-    </form>
+    <NudgeFields
+      podId={podId}
+      fromUserId={fromUserId}
+      toUserId={toUserId}
+      onCancel={() => setIsOpen(false)}
+      onSent={() => {
+        setIsOpen(false)
+        setSent(true)
+        setTimeout(() => setSent(false), 3000)
+      }}
+    />
   )
 }

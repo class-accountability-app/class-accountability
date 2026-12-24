@@ -306,6 +306,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
   **Expect:** permission prompt, then on.
 - [ ] 8.2 `B` sends `A` a 声かけ. **Expect:** a push on `A`'s phone within a
   minute (unless 23:00–07:00 JST: then at 07:00).
+- [ ] 8.2b On Home, `B` presses `A`'s card in チームのいま. **Expect:** a popup
+  「Aさんに声をかける」; after 送る it says 声かけを送りました. `B`'s own card
+  does nothing. With both apps open, both read オンライン; an hour after `A`
+  closes the app, `A` reads 今日開きました, not まだ開いていません.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.
 - [ ] 8.x (0048) Give `A` a task due tomorrow, with push on. **Expect:** at

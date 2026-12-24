@@ -79,8 +79,9 @@ export function LivePresenceProvider({
           if (cancelled) return
           if (status === 'SUBSCRIBED') {
             subscribed.add(channel)
+            // Who is here comes with the first sync; until then polling
+            // answers, so nobody (me included) is shown as offline meanwhile.
             announce(channel)
-            publish()
           } else {
             // TIMED_OUT, CHANNEL_ERROR or CLOSED: polling answers until the
             // client rejoins (it retries by itself).
