@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { PRIVACY_POLICY_PATH } from '@/lib/contact'
+import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
+import { PRIVACY_POLICY_PATH, TEACHER_DEMO_PATH, TEACHERS_PATH } from '@/lib/contact'
 import { Demo } from './demo'
 
 // The public landing page at / for logged-out visitors, from
@@ -240,6 +241,22 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
           <p className={`mt-4 text-base leading-[1.85] lg:text-lg ${body}`} style={rise(0.3, 0.6)}>
             {t('classLink.body')}
           </p>
+          <div className="mt-6 flex flex-col gap-x-6 gap-y-1 sm:flex-row sm:flex-wrap" style={rise(0.4, 0.6)}>
+            {(
+              [
+                [TEACHERS_PATH, 'classLink.teachers'],
+                [TEACHER_DEMO_PATH, 'classLink.demo'],
+              ] as const
+            ).map(([href, key]) => (
+              <Link
+                key={key}
+                href={href}
+                className="inline-flex min-h-11 items-center self-start font-semibold text-accent-text underline underline-offset-4"
+              >
+                {t(key)}
+              </Link>
+            ))}
+          </div>
         </div>
         <figure className={`${card} relative m-0 flex flex-col gap-4 p-6 lg:p-8`} style={rise(0.35, 0.6)}>
           <figcaption className="sr-only">{t('classLink.figureLabel')}</figcaption>
@@ -297,7 +314,7 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
                   <path d="M9 3v12M3 9h12" />
                 </svg>
               </summary>
-              <p className={`mb-5 pr-[34px] text-base leading-[1.85] ${body}`}>{t(`faq.${a}`)}</p>
+              <p className={`mb-5 pr-[34px] text-base leading-[1.85] ${body}`}>{t(`faq.${a}`, { price: CLASS_PLAN_PRICE_YEN })}</p>
             </details>
           ))}
         </div>

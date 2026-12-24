@@ -2,11 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { CONTACT_EMAIL, PRIVACY_POLICY_PATH } from '@/lib/contact'
 
 // 利用規約 (terms of service), public and in both languages. A DRAFT of
 // 2026-12-17 for the author or an adviser to review: no effective date and no
-// payment terms yet. It must agree with the privacy policy (app/privacy): where
+// terms on refunds or payment methods yet (#168); it states the price. It must agree with the privacy policy (app/privacy): where
 // they overlap (who sees what, deletion, research, Google), the terms point
 // there instead of repeating it.
 
@@ -85,7 +86,7 @@ export default async function TermsPage() {
       {items('account')}
 
       <H2>{t('priceHeading')}</H2>
-      <p>{t('priceText')}</p>
+      <p>{t('priceText', { price: CLASS_PLAN_PRICE_YEN })}</p>
 
       <H2>{t('prohibitedHeading')}</H2>
       <p className="mb-3">{t('prohibitedIntro')}</p>

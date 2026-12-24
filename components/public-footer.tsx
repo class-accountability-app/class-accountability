@@ -3,15 +3,17 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { CONTACT_EMAIL, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
+import { CONTACT_EMAIL, PRIVACY_POLICY_PATH, TEACHER_DEMO_PATH, TEACHERS_PATH, TERMS_PATH } from '@/lib/contact'
 
 // The footer of the public pages: the landing page (logged out), the
-// privacy policy and the terms. Rendered by the root layout after <main>, so it is the
+// privacy policy, the terms and the teacher pages. Rendered by the root layout after <main>, so it is the
 // page's contentinfo landmark.
+const FOOTER_PAGES = new Set([PRIVACY_POLICY_PATH, TERMS_PATH, TEACHERS_PATH, TEACHER_DEMO_PATH])
+
 export function PublicFooter({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('publicFooter')
   const pathname = usePathname()
-  const shown = pathname === PRIVACY_POLICY_PATH || pathname === TERMS_PATH || (pathname === '/' && !signedIn)
+  const shown = FOOTER_PAGES.has(pathname) || (pathname === '/' && !signedIn)
   if (!shown) return null
 
   return (
@@ -22,7 +24,13 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
           <p className="mt-2 text-sm text-muted">{t('tagline')}</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
-          <div className="flex flex-col text-sm sm:flex-row sm:gap-6">
+          <div className="flex flex-col text-sm sm:flex-row sm:flex-wrap sm:justify-end sm:gap-x-6">
+            <Link
+              href={TEACHERS_PATH}
+              className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
+            >
+              {t('teachers')}
+            </Link>
             <Link
               href={PRIVACY_POLICY_PATH}
               className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
@@ -35,7 +43,7 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
             >
               {t('terms')}
             </Link>
-            <span className="inline-flex min-h-11 flex-wrap items-center text-ink">
+            <span className="inline-flex min-h-11 flex-wrap items-center gap-x-1 text-ink">
               {t('contact')}
               <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent-text underline underline-offset-4">
                 {CONTACT_EMAIL}

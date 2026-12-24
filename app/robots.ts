@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { appOrigin } from '@/lib/app-origin'
 
-// Only the landing page, the privacy policy and the terms are for search engines; every
+// Only the landing page, the teacher pages, the privacy policy and the terms are for search engines; every
 // page behind the login is also noindex (app/layout.tsx). The preview image
 // and page assets stay fetchable so link previews and those pages render.
 export default async function robots(): Promise<MetadataRoute.Robots> {
@@ -9,7 +9,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: {
       userAgent: '*',
-      allow: ['/$', '/privacy$', '/terms$', '/opengraph-image', '/_next/'],
+      allow: ['/$', '/privacy$', '/terms$', '/teachers$', '/teachers/demo$', '/opengraph-image', '/_next/'],
       disallow: '/',
     },
     sitemap: `${origin}/sitemap.xml`,
