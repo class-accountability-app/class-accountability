@@ -209,7 +209,9 @@ begin
   if private.queue_checkin_reminders() <> 0 then
     raise exception 'FAIL: the reminder must be queued once per round';
   end if;
-  delete from public.push_events where kind = 'checkin_due';
+  -- Only the test student's row: never the real reminders, even in a rollback.
+  delete from public.push_events where kind = 'checkin_due'
+    and user_id = '00000000-0000-4000-8000-0000000033c3';
 end $$;
 
 select set_config('request.jwt.claims',

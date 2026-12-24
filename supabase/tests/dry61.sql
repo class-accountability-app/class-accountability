@@ -6,9 +6,11 @@
 -- final row: result = 'dry run passed: 0061 with 3 tests'. A failure
 -- shows 'FAIL: ...' instead.
 -- Made from the migrations and rls_project_report, rls_teacher_board, rls_task_done_at (each without its own begin/rollback;
--- comment lines left out). Regenerate it if any of those files change.
+-- comment lines left out, each rolled
+-- back to a savepoint, so tests can use the same made-up users). Regenerate it if any of those files change.
 -- =============================================================================
 begin;
+set local lock_timeout = '10s';
 create or replace function public.organizer_finished_projects(p_class uuid)
 returns table (
   team_no integer,
@@ -69,7 +71,7 @@ begin
         'total', case when t.metric = 'status' then null
                       else (select coalesce(sum(tp.progress_value), 0)
                             from public.task_progress tp where tp.task_id = t.id) end
-      ) order by t.position, t.created_at), '[]'::jsonb)
+      ) order by t.position, t.created_at, t.id), '[]'::jsonb)
       from public.project_tasks t where t.project_id = proj.id),
     'members', (
       select coalesce(jsonb_agg(jsonb_build_object(
@@ -107,6 +109,7 @@ revoke execute on function public.organizer_project_report(uuid) from public, an
 grant execute on function public.organizer_finished_projects(uuid) to authenticated;
 grant execute on function public.organizer_project_report(uuid) to authenticated;
 select 'rls_project_report';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000061a1', 'rls-test-ra@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000061b2', 'rls-test-rb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -253,7 +256,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_teacher_board';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000046a1', 'rls-test-ta@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000046b2', 'rls-test-tb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -359,7 +364,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_task_done_at';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000044a1', 'rls-test-dna@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000044b2', 'rls-test-dnb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -460,5 +467,6 @@ begin
   end if;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'dry run passed: 0061 with 3 tests' as result;
 rollback;

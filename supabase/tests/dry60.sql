@@ -6,9 +6,11 @@
 -- final row: result = 'dry run passed: 0060 with 10 tests'. A failure
 -- shows 'FAIL: ...' instead.
 -- Made from the migrations and rls_db_hardening, rls_display_name_nudges, rls_class_link_pods, rls_planning_tools, rls_team_presence, rls_team_away, rls_team_join_code, rls_project_lifecycle, rls_class_project_list, rls_organizer_tools (each without its own begin/rollback;
--- comment lines left out). Regenerate it if any of those files change.
+-- comment lines left out, each rolled
+-- back to a savepoint, so tests can use the same made-up users). Regenerate it if any of those files change.
 -- =============================================================================
 begin;
+set local lock_timeout = '10s';
 alter function public.keep_class_project_link() set search_path = '';
 alter function public.keep_project_identity() set search_path = '';
 alter function public.keep_task_progress_identity() set search_path = '';
@@ -111,6 +113,7 @@ create index if not exists class_announcements_created_by_idx on public.class_an
 create index if not exists meeting_notes_updated_by_idx on public.meeting_notes (updated_by);
 create index if not exists project_links_added_by_idx on public.project_links (added_by);
 select 'rls_db_hardening';
+savepoint one_test;
 do $$
 declare
   missing text;
@@ -168,7 +171,9 @@ begin
     raise exception 'FAIL: these foreign keys have no index: %', bad;
   end if;
 end $$;
+rollback to savepoint one_test;
 select 'rls_display_name_nudges';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000000a1', 'rls-test-a@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000000b2', 'rls-test-b@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -392,7 +397,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_class_link_pods';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000000a1', 'rls-test-a@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000000b2', 'rls-test-b@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -618,7 +625,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_planning_tools';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000038a1', 'rls-test-pla@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000038b2', 'rls-test-plb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -867,7 +876,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_team_presence';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000035a1', 'rls-test-pra@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000035b2', 'rls-test-prb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1053,7 +1064,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_team_away';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000049a1', 'rls-test-wa@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000049b2', 'rls-test-wb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1168,7 +1181,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_team_join_code';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000028a1', 'rls-test-ja@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000028c3', 'rls-test-jc@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1330,7 +1345,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_project_lifecycle';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000033a1', 'rls-test-la@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000033b2', 'rls-test-lb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1486,7 +1503,8 @@ begin
   if private.queue_checkin_reminders() <> 0 then
     raise exception 'FAIL: the reminder must be queued once per round';
   end if;
-  delete from public.push_events where kind = 'checkin_due';
+  delete from public.push_events where kind = 'checkin_due'
+    and user_id = '00000000-0000-4000-8000-0000000033c3';
 end $$;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-8000-0000000033c3","role":"authenticated"}', true);
@@ -1512,7 +1530,9 @@ begin
 exception when insufficient_privilege then null;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_class_project_list';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000029a1', 'rls-test-ka@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000029b2', 'rls-test-kb@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1712,7 +1732,9 @@ begin
 exception when insufficient_privilege then null;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_organizer_tools';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000036e5', 'rls-test-oo@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000036e6', 'rls-test-ox@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1910,5 +1932,6 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'dry run passed: 0060 with 10 tests' as result;
 rollback;
