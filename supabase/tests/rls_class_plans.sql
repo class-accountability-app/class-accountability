@@ -108,6 +108,8 @@ begin
   if public.term_start(public.tokyo_today()) = date '2026-10-01' and exists (
     select 1 from public.classes c
     where c.created_at < (select min(created_at) from public.class_plans where kind = 'legacy') + interval '1 second'
+      -- this file's own classes: in a dry run they share the migration's now()
+      and c.name not like 'RLS test class %'
       and not exists (select 1 from public.class_plans cp where cp.class_id = c.id)
   ) then
     raise exception 'FAIL: a class from before 0057 has no plan';
