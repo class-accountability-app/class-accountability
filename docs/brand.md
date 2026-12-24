@@ -63,8 +63,9 @@ work gets finished without anyone having to chase.
 
 **The pod** (chosen 2026-11-27, concept A of the pod concepts board,
 https://claude.ai/artifact/8ni3a4h5UPuipAP6GZgvLk): a pea pod, tilted as if
-just picked, with four peas showing through. The last pea is Penna: **you**,
-in your team, the same colour the app uses for your own work. It tells the
+just picked, with four peas showing through. The last pea is green: **you**,
+here in your team, the same green the app uses for "online" (the author's
+choice of 2026-12-24; it was Penna before). It tells the
 name without letters, so it works the same in Japanese and English.
 
 It replaced the sp mark of 2026-11-06 (a lower-case s and a p whose bowl was
@@ -84,20 +85,20 @@ The master is `docs/icons/sp-mark.svg`. Every icon is rendered from it with
 | Pod | `M10 50 Q50 20 90 50 Q50 80 10 50 Z`: a lens 80 long and 30 wide | Umbra `#1f1f1f` |
 | Stem | `M89 49 q7 -2 8 -10`, stroke 4, round caps | Umbra stroke |
 | Peas | circles radius 6.2 at x 30, 44, 58 (y 50), cut out of the pod | the tile's colour |
-| You | circle radius 6.2 at x 72 (y 50), the last pea | Penna `#bac8e0` |
+| You | circle radius 6.2 at x 72 (y 50), the last pea | Online green `#16a34a` |
 
 - **Bounds:** the drawn pod spans x 11.5–88.5 and y 24.7–75.3; its tips are about 45 units from the centre.
 - **The tilt** (25°) is part of the mark: a pod just picked, not lying flat.
 - **The peas** are cut out of the pod, so they always show the tile behind them. Four peas means "a few", not a fixed team size.
-- **You** is always the last pea, nearest the stem, and always Penna.
+- **You** is always the last pea, nearest the stem, and always the online green.
 
 ### Colourways
 
 | Version | Tile | Pod | Peas | You | Use |
 |---|---|---|---|---|---|
-| **Primary** | Hudson `#ebdbd3` | Umbra | Hudson | Penna | App icons, favicon, the header, and everywhere by default |
-| **On dark** | `#2c2c2e` | Porcelain `#f5f4f7` | `#2c2c2e` | Penna | The dark tab bar and side menu, and dark slides |
-| **On colour** | White | Umbra | White | Penna | A tinted or photographic ground, including a Hudson one |
+| **Primary** | Hudson `#ebdbd3` | Umbra | Hudson | Online green | App icons, favicon, the header, and everywhere by default |
+| **On dark** | `#2c2c2e` | Porcelain `#f5f4f7` | `#2c2c2e` | Online green | The dark tab bar and side menu, and dark slides |
+| **On colour** | White | Umbra | White | Online green | A tinted or photographic ground, including a Hudson one |
 | **Pod only** | none | Umbra | the ground | Umbra outline, or the ground | One-colour print, stamps and embossing |
 
 ### Clear space
@@ -124,10 +125,10 @@ read.
 ### Don't
 
 - **Stretch or squash it:** scale it only as a square.
-- **Make it green:** green means "online" and nothing else. The "you" pea is Penna, never green.
+- **Make the rest green:** only the "you" pea is, never the pod, the tile or the other peas.
 - **Add effects:** no drop shadows, glows, gradients, outlines or bevels.
 - **Change the tilt or flip it:** the pod always points up to the right, with the stem at the top.
-- **Move or recolour "you":** it is always the last pea, in Penna.
+- **Move or recolour "you":** it is always the last pea, in the online green.
 - **Add or remove peas** to show a team's size: the mark is not a counter.
 - **Redraw it:** use the SVG, or `PodMark` in the app.
 - **Put the primary tile on Hudson:** use the on-colour version.
@@ -192,7 +193,8 @@ signal: the same thing is always said in words.
 
 It means only "online, here right now" (the author's choice of 2026-11-16).
 It appears only as the dot, the pill and the word, including the mark at the
-top of a member's card while that member is online. Never use it for success,
+top of a member's card while that member is online, and as the last pea of
+the logo (since 2026-12-24). Never use it for success,
 done, confirm or anything else: done is Farmer's Market.
 
 ### Member tints
