@@ -1,0 +1,42 @@
+import { addTask, button, expect, expectNoSidewaysScroll, joinTeam, newClass, newTeam, taskRow, test } from './helpers'
+
+test('two students share a project: join, log progress, finish a task, check in', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+
+  // Logging needs a whole number, then shows up in the total.
+  const mine = taskRow(yui.page, 'Slides')
+  await button(mine, t('project.log.open')).click()
+  await button(mine, t('project.log.submit')).click()
+  await expect(mine.getByText(t('errors.logAmountInvalid'))).toBeVisible()
+  await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await mine.getByLabel(t('project.log.noteLabel')).fill('a private memo')
+  await button(mine, t('project.log.submit')).click()
+  await expect(mine.getByText(t('project.valueCount', { total: '4', target: '10', unit: 'p' })).first()).toBeVisible()
+  await expectNoSidewaysScroll(yui.page)
+
+  // A teammate joins with the team link: the number is live, the memo is not theirs to see.
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const theirs = taskRow(ken.page, 'Slides')
+  await expect(theirs.getByText(t('project.valueCount', { total: '4', target: '10', unit: 'p' })).first()).toBeVisible()
+  await expect(button(theirs, t('project.log.open'))).toHaveCount(0)
+  await expect(ken.page.getByText('a private memo')).toHaveCount(0)
+
+  // Reaching the goal finishes the task, with a celebration.
+  await button(mine, t('project.log.open')).click()
+  await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('6')
+  await button(mine, t('project.log.submit')).click()
+  await expect(yui.page.getByText(t('project.done.title'))).toBeVisible()
+  await ken.page.reload()
+  await expect(theirs.getByText(t('project.status.done'), { exact: true })).toBeVisible()
+
+  // The check-in shares the numbers and a line with the team.
+  await yui.page.getByRole('link', { name: t('project.checkin.submit') }).first().click()
+  await yui.page.getByLabel(t('project.checkin.noteLabel')).fill('Slides are ready')
+  await button(yui.page, t('project.checkin.send')).click()
+  await yui.page.waitForURL(/\/checkins$/)
+  await ken.page.getByRole('link', { name: t('project.checkin.feed') }).first().click()
+  await expect(ken.page.getByText('Slides are ready')).toBeVisible()
+  await expectNoSidewaysScroll(ken.page)
+})

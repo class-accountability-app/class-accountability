@@ -39,8 +39,9 @@ Students log in with a 6-digit code or a button sent to their email, often on a 
 - `npx tsc --noEmit` — typecheck
 - `npm test` — unit tests (Vitest)
 - `npm run build` — production build
-- Run lint + typecheck + test + build locally before every push; CI runs all four, plus the RLS tests.
+- Run lint + typecheck + test + build locally before every push; CI runs all four, plus the RLS tests and the browser tests.
 - `bash scripts/test-rls.sh [name ...]` — the RLS tests on a throwaway local Postgres (needs Postgres 16+ installed; on Windows use WSL, or let CI run them)
+- `bash scripts/test-e2e.sh [Playwright options]` — the browser tests of the logged-in screens (Linux with Postgres 16+; on Windows use WSL, or let CI run them)
 - `node scripts/axe-public.mjs [baseUrl]` — axe (WCAG 2.1 AA) on the pages that need no login, against a running production build (K3). Logged-in pages: the author checks them in Chrome DevTools.
 - Demo reset: `docs/demo-reset.md` (keeps organizers and their classes; dry run by default).
 - Backups on the free plan: `docs/backup.md` (the author runs `supabase db dump` on their PC before each live migration; dumps never leave that PC and are deleted after 30 days, as the privacy policy promises).
@@ -54,6 +55,16 @@ Students log in with a 6-digit code or a button sent to their email, often on a 
 - The stand-ins can differ from Supabase, so a migration still gets its dry run (`dry*.sql`, not run by CI) on the live project before it is applied. Run a file there as one script: Supabase MCP `execute_sql` or the dashboard's SQL editor (no Docker or `psql` needed).
 - A run on the live project needs asking first. Before and after, `select count(*)` from `auth.users`, `profiles` and `nudges` and confirm the counts match.
 - When a migration changes a policy, trigger or grant, add checks for it here in the same PR. When it removes a table, repair the tests that used it in the same PR (0032 didn't, and five files stopped working unnoticed).
+
+### Browser tests
+
+`e2e/*.spec.ts` (Playwright, since 2026-12-24) click through a production build as made-up people: logging in with a code, joining by class and team links, the project, ＋記録, finishing a task, check-ins, 声かけ, writing, the teacher's tools, correcting an entry, deleting an account, and what other teams, outsiders and the teacher must not see. Every test runs twice: on a phone in Japanese and on a computer in English.
+
+- `scripts/test-e2e.sh` starts everything on 127.0.0.1 and removes it afterwards: a throwaway Postgres with every migration (`scripts/lib/throwaway-db.sh`, shared with the RLS tests), a pinned PostgREST, and `e2e/supabase-stand-in.mjs` in place of Supabase's login. The privacy rules are therefore the real ones. CI runs it on every PR (job "Browser tests").
+- Not covered: Supabase's real login emails and limits, Realtime (online comes from the polling), Edge Functions (pushes, Google counting), Google, Stripe, and Safari. `docs/smoke-test.md` stays the check for those.
+- These people and their login tokens exist only on that machine. The rule about never touching a real user's session (Working style) is unchanged: never point these tests at the live project.
+- Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`), so a changed wording doesn't break a test; a missing key stops it. A test makes its own class and people. Any page crash or 5xx answer fails the test, whatever it was checking.
+- A change to one of these flows updates its test in the same PR. No retries and no skipping: a test that passes only sometimes is a bug to find.
 
 ## Non-negotiable rules
 

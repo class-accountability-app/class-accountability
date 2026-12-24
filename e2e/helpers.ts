@@ -1,0 +1,169 @@
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
+import { createTranslator } from 'next-intl'
+import en from '../messages/en.json'
+import ja from '../messages/ja.json'
+import { LOGIN_CODE } from './settings.mjs'
+
+export { expect }
+
+// The app's own words, by key: a changed wording doesn't break a test, and
+// the same test runs in both languages.
+export type Words = (key: string, values?: Record<string, string | number>) => string
+
+function wordsFor(locale: string | undefined): Words {
+  // A key that isn't there stops the test instead of looking for its name.
+  const onError = (error: Error) => {
+    throw error
+  }
+  const translate = locale?.startsWith('ja')
+    ? createTranslator({ locale: 'ja', messages: ja, onError })
+    : createTranslator({ locale: 'en', messages: en, onError })
+  return translate as unknown as Words
+}
+
+// One made-up person in their own browser, already past login and the
+// welcome screens.
+export type Person = { name: string; email: string; page: Page }
+
+type Fixtures = {
+  t: Words
+  // A browser of its own, logged out. Any crash in the page or error page
+  // from the server fails the test, whatever the test was looking at.
+  newBrowser: () => Promise<Page>
+  // A new account that arrives at `path` and says who it is on the way.
+  // `invited` = the path is a class or team link, so nobody asks for a role.
+  signUp: (name: string, options?: { path?: string; teacher?: boolean; invited?: 'class' | 'team' }) => Promise<Person>
+}
+
+export const test = base.extend<Fixtures>({
+  t: async ({ locale }, provide) => {
+    await provide(wordsFor(locale))
+  },
+
+  newBrowser: async ({ browser }, provide) => {
+    const problems: string[] = []
+    const pages: Page[] = []
+    await provide(async () => {
+      const page = await (await browser.newContext()).newPage()
+      page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`))
+      page.on('response', (response) => {
+        if (response.status() >= 500) problems.push(`${response.status()} ${response.request().method()} ${response.url()}`)
+      })
+      pages.push(page)
+      return page
+    })
+    await Promise.all(pages.map((page) => page.context().close()))
+    expect(problems, 'errors in the browser or from the server').toEqual([])
+  },
+
+  signUp: async ({ newBrowser, t }, provide) => {
+    await provide(async (name, { path = '/', teacher = false, invited } = {}) => {
+      const page = await newBrowser()
+      const email = `${crypto.randomUUID()}@example.com`
+      await page.goto(`/login?next=${encodeURIComponent(path)}`)
+      await logIn(page, t, email)
+      if (!invited) {
+        await page.getByRole('link', { name: t(`welcome.role.${teacher ? 'teacher' : 'student'}.title`) }).click()
+      }
+      await page.getByLabel(t('welcome.label'), { exact: true }).fill(name)
+      await button(page, t(invited === 'class' ? 'welcome.join' : 'welcome.submit')).click()
+      await page.waitForURL((url) => url.pathname !== '/welcome')
+      return { name, email, page }
+    })
+  },
+})
+
+export function button(within: Page | Locator, name: string): Locator {
+  return within.getByRole('button', { name, exact: true })
+}
+
+// From the login page to whatever comes after it.
+export async function logIn(page: Page, t: Words, email: string): Promise<void> {
+  await page.getByLabel(t('login.emailLabel')).fill(email)
+  await button(page, t('login.submit')).click()
+  await page.getByLabel(t('login.codeLabel')).fill(LOGIN_CODE)
+  await page.waitForURL((url) => url.pathname !== '/login')
+}
+
+// A teacher registers and creates a class; `joinPath` is what students open.
+export async function newClass(
+  signUp: Fixtures['signUp'],
+  t: Words,
+  name = 'Statistics 201'
+): Promise<{ teacher: Person; classPath: string; joinPath: string }> {
+  const teacher = await signUp('Tanaka', { teacher: true })
+  const { page } = teacher
+  await button(page, t('settings.teacher.confirm')).click()
+  await page.getByLabel(t('classForm.nameLabel')).fill(name)
+  await page.getByLabel(t('classForm.universityLabel')).fill('Example University')
+  await page.getByLabel(t('classForm.termLabel')).fill('2026')
+  await button(page, t('classForm.submit')).click()
+  await page.getByRole('main').getByRole('link', { name }).first().click()
+  await page.waitForURL(/\/classes\/[0-9a-f-]{36}$/)
+  return { teacher, classPath: new URL(page.url()).pathname, joinPath: await joinPathOn(page) }
+}
+
+// The class link shown on the page, as a path.
+export async function joinPathOn(page: Page): Promise<string> {
+  const field = page.locator('#invite input[readonly]')
+  await expect(field).toHaveValue(/\/join\/[A-Z0-9]{8}$/)
+  return new URL(`http://${(await field.inputValue()).replace(/^https?:\/\//, '')}`).pathname
+}
+
+// A student joins by the class link, starts a team and its project. Ends on
+// the board; `teamPath` is the link a teammate opens.
+export async function newTeam(
+  signUp: Fixtures['signUp'],
+  t: Words,
+  joinPath: string,
+  name: string,
+  project = 'Final presentation'
+): Promise<{ student: Person; teamPath: string }> {
+  const student = await signUp(name, { path: joinPath, invited: 'class' })
+  const { page } = student
+  await button(page, t('pods.createPod')).click()
+  await page.waitForURL(/\/project$/)
+  await page.getByLabel(t('project.titleLabel')).fill(project)
+  await button(page, t('project.startSubmit')).click()
+  await expect(page.getByRole('link', { name: t('project.addTask') }).first()).toBeVisible()
+  const teamPath = (await page.locator('#team-invite').innerText()).match(/\/team\/[A-Z0-9]{8}/)?.[0]
+  expect(teamPath, 'the board shows the team link').toBeTruthy()
+  return { student, teamPath: teamPath! }
+}
+
+export async function joinTeam(signUp: Fixtures['signUp'], t: Words, teamPath: string, name: string): Promise<Person> {
+  const student = await signUp(name, { path: teamPath, invited: 'team' })
+  await button(student.page, t('teamJoin.submit')).click()
+  await student.page.waitForURL(/\/project$/)
+  return student
+}
+
+// A task of my own, from the board and back to it.
+export async function addTask(
+  { page }: Person,
+  t: Words,
+  task: { title: string; count: { unit: string; goal: number } } | { title: string; characters: { goal: number } }
+): Promise<void> {
+  await page.getByRole('link', { name: t('project.addTask') }).first().click()
+  await page.getByLabel(t('project.newTask.name')).fill(task.title)
+  const how = 'count' in task ? 'count' : 'characters'
+  await page.locator(`input[name="metric"][value="${how}"]`).check()
+  if ('count' in task) await page.getByLabel(t('project.newTask.unit')).fill(task.count.unit)
+  await page.getByLabel(t('project.newTask.goal')).fill(String('count' in task ? task.count.goal : task.characters.goal))
+  await button(page, t('project.newTask.submit')).click()
+  await page.waitForURL(/\/project$/)
+  await expect(taskRow(page, task.title)).toBeVisible()
+}
+
+// One task on the board, by its title.
+export function taskRow(page: Page, title: string): Locator {
+  return page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) }).last()
+}
+
+export async function expectNoSidewaysScroll(page: Page): Promise<void> {
+  const { content, screen } = await page.evaluate(() => ({
+    content: document.documentElement.scrollWidth,
+    screen: document.documentElement.clientWidth,
+  }))
+  expect(content, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(screen)
+}
