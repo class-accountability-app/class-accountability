@@ -430,7 +430,15 @@ export default async function ProjectPage({
           <span className="font-bold">{project.title}</span>
         </h1>
         <p className="pt-1 font-meta text-[13px] leading-7 text-muted">{dueLine}</p>
-        {toClassPage}
+        <div className="flex flex-wrap gap-x-5">
+          <Link
+            href={`/classes/${classId}/project/edit`}
+            className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-accent-text underline underline-offset-4"
+          >
+            {t('editProject')}
+          </Link>
+          {toClassPage}
+        </div>
       </div>
         <Link href={`/classes/${classId}/project/tasks/new`} className={secondaryButtonClass}>
           ＋ {t('addTask')}

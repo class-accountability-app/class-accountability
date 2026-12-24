@@ -440,7 +440,12 @@
     "classNeedsPlan": "This class isn’t taking new students right now. Please ask your teacher.",
     "freeClassUsed": "You’ve already used your free class this semester.",
     "paymentUnavailable": "Card payment isn’t available right now. Please try again later, or ask for an invoice.",
-    "alreadyCovered": "This class already has a plan this semester. Nothing was charged."
+    "alreadyCovered": "This class already has a plan this semester. Nothing was charged.",
+    "dueInvalid": "Please check the due date.",
+    "taskNotDeletable": "This task can’t be deleted. Only its owner can delete it.",
+    "entryNotFound": "This entry couldn’t be found. It may have been deleted.",
+    "entryLocked": "This entry can’t be changed. Please reload the page.",
+    "projectNotDeletable": "This project can’t be deleted. If teammates have work in it, use “Finish project” instead."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -1473,6 +1478,57 @@
       "body": "“{title}” is now done. Nice work.",
       "bodyMany": "“{title}” and {count} more are now done. Nice work.",
       "close": "Close"
+    },
+    "editTask": "Edit",
+    "editProject": "Edit project"
+  },
+  "taskEdit": {
+    "pageTitle": "Edit task",
+    "ownedBy": "Owner: {name}",
+    "save": "Save changes",
+    "goalHint": "If the total now reaches the goal, the task turns done. If it no longer does, it goes back to doing.",
+    "entries": {
+      "heading": "Your entries",
+      "why": "What you logged with + Log. Fix a wrong number or memo here.",
+      "whyLatest": "Your latest {count} entries from + Log. Fix a wrong number or memo here.",
+      "none": "No entries yet.",
+      "edit": "Fix",
+      "delete": "Delete",
+      "save": "Save entry",
+      "amountCount": "Amount ({unit})",
+      "amountCharacters": "Characters",
+      "deleteQuestion": "Delete the entry “{amount}”? It is taken off the total too.",
+      "deleteConfirm": "Delete",
+      "saved": "Entry fixed.",
+      "deleted": "Entry deleted.",
+      "reopened": "The total is below the goal now, so the task is back to doing.",
+      "finished": "The total reached the goal, so the task is done.",
+      "fromGoogle": "This task is counted from its linked Google file. To fix the number, fix the file.",
+      "fromText": "This task’s characters are counted from the text written in Study Pods."
+    },
+    "delete": {
+      "open": "Delete this task",
+      "title": "Delete “{title}”?",
+      "body": "Everything logged on it goes too. This can’t be undone.",
+      "bodyDocument": "The text written in Study Pods and its history go too. This can’t be undone. Export any text you want to keep first.",
+      "bodyGoogle": "Everything logged on it goes too. This can’t be undone. The file in Google Drive stays.",
+      "confirm": "Delete",
+      "notAllowed": "Only the owner can delete this task. A task nobody owns can be deleted by anyone in the team, unless it holds someone else’s writing."
+    }
+  },
+  "projectEdit": {
+    "pageTitle": "Edit project",
+    "save": "Save changes",
+    "deadlineHint": "Changing the project’s deadline doesn’t move the tasks’ due dates.",
+    "everyHint": "Rounds are counted again from the day the project started, so you may be asked to check in once more this round.",
+    "fromTeacher": "Your teacher set up this project. Check with them before you change its name or deadline.",
+    "delete": {
+      "open": "Delete this project",
+      "title": "Delete “{title}”?",
+      "body": "Its tasks, entries, writing, check-ins and meetings all go. This can’t be undone.",
+      "confirm": "Delete",
+      "notAllowed": "Only the person who started a project can delete it, and only while no teammate has logged or checked in. When you’re done, use “Finish project” at the bottom of the board.",
+      "fromTeacher": "A project set up by your teacher can’t be deleted. When you’re done, use “Finish project” at the bottom of the board."
     }
   },
   "google": {
