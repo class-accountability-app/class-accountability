@@ -14,6 +14,7 @@ import { PushRow } from './push-row'
 import { GoogleRow } from './google-row'
 import { OnlineRow } from './online-row'
 import { AwayRow } from './away-row'
+import { TeacherRow, TEACHER_ROW_ID } from './teacher-row'
 import { SignOutForm } from '@/components/sign-out-form'
 
 const LANGUAGE_NAMES = { ja: '日本語', en: 'English' } as const
@@ -55,7 +56,7 @@ export default async function SettingsPage() {
   }
 
   const [{ data: profile }, t, tGoogle, locale, { data: hasGoogle }, { data: presence }, { data: awayRow, error: awayError }] = await Promise.all([
-    supabase.from('profiles').select('display_name').eq('id', user.id).single(),
+    supabase.from('profiles').select('display_name, can_create_classes').eq('id', user.id).single(),
     getTranslations('settings'),
     getTranslations('google'),
     getLocale(),
@@ -121,6 +122,17 @@ export default async function SettingsPage() {
             {tGoogle('settingsHeading')}
           </h2>
           <GoogleRow connected={hasGoogle === true} />
+        </section>
+
+        <section
+          id={TEACHER_ROW_ID}
+          aria-labelledby="settings-teacher"
+          className={`${sectionClass} scroll-mt-4 gap-2.5 px-5 py-5`}
+        >
+          <h2 id="settings-teacher" className="font-heading text-xl font-bold text-ink">
+            {t('teacher.heading')}
+          </h2>
+          <TeacherRow registered={profile?.can_create_classes === true} />
         </section>
 
         <section aria-labelledby="settings-language" className={`${sectionClass} gap-2.5 px-5 py-5`}>

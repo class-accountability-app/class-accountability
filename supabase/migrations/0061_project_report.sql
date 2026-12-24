@@ -89,7 +89,7 @@ begin
         'total', case when t.metric = 'status' then null
                       else (select coalesce(sum(tp.progress_value), 0)
                             from public.task_progress tp where tp.task_id = t.id) end
-      ) order by t.position, t.created_at), '[]'::jsonb)
+      ) order by t.position, t.created_at, t.id), '[]'::jsonb)
       from public.project_tasks t where t.project_id = proj.id),
     'members', (
       select coalesce(jsonb_agg(jsonb_build_object(
