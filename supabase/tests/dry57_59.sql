@@ -6,9 +6,11 @@
 -- final row: result = 'dry run passed: 0057 + 0058 + 0059 with 6 tests'. A failure
 -- shows 'FAIL: ...' instead.
 -- Made from the migrations and rls_class_plans, rls_class_payments, rls_team_join_code, rls_team_size_limit, rls_organizer_tools, rls_become_organizer (each without its own begin/rollback;
--- comment lines left out). Regenerate it if any of those files change.
+-- comment lines left out, each rolled
+-- back to a savepoint, so tests can use the same made-up users). Regenerate it if any of those files change.
 -- =============================================================================
 begin;
+set local lock_timeout = '10s';
 create or replace function public.tokyo_today()
 returns date
 language sql
@@ -375,6 +377,7 @@ $$;
 revoke all on function public.become_organizer() from public, anon;
 grant execute on function public.become_organizer() to authenticated;
 select 'rls_class_plans';
+savepoint one_test;
 insert into auth.users (id, email, aud, role)
 select ('00000000-0000-4000-8000-0000000057' || lpad(to_hex(n), 2, '0'))::uuid,
        'rls-test-cp' || n || '@andrew.ac.jp', 'authenticated', 'authenticated'
@@ -652,7 +655,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_class_payments';
+savepoint one_test;
 insert into auth.users (id, email, aud, role)
 select ('00000000-0000-4000-8000-0000000058' || lpad(to_hex(n), 2, '0'))::uuid,
        'rls-test-pay' || n || '@andrew.ac.jp', 'authenticated', 'authenticated'
@@ -778,7 +783,9 @@ begin
   end if;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_team_join_code';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000028a1', 'rls-test-ja@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000028c3', 'rls-test-jc@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -940,7 +947,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_team_size_limit';
+savepoint one_test;
 insert into auth.users (id, email, aud, role)
 select ('00000000-0000-4000-8000-0000000053' || lpad(to_hex(n), 2, '0'))::uuid,
        'rls-test-tl' || n || '@andrew.ac.jp', 'authenticated', 'authenticated'
@@ -1086,7 +1095,9 @@ begin
   end if;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_organizer_tools';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000036e5', 'rls-test-oo@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000036e6', 'rls-test-ox@andrew.ac.jp', 'authenticated', 'authenticated'),
@@ -1284,7 +1295,9 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'rls_become_organizer';
+savepoint one_test;
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-4000-8000-0000000059a1', 'rls-test-bo1@andrew.ac.jp', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-8000-0000000059a2', 'rls-test-bo2@andrew.ac.jp', 'authenticated', 'authenticated');
@@ -1383,5 +1396,6 @@ begin
   end;
 end $$;
 reset role;
+rollback to savepoint one_test;
 select 'dry run passed: 0057 + 0058 + 0059 with 6 tests' as result;
 rollback;

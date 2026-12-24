@@ -128,6 +128,17 @@ export function formatDate(value: DateInput, locale: Locale): string {
   }).format(toDate(value))
 }
 
+// 2026年1月20日 / Jan 20, 2026: for things read long after, like the printed
+// project report (0061).
+export function formatFullDate(value: DateInput, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: APP_TIME_ZONE,
+    year: 'numeric',
+    month: locale === 'ja' ? 'long' : 'short',
+    day: 'numeric',
+  }).format(toDate(value))
+}
+
 function formatTime(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale, {
     timeZone: APP_TIME_ZONE,
