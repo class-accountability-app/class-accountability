@@ -1,5 +1,5 @@
 import { LOGIN_CODE } from './settings.mjs'
-import { button, expect, joinPathOn, logIn, newClass, newTeam, test } from './helpers'
+import { button, expect, expectAccessible, joinPathOn, logIn, newClass, newTeam, test } from './helpers'
 import { tokyoToday } from '../lib/date'
 import { showTermsNotice } from '../lib/terms-notice'
 
@@ -63,6 +63,37 @@ test('a wrong code is refused, the right one logs in, signing out locks the page
   await page.waitForURL((url) => url.pathname !== '/settings')
   await page.goto('/settings')
   await expect(page).toHaveURL(/\/login/)
+})
+
+test('a mistyped address is asked about before the code is sent', async ({ newBrowser, t }) => {
+  const page = await newBrowser()
+  await page.goto('/login')
+  const name = crypto.randomUUID()
+  const field = page.getByLabel(t('login.emailLabel'))
+  const question = page.getByRole('group', { name: `${name}@gmail.com` })
+
+  await field.fill(`${name}@gmaill.com`)
+  await button(page, t('login.submit')).click()
+  await expect(question).toBeVisible()
+  await expect(page.getByLabel(t('login.codeLabel')), 'nothing is sent yet').toHaveCount(0)
+  await expectAccessible(page, 'the question about a mistyped address')
+
+  // Correcting it by hand closes the question.
+  await field.fill(`${name}@gmaill.co`)
+  await expect(question).toHaveCount(0)
+  await field.fill(`${name}@gmaill.com`)
+  await button(page, t('login.submit')).click()
+  await button(question, t('login.typoFix')).click()
+  await expect(page.getByLabel(t('login.codeLabel'))).toBeVisible()
+  await expect(page.getByText(`${name}@gmail.com`, { exact: true })).toBeVisible()
+
+  // An unusual address can be real: it is used as typed when the student says so.
+  await button(page, t('login.changeEmail')).click()
+  await field.fill(`${name}@gmaill.com`)
+  await button(page, t('login.submit')).click()
+  await button(question, t('login.typoKeep')).click()
+  await expect(page.getByLabel(t('login.codeLabel'))).toBeVisible()
+  await expect(page.getByText(`${name}@gmaill.com`, { exact: true })).toBeVisible()
 })
 
 test('logging in again brings a student back to the same team', async ({ newBrowser, signUp, t }) => {

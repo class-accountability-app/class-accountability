@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
+import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
+import { suggestEmail } from '@/lib/auth/email-typo'
 import { saveLoginAttempt, type LoginAttempt } from '@/lib/auth/login-code'
 import { sendLoginCode } from './send-code'
 
@@ -26,10 +28,21 @@ export function EmailStep({
   const [email, setEmail] = useState('')
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
+  // "Did you mean …@gmail.com?", asked before anything is sent.
+  const [suggestion, setSuggestion] = useState<string | null>(null)
+  const questionRef = useRef<HTMLParagraphElement>(null)
+  // The address the student said is right, so a retry doesn't ask again.
+  const keptRef = useRef('')
 
   useEffect(() => {
     if (error) emailRef.current?.focus()
   }, [error])
+
+  // To the question, not to its first button: a second Enter or tap meant for
+  // the send button must not answer it.
+  useEffect(() => {
+    if (suggestion) questionRef.current?.focus()
+  }, [suggestion])
 
   // No domain check here: the signup trigger enforces the domain while the
   // university-only switch is on (0056), and
@@ -45,6 +58,24 @@ export function EmailStep({
       return
     }
 
+    const meant = address === keptRef.current ? null : suggestEmail(address)
+    if (meant) {
+      setSuggestion(meant)
+      // Enter in the field while the question is already open.
+      questionRef.current?.focus()
+      return
+    }
+    send(address)
+  }
+
+  function answer(address: string) {
+    keptRef.current = address
+    setEmail(address)
+    setSuggestion(null)
+    send(address)
+  }
+
+  function send(address: string) {
     startTransition(async () => {
       const { error } = await sendLoginCode(address, next)
       if (error) {
@@ -81,7 +112,10 @@ export function EmailStep({
             spellCheck={false}
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setSuggestion(null)
+            }}
             placeholder={t('emailPlaceholder')}
             {...describedField(error, 'login-email-error', 'login-email-hint')}
             className="h-12 w-full rounded-lg border border-border bg-surface px-3.5 text-ink placeholder:text-muted"
@@ -91,13 +125,31 @@ export function EmailStep({
             {t(universityOnly ? 'emailHint' : 'emailHintAny')}
           </p>
         </div>
-        <button
-          type="submit"
-          aria-busy={isPending || undefined}
-          className="btn mt-2 flex h-13 w-full items-center justify-center rounded-full bg-accent text-base font-semibold text-white"
-        >
-          {isPending ? tCommon('sending') : t('submit')}
-        </button>
+        {suggestion ? (
+          <div role="group" aria-labelledby="login-typo-question" className="rule-card tint-hudson flex flex-col gap-3 px-5 py-5">
+            <p id="login-typo-question" ref={questionRef} tabIndex={-1} className="text-base text-ink outline-none">
+              {t.rich('typoQuestion', {
+                email: suggestion,
+                strong: (chunks) => <strong className="break-all">{chunks}</strong>,
+              })}
+            </p>
+            <p className="text-sm text-ink">{t('typoBody')}</p>
+            <button type="button" onClick={() => answer(suggestion)} className={primaryButtonClass}>
+              {t('typoFix')}
+            </button>
+            <button type="button" onClick={() => answer(email.trim())} className={secondaryButtonClass}>
+              {t('typoKeep')}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="submit"
+            aria-busy={isPending || undefined}
+            className="btn mt-2 flex h-13 w-full items-center justify-center rounded-full bg-accent text-base font-semibold text-white"
+          >
+            {isPending ? tCommon('sending') : t('submit')}
+          </button>
+        )}
       </form>
     </>
   )

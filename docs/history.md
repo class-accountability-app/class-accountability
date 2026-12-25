@@ -382,6 +382,16 @@ Tests: `lib/security-headers.test.ts`, `lib/global-error-text.test.ts`, `e2e/hel
 
 0069 (`auto_done_while_writing`, a bug found while filming the launch video; standalone, needs 0054): a script that passed its target during a writing session showed 目標に届きました but stayed 未着手 / 進行中 on the board. The 0054 trigger ran only for a new `task_progress` entry, and the editor's saves within 30 minutes all grow the same entry (`save_task_document`, 0030). `task_progress_auto_done` now runs after insert **or update of `progress_value`**. A changed entry finishes the task only when it takes the total across the target (0063's rule, `statusAfterCorrection`), so a task reopened to write more isn't closed by every autosave. New entries behave as before; done is never undone. Tasks already over their target but open are left alone: one the bug missed can't be told from one its owner reopened. Tests: `rls_auto_done.sql` (through `save_task_document`), and `e2e/writing.spec.ts` for the board.
 
+## Mistyped email addresses at login (2026-12-25)
+
+Mistyped email addresses at login (2026-12-25; no migration): the author typed `gmaill.com`, the code went to an address nobody could read, and a stray account was left behind. The only help was one line on the next screen. Now `suggestEmail()` (`lib/auth/email-typo.ts`) runs when 「ログインコードを送る」 is pressed, and the login form asks 「…@gmail.com ではありませんか？」 before anything is sent: 「はい、直して送る」 or 「いいえ、このまま送る」.
+
+- **When it asks:** the domain is one slip (a letter too many, missing or wrong, or two swapped) from andrew.ac.jp or a mail service common in Japan, or it is `gmail.` with another ending, because Gmail has only gmail.com. Two slips aren't caught: a wider rule would question real domains. `mail.com`, `email.com` and `ymail.com` are one letter from gmail.com but real, so they are never questioned.
+- **It only asks.** An address is never changed or refused without a tap, and the part before the @ isn't checked. Who may sign up is still decided in the database.
+- Everything happens in the browser: no request, nothing logged. Focus goes to the question and not to a button, so a second Enter meant for the send button doesn't answer it.
+
+Tests: `lib/auth/email-typo.test.ts`, `e2e/login.spec.ts` (with axe on the question).
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

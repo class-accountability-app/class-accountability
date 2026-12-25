@@ -44,6 +44,9 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   logging in, Home shows 「利用規約ができました」 once (until 2027-03-31);
   「わかりました」 hides it on that device. Switch to English: the
   whole page changes.
+- [ ] 1.1d (2026-12-25) On a phone, logged out, type your own address with
+  `gmaill.com` (two l's) and send. **Expect:** 「…@gmail.com ではありませんか？」
+  and no mail yet; 「はい、直して送る」 sends the code to the right address.
 - [ ] 1.2 `A` enters the code. **Expect:** 「Study Pods をどう使いますか？」;
   choosing 学生 shows 「表示名を決めましょう」, and saving a name goes to Home.
 - [ ] 1.2b A new account that opens a class link (or a team link) first.
