@@ -125,6 +125,8 @@ insert into vault.secrets_stub values
 create view vault.decrypted_secrets as
   select name, secret as decrypted_secret from vault.secrets_stub;
 grant select on vault.decrypted_secrets to postgres, service_role;
+-- So a test can take a secret away (rls_system_health.sql).
+grant select, delete on vault.secrets_stub to postgres;
 
 -- --- net (pg_net): the request is queued and stays there ----------------------
 -- Supabase leaves the queue open to PUBLIC; so does this.
@@ -168,6 +170,22 @@ create table cron.job (
   unique (jobname, username)
 );
 grant select on cron.job to postgres;
+-- pg_cron's log of runs. On Supabase postgres only reads it; here the tests
+-- also write it, since no job ever runs.
+create table cron.job_run_details (
+  jobid bigint,
+  runid bigserial primary key,
+  job_pid integer,
+  database text,
+  username text,
+  command text,
+  status text,
+  return_message text,
+  start_time timestamptz,
+  end_time timestamptz
+);
+grant all on cron.job_run_details to postgres;
+grant usage on sequence cron.job_run_details_runid_seq to postgres;
 create function cron.schedule(job_name text, schedule text, command text)
 returns bigint language sql security definer set search_path = '' as $$
   insert into cron.job (jobname, schedule, command, username)
