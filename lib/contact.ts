@@ -7,6 +7,10 @@ export const PRIVACY_POLICY_PATH = '/privacy'
 // 利用規約 (a draft since 2026-12-17).
 export const TERMS_PATH = '/terms'
 
+// 料金 and 特定商取引法に基づく表記 (2026-12-18, with the class plans).
+export const PRICING_PATH = '/pricing'
+export const LEGAL_PATH = '/legal'
+
 // 先生の方へ, and the demo of the teacher's board with made-up data (2026-12-24).
 export const TEACHERS_PATH = '/teachers'
 export const TEACHER_DEMO_PATH = '/teachers/demo'

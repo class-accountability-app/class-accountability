@@ -1,10 +1,12 @@
 'use client'
 
 import { useId, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { CLASS_PLAN_PRICE_YEN, invoiceRequestHref, planView, type ClassPlanStatus } from '@/lib/class-plan'
+import { LEGAL_PATH, TERMS_PATH } from '@/lib/contact'
 import { FieldError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { chooseFreeClass, startCardPayment } from '@/app/classes/[classId]/organizer-actions'
@@ -16,7 +18,9 @@ import { chooseFreeClass, startCardPayment } from '@/app/classes/[classId]/organ
 // STRIPE_SECRET_KEY is set), or an invoice by email. Back from Stripe
 // (`paidReturn`) before the webhook has landed, it says the payment is being
 // confirmed. One filled button: the free class when it is available, else the
-// card. Students never see it.
+// card. Above the buttons it says what is bought, for how much, that nothing
+// renews and the refund rule, with the terms and /legal (特商法's final
+// confirmation, 2022). Students never see it.
 export function ClassPlanCard({
   classId,
   className,
@@ -94,6 +98,24 @@ export function ClassPlanCard({
         <>
           <p className="text-[13px] leading-6 text-ink">{t('price', { price: CLASS_PLAN_PRICE_YEN })}</p>
           {view.canUseFree && <p className="text-[13px] leading-6 text-ink">{t('freeAvailable')}</p>}
+          <div className="flex flex-col gap-1 rounded-lg bg-surface px-3 py-2 text-[13px] leading-6 text-ink">
+            <p>{t('summary', { term: termLabel, price: CLASS_PLAN_PRICE_YEN })}</p>
+            <p>{t('refund')}</p>
+            <p>
+              {t.rich('readFirst', {
+                terms: (chunks) => (
+                  <Link href={TERMS_PATH} className="text-accent-text underline underline-offset-4">
+                    {chunks}
+                  </Link>
+                ),
+                legal: (chunks) => (
+                  <Link href={LEGAL_PATH} className="text-accent-text underline underline-offset-4">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          </div>
           <div className="flex flex-wrap gap-3">
             {view.canUseFree && (
               <button type="button" onClick={takeFree} disabled={isPending} className={primaryButtonClass}>

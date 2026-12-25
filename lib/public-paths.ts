@@ -6,12 +6,14 @@
 const PUBLIC_PREFIXES = ['/login', '/auth']
 
 // Single pages: the landing page (logged in, / is Home: the page decides),
-// the privacy policy, the terms and the teacher pages, what crawlers ask for, and the installed-app files
+// the privacy policy, the terms, pricing, the 特商法 page and the teacher pages, what crawlers ask for, and the installed-app files
 // (the proxy's matcher already skips those; this is the backstop).
 const PUBLIC_EXACT = new Set([
   '/',
   '/privacy',
   '/terms',
+  '/pricing',
+  '/legal',
   '/teachers',
   '/teachers/demo',
   '/robots.txt',
@@ -37,5 +39,5 @@ export function isPublicPath(pathname: string): boolean {
 // get in the way (the policy and the terms are linked from the login
 // page, the teacher pages from the landing page and the footer).
 export function skipsNameCheck(pathname: string): boolean {
-  return ['/privacy', '/terms', '/teachers', '/teachers/demo'].includes(pathname)
+  return ['/privacy', '/terms', '/pricing', '/legal', '/teachers', '/teachers/demo'].includes(pathname)
 }

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
-import { CONTACT_EMAIL } from '@/lib/contact'
+import { CONTACT_EMAIL, PRICING_PATH } from '@/lib/contact'
 
 // The privacy policy (docs/mockups/phase1/17-privacy.dc.html), public and in
 // both languages. The wording is the author's; change it only on purpose.
@@ -60,6 +60,7 @@ export default async function PrivacyPage() {
         <Labelled label={t('googleLabel')}>{space + t('googleText')}</Labelled>
         <Labelled label={t('notifyLabel')}>{space + t('notifyText')}</Labelled>
         <Labelled label={t('calendarLabel')}>{space + t('calendarText')}</Labelled>
+        <Labelled label={t('paymentLabel')}>{space + t('paymentText')}</Labelled>
         <Labelled label={t('cookieLabel')}>{space + t('cookieText')}</Labelled>
       </ul>
       <p className="mt-3">{t('noText')}</p>
@@ -101,6 +102,7 @@ export default async function PrivacyPage() {
         <li>{t('serviceVercel')}</li>
         <li>{t('serviceResend')}</li>
         <li>{t('serviceGoogle')}</li>
+        <li>{t('serviceStripe')}</li>
         <li>{t('servicePush')}</li>
       </ul>
       <p className="mt-3">{t('servicesNote')}</p>
@@ -110,6 +112,7 @@ export default async function PrivacyPage() {
 
       <H2>{t('retentionHeading')}</H2>
       <p>{t('retentionText')}</p>
+      <p className="mt-3">{t('retentionPayment')}</p>
 
       <H2>{t('contactHeading')}</H2>
       <p>
@@ -122,7 +125,16 @@ export default async function PrivacyPage() {
       <p>{t('changesText')}</p>
 
       <H2>{t('priceHeading')}</H2>
-      <p>{t('priceText', { price: CLASS_PLAN_PRICE_YEN })}</p>
+      <p>
+        {t.rich('priceText', {
+          price: CLASS_PLAN_PRICE_YEN,
+          pricing: (chunks) => (
+            <Link href={PRICING_PATH} className={mail}>
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
 
       <p className="mt-14">
         <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent-text underline underline-offset-4">

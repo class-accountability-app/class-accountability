@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { isPublicPath, skipsNameCheck } from './public-paths'
 
 describe('isPublicPath', () => {
-  it.each(['/', '/privacy', '/terms', '/teachers', '/teachers/demo', '/robots.txt', '/sitemap.xml', '/api/health', '/login', '/auth/confirm', '/auth/callback'])(
+  it.each(['/', '/privacy', '/terms', '/pricing', '/legal', '/teachers', '/teachers/demo', '/robots.txt', '/sitemap.xml', '/api/health', '/login', '/auth/confirm', '/auth/callback'])(
     '%s is public',
     (path) => {
       expect(isPublicPath(path)).toBe(true)
@@ -24,6 +24,7 @@ describe('isPublicPath', () => {
     '/privacy/extra',
     '/privacyx',
     '/terms/extra',
+    '/pricing/extra',
     '/teachers/extra',
     '/teachers/demo/extra',
     '/start/teacher',
@@ -42,6 +43,8 @@ describe('skipsNameCheck', () => {
   it('lets the public pages through before a name is chosen', () => {
     expect(skipsNameCheck('/privacy')).toBe(true)
     expect(skipsNameCheck('/terms')).toBe(true)
+    expect(skipsNameCheck('/pricing')).toBe(true)
+    expect(skipsNameCheck('/legal')).toBe(true)
     expect(skipsNameCheck('/teachers')).toBe(true)
     expect(skipsNameCheck('/teachers/demo')).toBe(true)
     expect(skipsNameCheck('/')).toBe(false)
