@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { isRecentFinish, reachedTarget, unseenFinishes } from './celebrate'
+import { isRecentFinish, reachedTarget, teamBar, teamDone, unseenFinishes } from './celebrate'
+
+describe('the team’s bar', () => {
+  it('grows by the task just finished', () => {
+    expect(teamBar(teamDone(['done', 'todo', 'done', 'doing']))).toEqual({ from: 0.25, to: 0.5 })
+    expect(teamBar(teamDone(['done', 'done']))).toEqual({ from: 0.5, to: 1 })
+  })
+
+  it('is left out for one task, no numbers, or numbers from before the finish', () => {
+    expect(teamBar(teamDone(['done']))).toBeNull()
+    expect(teamBar(undefined)).toBeNull()
+    expect(teamBar(teamDone(['todo', 'doing']))).toBeNull()
+  })
+})
 
 describe('isRecentFinish', () => {
   const now = new Date('2026-12-17T03:00:00Z')

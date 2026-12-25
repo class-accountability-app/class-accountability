@@ -7,7 +7,7 @@ import { ProgressBar } from '@/components/progress-bar'
 import { primaryButtonClass } from '@/components/buttons'
 import { OpenSourceButton } from '@/components/project/open-source-button'
 import { STATUS_PILL_CLASS } from '../load'
-import { ClaimButton, HandOverControl, StuckControl, TaskStatusControl, WriteInAppButton } from '../task-controls'
+import { ClaimButton, HandOverControl, MyTaskHead, StuckControl, WriteInAppButton } from '../task-controls'
 import { TaskLog } from '../task-log'
 import type { BoardTask, SourceRow } from './types'
 
@@ -61,16 +61,16 @@ export async function BoardTaskRow({
 
   return (
     <li className="flex flex-col border-b border-dashed border-border py-0 last:border-b-0">
-      <div className="flex min-h-7 items-center justify-between gap-2.5">
-        <span className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{task.title}</span>
-        {mine ? (
-          <TaskStatusControl classId={classId} taskId={task.id} status={task.status} />
-        ) : (
+      {mine ? (
+        <MyTaskHead classId={classId} userId={userId} taskId={task.id} title={task.title} status={task.status} />
+      ) : (
+        <div className="flex min-h-7 items-center justify-between gap-2.5">
+          <span className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{task.title}</span>
           <span className={`shrink-0 rounded-lg px-2 font-meta text-xs leading-5 font-bold ${STATUS_PILL_CLASS[task.status]}`}>
             {t(`status.${task.status}`)}
           </span>
-        )}
-      </div>
+        </div>
+      )}
       {stuckNote !== null && (
         <p className="my-1 rounded-lg bg-tint-hudson px-3 py-1 text-sm leading-7 text-ink [overflow-wrap:anywhere]">
           <span className="font-bold">{t('stuck.flag')}</span> {stuckNote}

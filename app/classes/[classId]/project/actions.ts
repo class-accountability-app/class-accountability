@@ -10,6 +10,7 @@ import { getLocale } from 'next-intl/server'
 import { isProjectTemplateKey, templateTasks } from '@/lib/project-templates'
 import { openLoads, shareOut } from '@/lib/team-balance'
 import { checkStuckNote } from '@/lib/stuck'
+import { teamDone, type TeamDone } from '@/lib/celebrate'
 
 // Group projects (0022). The database decides who may do what: any pod member
 // starts the project and edits its tasks, only a task's owner logs on it. The
@@ -376,7 +377,24 @@ export async function writeInApp(classId: string, taskId: string): Promise<Actio
   return { error: null }
 }
 
-export async function setTaskStatus(classId: string, taskId: string, status: string): Promise<ActionResult> {
+// How many tasks of this task's project are done, or undefined when that can't
+// be read: the celebration then leaves the team's bar out.
+async function loadTeamDone(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  taskId: string
+): Promise<TeamDone | undefined> {
+  const { data: task } = await supabase.from('project_tasks').select('project_id').eq('id', taskId).maybeSingle<{ project_id: string }>()
+  if (!task) return undefined
+  const { data } = await supabase.from('project_tasks').select('status').eq('project_id', task.project_id)
+  return data ? teamDone(data.map((r) => r.status as string)) : undefined
+}
+
+// `team` comes back when the task is now done, for the celebration.
+export async function setTaskStatus(
+  classId: string,
+  taskId: string,
+  status: string
+): Promise<ActionResult & { team?: TeamDone }> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -388,8 +406,9 @@ export async function setTaskStatus(classId: string, taskId: string, status: str
   if (error) return { error: toErrorKey('setTaskStatus', error) }
   if (!data || data.length === 0) return { error: 'taskNotFound' }
 
+  const team = status === 'done' ? await loadTeamDone(supabase, taskId) : undefined
   refresh(classId)
-  return { error: null }
+  return { error: null, team }
 }
 
 // 記録する on one of my counted tasks. `clientId` comes from the form, so a
@@ -399,7 +418,7 @@ export async function logTaskProgress(
   classId: string,
   taskId: string,
   input: { amount: string; note: string; clientId: string }
-): Promise<ActionResult & { reached?: boolean }> {
+): Promise<ActionResult & { reached?: boolean; team?: TeamDone }> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -436,8 +455,9 @@ export async function logTaskProgress(
   await supabase.from('project_tasks').update({ status: 'doing' }).eq('id', taskId).eq('status', 'todo')
 
   const reached = !error && before !== null && before !== 'done' && (await statusOf()) === 'done'
+  const team = reached ? await loadTeamDone(supabase, taskId) : undefined
   refresh(classId)
-  return { error: null, reached }
+  return { error: null, reached, team }
 }
 
 // チェックインする: submit_checkin (0022) builds my snapshot in the database
