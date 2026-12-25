@@ -162,7 +162,7 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
 
       <section aria-labelledby={`${id}-step2`} className="rule-card flex flex-col gap-3.5 px-5 py-5">
         {stepHeading(2, t('poll.slotsLabel'), `${id}-step2`)}
-        <fieldset className="flex flex-col gap-2" {...describedField(fieldError('slots'), `${id}-slots-error`, `${id}-slots-hint`)}>
+        <fieldset className="flex min-w-0 flex-col gap-2" {...describedField(fieldError('slots'), `${id}-slots-error`, `${id}-slots-hint`)}>
           <legend className="sr-only">{t('poll.slotsLabel')}</legend>
           <p id={`${id}-slots-hint`} className="-mt-1 text-[13px] leading-[1.7] text-muted">
             {t('poll.gridHint')}
@@ -275,14 +275,14 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
             <summary className={`${secondaryButtonClass} h-11 cursor-pointer px-4 text-sm`}>
               {t('poll.otherTime')}
             </summary>
-            <div className="flex items-end gap-2 pt-2">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex flex-wrap items-end gap-2 pt-2">
+              <div className="flex min-w-40 flex-1 flex-col gap-1">
                 <label htmlFor={`${id}-xd`} className="text-xs text-muted">
                   {t('poll.otherDate')}
                 </label>
                 <input id={`${id}-xd`} type="date" value={extraDate} onChange={(e) => setExtraDate(e.target.value)} className={controlClass} />
               </div>
-              <div className="flex w-28 flex-col gap-1">
+              <div className="flex w-32 flex-col gap-1">
                 <label htmlFor={`${id}-xt`} className="text-xs text-muted">
                   {t('poll.otherClock')}
                 </label>
