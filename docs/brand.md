@@ -423,8 +423,8 @@ copy that a test keeps in step.
   2.4.11).
 - **Motion:** reduced motion is respected everywhere (section 9).
 - **Language:** `lang` is set per locale, so Japanese typesetting rules apply.
-- **Checks:** `node scripts/axe-public.mjs` covers the public pages; the
-  author checks signed-in pages in Chrome DevTools.
+- **Checks:** `node scripts/axe-public.mjs` covers the public pages,
+  `e2e/accessibility.spec.ts` the signed-in ones; CI runs both.
 
 ## 12. Applications and asset inventory
 

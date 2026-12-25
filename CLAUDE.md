@@ -37,8 +37,8 @@ The loop: sign up → join a class → start or join a team → the team's proje
 - `bash scripts/test-rls.sh [name ...]`: the RLS tests on a throwaway local Postgres (16+; Linux or WSL)
 - `bash scripts/test-e2e.sh [Playwright options]`: the browser tests of the logged-in screens (Linux or WSL)
 - `bash scripts/check-migration-safety.sh`: search_path and policy style in new migrations
-- `node scripts/axe-public.mjs [baseUrl]`: accessibility of the public pages, against a running production build
-- Run lint + typecheck + test + build before every push. CI runs all of these except axe.
+- `node scripts/axe-public.mjs [baseUrl]`: accessibility of the public pages, against a running production build (a full `test-e2e.sh` runs it too)
+- Run lint + typecheck + test + build before every push. CI runs all of these.
 - By hand: `docs/smoke-test.md` (every feature), `docs/backup.md` (before each live migration), `docs/demo-reset.md`.
 
 ### RLS tests
@@ -54,6 +54,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 `e2e/*.spec.ts` (Playwright) click through a production build as made-up people, on a phone in Japanese and on a computer in English, with the real database rules on a throwaway database.
 
 - A change to a tested flow updates its test in the same PR. Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`). A test makes its own class and people.
+- **Accessibility** (axe, WCAG 2.1 AA): a new screen gets an `expectAccessible(page, name)` in `e2e/accessibility.spec.ts`. Never switch a rule off to pass.
 - No retries and no skipping: a test that passes only sometimes is a bug to find. Any page crash or 5xx fails the test.
 - Never point them at the live project. Not covered: real emails, Realtime, Edge Functions, Google, Stripe, Safari (that is `docs/smoke-test.md`).
 
