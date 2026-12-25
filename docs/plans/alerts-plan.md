@@ -1,10 +1,10 @@
 # Plan: alerts when something breaks
 
-> Agreed with the author on 2026-12-25. Part 1 is built (`docs/history.md`, "Health check and alerts, part 1"). Part 2 is a plan: ask before building it.
+> Agreed with the author on 2026-12-25. Part 1 is built (`docs/history.md`, "Health check and alerts, part 1"). Part 2 is 0068 (`docs/history.md`).
 
 ## Why
 
-Today these fail without telling anyone:
+Before this, these failed without telling anyone:
 
 - **Google counting:** `sync-google-progress` answers 204 even when every file read failed.
 - **Pushes:** `send-nudge-push` marks a row sent before sending it, so a failure is only a line in the function's log.
@@ -14,7 +14,9 @@ Today these fail without telling anyone:
 
 `/api/health`, a GitHub workflow twice an hour, one public issue assigned to the author.
 
-## Part 2: are the background jobs working?
+## Part 2: are the background jobs working? (0068)
+
+Built as below, with two changes: a job whose latest run failed also counts, so a daily job isn't missed; and pushes are counted per hour, not per day, so "the last 24 hours" is exact.
 
 Migration 0068 adds `public.system_health()`, callable without a login, that returns only names with ok or failing. `/api/health` reports them, and `CHECKS` in `scripts/check-health.mjs` gets their words.
 

@@ -43,7 +43,8 @@ type Sender = { from_user_id: string }
 type Payload = { title: string; body: string; kind?: string; path?: string }
 
 // Sends one notification to each of a student's devices. `make` builds it in
-// the device's language. Dead subscriptions are removed.
+// the device's language. Dead subscriptions are removed. How many sends worked
+// and failed goes to the health check (0068): two numbers, nothing else.
 async function sendToUser(db: SupabaseClient, userId: string, topic: string, make: (locale: string) => Payload) {
   const { data: subs } = await db
     .from('push_subscriptions')
@@ -51,6 +52,8 @@ async function sendToUser(db: SupabaseClient, userId: string, topic: string, mak
     .eq('user_id', userId)
   if (!subs?.length) return
 
+  let sent = 0
+  let failed = 0
   for (const sub of subs) {
     const payload = JSON.stringify(make(sub.locale))
     try {
@@ -59,17 +62,23 @@ async function sendToUser(db: SupabaseClient, userId: string, topic: string, mak
         payload,
         { TTL: PUSH_TTL_SECONDS, urgency: 'normal', topic }
       )
+      sent++
       await db.from('push_subscriptions').update({ last_used_at: new Date().toISOString() }).eq('id', sub.id)
     } catch (error) {
       const status = (error as { statusCode?: number }).statusCode
       if (status === 404 || status === 410) {
-        // The browser dropped this subscription; so do we.
+        // The browser dropped this subscription; so do we. Not a failure.
         await db.from('push_subscriptions').delete().eq('id', sub.id)
       } else {
+        failed++
         console.error(`[send-nudge-push] send failed status=${status ?? 'none'} error=${(error as Error).name}`)
       }
     }
   }
+  if (sent + failed === 0) return
+  const { error } = await db.rpc('record_push_results', { p_sent: sent, p_failed: failed })
+  // PGRST202: 0068 isn't applied yet. The pushes went out either way.
+  if (error && error.code !== 'PGRST202') console.error(`[send-nudge-push] record failed code=${error.code ?? 'none'}`)
 }
 
 async function notify(db: SupabaseClient, toUserId: string, nudges: Sender[]) {

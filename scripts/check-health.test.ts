@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { healthReport } from '@/lib/health'
-import { CHECKS, nextStep, problemIn } from './check-health.mjs'
+import { BACKGROUND_CHECKS, backgroundResults, healthReport } from '@/lib/health'
+import { CHECKS, nextStep, problemIn, titleFor } from './check-health.mjs'
 
 describe('problemIn', () => {
   it('finds nothing wrong in a healthy answer', () => {
@@ -9,6 +9,8 @@ describe('problemIn', () => {
 
   it('names the check that fails', () => {
     expect(problemIn({ httpStatus: 503, json: healthReport({ database: false }) })).toBe('Failing: Database')
+    const json = healthReport({ database: true, jobs: true, functions: true, google: false, push: false })
+    expect(problemIn({ httpStatus: 503, json })).toBe('Failing: Google counting, Push notifications')
   })
 
   it('never repeats words from the answer', () => {
@@ -24,16 +26,23 @@ describe('problemIn', () => {
     expect(problemIn({ httpStatus: 200, json: null })).toBe('The site answers with an error (HTTP 200)')
   })
 
-  it('has words for the database check', () => {
-    expect(Object.keys(CHECKS)).toEqual(['database'])
+  it('has words for every check the page can report', () => {
+    const cannotTell = Object.keys(backgroundResults(null, { code: '42501' }))
+    expect(Object.keys(CHECKS)).toEqual(['database', ...BACKGROUND_CHECKS, ...cannotTell])
   })
 })
 
 describe('nextStep', () => {
+  const alert = { number: 12, title: titleFor('Failing: Database') }
+
   it('opens one alert, waits while it is open, and closes it after', () => {
     expect(nextStep('Failing: Database', null)).toBe('open')
-    expect(nextStep('Failing: Database', '12')).toBe('wait')
-    expect(nextStep(null, '12')).toBe('close')
+    expect(nextStep('Failing: Database', alert)).toBe('wait')
+    expect(nextStep(null, alert)).toBe('close')
     expect(nextStep(null, null)).toBe('nothing')
+  })
+
+  it('says so when something else breaks while the alert is open', () => {
+    expect(nextStep('Failing: Database, Push notifications', alert)).toBe('update')
   })
 })
