@@ -23,6 +23,21 @@ test('the login page asks for agreement to the terms, and Home tells everyone ab
   await expect(notice).toHaveCount(0)
 })
 
+test('Home tells a student once that the teacher can see the team’s board', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { page } = await signUp('Yui', { path: joinPath, invited: 'class' })
+  // Opened directly, so the server draws the page first: if the browser drew
+  // something else, the error would fail this test (newBrowser in helpers.ts).
+  await page.goto('/')
+  const notice = page.getByRole('region', { name: t('teacherViewNotice.title') })
+  await expect(notice).toBeVisible()
+  await button(notice, t('teacherViewNotice.ok')).click()
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
+
 test('a wrong code is refused, the right one logs in, signing out locks the pages again', async ({ newBrowser, t }) => {
   const page = await newBrowser()
   await page.goto('/settings')
