@@ -67,7 +67,9 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 
 ## Alerts
 
-- **What it is:** GitHub asks https://www.study-pods.org/api/health twice an hour (`.github/workflows/health.yml`). When it fails three times in a row, an issue labelled `site-alert` opens and is assigned to the author; it closes by itself at the next good check. When something else breaks meanwhile, its title changes and a comment says so. GitHub can start scheduled runs late or drop one, so expect to hear within about an hour.
+- **What it is:** two outside checks ask https://www.study-pods.org/api/health, which answers 200, or 503 when something is failing.
+  - **UptimeRobot, the main one:** every 5 minutes, from the author's free account. It emails the author after four failed checks in a row (under a minute), so expect to hear within about 6 minutes. The settings live there, not in the repo: HTTP monitor, 5 minutes, 30-second timeout, email on.
+  - **GitHub, the second one** (`.github/workflows/health.yml`): set to twice an hour, but GitHub starts few of those runs, so don't count on it for speed. When it fails three times in a row, an issue labelled `site-alert` opens and is assigned to the author; it closes by itself at the next good check. When something else breaks meanwhile, its title changes and a comment says so.
 - **When one arrives:** open `/api/health` yourself.
   - It doesn't open at all: Vercel → the project → Deployments and Logs; roll back if a deployment just went out.
   - `"database":"failing"`: the Supabase dashboard. A paused project (free plan) has a button to restore it; otherwise look at status.supabase.com.
@@ -76,8 +78,9 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
   - `"google":"failing"`: the logs of `sync-google-progress`, then the Google Cloud project (APIs on, consent screen, client secret).
   - `"push":"failing"`: the logs of `send-nudge-push` give the status. 401 or 403: the VAPID keys. It can stay up to a day after the fix, until good sends outnumber the failed ones.
   - `"background":"failing"`: `system_health()` (0068) itself gives an error; Vercel's logs have its code.
-  - It says ok: it has recovered, and the next check closes the issue.
-- **Test it:** GitHub → Actions → Health check → Run workflow, tick the box. An issue opens and an email should arrive; run it again without the tick, or wait, and it closes.
-- **It can switch itself off:** GitHub disables scheduled workflows in a public repo after 60 days without activity. Actions → Health check → Enable workflow.
+  - It says ok: it has recovered, and GitHub's next check closes its issue.
+- **Test UptimeRobot:** add a second monitor on `https://www.study-pods.org/_next/static/alert-test.js` (always 404), wait for the email, delete the monitor. Other made-up paths redirect to /login and count as up.
+- **Test GitHub's:** GitHub → Actions → Health check → Run workflow, tick the box. An issue opens and an email should arrive; run it again without the tick, or wait, and it closes.
+- **GitHub's can switch itself off:** GitHub disables scheduled workflows in a public repo after 60 days without activity. Actions → Health check → Enable workflow.
 - **When a background check fails** and how it decides: the header of `0068_system_health.sql`.
 - **Not covered:** login emails (sending one is the only test).
