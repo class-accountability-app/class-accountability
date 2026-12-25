@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -60,14 +61,56 @@ function TabIcon({ tab }: { tab: TabId }) {
   )
 }
 
+// Where the pill is. It leaves for the tapped tab at once, while the page is
+// still on its way (onNavigate: not for a tab opened in a new window), and
+// follows the address after that, also for Back or a link in the page.
+// `moved` stays false until the first tap, so opening the app doesn't stretch it.
+function usePill(current: TabId | null, pathname: string) {
+  const [tapped, setTapped] = useState<TabId | null>(null)
+  const [moved, setMoved] = useState(false)
+  const [seenPath, setSeenPath] = useState(pathname)
+  if (seenPath !== pathname) {
+    setSeenPath(pathname)
+    setTapped(null)
+  }
+  const shown = tapped ?? current
+  return {
+    shown,
+    moved,
+    go: (tab: TabId) => {
+      setTapped(tab)
+      if (tab !== shown) setMoved(true)
+    },
+  }
+}
+
+// The porcelain pill behind the current tab's icon: one element that slides
+// (globals.css, .tab-pill), under the links. It is laid out like a tab, with
+// an invisible label, so it sits exactly behind the icon. `tabClass` is the
+// tab's own box, `pillClass` the icon's.
+function Pill({ shown, moved, tabClass, pillClass }: { shown: TabId | null; moved: boolean; tabClass: string; pillClass: string }) {
+  return (
+    <div
+      aria-hidden
+      className={`tab-pill pointer-events-none absolute top-0 left-0 ${tabClass}`}
+      style={{ '--tab': shown ? TAB_IDS.indexOf(shown) : 0, opacity: shown ? 1 : 0 } as React.CSSProperties}
+    >
+      {/* A new key replays the stretch on every move. */}
+      <span key={shown} className={`${pillClass} rounded-full bg-page-bg ${moved ? 'tab-pill-stretch' : ''}`} />
+      <span className="invisible">&nbsp;</span>
+    </div>
+  )
+}
+
 // Phones (under 768px): a floating Umbra bar above the home indicator, the
 // current tab on a porcelain pill. The spacer sits in the page flow with the
 // bar's height, so the last thing on a page can always scroll clear of it.
 export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; teacherOnly?: boolean }) {
   const t = useTranslations('nav')
   const pathname = usePathname()
-  if (hidesTabBar(pathname)) return null
   const current = activeTab(pathname)
+  const { shown, moved, go } = usePill(current, pathname)
+  if (hidesTabBar(pathname)) return null
 
   return (
     <>
@@ -76,33 +119,41 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
         aria-label={t('main')}
         className="tab-bar fixed right-[calc(12px+env(safe-area-inset-right))] bottom-[calc(12px+env(safe-area-inset-bottom))] left-[calc(12px+env(safe-area-inset-left))] z-20 rounded-[28px] bg-ink md:hidden"
       >
-        <ul className="grid h-[68px] grid-cols-4 px-1.5">
-          {TAB_IDS.map((tab) => {
-            const isCurrent = tab === current
-            return (
-              <li key={tab} className="flex">
-                <Link
-                  href={tabHref(tab, classes)}
-                  transitionTypes={tabTransitionTypes(current, tab)}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={`relative flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[11px] text-page-bg focus-visible:outline-page-bg ${
-                    isCurrent ? 'font-bold' : 'font-medium'
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
-                      isCurrent ? 'bg-page-bg text-ink' : ''
+        <div className="relative mx-1.5">
+          <Pill
+            shown={shown}
+            moved={moved}
+            tabClass="tab-pill-x flex h-[68px] w-1/4 flex-col items-center justify-center gap-[3px] text-[11px]"
+            pillClass="h-8 w-14 shrink-0"
+          />
+          <ul className="relative grid h-[68px] grid-cols-4">
+            {TAB_IDS.map((tab) => {
+              const isCurrent = tab === current
+              const onPill = tab === shown
+              return (
+                <li key={tab} className="flex">
+                  <Link
+                    href={tabHref(tab, classes)}
+                    transitionTypes={tabTransitionTypes(current, tab)}
+                    onNavigate={() => go(tab)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`tab-link relative flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[11px] text-page-bg focus-visible:outline-page-bg ${
+                      onPill ? 'font-bold' : 'font-medium'
                     }`}
                   >
-                    <TabIcon tab={tab} />
-                  </span>
-                  {t(tab === 'nudges' && teacherOnly ? 'tabs.announcements' : `tabs.${tab}`)}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+                    <span
+                      aria-hidden
+                      className={`tab-icon flex h-8 w-14 items-center justify-center rounded-full ${onPill ? 'on-pill text-ink' : ''}`}
+                    >
+                      <TabIcon tab={tab} />
+                    </span>
+                    {t(tab === 'nudges' && teacherOnly ? 'tabs.announcements' : `tabs.${tab}`)}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </nav>
     </>
   )
@@ -113,8 +164,9 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
 export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]; teacherOnly?: boolean }) {
   const t = useTranslations('nav')
   const pathname = usePathname()
-  if (isOutsideApp(pathname)) return null
   const current = activeTab(pathname)
+  const { shown, moved, go } = usePill(current, pathname)
+  if (isOutsideApp(pathname)) return null
 
   return (
     <div className="print-hidden hidden w-[120px] shrink-0 md:block">
@@ -122,33 +174,41 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
         aria-label={t('main')}
         className="tab-bar sticky top-4 mt-4 ml-4 w-24 rounded-[28px] bg-ink py-4"
       >
-        <ul className="flex flex-col items-center gap-2">
-          {TAB_IDS.map((tab) => {
-            const isCurrent = tab === current
-            return (
-              <li key={tab}>
-                <Link
-                  href={tabHref(tab, classes)}
-                  transitionTypes={tabTransitionTypes(current, tab)}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={`flex min-h-16 w-20 flex-col items-center justify-center gap-1 rounded-[20px] text-xs text-page-bg focus-visible:outline-page-bg ${
-                    isCurrent ? 'font-bold' : 'font-medium'
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`flex h-9 w-14 items-center justify-center rounded-full transition-colors ${
-                      isCurrent ? 'bg-page-bg text-ink' : ''
+        <div className="relative mx-auto w-20">
+          <Pill
+            shown={shown}
+            moved={moved}
+            tabClass="tab-pill-y flex h-16 w-20 flex-col items-center justify-center gap-1 text-xs"
+            pillClass="h-9 w-14 shrink-0"
+          />
+          <ul className="relative flex flex-col items-center gap-2">
+            {TAB_IDS.map((tab) => {
+              const isCurrent = tab === current
+              const onPill = tab === shown
+              return (
+                <li key={tab}>
+                  <Link
+                    href={tabHref(tab, classes)}
+                    transitionTypes={tabTransitionTypes(current, tab)}
+                    onNavigate={() => go(tab)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`tab-link flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-[20px] text-xs text-page-bg focus-visible:outline-page-bg ${
+                      onPill ? 'font-bold' : 'font-medium'
                     }`}
                   >
-                    <TabIcon tab={tab} />
-                  </span>
-                  {t(tab === 'nudges' && teacherOnly ? 'tabs.announcements' : `tabs.${tab}`)}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
+                    <span
+                      aria-hidden
+                      className={`tab-icon flex h-9 w-14 items-center justify-center rounded-full ${onPill ? 'on-pill text-ink' : ''}`}
+                    >
+                      <TabIcon tab={tab} />
+                    </span>
+                    {t(tab === 'nudges' && teacherOnly ? 'tabs.announcements' : `tabs.${tab}`)}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </nav>
     </div>
   )
