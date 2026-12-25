@@ -6,53 +6,106 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TASK_STATUSES, type TaskStatus } from '@/lib/tasks'
 import { STUCK_NOTE_MAX } from '@/lib/stuck'
+import { celebrateTaskDone } from '@/lib/celebrate'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
 
-// The status of one of my tasks: a native select, so it's one tap on a phone
-// and the keyboard works without extra code.
-export function TaskStatusControl({ classId, taskId, status }: { classId: string; taskId: string; status: TaskStatus }) {
+// The first line of one of my tasks: a round check that finishes it with one
+// tap, its title, and its status. The select stays for 未着手 and 進行中 (native:
+// one tap on a phone, and the keyboard works without extra code). Both ways of
+// saying "done" stamp the check at once; the celebration follows when the
+// server has saved it.
+export function MyTaskHead({
+  classId,
+  userId,
+  taskId,
+  title,
+  status,
+}: {
+  classId: string
+  userId: string
+  taskId: string
+  title: string
+  status: TaskStatus
+}) {
   const t = useTranslations('project')
   const router = useRouter()
   const [value, setValue] = useState(status)
+  // Only a finish made here stamps: opening the board must not replay it.
+  const [stamp, setStamp] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
+
+  // The board refreshed with another status (＋記録 reached the goal, a goal
+  // moved, my other device): follow it.
+  const [seen, setSeen] = useState(status)
+  if (seen !== status) {
+    setSeen(status)
+    setValue(status)
+  }
 
   function change(next: TaskStatus) {
     const previous = value
     setValue(next)
+    setStamp(next === 'done')
     setError(null)
     startTransition(async () => {
       const result = await setTaskStatus(classId, taskId, next)
       if (result.error) {
         setValue(previous)
+        setStamp(false)
         setError(result.error)
         return
       }
+      if (next === 'done') celebrateTaskDone(title, { taskId, userId, byHand: true, team: result.team })
       router.refresh()
     })
   }
 
+  const done = value === 'done'
   return (
-    <div className="flex shrink-0 flex-col items-end">
-      <label className="sr-only" htmlFor={`status-${taskId}`}>
-        {t('statusLabel')}
-      </label>
-      <select
-        id={`status-${taskId}`}
-        value={value}
-        disabled={isPending}
-        onChange={(e) => change(e.target.value as TaskStatus)}
-        className="h-11 rounded-lg border border-outline bg-surface px-2.5 text-base text-ink disabled:opacity-50"
-      >
-        {TASK_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {t(`status.${s}`)}
-          </option>
-        ))}
-      </select>
+    <div className="flex flex-col">
+      <div className="flex min-h-11 items-center gap-1">
+        <button
+          type="button"
+          aria-pressed={done}
+          aria-label={t('markDone', { title })}
+          disabled={isPending}
+          onClick={() => change(done ? 'doing' : 'done')}
+          className="group -ml-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+        >
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-full ${
+              done ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[inset_0_0_0_2px_var(--ink)] group-hover:bg-surface-container'
+            } ${done && stamp ? 'done-check' : ''}`}
+          >
+            {done && (
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            )}
+          </span>
+        </button>
+        <span className="min-w-0 flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{title}</span>
+        <label className="sr-only" htmlFor={`status-${taskId}`}>
+          {t('statusLabel')}
+        </label>
+        <select
+          id={`status-${taskId}`}
+          value={value}
+          disabled={isPending}
+          onChange={(e) => change(e.target.value as TaskStatus)}
+          className={`status-select is-${value} h-11 shrink-0 px-3.5 text-base disabled:opacity-50`}
+        >
+          {TASK_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`status.${s}`)}
+            </option>
+          ))}
+        </select>
+      </div>
       <FormError error={error} />
     </div>
   )

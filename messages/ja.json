@@ -1156,6 +1156,7 @@
     "claim": "担当する",
     "addTask": "タスクを追加",
     "statusLabel": "状態",
+    "markDone": "「{title}」を完了にする",
     "status": {
       "todo": "未着手",
       "doing": "進行中",
@@ -1414,7 +1415,11 @@
       "title": "目標に届きました",
       "body": "「{title}」を完了にしました。おつかれさまです。",
       "bodyMany": "「{title}」ほか{count}件を完了にしました。おつかれさまです。",
-      "close": "閉じる"
+      "close": "閉じる",
+      "titleByHand": "完了しました",
+      "bodyByHand": "「{title}」、おつかれさまです。",
+      "team": "チームのタスク：{total}件中{done}件が完了",
+      "teamAll": "チームのタスクがすべて完了しました！"
     },
     "editTask": "編集",
     "editProject": "プロジェクトを編集"

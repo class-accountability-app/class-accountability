@@ -219,6 +219,11 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   card appears without moving. Writing in Study Pods past a target shows the same
   card once the save finishes, and the board then says 完了 (0069). Reopen that
   task (進行中) and write a little more: it stays 進行中.
+- [ ] 4.0a (2026-12-26) `A` taps the round check beside one of their tasks.
+  **Expect:** the check stamps in, the card 「完了しました」 says how many of the
+  team's tasks are done, and the status says 完了. A second tap: 進行中, no card.
+  Open the status menu: a white card with three rows in Chrome, the phone's own
+  picker on an iPhone.
 - [ ] 4.0b (2026-12-17) Close the app. Finish one of `A`'s counted tasks without
   opening it: type in its linked Google Doc until the target, or log offline
   and reconnect later. Then open the board. **Expect:** about half a second

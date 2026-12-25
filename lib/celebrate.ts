@@ -12,8 +12,24 @@
 
 export const TASK_DONE_EVENT = 'sp:task-done'
 
+// How many of the project's tasks are done, for the whole team.
+export type TeamDone = { done: number; total: number }
+
 // `more`: how many other tasks finished at the same time (shown as 「ほか○件」).
-export type TaskDoneDetail = { title: string; more?: number }
+// `byHand`: its owner said it is done, so the card doesn't speak of a target.
+export type TaskDoneDetail = { title: string; more?: number; byHand?: boolean; team?: TeamDone }
+
+export function teamDone(statuses: readonly string[]): TeamDone {
+  return { done: statuses.filter((s) => s === 'done').length, total: statuses.length }
+}
+
+// The team's bar on the card grows from before this task to after it, in
+// shares of the whole. Nothing to show for a project of one task, or when the
+// numbers can't include the task just finished.
+export function teamBar(team: TeamDone | undefined): { from: number; to: number } | null {
+  if (!team || team.total < 2 || team.done < 1 || team.done > team.total) return null
+  return { from: (team.done - 1) / team.total, to: team.done / team.total }
+}
 
 export type DoneTask = { id: string; title: string }
 
@@ -72,7 +88,10 @@ export function writeCelebrated(userId: string, ids: readonly string[]): void {
   }
 }
 
-export function celebrateTaskDone(title: string, opts: { taskId?: string; userId?: string; more?: number } = {}): void {
+export function celebrateTaskDone(
+  title: string,
+  opts: { taskId?: string; userId?: string; more?: number; byHand?: boolean; team?: TeamDone } = {}
+): void {
   if (typeof window === 'undefined') return
   // Remember it here too, so the board doesn't celebrate it again later. Only
   // added to a list that exists: on a device's first visit the board sets the
@@ -83,6 +102,8 @@ export function celebrateTaskDone(title: string, opts: { taskId?: string; userId
     if (stored !== null && !stored.includes(opts.taskId)) writeCelebrated(opts.userId, [opts.taskId, ...stored])
   }
   window.dispatchEvent(
-    new CustomEvent<TaskDoneDetail>(TASK_DONE_EVENT, { detail: { title, more: opts.more && opts.more > 0 ? opts.more : undefined } })
+    new CustomEvent<TaskDoneDetail>(TASK_DONE_EVENT, {
+      detail: { title, more: opts.more && opts.more > 0 ? opts.more : undefined, byHand: opts.byHand, team: opts.team },
+    })
   )
 }

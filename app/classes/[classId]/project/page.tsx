@@ -280,8 +280,8 @@ export default async function ProjectPage({
 
   // 目標に届きました for my tasks finished while the app was closed (0054: a
   // Google sync or an offline entry sent later). Only tasks that reached their
-  // target count, so one I marked done by hand under its target never
-  // celebrates; the browser skips any this device already celebrated.
+  // target count: one I marked done by hand was celebrated on the spot. The
+  // browser skips any this device already celebrated.
   const doneAt = new Map(
     ((board.activityTasks as { id: string; done_at: string | null }[] | null) ?? []).map((r) => [r.id, r.done_at])
   )

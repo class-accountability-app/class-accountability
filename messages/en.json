@@ -1156,6 +1156,7 @@
     "claim": "Take it",
     "addTask": "Add a task",
     "statusLabel": "Status",
+    "markDone": "Mark “{title}” as done",
     "status": {
       "todo": "To do",
       "doing": "Doing",
@@ -1414,7 +1415,11 @@
       "title": "Target reached",
       "body": "“{title}” is now done. Nice work.",
       "bodyMany": "“{title}” and {count} more are now done. Nice work.",
-      "close": "Close"
+      "close": "Close",
+      "titleByHand": "Task done",
+      "bodyByHand": "“{title}” is finished. Nice work.",
+      "team": "Your team: {done} of {total} tasks done",
+      "teamAll": "Your team has finished every task!"
     },
     "editTask": "Edit",
     "editProject": "Edit project"

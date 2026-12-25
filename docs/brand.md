@@ -332,6 +332,8 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 | Status stamp | 0.5 s, from 2.2× to 1×, `cubic-bezier(0.2, 1.4, 0.4, 1)` |
 | Milestone (25/50/75/100%) | One soft swell to 1.18×, 450 ms, after a 500 ms delay |
 | Progress bar | scaleX 0.4 s ease |
+| Finished task | The check stamps in (as the status stamp), then the card rises and the team's bar grows by that task: 0.6 s after 1.1 s |
+| Dropdown list | Fades in and drops 6 px, 160 ms ease-out |
 | Online dot | Green pulse ring to 6 px, 2.2 s, repeating |
 | Online member card | Glow breathing 10 ↔ 22 px, 2.8 s, repeating |
 | Landing opening | The demo board rises 40 px and scales from 0.94, with a slight overshoot and a landing shadow, 1.1 s at a 0.55 s delay. Then the Penna highlight sweeps under the last headline line, 0.9 s at a 1.35 s delay. |
