@@ -114,6 +114,12 @@ done
 
 status=0
 npx playwright test "$@" || status=$?
+# The public pages' accessibility, on the same build. Only in a full run: with
+# options, someone is looking at one test.
+if [ $# -eq 0 ]; then
+  echo "--- Accessibility of the public pages ---"
+  node scripts/axe-public.mjs "$E2E_APP_URL" || status=1
+fi
 if [ "$status" != 0 ]; then
   echo "--- The app's own log (last lines) ---"
   tail -30 "$work/app.log"
