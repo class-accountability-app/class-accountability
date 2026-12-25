@@ -50,12 +50,32 @@ test('a student’s own screens are accessible', async ({ signUp, t }) => {
   await page.reload()
   await expect(page.getByText('Slides are ready')).toBeVisible()
   await expectAccessible(page, 'the team’s check-ins')
+  await page.goto(`${board}/checkin`)
+  await expect(page.getByLabel(t('project.checkin.noteLabel'))).toHaveCount(0)
+  await expectAccessible(page, 'the check-in after sharing')
 
   for (const path of ['/', '/classes', classPath, '/settings', '/settings/delete-account']) {
     await page.goto(path)
     await unfold(page)
     await expectAccessible(page, path === classPath ? 'the class page' : path)
   }
+})
+
+test('finishing a project is accessible', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  await button(page, t('project.finish.button')).click()
+  await expect(button(page, t('project.finish.confirm'))).toBeVisible()
+  await expectAccessible(page, 'the board before finishing the project')
+  await button(page, t('project.finish.confirm')).click()
+  await expect(page.getByRole('heading', { name: t('project.history.heading') })).toBeVisible()
+  await expectAccessible(page, 'the board between projects')
+  await page.getByRole('main').getByRole('link', { name: /Final presentation/ }).click()
+  await page.waitForURL(/\/history\//)
+  await page.reload()
+  await expectAccessible(page, 'a finished project')
 })
 
 test('meetings and 声かけ are accessible', async ({ signUp, t, isMobile }) => {

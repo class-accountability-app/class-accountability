@@ -343,6 +343,15 @@ Project wrap-up (feature batch 1, K2; no migration): finished projects in the bo
 
 Browser test download limit (2026-12-25; no migration): the CI job "Browser tests" hung twice in one day while apt fetched Playwright's font packages, once for the job's whole 15 minutes. "Install the browser" in `.github/workflows/ci.yml` now installs the system packages and the browser as two parts, each with one minute and three tries. This retries a download only: the tests themselves still have no retries.
 
+## Accessibility check of the logged-in screens (2026-12-25)
+
+Accessibility check of the logged-in screens (2026-12-25; no migration): axe-core ran only on the public pages and only by hand; the screens students use every day had no automatic check.
+- `e2e/accessibility.spec.ts` checks, on a phone in Japanese and on a computer in English: Home, the board (empty, with tasks, with a mistake in ＋記録, with a finished task, before and after finishing the project), a new task, editing a task, the check-in before and after sharing, the team's check-ins, a new, open and fixed meeting, the 声かけ pop-up and page, the writing editor, the class pages, 設定, deleting the account, and the teacher's class page, team board, report and tabs. Folded parts are opened first.
+- `expectAccessible(page, name)` (`e2e/helpers.ts`) doesn't stop at the first screen, so one run lists everything. It and `scripts/axe-public.mjs` share `scripts/lib/axe.mjs`: one list of rules (`wcag2a`, `wcag2aa`, `wcag21aa`), none switched off. axe is loaded with `page.evaluate`, which a Content-Security-Policy doesn't block.
+- A full run of `scripts/test-e2e.sh`, so every CI run, also checks the public pages on the same build. `axe-core` is now a development dependency of our own (4.12.1, the version ESLint's accessibility plugin already brought).
+- Found and fixed: @@FOUND@@
+- What stays by hand: axe finds only part of the possible problems, so keyboard and screen reader use, and Google's own file picker, still need a person.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).
