@@ -64,3 +64,14 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 
 - Google: how a file is linked, counted and synced is in history.md, 0023 and 0026, then 0040 (Sheets rows, English words) and the 2026-11-08 entries (templates, one file per task, changing a file).
 - Pushes: 0018 (signature, subscriptions, quiet hours) and 0025 (the `push_events` queue). Later kinds: 0033, 0034, 0037, 0038, 0048 and 0052. pg_cron runs `queue-*` jobs and `flush-held-nudge-pushes`; `grep -rn "cron.schedule" supabase/migrations` lists them.
+
+## Alerts
+
+- **What it is:** GitHub asks https://www.study-pods.org/api/health twice an hour (`.github/workflows/health.yml`). When it fails three times in a row, an issue labelled `site-alert` opens and is assigned to the author; it closes by itself at the next good check. GitHub can start scheduled runs late or drop one, so expect to hear within about an hour.
+- **When one arrives:** open `/api/health` yourself.
+  - It doesn't open at all: Vercel → the project → Deployments and Logs; roll back if a deployment just went out.
+  - `"database":"failing"`: the Supabase dashboard. A paused project (free plan) has a button to restore it; otherwise look at status.supabase.com.
+  - It says ok: it has recovered, and the next check closes the issue.
+- **Test it:** GitHub → Actions → Health check → Run workflow, tick the box. An issue opens and an email should arrive; run it again without the tick, or wait, and it closes.
+- **It can switch itself off:** GitHub disables scheduled workflows in a public repo after 60 days without activity. Actions → Health check → Enable workflow.
+- **Not covered:** login emails (sending one is the only test), and the background jobs until part 2 (`docs/plans/alerts-plan.md`).

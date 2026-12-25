@@ -18,6 +18,8 @@ const PUBLIC_EXACT = new Set([
   '/teachers/demo',
   '/robots.txt',
   '/sitemap.xml',
+  // Asked by the scheduled check, which has no login (.github/workflows/health.yml).
+  '/api/health',
   '/manifest.webmanifest',
   '/sw.js',
   '/offline.html',

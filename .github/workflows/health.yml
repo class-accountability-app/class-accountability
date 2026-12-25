@@ -1,0 +1,42 @@
+name: Health check
+
+# Asks the live site twice an hour whether it works, and opens one issue while
+# it doesn't (scripts/check-health.mjs; docs/reference.md, "Alerts").
+on:
+  schedule:
+    # Not on the hour: GitHub delays or drops scheduled runs most often then.
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      fake_failure:
+        description: 'Pretend the site is down, to test the alert (the next check closes it)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+# One at a time, so two runs can't open two issues.
+concurrency:
+  group: health-check
+
+jobs:
+  check:
+    name: Is the site up?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check, and open or close the alert
+        run: node scripts/check-health.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT_ASSIGNEE: saimyatpyiaye04-boop
+          FAKE_FAILURE: ${{ inputs.fake_failure }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
