@@ -18,7 +18,7 @@ test('a passed deadline asks what now, and any teammate can pick a new one', asy
   await expectAccessible(page, 'the board after the deadline')
 
   await button(page, t('project.deadlinePassed.more')).click()
-  const day = page.getByLabel(t('project.deadlinePassed.dateLabel'))
+  const day = page.getByLabel(t('project.deadlinePassed.dateLabel'), { exact: true })
   await day.fill(addDaysYmd(tokyoToday(), -1))
   await button(page, t('project.deadlinePassed.save')).click()
   await expect(page.getByText(t('errors.deadlineInPast'))).toBeVisible()
