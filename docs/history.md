@@ -335,6 +335,10 @@ Board tools (feature batch 1, K1; no migration): the re-balance hint (`lib/team-
 
 Project wrap-up (feature batch 1, K2; no migration): finished projects in the board's history link to `project/history/[projectId]` (まとめ: tasks with owners, final numbers through `project_task_totals`, each member's done/owned tasks and check-in count; RLS shows it to the team only). 「このタスクで新しいプロジェクトを始める」 (`copyProject`) starts a new active project with the same title, check-in rhythm and tasks, without owners, dates or progress. The organizer's team summary downloads as CSV from `/classes/[classId]/team-summary` (`lib/csv.ts`: BOM for Excel, formula cells neutralised; no names, rows only for the organizer).
 
+## Browser test download limit (2026-12-25)
+
+Browser test download limit (2026-12-25; no migration): the CI job "Browser tests" hung twice in one day while apt fetched Playwright's font packages, once for the job's whole 15 minutes. "Install the browser" in `.github/workflows/ci.yml` now installs the system packages and the browser as two parts, each with one minute and three tries. This retries a download only: the tests themselves still have no retries.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

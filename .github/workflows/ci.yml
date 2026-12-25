@@ -164,8 +164,20 @@ jobs:
       - name: Install
         run: npm ci
 
+      # The download of its font packages sometimes hangs (2026-12-25), so each
+      # part gets a minute and three tries. The packages install as root, so
+      # their time limit has to run as root too, or it could not stop them.
       - name: Install the browser
-        run: npx playwright install --with-deps --only-shell chromium
+        run: |
+          try() {
+            for n in 1 2 3; do
+              "$@" && return 0
+              echo "::warning::Try $n failed or took over a minute"
+            done
+            return 1
+          }
+          try sudo env "PATH=$PATH" timeout --kill-after=5 60 node_modules/.bin/playwright install-deps chromium
+          try timeout --kill-after=5 60 npx playwright install --only-shell chromium
 
       - name: Build the app, then run every browser test
         run: bash scripts/test-e2e.sh
