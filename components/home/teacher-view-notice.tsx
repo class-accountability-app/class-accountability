@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
 import { secondaryButtonClass } from '@/components/buttons'
 
@@ -9,6 +9,7 @@ import { secondaryButtonClass } from '@/components/buttons'
 // see each team's project board. It stays until the student taps わかりました;
 // the dismissal lives in this device's localStorage, like the push card's.
 const SEEN_KEY = 'sp-notice-teacher-board'
+const noSubscribe = () => () => {}
 
 function readSeen(): boolean {
   try {
@@ -20,10 +21,13 @@ function readSeen(): boolean {
 
 export function TeacherViewNotice() {
   const t = useTranslations('teacherViewNotice')
-  // Hidden on the server and until storage is read, so nothing flashes for a
+  // Hidden on the server and in the first render, so the two match (React
+  // threw Home away and drew it again otherwise) and nothing flashes for a
   // student who already dismissed it.
-  const [seen, setSeen] = useState(() => typeof window === 'undefined' || readSeen())
-  if (seen) return null
+  const seen = useSyncExternalStore(noSubscribe, readSeen, () => true)
+  // Kept apart from storage: in private mode the button still hides it.
+  const [dismissed, setDismissed] = useState(false)
+  if (seen || dismissed) return null
 
   return (
     <section aria-labelledby="teacher-view-notice" className="rule-card tint-hudson flex flex-col gap-2 px-5 py-5">
@@ -42,7 +46,7 @@ export function TeacherViewNotice() {
             } catch {
               // Private mode: the notice shows again next time.
             }
-            setSeen(true)
+            setDismissed(true)
           }}
         >
           {t('ok')}

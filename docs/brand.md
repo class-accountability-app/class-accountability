@@ -166,7 +166,7 @@ signal: the same thing is always said in words.
 | `--ink` / `--accent` Umbra | `#1f1f1f` | Text, filled buttons, links (underlined), tab bar, side menu | White on it 16.5:1 |
 | `--muted` | `#4a4a4a` | Secondary text | 8.9:1 on white |
 | `--outline` | `#6b6970` | Field outlines | 5.5:1 on white |
-| `--error` | `#b3261e` | Errors only (the palette has no red) | 6.5:1 on white |
+| `--error` | `#8c1d18` | Errors only (the palette has no red) | 9.1:1 on white, 5.0:1 or more on the light tints |
 
 ### The four tints (each means one thing)
 

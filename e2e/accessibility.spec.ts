@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { addTask, button, expect, expectAccessible, joinTeam, newClass, newTeam, taskRow, test } from './helpers'
+import { addTask, button, expect, expectAccessible, expectNoSidewaysScroll, joinTeam, newClass, newTeam, taskRow, test } from './helpers'
 
 // axe on the logged-in screens, with something on them: an empty page passes
 // too easily. The public pages are in scripts/axe-public.mjs.
@@ -94,6 +94,7 @@ test('meetings and 声かけ are accessible', async ({ signUp, t, isMobile }) =>
   await times.nth(1).click()
   await unfold(page)
   await expectAccessible(page, 'a new meeting poll')
+  await expectNoSidewaysScroll(page)
   await button(page, t('project.poll.submit')).click()
   await page.waitForURL(/\/meetings\/[0-9a-f-]{36}$/)
   const poll = new URL(page.url()).pathname
@@ -104,12 +105,14 @@ test('meetings and 声かけ are accessible', async ({ signUp, t, isMobile }) =>
   await expect(page.getByRole('list').filter({ has: button(page, t('project.vote.answers.yes')) })).toHaveAttribute('aria-busy', 'false')
   await page.reload()
   await expectAccessible(page, 'an open meeting poll')
+  await expectNoSidewaysScroll(page)
   await page.goto(meetings)
   await expectAccessible(page, 'the meetings')
   await page.goto(poll)
   await button(page, t('project.vote.confirm')).click()
   await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
   await expectAccessible(page, 'a fixed meeting')
+  await expectNoSidewaysScroll(page)
 
   await page.goto(`${classPath}/project`)
   const status = page.getByRole('region', { name: t('teamStatus.heading') })
