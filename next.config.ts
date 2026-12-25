@@ -1,11 +1,27 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          dev: process.env.NODE_ENV === "development",
+        }),
+      },
+      // The token in a calendar feed's address is the permission to read it.
+      // The route sets this too; here it also replaces the value above (the
+      // last matching rule wins), whichever of the two a host puts first.
+      {
+        source: "/api/calendar/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
       // The service worker: the browser checks for a new version on every
       // visit, so an update (a new VERSION in public/sw.js) arrives at once.
       {

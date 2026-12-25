@@ -398,6 +398,22 @@ Docs' count of the body, not of the whole Doc when it has headings.
   back with the old class link or the old team link; `A` and `B` stay in the
   class and see a new team code on the board. The new link works.
 
+## 12. Security headers (2026-12-25)
+
+On a computer in Chrome, with DevTools → Console open. The full
+Content-Security-Policy only reports: a line that names it means the policy
+is missing something, not that the app is broken.
+
+- [ ] 12.1 Log in with the code, open the board with a teammate online.
+  **Expect:** the teammate shows as online; no console line mentions
+  「Content Security Policy」.
+- [ ] 12.2 Link a task to a Google Doc, a Slides file and a Sheet with the
+  picker (5.2, 5.4). **Expect:** the picker lists the files and picking one
+  works, as before. Copy any console line that mentions 「Content Security
+  Policy」.
+- [ ] 12.3 Push on a phone (8.2, 8.3) still arrives and opens the app.
+- [ ] 12.4 Invite cards: コピー and the share button still work.
+
 ## After
 
 - Count `auth.users` again if you used new test addresses; run

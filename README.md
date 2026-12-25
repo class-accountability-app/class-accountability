@@ -36,7 +36,7 @@ Study Pods is a progress board for university group projects. A small team from 
 - Make, move, swap and auto-split teams; set the team size limit; give every team the same class projects; set milestones; post announcements; export a CSV.
 
 **Accessible**
-- The public pages pass an axe check (WCAG 2.1 AA) at phone and desktop width, in Japanese and English. Form fields are at least 16px with visible labels, and nothing moves under reduced motion.
+- The public pages and the main logged-in screens pass an axe check (WCAG 2.1 AA) in CI, at phone and desktop width, in Japanese and English. Form fields are at least 16px with visible labels, and nothing moves under reduced motion.
 
 **Privacy, by design**
 - Teammates see each other's task numbers, never the text anyone writes or the memos on progress entries.

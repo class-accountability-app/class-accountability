@@ -2,6 +2,7 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 import { createTranslator } from 'next-intl'
 import en from '../messages/en.json'
 import ja from '../messages/ja.json'
+import { axeProblems } from '../scripts/lib/axe.mjs'
 import { LOGIN_CODE } from './settings.mjs'
 
 export { expect }
@@ -70,6 +71,11 @@ export const test = base.extend<Fixtures>({
       const page = await (await browser.newContext()).newPage()
       loadsCompletely(page)
       page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`))
+      // Also anything the Content-Security-Policy would block. The policy only
+      // reports for now (lib/security-headers.ts), so nobody would notice.
+      page.on('console', (message) => {
+        if (message.text().includes('Content Security Policy')) problems.push(`${page.url()}: ${message.text()}`)
+      })
       page.on('response', (response) => {
         if (response.status() >= 500) problems.push(`${response.status()} ${response.request().method()} ${response.url()}`)
       })
@@ -192,4 +198,11 @@ export async function expectNoSidewaysScroll(page: Page): Promise<void> {
     screen: document.documentElement.clientWidth,
   }))
   expect(content, `${page.url()} is wider than the screen`).toBeLessThanOrEqual(screen)
+}
+
+// Nothing on the page breaks WCAG 2.1 AA as far as axe can tell, in the state
+// it is in now. Soft: the test goes on and fails at the end, so one run lists
+// the problems of every screen.
+export async function expectAccessible(page: Page, screen: string): Promise<void> {
+  expect.soft(await axeProblems(page), `accessibility of ${screen}`).toEqual([])
 }
