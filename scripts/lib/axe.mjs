@@ -1,8 +1,6 @@
 // The accessibility check shared by scripts/axe-public.mjs (pages that need no
 // login) and the browser tests (e2e/helpers.ts), so both follow the same rules.
-import { createRequire } from 'node:module'
-
-const axe = createRequire(import.meta.url)('axe-core')
+import axe from 'axe-core'
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21aa']
 
