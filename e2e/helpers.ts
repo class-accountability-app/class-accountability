@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { test as base, expect, type Locator, type Page } from '@playwright/test'
 import { createTranslator } from 'next-intl'
 import en from '../messages/en.json'
@@ -161,6 +162,25 @@ export async function newTeam(
   const teamPath = (await page.locator('#team-invite').innerText()).match(/\/team\/[A-Z0-9]{8}/)?.[0]
   expect(teamPath, 'the board shows the team link').toBeTruthy()
   return { student, teamPath: teamPath! }
+}
+
+// Puts the project this person started ten days back, due yesterday (Tokyo).
+// The app can't do that (a start day never changes, a new deadline is today or
+// later), so the throwaway database's superuser does, past the triggers.
+export function letDeadlinePass(person: Person): void {
+  if (!process.env.E2E_DB) throw new Error('Start this with scripts/test-e2e.sh')
+  const changed = execFileSync(
+    'psql',
+    ['-XAtq', '-v', 'ON_ERROR_STOP=1', '-v', `email=${person.email}`, '-U', 'supabase_admin', '-d', process.env.E2E_DB],
+    {
+      encoding: 'utf8',
+      input: `set session_replication_role = replica;
+        with today as (select (now() at time zone 'Asia/Tokyo')::date as day)
+        update public.projects set start_date = today.day - 10, deadline = today.day - 1
+        from today where created_by = (select id from auth.users where email = :'email') returning 1;`,
+    }
+  )
+  expect(changed.trim(), 'one project was moved').toBe('1')
 }
 
 export async function joinTeam(signUp: Fixtures['signUp'], t: Words, teamPath: string, name: string): Promise<Person> {

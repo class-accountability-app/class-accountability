@@ -370,6 +370,11 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 10.3 「このタスクで新しいプロジェクトを始める」. **Expect:** a new project
   with the same tasks, no owners, no progress.
 
+- [ ] 10.4 (2026-12-26) A project whose deadline was yesterday, on the board
+  and on Home. **Expect:** the card 「締め切りを過ぎました。プロジェクトは終わりましたか？」
+  and no check-in button. 「まだ続ける」 with a new day: the card goes and
+  check-ins are back.
+
 ## 11. Leaving and deleting
 
 - [ ] 11.1 `C` leaves the team. **Expect:** C's tasks move to 「担当が決まっていません」 with their

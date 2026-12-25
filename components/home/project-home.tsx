@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { formatDate, formatDateWithWeekday, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
-import { isOverdue, projectPercent } from '@/lib/project-stats'
+import { formatDate, formatDateWithWeekday, formatTimeAgo, tokyoDaysUntil, tokyoToday } from '@/lib/date'
+import { deadlinePassed, isOverdue, isTaskFinished, projectPercent } from '@/lib/project-stats'
 import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-board'
 import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
@@ -14,6 +14,7 @@ import { chosenStart, formatMeeting, isUpcoming, loadPolls } from '@/app/classes
 import { WriteInAppButton } from '@/app/classes/[classId]/project/task-controls'
 import { OpenSourceButton } from '@/components/project/open-source-button'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
+import { DeadlinePassedCard } from '@/components/project/deadline-passed-card'
 import { TeamStatus } from '@/components/team/team-status'
 import type { AwayRow, PresenceRow } from '@/lib/team-status'
 import type { SourceKind } from '@/lib/google-links'
@@ -120,6 +121,9 @@ export async function ProjectHome({
     dueLine = `${date} · ${left > 0 ? tProject('daysLeft', { count: left }) : left === 0 ? tProject('dueToday') : tProject('overdue')}`
   }
 
+  // As on the board: the card asks what now, and no check-in until then.
+  const late = deadlinePassed(project.deadline, now)
+
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 px-0.5">
@@ -142,6 +146,18 @@ export async function ProjectHome({
           due: p.deadline ? tProject('due', { date: formatDate(p.deadline, locale) }) : null,
         }))}
       />
+
+      {late && project.deadline && (
+        <DeadlinePassedCard
+          key={project.id}
+          classId={classId}
+          projectId={project.id}
+          deadline={formatDate(project.deadline, locale)}
+          today={tokyoToday(now)}
+          openTasks={boardTasks.filter((x) => !isTaskFinished(x)).length}
+          fromTeacher={project.class_project_id !== null}
+        />
+      )}
 
       {presenceRows && (
         <TeamStatus
@@ -241,26 +257,28 @@ export async function ProjectHome({
         </div>
 
         <aside aria-label={t('sideLabel')} className="flex min-w-0 flex-col gap-7">
-          <section aria-labelledby="home-checkin" className="rule-card flex flex-col px-5 py-5">
-            <p className="font-meta text-xs leading-7 font-bold tracking-[0.04em] text-muted">{tProject('checkin.kicker')}</p>
-            <h3 id="home-checkin" className="font-heading text-[17px] leading-7 font-bold text-ink">
-              {formatDateWithWeekday(round.dueOn, locale)}
-            </h3>
-            <p className="text-[13px] leading-7 text-muted">
-              {round.submitted
-                ? tProject('checkin.done', { date: formatDate(round.nextRoundStart, locale) })
-                : round.daysUntilDue > 0
-                  ? tProject('checkin.left', { count: round.daysUntilDue })
-                  : tProject('checkin.today')}
-            </p>
-            {!round.submitted && (
-              <div className="pt-3">
-                <Link href={`${board}/checkin`} className={`${secondaryButtonClass} w-full`}>
-                  {tProject('checkin.submit')}
-                </Link>
-              </div>
-            )}
-          </section>
+          {!late && (
+            <section aria-labelledby="home-checkin" className="rule-card flex flex-col px-5 py-5">
+              <p className="font-meta text-xs leading-7 font-bold tracking-[0.04em] text-muted">{tProject('checkin.kicker')}</p>
+              <h3 id="home-checkin" className="font-heading text-[17px] leading-7 font-bold text-ink">
+                {formatDateWithWeekday(round.dueOn, locale)}
+              </h3>
+              <p className="text-[13px] leading-7 text-muted">
+                {round.submitted
+                  ? tProject('checkin.done', { date: formatDate(round.nextRoundStart, locale) })
+                  : round.daysUntilDue > 0
+                    ? tProject('checkin.left', { count: round.daysUntilDue })
+                    : tProject('checkin.today')}
+              </p>
+              {!round.submitted && (
+                <div className="pt-3">
+                  <Link href={`${board}/checkin`} className={`${secondaryButtonClass} w-full`}>
+                    {tProject('checkin.submit')}
+                  </Link>
+                </div>
+              )}
+            </section>
+          )}
 
           {nextMeeting && (
             <section aria-labelledby="home-meeting" className="rule-card flex flex-col px-5 py-5">

@@ -402,6 +402,10 @@ An uptime service as the main alert (2026-12-26; no migration, no code): part 1 
 
 How to use it: `docs/reference.md`, "Alerts".
 
+## A project past its deadline asks what now (2026-12-26)
+
+(no migration) Seen on a real board: a project a week past its deadline only said 「締め切りを過ぎました」, stayed active and still asked for a check-in, although the check-in reminders stop at the deadline (0033). Now the board and Home show one Hudson card, `components/project/deadline-passed-card.tsx`, to everyone in the team. 「終わったので完了する」 opens the existing finish step, with the number of tasks that aren't done; `finish_project` does the rest, so the wrap-up and the teacher's finished list follow. 「まだ続ける」 takes a new deadline, today or later (`moveDeadline`; clearing the deadline stays on the edit page). Neither needs a new permission: any member could already finish (0033) and move the deadline (0063), also on a teacher's project, where the card says to ask the teacher first. While the card shows, no check-in is asked: Home hides its check-in card and the board's says why, keeping the link to the group's check-ins. The rule is `deadlinePassed` (`lib/project-stats.ts`): from the day after, Tokyo; not on the day itself. The database still accepts a check-in after the deadline. Test: `e2e/deadline.spec.ts`; its `letDeadlinePass` moves the project back as the throwaway database's superuser, because the app can't.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

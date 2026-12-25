@@ -268,6 +268,27 @@ export async function updateProject(classId: string, projectId: string, formData
   return { error: null }
 }
 
+// Only the deadline, from the 「締め切りを過ぎました」 card: a new day, today or
+// later. Taking the deadline away stays on the edit page.
+export async function moveDeadline(classId: string, projectId: string, day: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'signedOut' }
+
+  const deadline = parseDueDay(day)
+  if (!deadline || deadline < tokyoToday()) return { error: 'deadlineInPast' }
+
+  // No row changes when a teammate has just finished the project (0063).
+  const { data, error } = await supabase.from('projects').update({ deadline }).eq('id', projectId).select('id')
+  if (error) return { error: toErrorKey('moveDeadline', error) }
+  if (!data || data.length === 0) return { error: 'projectFinished' }
+
+  refresh(classId)
+  return { error: null }
+}
+
 // Only a project I started, and only while nobody else has work in it.
 export async function deleteProject(classId: string, projectId: string): Promise<ActionResult> {
   const supabase = await createClient()

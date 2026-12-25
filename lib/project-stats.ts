@@ -48,6 +48,11 @@ export function isOverdue(task: TaskLike, now: Date): boolean {
   return task.due !== null && tokyoDaysUntil(task.due, now) < 0 && !isTaskFinished(task)
 }
 
+// The project's own deadline has passed. On the day itself it hasn't yet.
+export function deadlinePassed(deadline: string | null, now: Date): boolean {
+  return deadline !== null && tokyoDaysUntil(deadline, now) < 0
+}
+
 export type TaskGroup<T extends TaskLike> = { ownerId: string | null; tasks: T[] }
 
 // Tasks grouped for the board: the viewer first, then the other members in the

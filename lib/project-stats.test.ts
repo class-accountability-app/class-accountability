@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  deadlinePassed,
   groupTasksByOwner,
   isOverdue,
   isTaskFinished,
@@ -18,6 +19,18 @@ const task = (over: Partial<TaskLike> = {}): TaskLike => ({
   total: 0,
   due: null,
   ...over,
+})
+
+describe('deadlinePassed', () => {
+  it('is true from the day after, in Tokyo', () => {
+    // 23:59 on the 18th in Tokyo, then midnight.
+    expect(deadlinePassed('2026-12-18', new Date('2026-12-18T14:59:00Z'))).toBe(false)
+    expect(deadlinePassed('2026-12-18', new Date('2026-12-18T15:00:00Z'))).toBe(true)
+  })
+
+  it('is never true without a deadline', () => {
+    expect(deadlinePassed(null, new Date())).toBe(false)
+  })
 })
 
 describe('taskFraction', () => {

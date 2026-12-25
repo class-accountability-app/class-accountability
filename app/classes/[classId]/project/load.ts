@@ -14,6 +14,8 @@ export type ProjectRow = {
   start_date: string
   deadline: string | null
   checkin_every_days: number
+  // Set when the teacher gave it to every team (0045).
+  class_project_id: string | null
 }
 
 export type TaskRow = {
@@ -54,7 +56,7 @@ export async function loadMyPodProject(
   const [{ data: projectRows }, { data: memberRows }, jar] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, title, start_date, deadline, checkin_every_days, created_at')
+      .select('id, title, start_date, deadline, checkin_every_days, class_project_id, created_at')
       .eq('pairing_id', myPod.pairing_id)
       .eq('status', 'active'),
     supabase

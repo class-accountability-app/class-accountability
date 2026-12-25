@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimit } from '../team-limit'
 import { formatDate, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
-import { groupTasksByOwner, projectPercent } from '@/lib/project-stats'
+import { deadlinePassed, groupTasksByOwner, isTaskFinished, projectPercent } from '@/lib/project-stats'
 import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-board'
 import { checkinStatus } from '@/lib/checkin'
 import { EmptyState } from '@/components/empty-state'
@@ -25,6 +25,7 @@ import { TeamLinks } from '@/components/project/team-links'
 import { WhatChanged, type ChangeItem } from '@/components/project/what-changed'
 import { boardActivity } from '@/lib/board-activity'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
+import { DeadlinePassedCard } from '@/components/project/deadline-passed-card'
 import type { BoardTask } from './board/types'
 import { loadTeamInvite } from '@/app/team/load'
 import { loadClosedClasses } from '../../closed'
@@ -251,6 +252,10 @@ export default async function ProjectPage({
     dueLine = `${date} · ${left > 0 ? t('daysLeft', { count: left }) : left === 0 ? t('dueToday') : t('overdue')}`
   }
 
+  // Past its deadline and still open: the card asks what now, and the check-in
+  // waits for the answer (its reminders stop at the deadline too, 0033).
+  const late = deadlinePassed(project.deadline, now)
+
   const valueText = (task: BoardTask) => taskValueText(t, number, task, task.shown.total)
 
   // 次のチェックイン (mockup hero): when my share for this round is due.
@@ -326,7 +331,7 @@ export default async function ProjectPage({
     <PlanCards
       classId={classId}
       where={where}
-      round={round}
+      round={late ? null : round}
       nextMeeting={
         nextMeeting
           ? {
@@ -391,6 +396,18 @@ export default async function ProjectPage({
         currentId={project.id}
         projects={pod.projects.map((p) => ({ id: p.id, title: p.title, due: p.deadline ? t('due', { date: formatDate(p.deadline, locale) }) : null }))}
       />
+
+      {late && project.deadline && (
+        <DeadlinePassedCard
+          key={project.id}
+          classId={classId}
+          projectId={project.id}
+          deadline={formatDate(project.deadline, locale)}
+          today={tokyoToday(now)}
+          openTasks={boardTasks.filter((x) => !isTaskFinished(x)).length}
+          fromTeacher={project.class_project_id !== null}
+        />
+      )}
 
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-7">
