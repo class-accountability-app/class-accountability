@@ -12,7 +12,7 @@ import { isMilestoneInput } from '@/lib/planning'
 import { loadClassPlan } from './class-plan'
 import { appOrigin } from '@/lib/app-origin'
 import { CONTACT_EMAIL } from '@/lib/contact'
-import { formatDateWithYear } from '@/lib/date'
+import { formatFullDate } from '@/lib/date'
 import type { Locale } from '@/i18n/config'
 import {
   STRIPE_CHECKOUT_URL,
@@ -133,7 +133,7 @@ export async function startCardPayment(classId: string): Promise<ActionResult> {
 
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('classPlan')
-  const term = `${formatDateWithYear(plan.term_start, locale)} – ${formatDateWithYear(plan.term_end, locale)}`
+  const term = `${formatFullDate(plan.term_start, locale)} – ${formatFullDate(plan.term_end, locale)}`
   const params = checkoutParams({
     origin: await appOrigin(),
     classId,
@@ -150,7 +150,7 @@ export async function startCardPayment(classId: string): Promise<ActionResult> {
       headers: {
         Authorization: `Bearer ${secret}`,
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Idempotency-Key': checkoutIdempotencyKey(classId, plan.term_start, user.id),
+        'Idempotency-Key': checkoutIdempotencyKey(user.id, params),
       },
       body: params,
       cache: 'no-store',

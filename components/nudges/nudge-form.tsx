@@ -8,31 +8,22 @@ import { emptyActionClass } from '@/components/empty-state'
 import { sendNudge } from '@/app/classes/[classId]/project/nudge-actions'
 import { useAddNudge } from './nudge-list'
 
-// `block` shows the closed state as a full-width button (an empty state's action).
-export function NudgeForm({
+// Sending a nudge, shared by the board's inline form (below) and the popup a
+// teammate's name opens (nudge-dialog.tsx).
+export function useSendNudge({
   podId,
   fromUserId,
   toUserId,
-  block = false,
+  onSent,
 }: {
   podId: string
   fromUserId: string
   toUserId: string
-  block?: boolean
+  onSent: () => void
 }) {
-  const t = useTranslations('nudges')
-  const tCommon = useTranslations('common')
-  const id = useId()
-  const [isOpen, setIsOpen] = useState(false)
-  const [sent, setSent] = useState(false)
-  const formRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
   const addNudge = useAddNudge()
-  useFocusFirstInvalid(formRef, error)
-
-  const fieldId = `${id}-message`
-  const errorId = `${fieldId}-error`
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -64,36 +55,35 @@ export function NudgeForm({
         setError(result.error)
         return
       }
-      formRef.current?.reset()
-      setIsOpen(false)
-      setSent(true)
-      setTimeout(() => setSent(false), 3000)
+      onSent()
     })
   }
 
-  if (!isOpen) {
-    return (
-      <div className={`flex flex-col gap-1 ${block ? 'items-stretch' : 'items-start'}`}>
-        <button
-          type="button"
-          onClick={() => {
-            setSent(false)
-            setIsOpen(true)
-          }}
-          className={
-            block
-              ? emptyActionClass
-              : 'min-h-11 text-xs font-medium text-accent-text underline underline-offset-2'
-          }
-        >
-          {t('open')}
-        </button>
-        <p role="status" className="text-xs text-muted">
-          {sent ? t('sent') : ''}
-        </p>
-      </div>
-    )
-  }
+  return { isPending, error, handleSubmit }
+}
+
+function NudgeFields({
+  podId,
+  fromUserId,
+  toUserId,
+  onSent,
+  onCancel,
+}: {
+  podId: string
+  fromUserId: string
+  toUserId: string
+  onSent: () => void
+  onCancel: () => void
+}) {
+  const t = useTranslations('nudges')
+  const tCommon = useTranslations('common')
+  const id = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  const { isPending, error, handleSubmit } = useSendNudge({ podId, fromUserId, toUserId, onSent })
+  useFocusFirstInvalid(formRef, error)
+
+  const fieldId = `${id}-message`
+  const errorId = `${fieldId}-error`
 
   return (
     // w-full makes the open form wrap onto its own line under the name
@@ -122,15 +112,67 @@ export function NudgeForm({
         </button>
         <button
           type="button"
-          onClick={() => {
-            setIsOpen(false)
-            setError(null)
-          }}
+          onClick={onCancel}
           className="text-xs text-muted underline underline-offset-2"
         >
           {tCommon('cancel')}
         </button>
       </div>
     </form>
+  )
+}
+
+// `block` shows the closed state as a full-width button (an empty state's action).
+export function NudgeForm({
+  podId,
+  fromUserId,
+  toUserId,
+  block = false,
+}: {
+  podId: string
+  fromUserId: string
+  toUserId: string
+  block?: boolean
+}) {
+  const t = useTranslations('nudges')
+  const [isOpen, setIsOpen] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  if (!isOpen) {
+    return (
+      <div className={`flex flex-col gap-1 ${block ? 'items-stretch' : 'items-start'}`}>
+        <button
+          type="button"
+          onClick={() => {
+            setSent(false)
+            setIsOpen(true)
+          }}
+          className={
+            block
+              ? emptyActionClass
+              : 'min-h-11 text-xs font-medium text-accent-text underline underline-offset-2'
+          }
+        >
+          {t('open')}
+        </button>
+        <p role="status" className="text-xs text-muted">
+          {sent ? t('sent') : ''}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <NudgeFields
+      podId={podId}
+      fromUserId={fromUserId}
+      toUserId={toUserId}
+      onCancel={() => setIsOpen(false)}
+      onSent={() => {
+        setIsOpen(false)
+        setSent(true)
+        setTimeout(() => setSent(false), 3000)
+      }}
+    />
   )
 }

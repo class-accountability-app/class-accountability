@@ -8,11 +8,14 @@ import { missingCheckins, previousRoundStart, roundStartFor } from '@/lib/checki
 import { snapshotItems } from '@/lib/project-board'
 import { StatusStamp } from '@/components/status-stamp'
 import { STATUS_PILL_CLASS, loadMyPodProject, taskValueText } from '../load'
+import { MyNote } from './my-note'
+import { NOTE_CLASS } from './note-class'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 
 // The check-in feed (mockup view "feed"): one round's shares, who hasn't
 // shared yet, and a link to the round before. Check-ins are the pod's to read
-// (0022); each card shows only what its member shared.
+// (0022); each card shows only what its member shared. I can fix the note on
+// my own (0066).
 export default async function CheckinFeedPage({
   params,
   searchParams,
@@ -45,7 +48,7 @@ export default async function CheckinFeedPage({
 
   const { data: rows } = await supabase
     .from('project_checkins')
-    .select('user_id, round_start, note, snapshot, created_at')
+    .select('id, user_id, round_start, note, snapshot, created_at')
     .eq('project_id', project.id)
     .eq('round_start', roundStart)
   const checkins = rows ?? []
@@ -99,10 +102,10 @@ export default async function CheckinFeedPage({
                 <h2 className="flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h2>
                 <StatusStamp status="active" />
               </div>
-              {c.note && (
-                <p className="rounded-2xl bg-surface px-4 py-3 text-[15px] leading-7 whitespace-pre-line text-ink shadow-[inset_0_0_0_1px_var(--border)] [overflow-wrap:anywhere]">
-                  {c.note}
-                </p>
+              {c.user_id === user.id ? (
+                <MyNote classId={classId} checkinId={c.id} note={c.note} />
+              ) : (
+                c.note && <p className={NOTE_CLASS}>{c.note}</p>
               )}
               {items.length === 0 ? (
                 <p className="text-[13px] leading-7 text-muted">{t('feed.noItems')}</p>

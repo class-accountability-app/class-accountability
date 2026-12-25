@@ -95,3 +95,29 @@ export function parseWholeAmount(raw: string): number | null {
   const value = Number(text)
   return Number.isSafeInteger(value) && value > 0 ? value : null
 }
+
+// The status of a counted task after its numbers were corrected: an entry
+// changed or removed, or the goal moved. The database finishes a task when a
+// NEW entry reaches the goal (0054) and never reopens one, so a typo (1000 for
+// 10) would leave a task done for good. Only crossing the goal changes
+// anything: a task someone marked done below its goal stays done.
+export function statusAfterCorrection(
+  status: TaskStatus,
+  before: { total: number; target: number | null },
+  after: { total: number; target: number | null }
+): TaskStatus {
+  const reached = (x: { total: number; target: number | null }) => x.target !== null && x.total >= x.target
+  if (!reached(before) && reached(after)) return 'done'
+  if (status === 'done' && reached(before) && !reached(after)) return 'doing'
+  return status
+}
+
+// A due day from a form: '' means none; anything else must be a real
+// 'YYYY-MM-DD' day (undefined = not one).
+export function parseDueDay(raw: string): string | null | undefined {
+  const text = raw.trim()
+  if (text === '') return null
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return undefined
+  const day = new Date(`${text}T00:00:00Z`)
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === text ? text : undefined
+}

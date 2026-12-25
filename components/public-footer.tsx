@@ -3,12 +3,20 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { CONTACT_EMAIL, LEGAL_PATH, PRICING_PATH, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
+import {
+  CONTACT_EMAIL,
+  LEGAL_PATH,
+  PRICING_PATH,
+  PRIVACY_POLICY_PATH,
+  TEACHER_DEMO_PATH,
+  TEACHERS_PATH,
+  TERMS_PATH,
+} from '@/lib/contact'
 
 // The footer of the public pages: the landing page (logged out), the
-// privacy policy, the terms, pricing and the 特商法 page. Rendered by the root layout after <main>, so it is the
+// privacy policy, the terms, pricing, the 特商法 page and the teacher pages. Rendered by the root layout after <main>, so it is the
 // page's contentinfo landmark.
-const FOOTER_PAGES = new Set([PRIVACY_POLICY_PATH, TERMS_PATH, PRICING_PATH, LEGAL_PATH])
+const FOOTER_PAGES = new Set([PRIVACY_POLICY_PATH, TERMS_PATH, PRICING_PATH, LEGAL_PATH, TEACHERS_PATH, TEACHER_DEMO_PATH])
 
 export function PublicFooter({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('publicFooter')
@@ -25,6 +33,12 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           <div className="flex flex-col text-sm sm:flex-row sm:flex-wrap sm:justify-end sm:gap-x-6">
+            <Link
+              href={TEACHERS_PATH}
+              className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
+            >
+              {t('teachers')}
+            </Link>
             <Link
               href={PRIVACY_POLICY_PATH}
               className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"

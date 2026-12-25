@@ -8,7 +8,8 @@ import { secondaryButtonClass } from '@/components/buttons'
 
 // ＋ クラスに参加, like Google Classroom's ＋ (2026-11-06): opens the class
 // code form in a modal <dialog> from anywhere it sits (Home, クラス). An
-// account that may create classes (0015) also gets クラスを作る beside it.
+// account that may create classes (0015) also gets クラスを作る beside it;
+// anyone else sees where a teacher registers (0059) under the code form.
 export function JoinClassButton({ canCreate = false }: { canCreate?: boolean }) {
   const t = useTranslations('joinClass')
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -52,6 +53,12 @@ export function JoinClassButton({ canCreate = false }: { canCreate?: boolean }) 
             </button>
           </div>
           <CodeJoinForm />
+          {/* 0059: a teacher who landed here finds where to register. */}
+          {!canCreate && (
+            <Link href="/settings#teacher" className="text-sm leading-7 text-accent-text underline underline-offset-4">
+              {t('teacherLink')}
+            </Link>
+          )}
         </div>
       </dialog>
     </div>

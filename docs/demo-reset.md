@@ -14,7 +14,7 @@ members are deleted with their projects.
 
 This is a deliberate, hard-to-undo step on real data, so:
 
-1. Take a backup first (Dashboard → Database → Backups), or be sure nothing in the
+1. Take a backup first (`docs/backup.md` on the free plan; Dashboard → Database → Backups on Pro), or be sure nothing in the
    project needs keeping.
 2. Run the script as it is. It ends in `ROLLBACK`, so it only **shows** the counts.
 3. If the counts look right, change the last line to `commit;` and run it again.

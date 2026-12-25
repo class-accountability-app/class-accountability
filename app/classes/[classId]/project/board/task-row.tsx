@@ -87,11 +87,24 @@ export async function BoardTaskRow({
           <ProgressBar value={task.shown.total ?? 0} max={task.targetAmount} valueText={value} />
         </div>
       )}
-      {task.due && (
-        <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
-          {overdue ? t('overdueTask') : t('dueTask', { date: formatDate(task.due, locale) })}
-        </p>
-      )}
+      {/* The due day and 編集 (0063) share a line: fixing a name, a goal or a
+          wrong entry is the same place on every task. */}
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        {task.due ? (
+          <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
+            {overdue ? t('overdueTask') : t('dueTask', { date: formatDate(task.due, locale) })}
+          </p>
+        ) : (
+          <span />
+        )}
+        <Link
+          href={`${boardPath}/tasks/${task.id}`}
+          className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4"
+        >
+          {t('editTask')}
+          <span className="sr-only"> {task.title}</span>
+        </Link>
+      </div>
 
       {/* My Google file: when it was last read, or that it can't be read. */}
       {mine && source && (

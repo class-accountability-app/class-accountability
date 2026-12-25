@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { CONTACT_EMAIL, PRICING_PATH } from '@/lib/contact'
 
 // The privacy policy (docs/mockups/phase1/17-privacy.dc.html), public and in
@@ -58,6 +59,7 @@ export default async function PrivacyPage() {
         <Labelled label={t('contentLabel')}>{space + t('contentText')}</Labelled>
         <Labelled label={t('googleLabel')}>{space + t('googleText')}</Labelled>
         <Labelled label={t('notifyLabel')}>{space + t('notifyText')}</Labelled>
+        <Labelled label={t('calendarLabel')}>{space + t('calendarText')}</Labelled>
         <Labelled label={t('paymentLabel')}>{space + t('paymentText')}</Labelled>
         <Labelled label={t('cookieLabel')}>{space + t('cookieText')}</Labelled>
       </ul>
@@ -125,6 +127,7 @@ export default async function PrivacyPage() {
       <H2>{t('priceHeading')}</H2>
       <p>
         {t.rich('priceText', {
+          price: CLASS_PLAN_PRICE_YEN,
           pricing: (chunks) => (
             <Link href={PRICING_PATH} className={mail}>
               {chunks}

@@ -179,8 +179,39 @@ begin
   exception when check_violation then null;
   end;
 
+  begin
+    insert into public.task_progress (task_id, user_id, progress_value) values (t1, a, -10);
+    raise exception 'FAIL: a negative manual log was saved';
+  exception when check_violation then null;
+  end;
+
   -- Edit amount and note; nothing else; delete my own.
   update public.task_progress set progress_value = 320, note = 'edited' where id = l1;
+  begin
+    update public.task_progress set progress_value = 0 where id = l1;
+    raise exception 'FAIL: A set their log''s amount to 0';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.task_progress set logged_at = '2020-01-01 00:00:00+00' where id = l1;
+    raise exception 'FAIL: A backdated their log';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.task_progress set user_id = b where id = l1;
+    raise exception 'FAIL: A gave their log to B';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.task_progress set client_id = gen_random_uuid() where id = l1;
+    raise exception 'FAIL: A changed a log''s client_id';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.task_progress set source = 'google_docs' where id = l1;
+    raise exception 'FAIL: A passed a manual log off as counted by Google';
+  exception when insufficient_privilege then null;
+  end;
   begin
     update public.task_progress set task_id = t2 where id = l1;
     raise exception 'FAIL: a log moved to another task';
@@ -274,7 +305,9 @@ begin
   if n <> 0 then raise exception 'FAIL: B deleted A''s project'; end if;
 
   -- B logs on their own task and checks in.
-  insert into public.task_progress (id, task_id, user_id, progress_value) values (lb, t2, b, 4);
+  -- A already used this client_id; it is per person, so B may use it too.
+  insert into public.task_progress (id, task_id, user_id, progress_value, client_id)
+  values (lb, t2, b, 4, '00000000-0000-4000-8000-000000220301');
   begin
     perform public.submit_checkin(p, repeat('x', 281));
     raise exception 'FAIL: a 281-character check-in note was saved';
@@ -348,6 +381,10 @@ begin
     raise exception 'FAIL: an outsider logged progress';
   exception when insufficient_privilege then null;
   end;
+  update public.task_progress set progress_value = 99;
+  if found then raise exception 'FAIL: an outsider edited progress'; end if;
+  delete from public.task_progress;
+  if found then raise exception 'FAIL: an outsider deleted progress'; end if;
   begin
     perform public.submit_checkin(p, 'sneaky');
     raise exception 'FAIL: an outsider checked in';
@@ -434,6 +471,10 @@ begin
   exception when insufficient_privilege then null; end;
   begin perform 1 from public.task_progress; raise exception 'FAIL: anon read progress';
   exception when insufficient_privilege then null; end;
+  begin update public.task_progress set progress_value = 99; raise exception 'FAIL: anon edited progress';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.task_progress; raise exception 'FAIL: anon deleted progress';
+  exception when insufficient_privilege then null; end;
   begin perform 1 from public.project_checkins; raise exception 'FAIL: anon read check-ins';
   exception when insufficient_privilege then null; end;
   begin perform public.submit_checkin('00000000-0000-4000-8000-000000220001', null);
@@ -479,12 +520,22 @@ begin
   end if;
 end $$;
 
--- The creator deletes the project; its tasks, progress and check-ins go with it.
+-- 0063: B logged and checked in here, so not even the creator deletes it.
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-8000-0000000022a1","role":"authenticated"}', true);
 set local role authenticated;
-delete from public.projects where id = '00000000-0000-4000-8000-000000220001';
+do $$
+begin
+  delete from public.projects where id = '00000000-0000-4000-8000-000000220001';
+  if found then
+    raise exception 'FAIL: the creator deleted a project with a teammate''s work in it';
+  end if;
+end $$;
 reset role;
+
+-- When a project does go (as the table owner here), its tasks, progress and
+-- check-ins go with it.
+delete from public.projects where id = '00000000-0000-4000-8000-000000220001';
 
 do $$
 begin

@@ -8,7 +8,10 @@
     "privacyTitle": "Privacy policy | Study Pods",
     "termsTitle": "Terms of service | Study Pods",
     "pricingTitle": "Pricing | Study Pods",
-    "legalTitle": "Commercial disclosure | Study Pods"
+    "legalTitle": "Commercial disclosure | Study Pods",
+    "teachersTitle": "For teachers | Study Pods",
+    "teachersDescription": "See each team’s progress on group projects. One class each semester is free, and students never pay.",
+    "teacherDemoTitle": "Demo board (made-up data) | Study Pods"
   },
   "common": {
     "listSeparator": ", ",
@@ -117,7 +120,8 @@
     "joinByCodeHeading": "Join with a code",
     "myClassesHeading": "Your classes",
     "noClasses": "You haven't joined a class yet. Open the link or QR code from your class, or enter the code above.",
-    "teachersCreate": "Classes are created by teachers and organizers. Join with the link, QR code or class code you were given.",
+    "teachersCreate": "Students: join with the link, QR code or class code you were given.",
+    "teacherLink": "Teachers: you can start creating classes from Settings",
     "organizerMeta": "{term} · Organizer",
     "teachingHeading": "Classes you teach ({count})",
     "studyingHeading": "Classes you're in ({count})",
@@ -133,7 +137,10 @@
     "organizerMark": "Organizer",
     "actionOpen": "Go to team board",
     "actionFindTeam": "Open and find a team",
-    "actionManage": "Manage class"
+    "actionManage": "Manage class",
+    "closedOn": "This class closed on {date}.",
+    "closedNote": "Nobody new can join and automatic reminders have stopped. Team boards still work as before.",
+    "endedHeading": "Closed classes ({count})"
   },
   "classForm": {
     "nameLabel": "Class name",
@@ -245,74 +252,6 @@
     "projectionWithDeadline": "At {pace} a day over the last 7 days, you'd finish around {finish}. The deadline is {deadline}.",
     "podWeek": "Your team this week: +{amount}"
   },
-  "targetForm": {
-    "titleLabel": "Title",
-    "titlePlaceholder": "e.g. Final report",
-    "typeLabel": "Type",
-    "amountPlaceholder": {
-      "word_count": "e.g. 2000",
-      "study_hours": "e.g. 10",
-      "character_count": "e.g. 2000"
-    },
-    "deadlineLabel": "Deadline (optional)",
-    "submit": "Create target",
-    "pageTitle": "New target",
-    "templatesHeading": "Start from a template",
-    "templates": {
-      "report2000": "Report, 2,000 characters",
-      "report4000": "Report, 4,000 characters",
-      "study10": "Exam study, 10 hours",
-      "submit": "Hand in an assignment",
-      "custom": "Set my own"
-    },
-    "templatesHint": "A template fills in the fields below. You can change anything afterwards.",
-    "templateTitles": {
-      "report": "Final report",
-      "examStudy": "Exam study",
-      "submit": "Hand in the assignment"
-    },
-    "typeSegments": {
-      "character_count": "Characters",
-      "word_count": "Words",
-      "study_hours": "Hours",
-      "task": "Task"
-    },
-    "amountHeading": "Target",
-    "unitSuffix": {
-      "character_count": "characters",
-      "word_count": "words",
-      "study_hours": "hours"
-    },
-    "inputModeLabel": "How to log",
-    "inputModes": {
-      "manual": "Log it myself",
-      "document": "Write in Study Pods"
-    },
-    "inputModeHint": {
-      "manual": "You enter the characters you wrote with + Log.",
-      "document": "Write on this target’s page and the character count is logged automatically. Only you can read the text; your teammates see only the count."
-    },
-    "presetsLegend": "How to start",
-    "presets": {
-      "report": "Report length",
-      "write": "Write the report here",
-      "study": "Study hours",
-      "submit": "Just hand it in"
-    },
-    "amountLabel": {
-      "character_count": "Target characters",
-      "word_count": "Target words",
-      "study_hours": "Target hours"
-    },
-    "moreOptions": "More options"
-  },
-  "comments": {
-    "label": "Comment",
-    "placeholder": "e.g. Nice work!",
-    "post": "Post",
-    "delete": "Delete",
-    "author": "{name}:"
-  },
   "nudges": {
     "heading": "Nudges",
     "empty": "No nudges yet.",
@@ -321,7 +260,17 @@
     "sent": "Nudge sent.",
     "messageLabel": "Message",
     "messagePlaceholder": "e.g. How's it going? Anything you're stuck on?",
-    "submit": "Send nudge"
+    "submit": "Send nudge",
+    "openTo": "{name}: send a nudge",
+    "dialogTitle": "Nudge {name}",
+    "dialogHint": "It goes to their Nudges. Up to 3 to the same person in 24 hours.",
+    "dialogPlaceholder": "Or write your own",
+    "quickLabel": "Ready messages",
+    "quickHow": "How's it going?",
+    "quickStuck": "Stuck on anything?",
+    "quickHelp": "Can I help with anything?",
+    "quickThanks": "Thanks, that helped!",
+    "close": "Close"
   },
   "errors": {
     "generic": "Something went wrong. Please try again in a moment.",
@@ -365,10 +314,10 @@
     "logHoursInvalid": "Enter a number greater than 0 (up to two decimals, e.g. 1.5).",
     "logNotFound": "This log wasn’t found. It may already have been deleted.",
     "logFailed": "Couldn’t save your log. Check your connection and try again.",
-    "classCreateNotAllowed": "Only approved accounts can create classes. Join with the link, QR code or class code you were given.",
+    "classCreateNotAllowed": "To create a class, register as a teacher first: Settings → “Use it in your course (teachers)”.",
     "organizerNoPod": "Class organizers can’t be in teams.",
     "organizerNoTargets": "Class organizers can’t set targets in this class.",
-    "organizerHasStudents": "You organize a class that still has students, so you can’t delete your account. Please contact us.",
+    "organizerHasStudents": "You can’t delete your account while you run an open class that has students. Close the class first.",
     "confirmWordMismatch": "Type “delete” to confirm.",
     "documentTooLong": "A document can be up to 100,000 characters. Please shorten it a little.",
     "documentInvalid": "This couldn’t be saved. Please reload the page. What you wrote is still on this device.",
@@ -432,7 +381,18 @@
     "classNeedsPlan": "This class isn’t taking new students right now. Please ask your teacher.",
     "freeClassUsed": "You’ve already used your free class this semester.",
     "paymentUnavailable": "Card payment isn’t available right now. Please try again later, or ask for an invoice.",
-    "alreadyCovered": "This class already has a plan this semester. Nothing was charged."
+    "alreadyCovered": "This class already has a plan this semester. Nothing was charged.",
+    "dueInvalid": "Please check the due date.",
+    "taskNotDeletable": "This task can’t be deleted. Only its owner can delete it.",
+    "entryNotFound": "This entry couldn’t be found. It may have been deleted.",
+    "entryLocked": "This entry can’t be changed. Please reload the page.",
+    "projectNotDeletable": "This project can’t be deleted. If teammates have work in it, use “Finish project” instead.",
+    "classClosed": "This class is closed, so nobody new can join. Please ask your teacher.",
+    "classNotDeletable": "A class that has students or a paid plan can’t be deleted.",
+    "classFieldTooLong": "Use 100 characters or fewer.",
+    "notInClass": "You’re not in this class.",
+    "studentNotInClass": "This student is no longer in the class.",
+    "checkinNoteLocked": "This note can no longer be changed. You can fix only your own notes, for this check-in and the previous one."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -445,7 +405,29 @@
     "note": "Only people in your team can see your progress.",
     "classLine": "{className} · {term}",
     "join": "Join with this name",
-    "joining": "Joining…"
+    "joining": "Joining…",
+    "bodyTeacher": "This is your name in Study Pods. “{current}” is part of your email address.",
+    "role": {
+      "eyebrow": "Welcome",
+      "title": "How will you use Study Pods?",
+      "student": {
+        "title": "I’m taking a class (student)",
+        "body": "Join your class and work on projects with your team."
+      },
+      "teacher": {
+        "title": "I’m teaching a class (teacher)",
+        "body": "Create a class and see how each team is doing."
+      },
+      "note": "You can change this later. You can also register as a teacher in Settings.",
+      "changeFromStudent": "Not a student? Continue as a teacher",
+      "changeFromTeacher": "Not a teacher? Continue as a student"
+    },
+    "teacherStart": {
+      "eyebrow": "For teachers",
+      "title": "Register as a teacher?",
+      "later": "Decide later",
+      "laterNote": "To register later, open “Use it in your course (teachers)” in Settings."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -494,8 +476,52 @@
       "cleared": "Cancelled.",
       "saved": "Your team can see it now."
     },
+    "teacher": {
+      "heading": "Use it in your course (teachers)",
+      "intro": "Register as a teacher to create classes and invite your students.",
+      "open": "Register as a teacher",
+      "confirmTitle": "Register as a teacher?",
+      "pointCreate": "You can create classes and hand out their join link or QR code.",
+      "pointSee": "In your own classes you see each team's board (tasks, owners, progress, check-ins). You never see what students write, their notes or their nudges.",
+      "pointPlan": "One class per semester is free. Each further class is ¥{price, number} per semester. Students never pay.",
+      "pointStudent": "Classes you take as a student keep working as before.",
+      "confirm": "Register and create a class",
+      "cancel": "Not now",
+      "done": "You're registered as a teacher.",
+      "createLink": "Create a class"
+    },
     "terms": "Terms of service",
-    "pricing": "Pricing and commercial disclosure"
+    "pricing": "Pricing and commercial disclosure",
+    "calendar": {
+      "heading": "Show dates in your calendar",
+      "intro": "See the due dates of your own tasks, your team’s meetings and your check-in days in the calendar you already use. When a date changes, your calendar follows.",
+      "privacy": "This uses a private URL. Anyone who has it can see these dates and the names of the tasks, meetings and projects, so don’t share it. It never includes your teammates’ names, any numbers or notes.",
+      "make": "Create my calendar URL",
+      "urlLabel": "Your private URL",
+      "once": "This URL is shown only now. If you lose it, you can create a new one.",
+      "copy": "Copy URL",
+      "copied": "Copied.",
+      "copyFailed": "Couldn’t copy. Select the URL and copy it yourself.",
+      "googleHeading": "Google Calendar (on a computer)",
+      "google1": "Open Google’s <link>“From URL” page</link>.",
+      "google2": "Paste the URL and press “Add calendar”. It then shows up in Google Calendar on your phone too.",
+      "googleNote": "Google Calendar can take about a day to pick up a change. For anything urgent, check the app.",
+      "appleHeading": "Calendar on iPhone or Mac",
+      "appleBody": "Press the button below and choose “Subscribe”.",
+      "appleOpen": "Open in the calendar app",
+      "on": "This is on.",
+      "lastRead": "Last read by a calendar: {when}",
+      "neverRead": "No calendar has read it yet.",
+      "reset": "Create a new URL",
+      "off": "Turn off",
+      "cancel": "Cancel",
+      "resetConfirm": "Creating a new URL stops the old one from working. You’ll need to add the new URL to your calendar again.",
+      "offConfirm": "Turning this off stops the URL from working right away. To clear events already in your calendar, remove “Study Pods” in the calendar’s settings.",
+      "turnedOff": "Turned off."
+    },
+    "myData": "Download my data",
+    "myDataHint": "Your entries, check-ins, writing and more, in one text file",
+    "myDataError": "The download didn’t work. Please wait a moment and try again."
   },
   "nudgesPage": {
     "title": "Nudges",
@@ -571,91 +597,20 @@
     "present": "Show in class",
     "anyMemberCanShare": "Anyone in this class can share this link.",
     "close": "Close",
-    "codeLabel": "Code"
+    "codeLabel": "Code",
+    "renew": {
+      "open": "Make a new code",
+      "title": "Make a new class code?",
+      "body": "The current link, QR code and code stop working right away. Replace the QR code on any slides or posters. Team codes also let people into the class, so every team in this class gets a new code too. Students already in the class stay.",
+      "confirm": "Make a new code",
+      "done": "The class has a new code. Use the link and QR code above."
+    }
   },
   "codeJoin": {
     "label": "Class code",
     "placeholder": "e.g. K7M3 Q9TX",
     "submit": "Join",
     "hint": "The 8-character code from your teacher. You can also paste the link."
-  },
-  "quickLog": {
-    "open": "+ Log",
-    "openLabel": "Log progress on {title}",
-    "complete": "Mark done",
-    "completeLabel": "Mark {title} done",
-    "sheetTitle": "Log {title}",
-    "editTitle": "Edit a log for {title}",
-    "close": "Close",
-    "current": "Now {amount}",
-    "currentTaskOpen": "Now: not done yet",
-    "currentTaskDone": "Now: done",
-    "amountLabel": {
-      "character_count": "Characters written today",
-      "word_count": "Words written today",
-      "study_hours": "Hours studied today"
-    },
-    "editAmountLabel": {
-      "character_count": "Characters written",
-      "word_count": "Words written",
-      "study_hours": "Hours studied"
-    },
-    "unit": {
-      "character_count": "chars",
-      "word_count": "words",
-      "study_hours": "hours"
-    },
-    "chipsLabel": "Add a common amount",
-    "chip": "+{amount, number}",
-    "memoLabel": "Note (optional)",
-    "memoPlaceholder": "e.g. Finished the introduction",
-    "submit": "Log it",
-    "save": "Save",
-    "preview": "You’ll be at {amount} ({percent}%)",
-    "previewNoGoal": "Your total will be {amount}",
-    "previewTask": "This marks it done",
-    "editPreview": "You’ll be at {amount} ({percent}%) after this change",
-    "editPreviewNoGoal": "Your total will be {amount} after this change",
-    "editTaskNote": "For a done log, only the note can be edited.",
-    "toast": {
-      "logged": "Logged {amount}",
-      "loggedTask": "Marked “{title}” done",
-      "shared": "Shared with your team",
-      "undo": "Undo",
-      "undoing": "Undoing…",
-      "undone": "Log undone",
-      "updated": "Log updated",
-      "deleted": "Log deleted",
-      "retry": "Try again",
-      "dismiss": "Dismiss",
-      "milestone": {
-        "25": "A quarter of the way there ({progress})",
-        "50": "Halfway there ({progress})",
-        "75": "Three quarters done ({progress})",
-        "100": "Target reached! ({progress})"
-      }
-    },
-    "recent": {
-      "heading": "Your recent logs",
-      "empty": "No logs yet.",
-      "amount": "+{amount}",
-      "taskDone": "“{title}” done",
-      "meta": "{when} · {memo}",
-      "edit": "Edit",
-      "editLabel": "Edit the log from {when}",
-      "delete": "Delete",
-      "deleteLabel": "Delete the log from {when}",
-      "confirm": "Delete this log?",
-      "confirmComments": "{count, plural, one {# comment on it will be deleted too.} other {# comments on it will be deleted too.}}",
-      "confirmYes": "Delete",
-      "confirmNo": "Keep it",
-      "amountMinus": "−{amount}",
-      "fromEditor": "Logged automatically from your writing"
-    },
-    "stickyOpen": "+ Log: {title}",
-    "stickyComplete": "Mark as done: {title}",
-    "write": "Write",
-    "stickyWrite": "Keep writing: {title}"
   },
   "publicFooter": {
     "tagline": "A project built and run by a student.",
@@ -665,7 +620,8 @@
     "terms": "Terms of service",
     "consent": "By continuing, you agree to the terms of service and the privacy policy.",
     "pricing": "Pricing",
-    "legal": "Commercial disclosure"
+    "legal": "Commercial disclosure",
+    "teachers": "For teachers"
   },
   "landing": {
     "hero": {
@@ -779,7 +735,9 @@
       "code": "K7M3 Q9TX",
       "present": "Show in class",
       "qrNote": "Ready to drop into a slide or a notice",
-      "figureLabel": "Example: the join link study-pods.org/join/K7M3Q9TX for Statistics 201, the code K7M3 Q9TX, a QR code and a Show in class button"
+      "figureLabel": "Example: the join link study-pods.org/join/K7M3Q9TX for Statistics 201, the code K7M3 Q9TX, a QR code and a Show in class button",
+      "teachers": "For teachers: what you see, and the price",
+      "demo": "Demo of a teacher’s board"
     },
     "faq": {
       "eyebrow": "Questions",
@@ -788,7 +746,7 @@
       "freeA": "Students never pay. Teachers get one class free each semester; each further class is ¥{price, number} per semester, tax included.",
       "pricingLink": "Pricing in detail",
       "teacherQ": "What can my teacher see?",
-      "teacherA": "Students’ display names and teams, a summary per team, and each team's project (tasks and who owns them, progress numbers, check-ins). View only: a teacher can't change anything. Never anyone’s writing, memos on progress entries, or nudges.",
+      "teacherA": "Students’ display names and teams, a summary per team, and each team's project (tasks and who owns them, progress numbers, the day each was finished, check-ins). View only: a teacher can't change anything. Never anyone’s writing, memos on progress entries, or nudges.",
       "passwordQ": "Do I need a password?",
       "passwordA": "No. You log in with a 6-digit code (or the button) sent to your email.",
       "podSizeQ": "How many people can be in a team?",
@@ -807,12 +765,12 @@
   },
   "privacy": {
     "effective": "Effective 31 October 2026",
-    "updated": "Last updated 18 December 2026",
+    "updated": "Last updated 25 December 2026",
     "title": "Privacy policy",
     "intro": "Study Pods (“the service”) is a study app built and run by a student. This page explains what the service collects, how it’s used, and who can see it.",
     "collectHeading": "1. What we collect",
     "accountLabel": "Account:",
-    "accountText": "your email address and display name",
+    "accountText": "your email address and display name, and, if you register as a teacher, when you did",
     "membershipLabel": "Membership:",
     "membershipText": "the classes and teams you join",
     "contentLabel": "What you enter:",
@@ -853,20 +811,22 @@
     "researchHeading": "6. Research use",
     "researchText": "Study Pods is part of a university capstone project. The project report uses only aggregated usage figures that can’t identify you, such as how often progress is logged or how many people keep using the app. It never includes names, email addresses, the text of memos or comments, or text you write in Study Pods; for your writing, only character counts are used. If you don’t want your data included, email us at the address below and we’ll leave it out of the analysis; you can keep using the app. Whether you use Study Pods, and whether you opt out, has no effect on your grades.",
     "retentionHeading": "7. Keeping and deleting data",
-    "retentionText": "We keep your data while you use your account. Deleting a task or your account deletes the text written there and its history right away; backup copies are gone within 30 days. You can delete your account and its data at any time in 設定 → Delete account; it’s removed from our database immediately. You can also email us at the address below. Any copies, including backups, are gone within 30 days. Accounts with no login for one year are deleted. If the service shuts down, all data is deleted within 30 days. Logs kept by our hosting providers follow their own retention periods.",
+    "retentionText": "We keep your data while you use your account. Deleting a task or your account deletes the text written there and its history right away; backup copies are gone within 30 days. You can get a copy of the data we keep about you at any time in 設定 → Download my data. You can delete your account and its data at any time in 設定 → Delete account; it’s removed from our database immediately. You can also email us at the address below. Any copies, including backups, are gone within 30 days. Accounts with no login for one year are deleted. If the service shuts down, all data is deleted within 30 days. Logs kept by our hosting providers follow their own retention periods.",
     "retentionPayment": "Payment records are kept for accounting and tax for as long as the law requires (up to 7 years). They stay when a class or an account is deleted, but are no longer linked to the account.",
     "contactHeading": "8. Contact",
     "changesHeading": "9. Changes to this policy",
     "changesText": "If this policy changes, we’ll update the effective date on this page.",
     "priceHeading": "10. Price",
-    "priceText": "Students never pay. The prices for people who create classes are on the <pricing>pricing</pricing> page.",
+    "priceText": "Students never pay. For teachers and others who create classes, the first class each semester is free and each further class is ¥{price, number} per semester, tax included. If the price changes, we’ll tell you in advance. Details are on the <pricing>pricing</pricing> page.",
     "back": "← Back to the home page",
     "organizerLabel": "Whoever created the class (e.g. a teacher):",
-    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team or out of one, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
+    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team, take a student out of a team or the class, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
     "teamCodeLabel": "Team codes:",
     "teamCodeText": "a team’s code and QR code are shown only to that team’s members. Anyone who has the code can join that team (and, if they aren’t in the class yet, the class as a student). Any member can make a new code at any time, and the old one stops working.",
     "presenceLabel": "When you open the app, and the online dot:",
-    "presenceText": "While the app is open, we record once a minute when you last opened it. While the app is on screen, it also joins a live connection for each of your teams so teammates see at once that you have it open (nothing about this connection is stored, and the only thing sent is your account’s identifier). Teammates see only the day you last opened it (not the time) and whether you have it open right now (a green dot). You can turn the green dot off in Settings under “Show when I’m online”; then the live connection doesn’t announce you either. Teachers and other classmates can’t see this, and it isn’t used for research."
+    "presenceText": "While the app is open, we record once a minute when you last opened it. While the app is on screen, it also joins a live connection for each of your teams so teammates see at once that you have it open (nothing about this connection is stored, and the only thing sent is your account’s identifier). Teammates see only the day you last opened it (not the time) and whether you have it open right now (a green dot). You can turn the green dot off in Settings under “Show when I’m online”; then the live connection doesn’t announce you either. Teachers and other classmates can’t see this, and it isn’t used for research.",
+    "calendarLabel": "If you show dates in your calendar:",
+    "calendarText": "data to recognise your private URL (not the URL itself), when you made it and when a calendar last read it. Anyone who has the URL, and the calendar service you add it to (Google, Apple and so on), can see the due dates of your own tasks, your team’s meetings and your check-in days, with their names (task, meeting and project). It never includes your teammates’ names, numbers, notes or anything you wrote. You can replace the URL or turn it off in 設定 at any time."
   },
   "terms": {
     "effective": "Effective 1 January 2027",
@@ -907,7 +867,8 @@
     "teamHeading": "6. Teams and teachers",
     "team1": "What you share with your team (tasks, numbers, check-ins and the like) is seen by your teammates.",
     "team2": "Your class’s teacher can view each team’s board (view only). What a teacher can and can’t see is in the <privacy>privacy policy</privacy>.",
-    "team3": "The teacher can make teams, and move students to another team or out of one. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
+    "team3": "The teacher can make teams, and move students to another team, take them out of a team or the class, and close the class. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
+    "team4": "Teachers register themselves in Settings → “Use it in your course (teachers)”. We don't check who a teacher is: take a class code or link only from the teacher who gave it to you.",
     "googleHeading": "7. Google connection",
     "google1": "Connecting Google is optional. The service works without it.",
     "google2": "When connected, the service can reach only the files you pick or that it creates, and keeps only counts of characters, slides or rows, never the text.",
@@ -1008,47 +969,11 @@
     "itemDocuments": "Text you wrote in Study Pods, and its history",
     "itemProgress": "Your progress entries and check-ins",
     "itemMeetings": "Your answers to meeting polls",
-    "itemConnections": "Your Google connection, notification settings, online status and away dates"
-  },
-  "targetCard": {
-    "due": "Due {date}",
-    "noDeadline": "No deadline",
-    "dueToday": "Due today",
-    "daysLeft": "{count, plural, one {# day} other {# days}} left",
-    "overdue": "Past the deadline",
-    "week": "+{amount} this week",
-    "remaining": "{amount} to go",
-    "pace": "About {amount} a day gets you there",
-    "paceToday": "{amount} today gets you there",
-    "next": "{amount} more to reach {percent}%",
-    "done": "Done",
-    "barLabel": "{progress} ({percent}%)",
-    "finished": "Finished targets ({count})"
-  },
-  "week": {
-    "heading": "This week",
-    "nothingYet": "Nothing logged yet",
-    "daysLogged": "{count, plural, one {# day} other {# days}} with a log this week",
-    "first": "+{amount}",
-    "more": " · {amount}",
-    "daysNone": "No logs yet this week"
-  },
-  "podGlance": {
-    "heading": "Your team",
-    "noPod": "Join a team to see your teammates here.",
-    "findPod": "Open your classes",
-    "alone": "No one else here yet.",
-    "invite": "Invite classmates",
-    "lastLogged": "Last logged: {when}",
-    "noLogs": "No logs yet",
-    "week": "+{amount} this week",
-    "separator": " · ",
-    "nudge": "Nudge",
-    "nudgeWho": ": {name}",
-    "nudgeLimit": "Nudges are limited to 3 per 24 hours",
-    "why": "How far everyone has got.",
-    "progressLink": "See your team’s progress",
-    "progressLinkSub": "{className}: targets, recent logs, comments"
+    "itemConnections": "Your Google connection, notification settings, calendar URL, online status and away dates",
+    "organizerClose": "You can’t delete your account while you run an open class that has students. First close the class under “Class settings” on its page. A closed class stays with its students. If you need help, email us.",
+    "organizerToClasses": "Go to your classes",
+    "closedStay": "Your closed classes stay with their students, without a teacher. Each one is deleted when its last student leaves.",
+    "downloadFirst": "You can save a copy of your data before you delete it."
   },
   "nextStep": {
     "label": "Next step",
@@ -1085,6 +1010,11 @@
       "title": "Keep the project moving",
       "why": "Work on your tasks and log them on your team’s board in {className}.",
       "action": "Open the board"
+    },
+    "createClass": {
+      "title": "Create your first class",
+      "why": "Your class comes with a link and a QR code to invite students.",
+      "action": "Create a class"
     }
   },
   "signOut": {
@@ -1307,7 +1237,12 @@
       "waiting": "Not shared yet: {names}",
       "nudge": "Send a nudge",
       "previous": "See the previous check-in",
-      "current": "Back to this check-in"
+      "current": "Back to this check-in",
+      "noteEdit": "Fix my note",
+      "noteAdd": "Add a note",
+      "noteSave": "Save note",
+      "noteSaved": "Note saved.",
+      "noteFine": "Only the note can change. Your task numbers and statuses stay as they were when you shared."
     },
     "meetings": {
       "title": "Meetings",
@@ -1406,7 +1341,7 @@
       "open": "See the meeting"
     },
     "membersWhyLive": "Who is doing what. Teammates’ numbers are live. The text itself and the memos on your logs stay yours.",
-    "teacherSees": "Your teacher sees who is in the team (display names) and this project's tasks, owners, progress numbers and check-ins, view only. Never your writing, memos on progress entries, or nudges.",
+    "teacherSees": "Your teacher sees who is in the team (display names) and this project's tasks, owners, progress numbers, finish days and check-ins, view only. Never your writing, memos on progress entries, or nudges.",
     "writeInApp": "Write in Study Pods (counts characters for you)",
     "keepWriting": "Write",
     "finish": {
@@ -1462,6 +1397,57 @@
       "body": "“{title}” is now done. Nice work.",
       "bodyMany": "“{title}” and {count} more are now done. Nice work.",
       "close": "Close"
+    },
+    "editTask": "Edit",
+    "editProject": "Edit project"
+  },
+  "taskEdit": {
+    "pageTitle": "Edit task",
+    "ownedBy": "Owner: {name}",
+    "save": "Save changes",
+    "goalHint": "If the total now reaches the goal, the task turns done. If it no longer does, it goes back to doing.",
+    "entries": {
+      "heading": "Your entries",
+      "why": "What you logged with + Log. Fix a wrong number or memo here.",
+      "whyLatest": "Your latest {count} entries from + Log. Fix a wrong number or memo here.",
+      "none": "No entries yet.",
+      "edit": "Fix",
+      "delete": "Delete",
+      "save": "Save entry",
+      "amountCount": "Amount ({unit})",
+      "amountCharacters": "Characters",
+      "deleteQuestion": "Delete the entry “{amount}”? It is taken off the total too.",
+      "deleteConfirm": "Delete",
+      "saved": "Entry fixed.",
+      "deleted": "Entry deleted.",
+      "reopened": "The total is below the goal now, so the task is back to doing.",
+      "finished": "The total reached the goal, so the task is done.",
+      "fromGoogle": "This task is counted from its linked Google file. To fix the number, fix the file.",
+      "fromText": "This task’s characters are counted from the text written in Study Pods."
+    },
+    "delete": {
+      "open": "Delete this task",
+      "title": "Delete “{title}”?",
+      "body": "Everything logged on it goes too. This can’t be undone.",
+      "bodyDocument": "The text written in Study Pods and its history go too. This can’t be undone. Export any text you want to keep first.",
+      "bodyGoogle": "Everything logged on it goes too. This can’t be undone. The file in Google Drive stays.",
+      "confirm": "Delete",
+      "notAllowed": "Only the owner can delete this task. A task nobody owns can be deleted by anyone in the team, unless it holds someone else’s writing."
+    }
+  },
+  "projectEdit": {
+    "pageTitle": "Edit project",
+    "save": "Save changes",
+    "deadlineHint": "Changing the project’s deadline doesn’t move the tasks’ due dates.",
+    "everyHint": "Rounds are counted again from the day the project started, so you may be asked to check in once more this round.",
+    "fromTeacher": "Your teacher set up this project. Check with them before you change its name or deadline.",
+    "delete": {
+      "open": "Delete this project",
+      "title": "Delete “{title}”?",
+      "body": "Its tasks, entries, writing, check-ins and meetings all go. This can’t be undone.",
+      "confirm": "Delete",
+      "notAllowed": "Only the person who started a project can delete it, and only while no teammate has logged or checked in. When you’re done, use “Finish project” at the bottom of the board.",
+      "fromTeacher": "A project set up by your teacher can’t be deleted. When you’re done, use “Finish project” at the bottom of the board."
     }
   },
   "google": {
@@ -1604,7 +1590,7 @@
     "noActivity": "nothing logged yet",
     "checkins": "check-ins {count}/{members}",
     "noProject": "No project yet",
-    "privacy": "You see each team's members by display name and each team's board (tasks, owners, progress numbers, check-ins). Writing, memos on progress entries and email addresses are never shown.",
+    "privacy": "You see each team's members by display name and each team's board and report (tasks, owners, progress numbers, finish days, check-ins). Writing, memos on progress entries and email addresses are never shown.",
     "pace": {
       "onTrack": "On track",
       "behind": "Behind",
@@ -1629,6 +1615,7 @@
     "googleStuck": "{count} of {links} Google links haven’t been counted for over a day. Automatic counting may have stopped; please tell the developer.",
     "classKicker": "Class",
     "organizerRole": "Organizer",
+    "settingsLink": "Class settings (correct the name, remove a student, close)",
     "inviteLink": "Go to the student join link and QR",
     "announceLink": "Write an announcement",
     "manageLabel": "Manage the class",
@@ -1638,7 +1625,14 @@
       "checkins": "Check-ins this round"
     },
     "newClass": "Create another class",
-    "openBoard": "View this team’s board (view only)"
+    "openBoard": "View this team’s board (view only)",
+    "finished": {
+      "heading": "Finished projects",
+      "why": "Open a finished project's board or its report from here.",
+      "on": "Finished {date}",
+      "openReport": "Open the report (print or PDF)",
+      "openBoard": "View the board (read-only)"
+    }
   },
   "teamJoin": {
     "eyebrow": "Team invitation",
@@ -1813,7 +1807,9 @@
     "count": "{count} tasks",
     "late": "{date} (past its due date)",
     "addToCalendar": "Add to calendar",
-    "todayLine": "The black line is today."
+    "todayLine": "The black line is today.",
+    "feedNote": "You can also see all your due dates, meetings and check-in days in your own calendar.",
+    "feedLink": "Set it up in Settings"
   },
   "planning": {
     "orderHeading": "Task order",
@@ -1860,7 +1856,8 @@
     "why": "Enter the class code your teacher gave you.",
     "close": "Close",
     "buttonCode": "Join a class with a code",
-    "createNew": "Create a new class"
+    "createNew": "Create a new class",
+    "teacherLink": "Teachers: create classes from Settings → “Use it in your course”"
   },
   "errorPage": {
     "title": "This page didn't load",
@@ -1939,11 +1936,12 @@
     "meetings": "Meetings",
     "meetingOpen": "Time not decided yet",
     "links": "Team links",
-    "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses."
+    "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses.",
+    "report": "Print a report"
   },
   "teacherViewNotice": {
     "title": "What your teacher can see has changed",
-    "body": "Your teacher can now view each team's project (view only): tasks and who owns them, each task's progress numbers, check-ins from now on (including notes), meeting times and team links.",
+    "body": "Your teacher can now view each team's project (view only): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins from now on (including notes), meeting times and team links.",
     "notSeen": "Your teacher cannot see earlier check-ins, text written in Study Pods, the contents of Google files, or nudges.",
     "ok": "Got it",
     "policy": "Read the privacy policy"
@@ -1975,5 +1973,255 @@
     "ownerToday": "Opened today",
     "ownerAway": "Away",
     "ownerOffline": "Offline"
+  },
+  "teacherReport": {
+    "kicker": "Project report",
+    "hint": "Print it, or choose “Save as PDF” in the print dialog to get a file. The buttons on this screen are not printed.",
+    "print": "Print or save as PDF",
+    "back": "Back to the team's board",
+    "period": "{start} – {end}",
+    "periodOpen": "From {start} (no deadline)",
+    "finishedOn": "Finished {date}",
+    "asOf": "As of {date} (still running)",
+    "made": "Made on {date}",
+    "summary": "Summary",
+    "stats": {
+      "percent": "Overall progress",
+      "tasksDone": "Tasks done",
+      "ofTotal": "{count} / {total}",
+      "doneLate": "Done after the due date",
+      "overdue": "Past due, not done",
+      "checkins": "Check-ins",
+      "meetings": "Meetings held"
+    },
+    "tasks": "Tasks",
+    "col": {
+      "task": "Task",
+      "owner": "Owner",
+      "progress": "Progress",
+      "due": "Due",
+      "doneOn": "Done on",
+      "result": "Result",
+      "name": "Name",
+      "owned": "Tasks owned",
+      "done": "Done",
+      "checkins": "Check-ins"
+    },
+    "outcome": {
+      "done": "Done",
+      "doneLate": "Done late",
+      "overdue": "Past due",
+      "open": "Not done"
+    },
+    "none": "—",
+    "members": "By member",
+    "membersNote": "Current members of the team. Tasks of anyone who left show as unassigned. Tasks finished before 13 November 2026 have no recorded done date.",
+    "meetings": "Meetings held",
+    "noMeetings": "No meetings were held."
+  },
+  "forTeachers": {
+    "eyebrow": "For teachers",
+    "title": "See how group projects are going between classes.",
+    "lead": "Students split their team’s project into tasks. You see who is doing what, and how far along it is, team by team. No chat and no rankings.",
+    "start": "Start as a teacher",
+    "demoLink": "See a demo board",
+    "startHint": "All you need is an email address. One class each semester is free.",
+    "sees": {
+      "heading": "What you see, and what you don’t",
+      "lead": "Students are told the same thing in the app and in the privacy policy.",
+      "yesTitle": "You see",
+      "yes1": "Students’ display names and which team they’re in",
+      "yes2": "Each team’s tasks and who owns them, progress numbers, and the day each was finished",
+      "yes3": "Check-ins: the progress and note students share with their team every few days",
+      "yes4": "Meetings (title and time) and the team’s links",
+      "noTitle": "You don’t see",
+      "no1": "Text written in Study Pods, or what’s inside Google files",
+      "no2": "Memos on progress entries, or nudges",
+      "no3": "“I’m stuck” notes, breaks, or who is online",
+      "no4": "Answers to meeting polls, or meeting notes",
+      "no5": "Email addresses",
+      "note": "A team’s board is view only: you can’t change its tasks or numbers."
+    },
+    "steps": {
+      "heading": "Set up in three steps",
+      "title1": "Register as a teacher",
+      "body1": "Log in with a code sent to your email, choose a display name and register. There’s no password.",
+      "title2": "Create a class and its project",
+      "body2": "Set a deadline and tasks, and every team in the class gets the same project. Templates for presentations, reports and more are included.",
+      "title3": "Invite your students",
+      "body3": "Show the join link or QR code in class. Students can form their own teams, or you can split the class automatically."
+    },
+    "during": {
+      "heading": "Once the course is running",
+      "paceTitle": "Notice teams that are falling behind",
+      "paceBody": "Each team’s progress is compared with the days left and marked “{onTrack}” or “{behind}”.",
+      "announceTitle": "Send an announcement to the whole class",
+      "announceBody": "It appears on students’ boards, and as a notification for those who turned notifications on.",
+      "reportTitle": "Print a report at the end",
+      "reportBody": "It lists how each task ended and, per member, tasks owned, tasks finished and check-ins shared. It doesn’t give grades."
+    },
+    "price": {
+      "heading": "Price",
+      "free": "Your first class each semester is free.",
+      "paid": "Each further class is ¥{price, number} per semester, tax included.",
+      "students": "Students never pay, and the price doesn’t depend on how many you have.",
+      "term": "Semesters run April–September and October–March."
+    },
+    "question": "Questions? Write to <email></email>.",
+    "demo": {
+      "label": "Demo (made-up data)",
+      "note": "This is a sample of the screen a teacher sees. Every name, number and link is invented; no real student’s data is shown.",
+      "back": "← Back to the page for teachers",
+      "closing": "Use it with your own class",
+      "closingBody": "Register as a teacher and create a class. One class each semester is free."
+    },
+    "home": "← Back to the top page"
+  },
+  "calendarFeed": {
+    "name": "Study Pods",
+    "due": "Due: {title}",
+    "checkin": "Check-in day: {project}"
+  },
+  "leaveClass": {
+    "open": "Leave this class",
+    "title": "Leave “{name}”?",
+    "body": {
+      "none": "You won’t see this class’s page any more. You can join again with the class link or code.",
+      "stays": "You also leave your team. Your tasks go back to unassigned, and the numbers you logged stay with the team. You won’t be able to open text you wrote in Study Pods, so export anything you want to keep first. You can join again with the class link or code.",
+      "alone": "You’re the only one in your team, so the team and its project go too, with everything logged and written in them. This can’t be undone. Export any text you want to keep first."
+    },
+    "confirm": "Leave the class"
+  },
+  "classSettings": {
+    "heading": "Class settings",
+    "details": {
+      "open": "Correct the name, university or term",
+      "save": "Save changes",
+      "saved": "Saved."
+    },
+    "remove": {
+      "open": "Remove a student from the class",
+      "label": "Student to remove",
+      "choose": "Choose a student",
+      "ask": "Remove {name} from the class",
+      "title": "Remove {name} from the class?",
+      "body": "They also leave their team and can’t see the class’s pages any more. Their tasks go back to unassigned, and the numbers they logged stay with the team. If they are the only one in their team, the team and its project go too. Anyone who knows the class code or a team code can join again. To prevent that, make a new code after removing them.",
+      "confirm": "Remove from the class",
+      "done": "{name} was removed from the class.",
+      "renewLink": "Make a new code so they can’t come back"
+    },
+    "close": {
+      "open": "Close this class",
+      "hint": "For when the course is over. You can reopen it later.",
+      "title": "Close “{name}”?",
+      "body": "Nobody new can join and automatic reminders stop. Students can still use their team’s board and their own text as before. Nothing is deleted, and you can reopen the class later.",
+      "confirm": "Close the class"
+    },
+    "reopen": {
+      "button": "Reopen the class",
+      "hint": "New students can join again, and automatic reminders start again."
+    },
+    "delete": {
+      "open": "Delete this class",
+      "title": "Delete “{name}”?",
+      "body": "This class has no students, so you can delete it. Its projects, announcements and join link go too. This can’t be undone.",
+      "confirm": "Delete the class"
+    }
+  },
+  "myData": {
+    "title": "Study Pods: my data",
+    "made": "Made on {at} (Japan time)",
+    "intro": "The data Study Pods keeps about {name}. Anything there is no data for is left out.",
+    "account": "Account",
+    "name": "Display name: {value}",
+    "email": "Email address: {value}",
+    "university": "University: {value}",
+    "created": "Signed up: {value}",
+    "teacher": "Registered as a teacher: {value}",
+    "teacherYes": "yes",
+    "teacherNo": "no",
+    "classes": "Classes",
+    "classLine": "{name} ({university}, {term}), {role}, joined {at}",
+    "roleStudent": "student",
+    "roleOrganizer": "teacher",
+    "teams": "Teams",
+    "teamLine": "{class}: {name}, joined {at}",
+    "teamNoName": "team without a name",
+    "invitations": "Team invitations and requests",
+    "inviteLine": "{at}  {class}: {kind} ({status})",
+    "kind": {
+      "inviteSent": "invitation I sent",
+      "inviteGot": "invitation I got",
+      "requestSent": "request to join I sent",
+      "requestGot": "request to join I got"
+    },
+    "inviteStatus": {
+      "pending": "waiting for an answer",
+      "accepted": "accepted",
+      "declined": "declined"
+    },
+    "projectsStarted": "Projects I started",
+    "dated": "{at}  {text}",
+    "tasks": "Tasks I own",
+    "taskLine": "{project}: {title} ({status})",
+    "goal": "Goal: {value}",
+    "due": "Due: {value}",
+    "doneOn": "Finished: {value}",
+    "stuck": "Stuck: {value}",
+    "files": "Google files I linked",
+    "fileLine": "{at}  {project}: {task}, “{name}”",
+    "progress": "Progress entries",
+    "progressLine": "{at}  {project}: {task}  {value} ({source})",
+    "note": "Note: {value}",
+    "source": {
+      "manual": "logged by hand",
+      "document": "written in Study Pods",
+      "google_docs": "Google Docs",
+      "google_slides": "Google Slides",
+      "google_sheets": "Google Sheets"
+    },
+    "checkins": "Check-ins",
+    "checkinNote": "Note: {value}",
+    "writing": "Text I wrote in Study Pods",
+    "writingHead": "[{project}: {task}] Characters: {count}. Last saved: {at}. Earlier versions kept: {versions}.",
+    "pollsStarted": "Meeting polls I started",
+    "pollAnswers": "My answers to meeting polls",
+    "answerLine": "{project}: {title}  {time}  {answer}",
+    "links": "Team links I added",
+    "linkLine": "{at}  {project}: {title}  {url}",
+    "nudges": "Nudges",
+    "nudgesSent": "Sent: {count}",
+    "nudgesGot": "Received: {count}",
+    "settings": "Activity and settings",
+    "lastSeen": "Last opened: {value}",
+    "online": "Online status shown: {value}",
+    "on": "on",
+    "off": "off",
+    "away": "Away until {value}",
+    "google": "Google connected since {value}",
+    "calendar": "Calendar URL made on {value}",
+    "device": "Device that gets notifications: {name} ({at})",
+    "research": "Usage statistics: not counted",
+    "announcements": "Announcements I sent",
+    "announceLine": "{at}  {class}",
+    "plans": "Class plans",
+    "planLine": "{class}: semester from {term} ({kind})",
+    "planKind": {
+      "free": "free class",
+      "paid": "paid by card",
+      "invoice": "paid by invoice",
+      "legacy": "class from before plans"
+    },
+    "licence": "License until {value}",
+    "payments": "Payments",
+    "paymentLine": "{at}  {class}: semester from {term}  {amount} {currency}",
+    "classGone": "deleted class",
+    "notHere": "What is not in this file",
+    "not1": "Data about teammates and other people. Nudges you received are only counted, because the words belong to the person who sent them.",
+    "not2": "Meeting notes, which the whole team edits together. You can read them on the meeting’s page in the app.",
+    "not3": "Earlier versions of your text. They are only counted. You can see them in the editor’s history.",
+    "not4": "What is inside your Google files. Study Pods only reads the count and never keeps the contents.",
+    "not5": "Records that keep logins and notifications running, and the keys for connected services.",
+    "contact": "Questions? Email {email}."
   }
 }

@@ -2,7 +2,7 @@
 -- rls_leave_pod_delete_account.sql — tests for 0016 and 0017 (leave_pod, delete_my_account)
 -- =============================================================================
 -- ONE transaction that ends in ROLLBACK: it creates throwaway users, classes,
--- pods, targets, logs, comments, nudges and invitations, impersonates each
+-- pods, a project with work in it, nudges and invitations, impersonates each
 -- user the way PostgREST does (role + JWT claims), and checks what the two
 -- functions do. Nothing it writes survives.
 --
@@ -224,7 +224,8 @@ end $$;
 
 
 -- --- Setup for account deletion ---------------------------------------------
--- P3 in K: B and C. P4 in K2: B alone. Targets, logs and comments for A, B, C.
+-- P3 in K: B and C. P4 in K2: B alone. P3 has a project that B started, with one
+-- task each; B has a row in the tables that hold something about a student.
 -- B invites D to P3; E asks to join P3; nudges B↔C.
 
 insert into public.pairings (id, class_id) values
@@ -235,28 +236,55 @@ insert into public.pairing_members (pairing_id, user_id) values
   ('00000000-0000-4000-8000-000000003d03', '00000000-0000-4000-8000-0000000003c3'),
   ('00000000-0000-4000-8000-000000003d04', '00000000-0000-4000-8000-0000000003b2');
 
-insert into public.targets (id, user_id, class_id, title, target_type, target_amount) values
-  ('00000000-0000-4000-8000-000000003e01', '00000000-0000-4000-8000-0000000003a1',
-   '00000000-0000-4000-8000-00000000c301', 'A target', 'study_hours', 10),
-  ('00000000-0000-4000-8000-000000003e02', '00000000-0000-4000-8000-0000000003b2',
-   '00000000-0000-4000-8000-00000000c301', 'B target', 'study_hours', 10),
-  ('00000000-0000-4000-8000-000000003e03', '00000000-0000-4000-8000-0000000003c3',
-   '00000000-0000-4000-8000-00000000c301', 'C target', 'study_hours', 10);
+insert into public.projects (id, pairing_id, title, created_by) values
+  ('00000000-0000-4000-8000-000000003e00', '00000000-0000-4000-8000-000000003d03', 'Group talk',
+   '00000000-0000-4000-8000-0000000003b2');
 
-insert into public.progress_logs (id, user_id, target_id, progress_value) values
-  ('00000000-0000-4000-8000-000000003f01', '00000000-0000-4000-8000-0000000003a1',
-   '00000000-0000-4000-8000-000000003e01', 1),
+insert into public.project_tasks (id, project_id, title, owner_id, metric, unit, target_amount, input_mode) values
+  ('00000000-0000-4000-8000-000000003e02', '00000000-0000-4000-8000-000000003e00', 'B script',
+   '00000000-0000-4000-8000-0000000003b2', 'characters', null, 1000, 'document'),
+  ('00000000-0000-4000-8000-000000003e03', '00000000-0000-4000-8000-000000003e00', 'C slides',
+   '00000000-0000-4000-8000-0000000003c3', 'count', 'slides', 10, 'manual');
+
+insert into public.task_progress (id, user_id, task_id, progress_value, source) values
   ('00000000-0000-4000-8000-000000003f02', '00000000-0000-4000-8000-0000000003b2',
-   '00000000-0000-4000-8000-000000003e02', 1),
+   '00000000-0000-4000-8000-000000003e02', 120, 'document'),
   ('00000000-0000-4000-8000-000000003f03', '00000000-0000-4000-8000-0000000003c3',
-   '00000000-0000-4000-8000-000000003e03', 1);
+   '00000000-0000-4000-8000-000000003e03', 1, 'manual');
 
-insert into public.progress_comments (progress_log_id, author_id, body) values
-  -- C on B's log (goes with the log), B on C's log (goes with B),
-  -- A on C's log (stays).
-  ('00000000-0000-4000-8000-000000003f02', '00000000-0000-4000-8000-0000000003c3', 'C on B'),
-  ('00000000-0000-4000-8000-000000003f03', '00000000-0000-4000-8000-0000000003b2', 'B on C'),
-  ('00000000-0000-4000-8000-000000003f03', '00000000-0000-4000-8000-0000000003a1', 'A on C');
+insert into public.task_documents (task_id, user_id, content, char_count) values
+  ('00000000-0000-4000-8000-000000003e02', '00000000-0000-4000-8000-0000000003b2',
+   '{"type":"doc","content":[]}', 120);
+insert into public.task_document_versions (task_id, user_id, content, char_count, reason) values
+  ('00000000-0000-4000-8000-000000003e02', '00000000-0000-4000-8000-0000000003b2',
+   '{"type":"doc","content":[]}', 120, 'autosave');
+
+insert into public.project_checkins (project_id, user_id, round_start, snapshot, note) values
+  ('00000000-0000-4000-8000-000000003e00', '00000000-0000-4000-8000-0000000003b2', current_date, '[]', 'B shares'),
+  ('00000000-0000-4000-8000-000000003e00', '00000000-0000-4000-8000-0000000003c3', current_date, '[]', 'C shares');
+
+insert into public.project_links (project_id, title, url, added_by) values
+  ('00000000-0000-4000-8000-000000003e00', 'Shared notes', 'https://example.com/notes',
+   '00000000-0000-4000-8000-0000000003b2');
+
+insert into public.meeting_polls (id, project_id, title, duration_minutes, created_by) values
+  ('00000000-0000-4000-8000-000000003b01', '00000000-0000-4000-8000-000000003e00', 'Rehearsal', 60,
+   '00000000-0000-4000-8000-0000000003b2');
+insert into public.meeting_poll_options (id, poll_id, starts_at) values
+  ('00000000-0000-4000-8000-000000003b02', '00000000-0000-4000-8000-000000003b01', now() + interval '3 days');
+insert into public.meeting_poll_votes (option_id, user_id, answer) values
+  ('00000000-0000-4000-8000-000000003b02', '00000000-0000-4000-8000-0000000003b2', 'yes'),
+  ('00000000-0000-4000-8000-000000003b02', '00000000-0000-4000-8000-0000000003c3', 'maybe');
+
+insert into public.member_presence (user_id, last_seen_at) values
+  ('00000000-0000-4000-8000-0000000003b2', now());
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth, locale) values
+  ('00000000-0000-4000-8000-0000000003b2', 'https://fcm.googleapis.com/fcm/send/rls-test-leave-b',
+   'B' || repeat('A', 86), repeat('A', 22), 'ja');
+insert into public.calendar_feeds (user_id, token_hash, locale) values
+  ('00000000-0000-4000-8000-0000000003b2', encode(sha256('rls-test-leave-b'), 'hex'), 'ja');
+insert into private.google_credentials (user_id, refresh_token_enc) values
+  ('00000000-0000-4000-8000-0000000003b2', 'ciphertext-b');
 
 insert into public.pod_invitations (pod_id, class_id, inviter_id, invitee_id, kind) values
   ('00000000-0000-4000-8000-000000003d03', '00000000-0000-4000-8000-00000000c301',
@@ -335,9 +363,9 @@ end $$;
 create temp table before_others on commit drop as
 select
   (select count(*) from auth.users where email like 'rls-test-leave-%' and email <> 'rls-test-leave-b@andrew.ac.jp') as users,
-  (select count(*) from public.targets where user_id <> '00000000-0000-4000-8000-0000000003b2'
-     and user_id::text like '00000000-0000-4000-8000-0000000003%') as targets,
-  (select count(*) from public.progress_logs where user_id <> '00000000-0000-4000-8000-0000000003b2'
+  (select count(*) from public.project_tasks
+     where project_id = '00000000-0000-4000-8000-000000003e00') as tasks,
+  (select count(*) from public.task_progress where user_id <> '00000000-0000-4000-8000-0000000003b2'
      and user_id::text like '00000000-0000-4000-8000-0000000003%') as logs,
   (select count(*) from public.class_memberships where user_id <> '00000000-0000-4000-8000-0000000003b2'
      and user_id::text like '00000000-0000-4000-8000-0000000003%') as memberships;
@@ -358,8 +386,25 @@ declare
   p3 constant uuid := '00000000-0000-4000-8000-000000003d03';
   p4 constant uuid := '00000000-0000-4000-8000-000000003d04';
   left_over int;
+  r record;
 begin
-  -- Nothing of B's is left anywhere.
+  -- Nothing of B's is left anywhere: B's id is in no id column of any table of
+  -- ours. A table added later is covered too, also one without a foreign key.
+  for r in
+    select att.attrelid::regclass as tbl, att.attname as col
+    from pg_attribute att
+    join pg_class cl on cl.oid = att.attrelid
+    join pg_namespace ns on ns.oid = cl.relnamespace
+    where cl.relkind = 'r' and ns.nspname in ('public', 'private')
+      and att.atttypid = 'uuid'::regtype and att.attnum > 0 and not att.attisdropped
+  loop
+    execute format('select count(*) from %s where %I = $1', r.tbl, r.col) into left_over using b;
+    if left_over <> 0 then
+      raise exception 'FAIL: % row(s) of B survived in %.%', left_over, r.tbl, r.col;
+    end if;
+  end loop;
+
+  -- Named one by one too, with Supabase's own tables.
   select (select count(*) from auth.users where id = b)
        + (select count(*) from auth.identities where user_id = b)
        + (select count(*) from auth.sessions where user_id = b)
@@ -367,9 +412,16 @@ begin
        + (select count(*) from public.profiles where id = b)
        + (select count(*) from public.class_memberships where user_id = b)
        + (select count(*) from public.pairing_members where user_id = b)
-       + (select count(*) from public.targets where user_id = b)
-       + (select count(*) from public.progress_logs where user_id = b)
-       + (select count(*) from public.progress_comments where author_id = b)
+       + (select count(*) from public.project_tasks where owner_id = b)
+       + (select count(*) from public.task_progress where user_id = b)
+       + (select count(*) from public.task_documents where user_id = b)
+       + (select count(*) from public.task_document_versions where user_id = b)
+       + (select count(*) from public.project_checkins where user_id = b)
+       + (select count(*) from public.meeting_poll_votes where user_id = b)
+       + (select count(*) from public.member_presence where user_id = b)
+       + (select count(*) from public.push_subscriptions where user_id = b)
+       + (select count(*) from public.calendar_feeds where user_id = b)
+       + (select count(*) from private.google_credentials where user_id = b)
        + (select count(*) from public.nudges where from_user_id = b or to_user_id = b)
        + (select count(*) from public.pod_invitations where inviter_id = b or invitee_id = b)
     into left_over;
@@ -377,27 +429,35 @@ begin
     raise exception 'FAIL: % row(s) of B survived delete_my_account', left_over;
   end if;
 
-  -- Comments on B's log went with it.
-  if exists (select 1 from public.progress_comments
-             where progress_log_id = '00000000-0000-4000-8000-000000003f02') then
-    raise exception 'FAIL: a comment on B''s log survived';
+  -- What the settings page says stays with the team stays, without B on it: the
+  -- project B started, B's task (nobody's now), the poll and the link.
+  if (select count(*) from public.projects
+      where id = '00000000-0000-4000-8000-000000003e00' and created_by is null) <> 1
+     or (select count(*) from public.project_tasks
+         where id = '00000000-0000-4000-8000-000000003e02' and owner_id is null) <> 1
+     or (select count(*) from public.meeting_polls
+         where id = '00000000-0000-4000-8000-000000003b01' and created_by is null) <> 1
+     or (select count(*) from public.project_links
+         where project_id = '00000000-0000-4000-8000-000000003e00' and added_by is null) <> 1 then
+    raise exception 'FAIL: the team lost its project, task, poll or link, or it still names B';
   end if;
 
   -- Everyone else is intact.
   if (select count(*) from auth.users where email like 'rls-test-leave-%') <> (select users from before_others) then
     raise exception 'FAIL: delete_my_account deleted another user';
   end if;
-  if (select count(*) from public.targets where user_id::text like '00000000-0000-4000-8000-0000000003%')
-       <> (select targets from before_others)
-     or (select count(*) from public.progress_logs where user_id::text like '00000000-0000-4000-8000-0000000003%')
+  if (select count(*) from public.project_tasks where project_id = '00000000-0000-4000-8000-000000003e00')
+       <> (select tasks from before_others)
+     or (select count(*) from public.task_progress where user_id::text like '00000000-0000-4000-8000-0000000003%')
        <> (select logs from before_others)
      or (select count(*) from public.class_memberships where user_id::text like '00000000-0000-4000-8000-0000000003%')
        <> (select memberships from before_others) then
-    raise exception 'FAIL: other users'' targets, logs or memberships changed';
+    raise exception 'FAIL: the team''s tasks, or others'' progress or memberships, changed';
   end if;
-  if not exists (select 1 from public.progress_comments
-                 where author_id = '00000000-0000-4000-8000-0000000003a1') then
-    raise exception 'FAIL: A''s comment on C''s log was deleted';
+  if (select owner_id from public.project_tasks where id = '00000000-0000-4000-8000-000000003e03') is distinct from c
+     or not exists (select 1 from public.project_checkins where user_id = c)
+     or not exists (select 1 from public.meeting_poll_votes where user_id = c) then
+    raise exception 'FAIL: C lost their task, check-in or vote';
   end if;
   if exists (select 1 from auth.flow_state where id = '00000000-0000-4000-8000-000000003a01') then
     raise exception 'FAIL: B''s auth.flow_state row survived (0017)';

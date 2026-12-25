@@ -9,7 +9,7 @@ import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
 
 // 特定商取引法に基づく表記, public and in both languages: the items the Act
 // requires for the paid class plans (0057, 0058). The seller's name comes from
-// SELLER_NAME (lib/legal.ts); until it is filled in the page says it is not
+// SELLER_NAME (lib/legal.ts); if that is ever empty the page says it is not
 // finished, and a live Stripe key turns no card button on. Address and phone
 // are "disclosed on request", which the Act allows when the page says how to
 // ask. The refund rule is pricing.refundText, the same words as /pricing.

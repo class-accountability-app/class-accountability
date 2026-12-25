@@ -33,6 +33,8 @@ yarn-error.log*
 
 # Testing / misc
 coverage/
+test-results/
+playwright-report/
 .vercel
 *.tsbuildinfo
 next-env.d.ts

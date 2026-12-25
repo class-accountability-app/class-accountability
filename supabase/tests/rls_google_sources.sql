@@ -235,9 +235,16 @@ begin
   exception when sqlstate 'SP011' then null;
   end;
   begin
-    update public.project_tasks set input_mode = 'document' where id = t1;
+    -- t3 has a link and no progress. (With progress, as on t1, 0030's own rule
+    -- refuses first with SP006.)
+    update public.project_tasks set input_mode = 'document' where id = t3;
     raise exception 'FAIL: A changed how a linked task is measured';
   exception when sqlstate 'SP011' then null;
+  end;
+  begin
+    update public.project_tasks set input_mode = 'document' where id = t1;
+    raise exception 'FAIL: A changed how a linked task with progress is measured';
+  exception when sqlstate 'SP006' then null;
   end;
   begin
     update public.project_tasks set source = 'google_docs' where id = t4;

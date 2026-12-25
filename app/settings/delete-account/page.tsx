@@ -3,20 +3,21 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
-import { CONTACT_EMAIL, dataDeletionHref } from '@/lib/contact'
+import { CONTACT_EMAIL, MY_DATA_PATH, dataDeletionHref } from '@/lib/contact'
 import { logServerError } from '@/lib/errors'
 import { DeleteAccountForm } from './delete-form'
+import { loadClosedClasses } from '@/app/classes/closed'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('deleteAccount')
   return { title: t('title') }
 }
 
-type OrganizedClass = { classes: { join_code: string } | null }
+type OrganizedClass = { class_id: string; classes: { join_code: string } | null }
 
 // 設定 → アカウントを削除. Says what goes, then the type-to-confirm form. The
-// organizer of a class that still has students gets a contact message
-// instead (delete_my_account refuses them too, SP004).
+// organizer of an open class that still has students is told to close it first
+// instead (0064; delete_my_account refuses them too, SP004).
 export default async function DeleteAccountPage() {
   const supabase = await createClient()
   const {
@@ -27,11 +28,13 @@ export default async function DeleteAccountPage() {
     redirect('/login')
   }
 
-  const [t, { data: organized, error }] = await Promise.all([
+  const [t, tSettings, { closed, stored }, { data: organized, error }] = await Promise.all([
     getTranslations('deleteAccount'),
+    getTranslations('settings'),
+    loadClosedClasses(supabase),
     supabase
       .from('class_memberships')
-      .select('classes(join_code)')
+      .select('class_id, classes(join_code)')
       .eq('user_id', user.id)
       .eq('role', 'organizer'),
   ])
@@ -48,7 +51,9 @@ export default async function DeleteAccountPage() {
       return Number(data?.member_count ?? 0)
     })
   )
-  const blocked = counts.some((n) => n > 0)
+  const rows = (organized as OrganizedClass[] | null) ?? []
+  const blocked = rows.some((row, i) => counts[i] > 0 && !closed.has(row.class_id))
+  const leavesClosed = rows.some((row, i) => counts[i] > 0 && closed.has(row.class_id))
 
   // What delete_my_account() removes, checked against the foreign keys on
   // 2026-11-16: everything here cascades from profiles. Tasks, polls, meeting
@@ -71,7 +76,12 @@ export default async function DeleteAccountPage() {
 
         {blocked ? (
           <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-[18px]">
-            <p className="text-[15px] leading-[1.8] text-ink">{t('organizerBlocked')}</p>
+            <p className="text-[15px] leading-[1.8] text-ink">{stored ? t('organizerClose') : t('organizerBlocked')}</p>
+            {stored && (
+              <Link href="/classes" className="text-[15px] font-semibold text-accent-text underline underline-offset-4">
+                {t('organizerToClasses')}
+              </Link>
+            )}
             <a
               href={dataDeletionHref(t('organizerSubject'))}
               className="text-[15px] font-semibold text-accent-text underline underline-offset-4 [overflow-wrap:anywhere]"
@@ -88,6 +98,13 @@ export default async function DeleteAccountPage() {
               ))}
             </ul>
             <p className="text-sm leading-[1.8] text-muted">{t('othersNote')}</p>
+            {leavesClosed && <p className="text-sm leading-[1.8] text-ink">{t('closedStay')}</p>}
+            <p className="text-sm leading-[1.8] text-ink">
+              {t('downloadFirst')}{' '}
+              <a href={MY_DATA_PATH} className="font-semibold text-accent-text underline underline-offset-4">
+                {tSettings('myData')}
+              </a>
+            </p>
             <DeleteAccountForm />
             <p className="text-sm leading-[1.8] text-muted">
               {t('emailOption')}{' '}

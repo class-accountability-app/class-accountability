@@ -117,7 +117,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
   const current = activeTab(pathname)
 
   return (
-    <div className="hidden w-[120px] shrink-0 md:block">
+    <div className="print-hidden hidden w-[120px] shrink-0 md:block">
       <nav
         aria-label={t('main')}
         className="tab-bar sticky top-4 mt-4 ml-4 w-24 rounded-[28px] bg-ink py-4"
@@ -156,7 +156,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
 
 // Logged-out visitors on the landing page and the privacy policy get the
 // design's ログイン button in the header. Not on /login itself.
-const SHOWS_HEADER_LOG_IN = new Set(['/', '/privacy'])
+const SHOWS_HEADER_LOG_IN = new Set(['/', '/privacy', '/teachers', '/teachers/demo'])
 
 export function HeaderLogIn() {
   const t = useTranslations('nav')

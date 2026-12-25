@@ -25,7 +25,8 @@
   /* Online, "here right now" (the author's ask of 2026-11-16: a vivid colour
      for online only, outside the four tints). --online fills the dot (inside
      a white ring, 3.3:1); --online-strong is for text and for fills under
-     white text (5.0:1). Never used for anything but online. */
+     white text (5.0:1). Never used for anything but online,
+     and the logo's last pea ("you", 2026-12-24). */
   --online: #16a34a;
   --online-strong: #15803d;
   --status-stale: #4e4d52; /* 8.4:1 on white, 4.6:1 or more on every tint (2026-11-16) */
@@ -261,6 +262,25 @@ html:lang(ja) body {
       opacity: 0;
       transform: scale(0.96);
     }
+  }
+}
+
+/* The nudge popup on phones (nudge-dialog.tsx): the page behind it doesn't
+   scroll, and the dimming reaches past the page's fixed area, which iPhone
+   Safari moves while the keyboard is open. */
+.nudge-sheet::backdrop {
+  inset: -100vh 0;
+}
+
+/* One clear 3px line around the box, not a ring around a border. */
+.nudge-sheet textarea:focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+@media (max-width: 39.99rem) {
+  html:has(.nudge-sheet[open]) {
+    overflow: hidden;
   }
 }
 

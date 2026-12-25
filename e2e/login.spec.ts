@@ -1,0 +1,64 @@
+import { LOGIN_CODE } from './settings.mjs'
+import { button, expect, joinPathOn, logIn, newClass, newTeam, test } from './helpers'
+import { tokyoToday } from '../lib/date'
+import { showTermsNotice } from '../lib/terms-notice'
+
+test('the login page asks for agreement to the terms, and Home tells everyone about them once', async ({ newBrowser, signUp, t }) => {
+  const loggedOut = await newBrowser()
+  await loggedOut.goto('/login')
+  await expect(loggedOut.getByText(t('publicFooter.consent'))).toBeVisible()
+
+  const { page } = await signUp('Yui')
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  const notice = page.getByRole('region', { name: t('termsNotice.title') })
+  // After 31 March 2027 the notice is no longer shown to anyone.
+  if (showTermsNotice(tokyoToday(new Date()))) {
+    await expect(notice.getByRole('link', { name: t('termsNotice.terms') })).toHaveAttribute('href', '/terms')
+    await button(notice, t('termsNotice.ok')).click()
+  }
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
+
+test('a wrong code is refused, the right one logs in, signing out locks the pages again', async ({ newBrowser, t }) => {
+  const page = await newBrowser()
+  await page.goto('/settings')
+  await expect(page, 'logged out: to the login page').toHaveURL(/\/login\?next=%2Fsettings$/)
+
+  await page.getByLabel(t('login.emailLabel')).fill(`${crypto.randomUUID()}@example.com`)
+  await button(page, t('login.submit')).click()
+  await page.getByLabel(t('login.codeLabel')).fill('000000')
+  await expect(page.getByText(t('errors.codeInvalid'))).toBeVisible()
+  await page.getByLabel(t('login.codeLabel')).fill(LOGIN_CODE)
+
+  // A new account chooses a name before anything else, then lands where it was going.
+  await page.getByRole('link', { name: t('welcome.role.student.title') }).click()
+  await page.getByLabel(t('welcome.label'), { exact: true }).fill(' ')
+  await button(page, t('welcome.submit')).click()
+  await expect(page.getByText(t('errors.displayNameRequired'))).toBeVisible()
+  await page.getByLabel(t('welcome.label'), { exact: true }).fill('Yui')
+  await button(page, t('welcome.submit')).click()
+  await expect(page).toHaveURL(/\/settings$/)
+  await expect(page.getByLabel(t('settings.nameLabel'), { exact: true })).toHaveValue('Yui')
+
+  await button(page.getByRole('main'), t('settings.signOut')).click()
+  await page.waitForURL((url) => url.pathname !== '/settings')
+  await page.goto('/settings')
+  await expect(page).toHaveURL(/\/login/)
+})
+
+test('logging in again brings a student back to the same team', async ({ newBrowser, signUp, t }) => {
+  const { teacher, joinPath } = await newClass(signUp, t)
+  expect(await joinPathOn(teacher.page)).toBe(joinPath)
+  const { student } = await newTeam(signUp, t, joinPath, 'Yui')
+  const board = new URL(student.page.url()).pathname
+
+  const phone = await newBrowser()
+  await phone.goto(board)
+  await logIn(phone, t, student.email)
+  await expect(phone).toHaveURL(board)
+  await expect(phone.getByText('Final presentation').first()).toBeVisible()
+})

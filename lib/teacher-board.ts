@@ -1,3 +1,5 @@
+import type { TaskMetric, TaskStatus } from './tasks'
+
 // The teacher's read-only team board (0046). organizer_class_teams() gives one
 // row per team and active project; these pick the two rows of links on the
 // board: the other teams doing the same class project, and the same team's
@@ -30,4 +32,37 @@ export function otherProjects(rows: readonly TeamProjectRow[], here: TeamProject
 // n-th row here.
 export function projectIdAt(rows: readonly TeamProjectRow[], teamNo: number, index: number): string | null {
   return rows.filter((r) => r.team_no === teamNo)[index]?.project_id ?? null
+}
+
+// organizer_team_board()'s answer (0046): everything a teacher may see of one
+// team's project. The demo board (lib/demo-board.ts) has the same shape.
+export type TeamBoardTask = {
+  title: string
+  owner: string | null
+  metric: TaskMetric
+  unit: string | null
+  target_amount: number | string | null
+  status: TaskStatus
+  due: string | null
+  total: number | string | null
+  last_logged_at: string | null
+  source_kind: string | null
+  in_app: boolean
+}
+export type TeamBoardSnapshotTask = {
+  title: string
+  metric?: TaskMetric
+  unit?: string | null
+  target_amount?: number | string | null
+  total?: number | string | null
+  status?: TaskStatus
+}
+export type TeamBoard = {
+  project: { id: string; title: string; start_date: string; deadline: string | null; status: 'active' | 'done' }
+  team: { name: string | null; team_no: number; members: string[] }
+  tasks: TeamBoardTask[]
+  checkins: { name: string | null; round_start: string; created_at: string; note: string | null; tasks: TeamBoardSnapshotTask[] }[]
+  checkins_since: string | null // null = nothing is held back (the demo)
+  links: { title: string; url: string }[]
+  meetings: { title: string; status: 'open' | 'confirmed'; duration_minutes: number; starts_at: string | null }[]
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { sellerReady } from '@/lib/legal'
 
@@ -8,18 +9,24 @@ import { sellerReady } from '@/lib/legal'
 export const STRIPE_CHECKOUT_URL = 'https://api.stripe.com/v1/checkout/sessions'
 
 // The card button shows only once the author has put the key in Vercel.
-// Server-only: STRIPE_SECRET_KEY is never a NEXT_PUBLIC_ variable. A test-mode
-// key works anytime; a live key only once the 特定商取引法 page names the seller
-// (SELLER_NAME in lib/legal.ts), so real money is never taken before it does.
+// Server-only: STRIPE_SECRET_KEY is never a NEXT_PUBLIC_ variable. The live site
+// refuses a test key: Stripe's test cards are public, so anyone could "pay"
+// with one and get a real plan. A live key works only once the 特定商取引法 page
+// names the seller (SELLER_NAME in lib/legal.ts), so real money is never taken
+// before it does.
 export function cardPaymentsEnabled(
   env: Record<string, string | undefined> = process.env,
   seller: string | null | undefined = undefined
 ): boolean {
-  const key = env.STRIPE_SECRET_KEY
-  if (typeof key !== 'string') return false
-  const match = /^(sk|rk)_(test|live)_\w+$/.exec(key)
-  if (!match) return false
-  return match[2] === 'test' || (seller === undefined ? sellerReady() : sellerReady(seller))
+  const mode = /^(?:sk|rk)_(test|live)_\w+$/.exec(env.STRIPE_SECRET_KEY ?? '')?.[1]
+  if (!mode) return false
+  return mode === 'live' ? sellerReady(seller) : !isLiveSite(env)
+}
+
+// Vercel's own label, or the public https address, which is set only in
+// Production (lib/app-origin.ts). Either one is enough.
+function isLiveSite(env: Record<string, string | undefined>): boolean {
+  return env.VERCEL_ENV === 'production' || (env.NEXT_PUBLIC_APP_URL ?? '').trim().toLowerCase().startsWith('https://')
 }
 
 export type CheckoutInput = {
@@ -57,10 +64,12 @@ export function checkoutParams(input: CheckoutInput): URLSearchParams {
   return p
 }
 
-// One session per class, term and teacher for Stripe's 24 hours: a double tap
-// or a second tab gets the same session back instead of a second charge.
-export function checkoutIdempotencyKey(classId: string, termStart: string, organizerId: string): string {
-  return `class-plan:${classId}:${termStart}:${organizerId}`
+// The same request from the same teacher gets the same session back: a double
+// tap or a second tab opens no second page. The key covers everything that is
+// sent, because Stripe refuses a key it has seen with other parameters (the
+// teacher switched the language, or renamed the class, and tried again).
+export function checkoutIdempotencyKey(organizerId: string, params: URLSearchParams): string {
+  return `class-plan:${organizerId}:${createHash('sha256').update(params.toString()).digest('hex')}`
 }
 
 // The Checkout page's URL from Stripe's answer, only if it is Stripe's own.

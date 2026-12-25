@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
 import { secondaryButtonClass } from '@/components/buttons'
 import { PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
@@ -12,6 +12,7 @@ import { PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 // device's localStorage, like the teacher-view notice; the page decides with
 // showTermsNotice (lib/terms-notice.ts) whether to render it at all.
 const SEEN_KEY = 'sp-notice-terms-2027'
+const noSubscribe = () => () => {}
 
 function readSeen(): boolean {
   try {
@@ -23,9 +24,12 @@ function readSeen(): boolean {
 
 export function TermsNotice({ effectiveLabel }: { effectiveLabel: string }) {
   const t = useTranslations('termsNotice')
-  // Hidden on the server and until storage is read, so nothing flashes.
-  const [seen, setSeen] = useState(() => typeof window === 'undefined' || readSeen())
-  if (seen) return null
+  // Hidden on the server and in the first render, so hydration matches and
+  // nothing flashes for someone who already dismissed it.
+  const seen = useSyncExternalStore(noSubscribe, readSeen, () => true)
+  // Kept apart from storage: in private mode the button still hides it.
+  const [dismissed, setDismissed] = useState(false)
+  if (seen || dismissed) return null
 
   return (
     <section aria-labelledby="terms-notice" className="rule-card flex flex-col gap-2 px-5 py-5">
@@ -44,7 +48,7 @@ export function TermsNotice({ effectiveLabel }: { effectiveLabel: string }) {
             } catch {
               // Private mode: the notice shows again next time.
             }
-            setSeen(true)
+            setDismissed(true)
           }}
         >
           {t('ok')}
