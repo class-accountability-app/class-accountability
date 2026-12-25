@@ -150,7 +150,7 @@ export async function startCardPayment(classId: string): Promise<ActionResult> {
       headers: {
         Authorization: `Bearer ${secret}`,
         'Content-Type': 'application/x-www-form-urlencoded',
-        'Idempotency-Key': checkoutIdempotencyKey(classId, plan.term_start, user.id),
+        'Idempotency-Key': checkoutIdempotencyKey(user.id, params),
       },
       body: params,
       cache: 'no-store',

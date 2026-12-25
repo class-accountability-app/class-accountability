@@ -30,6 +30,20 @@ describe('cardPaymentsEnabled', () => {
   it('reads SELLER_NAME by default, which stays empty until the author fills it in', () => {
     expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' })).toBe(sellerReady())
   })
+
+  it('refuses a test key on the live site, by either sign of it', () => {
+    for (const site of [{ VERCEL_ENV: 'production' }, { NEXT_PUBLIC_APP_URL: 'https://www.study-pods.org' }]) {
+      expect(cardPaymentsEnabled({ ...site, STRIPE_SECRET_KEY: 'sk_test_abc123' })).toBe(false)
+      expect(cardPaymentsEnabled({ ...site, STRIPE_SECRET_KEY: 'rk_test_abc123' })).toBe(false)
+      expect(cardPaymentsEnabled({ ...site, STRIPE_SECRET_KEY: 'rk_live_abc123' }, '山田 太郎')).toBe(true)
+      expect(cardPaymentsEnabled({ ...site, STRIPE_SECRET_KEY: 'rk_live_abc123' }, null)).toBe(false)
+    }
+  })
+
+  it('takes a test key on a preview and on a local server', () => {
+    expect(cardPaymentsEnabled({ VERCEL_ENV: 'preview', STRIPE_SECRET_KEY: 'rk_test_abc123' })).toBe(true)
+    expect(cardPaymentsEnabled({ NEXT_PUBLIC_APP_URL: 'http://localhost:3000', STRIPE_SECRET_KEY: 'rk_test_abc123' })).toBe(true)
+  })
 })
 
 describe('checkoutParams', () => {
@@ -66,9 +80,23 @@ describe('checkoutParams', () => {
 })
 
 describe('checkoutIdempotencyKey', () => {
-  it('is the same for the same class, term and teacher', () => {
-    expect(checkoutIdempotencyKey('c', '2026-10-01', 'u')).toBe(checkoutIdempotencyKey('c', '2026-10-01', 'u'))
-    expect(checkoutIdempotencyKey('c', '2027-04-01', 'u')).not.toBe(checkoutIdempotencyKey('c', '2026-10-01', 'u'))
+  const key = (change: Partial<typeof input> | { locale: 'en' } = {}, teacher = 'u') =>
+    checkoutIdempotencyKey(teacher, checkoutParams({ ...input, ...change }))
+
+  it('is the same for a double tap', () => {
+    expect(key()).toBe(key())
+    expect(key().length).toBeLessThanOrEqual(255)
+  })
+
+  it('changes with anything sent to Stripe, which refuses a reused key otherwise', () => {
+    const others = [
+      key({ locale: 'en' }),
+      key({ productName: 'Study Pods クラスプラン：統計 202' }),
+      key({ origin: 'https://preview.example' }),
+      key({ termStart: '2027-04-01' }),
+      key({}, 'someone-else'),
+    ]
+    expect(new Set([key(), ...others]).size).toBe(6)
   })
 })
 

@@ -25,7 +25,7 @@ Already done: the migrations 0057 and 0058 are live, and the `stripe-webhook` Ed
    - URL: `https://kivfaatufbhorvvjhjul.supabase.co/functions/v1/stripe-webhook`
    - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`, nothing else.
    - Copy its **signing secret** (`whsec_…`) into Supabase → Edge Functions → Secrets as `STRIPE_WEBHOOK_SECRET`.
-4. **Payment methods.** In Stripe's payment method settings, leave on only cards (and the wallets that use them). Convenience-store payment and bank transfer arrive days later, and the pages promise card or invoice only.
+4. **Payment methods.** In Stripe's payment method settings, leave on only cards (and the wallets that use them). In a new sandbox, WeChat Pay and Link are on: turn both off. Convenience-store payment and bank transfer arrive days later, and the pages promise card or invoice only.
 5. **Redeploy a preview** (Vercel → Deployments → the newest Preview → Redeploy), so it reads the key, and open it from Vercel. The live site still shows no card button.
 6. **Test** with smoke test 2.10: card `4242 4242 4242 4242`, any future date, any CVC. A preview uses the **live database**, so sign in as a teacher test account and make two new classes: the first takes the semester's free plan, the second has none and shows the card button.
 7. **Clean up**, in the SQL editor (a class with a paid plan can't be deleted in the app). Look first:
@@ -47,7 +47,7 @@ Already done: the migrations 0057 and 0058 are live, and the `stripe-webhook` Ed
 
 Only once the public pages are merged with the seller's name, the terms are reviewed, and Vercel is on a paid plan (Hobby is non-commercial).
 
-- **Your name on `/legal`.** Set `SELLER_NAME` in `lib/legal.ts` to your real name as the 特定商取引法 requires (an individual's name can't be left out; address and phone stay "disclosed on request"), in a PR. Until it is set, a **live** key shows no card button: the app refuses real money while `/legal` says ［準備中］. Test keys work regardless.
+- **Your name on `/legal`.** Set `SELLER_NAME` in `lib/legal.ts` to your real name as the 特定商取引法 requires (an individual's name can't be left out; address and phone stay "disclosed on request"), in a PR. Until it is set, a **live** key shows no card button: the app refuses real money while `/legal` says ［準備中］..
 - **Stripe's public details** (Settings → Business → Public details): the statement descriptor (e.g. `STUDY PODS`), the support email `contact@study-pods.org`, and the website `https://www.study-pods.org` with its terms (`/terms`), privacy (`/privacy`) and 特商法 (`/legal`) pages. Stripe Japan reviews the 特商法 page before live payouts.
 
 8. **Activate the account.** Fill in the business details, identity and bank account Stripe asks for; for a sole proprietor this is the author. The 特定商取引法 page (`/legal`) must match them.
@@ -74,4 +74,4 @@ Invoices need none of this: the Plan card's 「請求書での支払いを依頼
   order by p.paid_at desc;
   ```
   `joined_since = 0` means the refund is owed. Refund in Stripe's dashboard (Payments → the payment → Refund); the app never calls Stripe for it. Refunding does not remove the plan. If it should, remove it by SQL: `delete from public.class_plans where class_id = '<class id>' and kind = 'paid' and term_start = '<term start>';` (one row; check it first with `select`).
-- **The card button is missing.** `STRIPE_SECRET_KEY` is unset or not in the `sk_`/`rk_` format, the deployment predates it, or it is a live key and `SELLER_NAME` in `lib/legal.ts` is still empty.
+- **The card button is missing.** `STRIPE_SECRET_KEY` is unset or not in the `sk_`/`rk_` format, the deployment predates it, it is a test key on the live site (refused on purpose), or it is a live key and `SELLER_NAME` in `lib/legal.ts` is still empty.

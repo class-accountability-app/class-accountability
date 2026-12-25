@@ -5,7 +5,7 @@
 // real name). null until the author fills it in: /legal then shows a draft
 // notice and a placeholder, and a LIVE Stripe key turns no card button on
 // (cardPaymentsEnabled in lib/stripe-checkout.ts), so an unfinished page can
-// never take real money. Test-mode keys work either way.
+// never take real money. A test key works on previews either way.
 export const SELLER_NAME: string | null = null
 
 export function sellerReady(name: string | null = SELLER_NAME): boolean {
