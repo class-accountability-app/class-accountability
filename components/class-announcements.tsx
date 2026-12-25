@@ -3,18 +3,28 @@ import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { formatDateTime } from '@/lib/date'
 
-// 先生からのお知らせ (0036) for students: the newest 3 of the class, on the
-// Country Rubble tint that marks anything from the teacher. Shows
-// nothing when there are none, or before 0036 (the table isn't there yet).
-export async function ClassAnnouncements({ classId }: { classId: string }) {
-  const supabase = await createClient()
-  const { data, error } = await supabase
+type Supabase = Awaited<ReturnType<typeof createClient>>
+export type Announcement = { id: string; body: string; created_at: string }
+
+// The newest 3 announcements of a class (0036). Empty when there are none, or
+// before that migration (the table isn't there yet).
+export async function loadAnnouncements(supabase: Supabase, classId: string): Promise<Announcement[]> {
+  const { data } = await supabase
     .from('class_announcements')
     .select('id, body, created_at')
     .eq('class_id', classId)
     .order('created_at', { ascending: false })
     .limit(3)
-  if (error || !data || data.length === 0) return null
+  return data ?? []
+}
+
+// 先生からのお知らせ (0036) for students, on the Country Rubble tint that marks
+// anything from the teacher. Shows nothing when there are none. The board
+// reads them with its other queries and passes them in as `rows`; elsewhere
+// the card reads them itself.
+export async function ClassAnnouncements({ classId, rows }: { classId: string; rows?: Announcement[] }) {
+  const data = rows ?? (await loadAnnouncements(await createClient(), classId))
+  if (data.length === 0) return null
   const [t, locale] = await Promise.all([getTranslations('organizer'), getLocale() as Promise<Locale>])
 
   return (
