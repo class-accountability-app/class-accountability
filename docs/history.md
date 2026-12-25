@@ -367,6 +367,17 @@ Accessibility check of the logged-in screens (2026-12-25; no migration): axe-cor
   - The new meeting page became 409px wide on a 390px phone when 「表にない時刻を追加する」 was opened (a `fieldset` never shrinks below its content without `min-w-0`), which also cancelled the page transition with an error. The row wraps now, and the test checks the width.
 - What stays by hand: axe finds only part of the possible problems, so keyboard and screen reader use, and Google's own file picker, still need a person.
 
+## Security headers and the global error page (2026-12-25)
+
+Security headers and the global error page (2026-12-25; no migration; hardening before card payments, no known exploit). `lib/security-headers.ts`, used by `next.config.ts` for every path. HSTS still comes from Vercel; `X-Powered-By` is off.
+
+- **Enforced:** `X-Content-Type-Options: nosniff`; no framing by any site (`X-Frame-Options: DENY` and `frame-ancestors 'none'`); a `Permissions-Policy` without camera, microphone, location, payment and USB (Stripe Checkout is a redirect, so it isn't affected); `Referrer-Policy: strict-origin-when-cross-origin`, so other sites see the address but never a path with a class or team code. Not stricter, because a Google API key limited to the website needs the address. `/api/calendar/*` keeps `no-referrer` through its own rule, and `/auth/confirm` through its meta tag.
+- **Report-only:** the full Content-Security-Policy. It blocks nothing; the browser writes what it would block to its console, and nothing is sent anywhere. The browser tests fail on such a line. Checked locally with the Google Picker only up to Google's refusal of a made-up key, so **don't enforce it before `docs/smoke-test.md` 12 passes on the live site**. Enforcing it should come with a nonce per request (`proxy.ts`) instead of `'unsafe-inline'` for scripts: with that, the policy limits where scripts load from but not an injected inline one. A service worker follows the policy sent with `/sw.js`.
+- **`app/global-error.tsx`** shows when the root layout itself fails, which `app/error.tsx` can't catch because it sits inside it. It has no next-intl and doesn't know the language, so it shows Japanese with English underneath, and its button reloads the page. Its words are a copy of `errorPage` (`lib/global-error-text.ts`, kept equal by a test), because importing the message files would add both to every page.
+- **Sign-out** (`app/auth/signout/route.ts`) now redirects to the path `/login` instead of a full address built from `request.url`. In a build run on 127.0.0.1 that address said `localhost`, which `form-action` counts as another site; the browser tests found it.
+
+Tests: `lib/security-headers.test.ts`, `lib/global-error-text.test.ts`, `e2e/helpers.ts`.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

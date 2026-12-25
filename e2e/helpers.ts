@@ -71,6 +71,11 @@ export const test = base.extend<Fixtures>({
       const page = await (await browser.newContext()).newPage()
       loadsCompletely(page)
       page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`))
+      // Also anything the Content-Security-Policy would block. The policy only
+      // reports for now (lib/security-headers.ts), so nobody would notice.
+      page.on('console', (message) => {
+        if (message.text().includes('Content Security Policy')) problems.push(`${page.url()}: ${message.text()}`)
+      })
       page.on('response', (response) => {
         if (response.status() >= 500) problems.push(`${response.status()} ${response.request().method()} ${response.url()}`)
       })

@@ -21,7 +21,10 @@ export async function POST(request: NextRequest) {
   // also log the student out on every other device, e.g. their phone when
   // they log out of a shared lab PC.
   await supabase.auth.signOut({ scope: 'local' })
-  const response = NextResponse.redirect(new URL('/login', request.url))
+  // The path only, so the browser stays on the address it is on. A build run
+  // on 127.0.0.1 has "localhost" in request.url: another site, which the
+  // Content-Security-Policy (form-action) doesn't let this form end on.
+  const response = new NextResponse(null, { status: 307, headers: { Location: '/login' } })
   // Which project each board was on: nothing of the student's stays behind.
   response.cookies.delete(CURRENT_PROJECT_COOKIE)
   return response
