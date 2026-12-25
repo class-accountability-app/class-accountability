@@ -164,8 +164,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   event from Stripe). **Expect:** no second plan; a resent event is `duplicate`.
 - [ ] 2.11 (pricing and 特商法, logged out) Open `/pricing` and `/legal` in ja and en. **Expect:**
   students free; first class each semester free; 3,000円（税込）; the refund rule worded the same on
-  both pages; 「カードでのお支払いは準備中です」 while no Stripe key is set; on `/legal` the seller is
-  ［準備中］ with a notice until `SELLER_NAME` is set. The footer of `/`, `/privacy`, `/terms`,
+  both pages; 「カードでのお支払いは準備中です」 while no Stripe key is set; on `/legal` the seller
+  is the author's name (`SELLER_NAME`), with no ［準備中］ and no draft notice. The footer of `/`, `/privacy`, `/terms`,
   `/pricing` and `/legal` links all four pages; the landing FAQ's 「無料ですか？」 links to `/pricing`;
   設定 has 「料金・特定商取引法に基づく表記」. The terms' section 3 and the privacy policy's
   payment lines (集める情報, Stripe under 外部サービス, the 7-year records) are there.

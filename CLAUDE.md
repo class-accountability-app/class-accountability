@@ -21,7 +21,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 - **Paying:** students never pay. Each teacher gets one free class per semester; more cost ¥3,000 per class and semester. A class without a plan takes no new students, but nobody loses anything.
 - **Login** is a 6-digit code or a button by email. Never assume one mail app.
 
-**Not live yet:** card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`). `/legal` needs the seller's name (`SELLER_NAME` in `lib/legal.ts`): no payment or invoice before it is filled in, and a live key shows no card button until then.
+**Not live yet:** card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`). `/legal` names the seller (`SELLER_NAME` in `lib/legal.ts`); without it a live key shows no card button.
 
 ## Stack
 

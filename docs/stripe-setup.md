@@ -47,7 +47,7 @@ Already done: the migrations 0057 and 0058 are live, and the `stripe-webhook` Ed
 
 Only once the public pages are merged with the seller's name, the terms are reviewed, and Vercel is on a paid plan (Hobby is non-commercial).
 
-- **Your name on `/legal`.** Set `SELLER_NAME` in `lib/legal.ts` to your real name as the 特定商取引法 requires (an individual's name can't be left out; address and phone stay "disclosed on request"), in a PR. Until it is set, a **live** key shows no card button: the app refuses real money while `/legal` says ［準備中］..
+- **Your name on `/legal`.** Done (2026-12-25): `SELLER_NAME` in `lib/legal.ts` is your legal name, the same as on the Stripe account; address and phone stay "disclosed on request", so answer such a request without delay. If it is ever emptied, a **live** key shows no card button.
 - **Stripe's public details** (Settings → Business → Public details): the statement descriptor (e.g. `STUDY PODS`), the support email `contact@study-pods.org`, and the website `https://www.study-pods.org` with its terms (`/terms`), privacy (`/privacy`) and 特商法 (`/legal`) pages. Stripe Japan reviews the 特商法 page before live payouts.
 
 8. **Activate the account.** Fill in the business details, identity and bank account Stripe asks for; for a sole proprietor this is the author. The 特定商取引法 page (`/legal`) must match them.

@@ -3,6 +3,10 @@ import { LEGACY_FREE_UNTIL, sellerReady } from './legal'
 import { termEndOf } from './class-plan'
 
 describe('sellerReady', () => {
+  it('has the seller filled in, so /legal is not a draft', () => {
+    expect(sellerReady()).toBe(true)
+  })
+
   it('needs a real name', () => {
     expect(sellerReady(null)).toBe(false)
     expect(sellerReady('')).toBe(false)

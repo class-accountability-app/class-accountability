@@ -27,7 +27,7 @@ describe('cardPaymentsEnabled', () => {
     expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' }, '山田 太郎')).toBe(true)
   })
 
-  it('reads SELLER_NAME by default, which stays empty until the author fills it in', () => {
+  it('reads SELLER_NAME by default', () => {
     expect(cardPaymentsEnabled({ STRIPE_SECRET_KEY: 'sk_live_abc123' })).toBe(sellerReady())
   })
 
