@@ -21,7 +21,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 - **Paying:** students never pay. Each teacher gets one free class per semester; more cost ¥3,000 per class and semester. A class without a plan takes no new students, but nobody loses anything.
 - **Login** is a 6-digit code or a button by email. Never assume one mail app.
 
-**Not live yet:** card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`), the legal and pricing pages (#168 and #169 wait for the seller's details), and `/terms` is a draft. No payment or invoice before #168 is live.
+**Not live yet:** card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`). `/legal` names the seller (`SELLER_NAME` in `lib/legal.ts`); without it a live key shows no card button.
 
 ## Stack
 
@@ -92,7 +92,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 | Email address | no | no | no |
 
 - Only counts are ever read from Google, never text or cell values. Research uses counts only, never text, with groups under 5 hidden (`private.research_*`; **after any change to the excluded list, delete earlier exports and export again**). Never print anything about a real account beyond those outputs.
-- **When this table or the price changes, change these together:** the privacy policy and its date, the terms, `project.teacherSees`, `teacher.privacy`, the landing FAQ, `forTeachers`, `my_data()` and this table. If the pilot has a consent form, tell the author to check it.
+- **When this table or the price changes, change these together:** the privacy policy and its date, the terms, `/pricing`, `project.teacherSees`, `teacher.privacy`, the landing FAQ, `forTeachers`, `my_data()` and this table. If the pilot has a consent form, tell the author to check it.
 
 ## Data model
 

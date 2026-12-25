@@ -11,7 +11,8 @@ import { loadTeamLimit } from './team-limit'
 import { isMilestoneInput } from '@/lib/planning'
 import { loadClassPlan } from './class-plan'
 import { appOrigin } from '@/lib/app-origin'
-import { formatDate } from '@/lib/date'
+import { CONTACT_EMAIL } from '@/lib/contact'
+import { formatFullDate } from '@/lib/date'
 import type { Locale } from '@/i18n/config'
 import {
   STRIPE_CHECKOUT_URL,
@@ -132,13 +133,14 @@ export async function startCardPayment(classId: string): Promise<ActionResult> {
 
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('classPlan')
-  const term = `${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`
+  const term = `${formatFullDate(plan.term_start, locale)} – ${formatFullDate(plan.term_end, locale)}`
   const params = checkoutParams({
     origin: await appOrigin(),
     classId,
     termStart: plan.term_start,
     productName: t('productName', { name: cls.name, term }),
     locale: locale === 'en' ? 'en' : 'ja',
+    note: t('checkoutNote', { email: CONTACT_EMAIL }),
   })
 
   let url: string | null = null

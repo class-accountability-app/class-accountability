@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
-import { PRIVACY_POLICY_PATH, TEACHER_DEMO_PATH, TEACHERS_PATH } from '@/lib/contact'
+import { PRICING_PATH, PRIVACY_POLICY_PATH, TEACHER_DEMO_PATH, TEACHERS_PATH } from '@/lib/contact'
 import { Demo } from './demo'
 
 // The public landing page at / for logged-out visitors, from
@@ -314,7 +314,17 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
                   <path d="M9 3v12M3 9h12" />
                 </svg>
               </summary>
-              <p className={`mb-5 pr-[34px] text-base leading-[1.85] ${body}`}>{t(`faq.${a}`, { price: CLASS_PLAN_PRICE_YEN })}</p>
+              <p className={`mb-5 pr-[34px] text-base leading-[1.85] ${body}`}>
+                {t(`faq.${a}`, { price: CLASS_PLAN_PRICE_YEN })}
+                {a === 'freeA' && (
+                  <>
+                    {' '}
+                    <Link href={PRICING_PATH} className="font-semibold text-accent-text underline underline-offset-4">
+                      {t('faq.pricingLink')}
+                    </Link>
+                  </>
+                )}
+              </p>
             </details>
           ))}
         </div>
