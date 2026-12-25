@@ -73,7 +73,7 @@ cp .env.example .env.local   # then fill in your own values
 npm run dev                  # http://localhost:3000
 ```
 
-You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `CLAUDE.md`).
+You need your own Supabase project for a working app. The schema is in `supabase/migrations/` (applied in order). The Edge Functions are in `supabase/functions/` and need their own secrets (see `docs/history.md`, 0018, 0026 and 0058).
 
 > **Never commit `.env.local`.** Real values live in Vercel's environment settings. The app never holds the Supabase service-role key: only the anon key, which is public by design because RLS protects the data.
 
@@ -120,7 +120,9 @@ docs/                 Brand guide, smoke test, rehearsal, demo reset, plans, moc
 
 | File | What's in it |
 |---|---|
-| [CLAUDE.md](./CLAUDE.md) | The full technical record: every migration, rule and decision, in order |
+| [CLAUDE.md](./CLAUDE.md) | The rules, who sees what, and how the app works today |
+| [docs/history.md](./docs/history.md) | The full technical record: every migration and feature, and why |
+| [docs/reference.md](./docs/reference.md) | Details by topic: tests, design, editor, installed app |
 | [SECURITY.md](./SECURITY.md) | The security model: RLS, keys, the email switch |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Branches, PRs and checks |
 | [docs/brand.md](./docs/brand.md) | Identity: the pod mark, colours, type, voice |

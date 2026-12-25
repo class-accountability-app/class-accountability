@@ -104,7 +104,7 @@ These are not in the database:
 - **Secrets:** Edge Function secrets, Vault entries (`push_webhook_secret`,
   `push_function_url`, `google_sync_function_url`) and Vercel's environment
   variables. They live in Supabase and Vercel and can be set again from their
-  sources (`docs/stripe-setup.md`, the 0018/0026 notes in CLAUDE.md).
+  sources (`docs/stripe-setup.md`, the 0018 and 0026 entries in `docs/history.md`).
 - **Auth settings and email templates:** the templates' source is
   `docs/auth-email/`.
 - **The Edge Functions:** their code is in `supabase/functions/`.
