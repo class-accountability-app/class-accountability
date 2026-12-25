@@ -9,7 +9,7 @@ When you edit one, change the Japanese and English of a pair together, make the 
 The templates live in the Supabase dashboard; these files are their source. When one changes here, paste it there too.
 
 **Never in an email:**
-- the code in the subject or the hidden preview line. Both show on lock screens, the same rule as the app's pushes (CLAUDE.md, 0018).
+- the code in the subject or the hidden preview line. Both show on lock screens, the same rule as the app's pushes (CLAUDE.md, Edge Functions and pushes).
 - anything about the student, not even their own address (Supabase's deliverability advice; the footer used to say who it was sent to, removed 2026-12-17).
 
 ---

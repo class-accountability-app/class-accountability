@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
+import { CLASS_FIELDS, checkClassDetails } from '@/lib/class-details'
 
 export async function createClass(formData: FormData): Promise<ActionResult> {
   const supabase = await createClient()
@@ -14,13 +15,9 @@ export async function createClass(formData: FormData): Promise<ActionResult> {
     return { error: 'signedOut' }
   }
 
-  const name = formData.get('name')?.toString().trim()
-  const university = formData.get('university')?.toString().trim()
-  const term = formData.get('term')?.toString().trim()
-
-  if (!name || !university || !term) {
-    return { error: 'classFieldsRequired' }
-  }
+  const { values, errors } = checkClassDetails(Object.fromEntries(CLASS_FIELDS.map((f) => [f, formData.get(f)])))
+  const first = CLASS_FIELDS.map((f) => errors[f]).find(Boolean)
+  if (first) return { error: first === 'required' ? 'classFieldsRequired' : first }
 
   // Only approved accounts create classes (0015); the insert policy enforces
   // it, this only gives a clear message instead of "not allowed".
@@ -35,7 +32,7 @@ export async function createClass(formData: FormData): Promise<ActionResult> {
 
   const { error } = await supabase
     .from('classes')
-    .insert({ name, university, term, created_by: user.id })
+    .insert({ ...values, created_by: user.id })
 
   if (error) {
     return {

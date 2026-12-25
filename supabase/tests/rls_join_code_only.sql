@@ -50,23 +50,28 @@ insert into public.pairing_members (pairing_id, user_id) values
   ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-0000000000b2'),
   ('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-0000000000e5');
 
-insert into public.targets (id, user_id, class_id, title, target_type, target_amount) values
-  ('00000000-0000-4000-8000-00000000aa01', '00000000-0000-4000-8000-0000000000b2',
-   '00000000-0000-4000-8000-00000000c1a5', 'B in K', 'study_hours', 10),
-  ('00000000-0000-4000-8000-00000000aa02', '00000000-0000-4000-8000-0000000000b2',
-   '00000000-0000-4000-8000-00000000c1a6', 'B in L', 'study_hours', 10),
-  ('00000000-0000-4000-8000-00000000aa03', '00000000-0000-4000-8000-0000000000a1',
-   '00000000-0000-4000-8000-00000000c1a5', 'A in K', 'task', null);
+-- B works in both classes: one project per pod, one task of B's in each.
+insert into public.projects (id, pairing_id, title, created_by) values
+  ('00000000-0000-4000-8000-00000000ab01', '00000000-0000-4000-8000-0000000000f1', 'Project in K',
+   '00000000-0000-4000-8000-0000000000a1'),
+  ('00000000-0000-4000-8000-00000000ab02', '00000000-0000-4000-8000-0000000000f2', 'Project in L',
+   '00000000-0000-4000-8000-0000000000e5');
 
-insert into public.progress_logs (id, user_id, target_id, progress_value) values
-  ('00000000-0000-4000-8000-00000000bb01', '00000000-0000-4000-8000-0000000000b2',
-   '00000000-0000-4000-8000-00000000aa01', 1),
-  ('00000000-0000-4000-8000-00000000bb02', '00000000-0000-4000-8000-0000000000b2',
-   '00000000-0000-4000-8000-00000000aa02', 1);
+insert into public.project_tasks (id, project_id, title, owner_id, metric, unit, target_amount) values
+  ('00000000-0000-4000-8000-00000000aa01', '00000000-0000-4000-8000-00000000ab01', 'B in K',
+   '00000000-0000-4000-8000-0000000000b2', 'count', 'pages', 10),
+  ('00000000-0000-4000-8000-00000000aa02', '00000000-0000-4000-8000-00000000ab02', 'B in L',
+   '00000000-0000-4000-8000-0000000000b2', 'count', 'pages', 10),
+  ('00000000-0000-4000-8000-00000000aa03', '00000000-0000-4000-8000-00000000ab01', 'A in K',
+   '00000000-0000-4000-8000-0000000000a1', 'status', null, null);
 
-insert into public.progress_comments (progress_log_id, author_id, body) values
-  ('00000000-0000-4000-8000-00000000bb01', '00000000-0000-4000-8000-0000000000a1', 'A on B in K'),
-  ('00000000-0000-4000-8000-00000000bb02', '00000000-0000-4000-8000-0000000000e5', 'E on B in L');
+insert into public.task_progress (task_id, user_id, progress_value) values
+  ('00000000-0000-4000-8000-00000000aa01', '00000000-0000-4000-8000-0000000000b2', 1),
+  ('00000000-0000-4000-8000-00000000aa02', '00000000-0000-4000-8000-0000000000b2', 2);
+
+insert into public.project_checkins (project_id, user_id, round_start, snapshot, note) values
+  ('00000000-0000-4000-8000-00000000ab01', '00000000-0000-4000-8000-0000000000b2', current_date, '[]', 'B shares in K'),
+  ('00000000-0000-4000-8000-00000000ab02', '00000000-0000-4000-8000-0000000000b2', current_date, '[]', 'B shares in L');
 
 -- D creates a class below; since 0015 only approved accounts can.
 update public.profiles set can_create_classes = true
@@ -84,11 +89,12 @@ begin
     raise exception 'FAIL: an owner insert added a creator membership';
   end if;
 
-  -- A target's class can't change, not even for the owner.
+  -- A project can't move to another pod (so not to another class), not even for
+  -- the table owner.
   begin
-    update public.targets set class_id = '00000000-0000-4000-8000-00000000c1a6'
-    where id = '00000000-0000-4000-8000-00000000aa03';
-    raise exception 'FAIL: the owner moved a target to another class';
+    update public.projects set pairing_id = '00000000-0000-4000-8000-0000000000f2'
+    where id = '00000000-0000-4000-8000-00000000ab01';
+    raise exception 'FAIL: the owner moved a project to another pod';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -108,6 +114,8 @@ declare
   b constant uuid := '00000000-0000-4000-8000-0000000000b2';
   k constant uuid := '00000000-0000-4000-8000-00000000c1a5';
   l constant uuid := '00000000-0000-4000-8000-00000000c1a6';
+  pk constant uuid := '00000000-0000-4000-8000-00000000ab01';
+  pl constant uuid := '00000000-0000-4000-8000-00000000ab02';
   n integer;
 begin
   -- --- classes: only my own ----------------------------------------------------
@@ -119,28 +127,26 @@ begin
   end if;
 
   -- --- a podmate's work only within the pod's class ---------------------------
-  if (select count(*) from public.targets where user_id = b) <> 1
-     or not exists (select 1 from public.targets where title = 'B in K') then
-    raise exception 'FAIL: A should see only B''s target in K';
+  if (select count(*) from public.project_tasks where owner_id = b) <> 1
+     or not exists (select 1 from public.project_tasks where title = 'B in K') then
+    raise exception 'FAIL: A should see only B''s task in K';
   end if;
-  if exists (select 1 from public.progress_logs
-             where id = '00000000-0000-4000-8000-00000000bb02') then
-    raise exception 'FAIL: A can see B''s progress in class L';
+  if exists (select 1 from public.projects where id = pl) then
+    raise exception 'FAIL: A can see B''s project in class L';
   end if;
-  if not exists (select 1 from public.progress_logs
-                 where id = '00000000-0000-4000-8000-00000000bb01') then
-    raise exception 'FAIL: A cannot see B''s progress in K';
+  if (select count(*) from public.project_checkins where user_id = b) <> 1
+     or not exists (select 1 from public.project_checkins where note = 'B shares in K') then
+    raise exception 'FAIL: A should see only B''s check-in in K';
   end if;
-  if exists (select 1 from public.progress_comments where body = 'E on B in L') then
-    raise exception 'FAIL: A can see a comment on B''s progress in class L';
-  end if;
-  if not exists (select 1 from public.progress_comments where body = 'A on B in K') then
-    raise exception 'FAIL: A cannot see comments on B''s progress in K';
+  -- B's totals: in K through the function; the one for L refuses or is empty.
+  if (select total from public.project_task_totals(pk)
+      where task_id = '00000000-0000-4000-8000-00000000aa01') is distinct from 1 then
+    raise exception 'FAIL: A cannot see B''s total in K';
   end if;
   begin
-    insert into public.progress_comments (progress_log_id, author_id, body)
-    values ('00000000-0000-4000-8000-00000000bb02', a, 'sneaky');
-    raise exception 'FAIL: A commented on B''s progress in class L';
+    if exists (select 1 from public.project_task_totals(pl)) then
+      raise exception 'FAIL: A can see B''s totals in class L';
+    end if;
   exception when insufficient_privilege then null;
   end;
 
@@ -168,27 +174,25 @@ begin
     raise exception 'FAIL: A moved their membership to class L';
   end if;
 
-  -- --- targets only in my classes, and they stay there ---------------------------
+  -- --- tasks only in my pods' projects, and they stay there -----------------------
   begin
-    insert into public.targets (user_id, class_id, title, target_type)
-    values (a, l, 'in a class I am not in', 'task');
-    raise exception 'FAIL: A created a target in class L';
+    insert into public.project_tasks (project_id, title) values (pl, 'in a class I am not in');
+    raise exception 'FAIL: A added a task in class L';
   exception when insufficient_privilege then null;
   end;
 
   begin
-    update public.targets set class_id = l where id = '00000000-0000-4000-8000-00000000aa03';
-    raise exception 'FAIL: A moved a target to class L';
+    update public.project_tasks set project_id = pl where id = '00000000-0000-4000-8000-00000000aa03';
+    raise exception 'FAIL: A moved a task to class L';
   exception when insufficient_privilege then null;
   end;
 
-  insert into public.targets (user_id, class_id, title, target_type)
-  values (a, k, 'a second target in K', 'task');
+  insert into public.project_tasks (project_id, title) values (pk, 'a second task in K');
 
-  update public.targets set title = 'A in K, renamed'
+  update public.project_tasks set title = 'A in K, renamed'
   where id = '00000000-0000-4000-8000-00000000aa03';
   get diagnostics n = row_count;
-  if n <> 1 then raise exception 'FAIL: A could not edit their own target''s title'; end if;
+  if n <> 1 then raise exception 'FAIL: A could not edit their own task''s title'; end if;
 end $$;
 
 reset role;
@@ -243,9 +247,10 @@ begin
     raise exception 'FAIL: joining twice made a second membership';
   end if;
 
-  -- A classmate, not a podmate: still no one's targets.
-  if exists (select 1 from public.targets where user_id <> c) then
-    raise exception 'FAIL: C can see targets of people who are not their podmates';
+  -- A classmate, not a podmate: still no one's work.
+  if exists (select 1 from public.projects) or exists (select 1 from public.project_tasks)
+     or exists (select 1 from public.project_checkins) or exists (select 1 from public.task_progress) then
+    raise exception 'FAIL: C can see work of people who are not their podmates';
   end if;
 end $$;
 

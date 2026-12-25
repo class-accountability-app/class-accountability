@@ -65,3 +65,45 @@ export function joinCodeFromNext(next: string | null | undefined): string | null
     return null
   }
 }
+
+// 「Study Pods をどう使いますか？」 (2026-12-24): a new account is asked once, on
+// /welcome before the name, whether it studies or teaches. The answer only
+// picks the next page. It is never stored and gives no rights: creating
+// classes starts with the confirm step on /start/teacher (0059).
+export type WelcomeRole = 'student' | 'teacher'
+
+export const TEACHER_START_PATH = '/start/teacher'
+
+const INVITE_PATH = /^\/(join|team)\/[^/?#]/
+const TEACHER_START = /^\/start\/teacher(\?|#|$)/
+
+// Which way this account goes, or null to ask. Someone who came by a class or
+// team invitation is a student, and someone who came for the teacher's page is
+// a teacher: neither is asked, whatever `picked` (from the URL or the form,
+// so unchecked) says.
+export function welcomeRole(next: string, picked: unknown): WelcomeRole | null {
+  if (INVITE_PATH.test(next)) return 'student'
+  if (TEACHER_START.test(next)) return 'teacher'
+  return picked === 'student' || picked === 'teacher' ? picked : null
+}
+
+// Whether the question is part of this account's way in, so the name step can
+// offer the other answer.
+export function asksWelcomeRole(next: string): boolean {
+  return welcomeRole(next, null) === null
+}
+
+// Where the name step leads. A student carries on to the page they wanted
+// (Home, where 次にやること asks for the class code).
+export function afterNameHref(next: string, role: WelcomeRole | null): string {
+  return role === 'teacher' ? TEACHER_START_PATH : next
+}
+
+// /welcome with this answer, keeping the page they wanted. No role: the question.
+export function welcomeHref(next: string, role?: WelcomeRole): string {
+  const params = new URLSearchParams()
+  if (role) params.set('role', role)
+  if (next !== '/') params.set('next', next)
+  const query = params.toString()
+  return query ? `/welcome?${query}` : '/welcome'
+}

@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { CONTACT_EMAIL, LEGAL_PATH, TERMS_PATH } from '@/lib/contact'
-import { formatDateWithYear } from '@/lib/date'
+import { formatFullDate } from '@/lib/date'
 import { LEGACY_FREE_UNTIL } from '@/lib/legal'
 import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
 
@@ -61,7 +61,7 @@ export default async function PricingPage() {
 
       <H2>{t('termHeading')}</H2>
       <p>{t('termText')}</p>
-      <p className="mt-3">{t('legacyText', { date: formatDateWithYear(LEGACY_FREE_UNTIL, locale as Locale) })}</p>
+      <p className="mt-3">{t('legacyText', { date: formatFullDate(LEGACY_FREE_UNTIL, locale as Locale) })}</p>
 
       <H2>{t('noPlanHeading')}</H2>
       <p>{t('noPlanText')}</p>

@@ -10,7 +10,7 @@ import { TASK_DONE_EVENT, type TaskDoneDetail } from '@/lib/celebrate'
 // save takes a task to its target.
 //
 // The moment is the brand's own pod filling up: the peas pop in one by one,
-// the last one Penna (you), the pod swells once and a check stamps down, on a
+// the last one green (you), the pod swells once and a check stamps down, on a
 // Farmer's Market card (done / on track). No confetti, no sound, no points
 // (docs/brand.md). It says the same in words, through a polite live region,
 // and closes itself after a few seconds. Under reduced motion nothing moves.
@@ -67,7 +67,7 @@ export function DoneCelebration() {
                   cx={x}
                   cy="50"
                   r="6.2"
-                  fill={i === 3 ? 'var(--tint-penna)' : 'var(--tint-hudson)'}
+                  fill={i === 3 ? 'var(--online)' : 'var(--tint-hudson)'}
                 />
               ))}
             </g>

@@ -2,9 +2,10 @@
 
 A walk through every feature, end to end, on the live site. Most of what
 shipped between 2026-10-30 and 2026-11-02 is covered by unit tests and the
-RLS tests in `supabase/tests/`, but not by anyone tapping through it. This
-script is for the author: the assistant never signs in as anyone (CLAUDE.md,
-Working style).
+RLS tests in `supabase/tests/`, and the main steps by the browser tests in
+`e2e/` (made-up people, a made-up database), but not by anyone tapping
+through it on a real phone against the live project. This script is for the
+author: the assistant never signs in as anyone (CLAUDE.md, Working style).
 
 **You need**
 - The organizer account (`O`).
@@ -40,8 +41,26 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   notice), section 12 names the court of the operator's address, and its
   footer links to the privacy policy, the terms, pricing and /legal. Switch to English: the
   whole page changes.
-- [ ] 1.2 `A` enters the code. **Expect:** 「表示名を決めましょう」; saving a
-  name goes to Home.
+- [ ] 1.2 `A` enters the code. **Expect:** 「Study Pods をどう使いますか？」;
+  choosing 学生 shows 「表示名を決めましょう」, and saving a name goes to Home.
+- [ ] 1.2b A new account that opens a class link (or a team link) first.
+  **Expect:** no question: straight to the name.
+- [ ] 1.2c (needs 0057 and 0059) A new account that chooses 先生. **Expect:**
+  the name, then 「先生として登録しますか？」. 「あとで決める」 goes to Home and
+  registers nothing. 「登録して、クラスを作る」 opens the create-class form, and
+  Home says 「最初のクラスを作りましょう」 until the first class exists.
+- [ ] 1.2d (2026-12-24) Logged out, the landing page's 「先生の方へ：見えるもの・
+  料金」 and 「先生に見えるボードのデモ」. **Expect:** both pages open without
+  logging in; the demo says 「デモ（架空のデータ）」 at the top and looks like the
+  board in section 2. 「先生としてはじめる」 with a new account goes login → name
+  → 「先生として登録しますか？」, without the student/teacher question.
+- [ ] 1.2e (0062) As a student in a team with a due date on an own task: 設定 →
+  「カレンダーに予定を表示」 → 「カレンダー用のURLをつくる」, copy it, and add it in
+  Google Calendar on a computer (and with 「カレンダーアプリで開く」 on an iPhone).
+  **Expect:** a 「Study Pods」 calendar with my own due dates, confirmed meetings
+  and check-in days, nothing of a teammate's. After reloading 設定 the URL is
+  gone and the card says when a calendar last read it. 「オフにする」, then open
+  the copied URL in a private window: a 404.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the
   whole UI changes, no untranslated keys (`project.xyz`-style text).
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the
@@ -209,6 +228,19 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   two sentences, wait for 「保存しました」. **Expect:** the count on the board
   matches the editor's; teammates see the count, never the text.
 
+- [ ] 4.5 (0063) `A` logs 1000 by mistake on a counted task with goal 10: it
+  turns 完了. Board → 「編集」 on that task → 自分の記録 → 「直す」 → 3, 「記録を
+  保存」. **Expect:** 「記録を直しました。目標に届かなくなったので、タスクは進行中に
+  戻りました。」 and the right total on the board. 「削除」 on an entry asks first,
+  then takes it off the total. On a task linked to Google, no 「直す」, only why.
+- [ ] 4.6 (0063) `B` opens 「編集」 on `A`'s task. **Expect:** the name, goal and
+  due day can be changed; no entries of `A`'s and no delete button. On a task
+  nobody owns, 「このタスクを削除する」 asks first and then removes it.
+- [ ] 4.7 (0063) Board → 「プロジェクトを編集」. **Expect:** name, deadline and
+  check-in rhythm can be changed. With a teammate's work in the project, or one
+  the teacher set up, a line says why it can't be deleted; a new project only
+  `A` has touched can be deleted by `A`.
+
 ## 5. Google (0023, 0026, 0040; templates and one file per task, 2026-11-08)
 
 Headings never count: only body text and tables do. So compare with Google
@@ -265,8 +297,12 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 6.1 `A` 「チェックインする」 with a note (try a starter prompt chip).
   **Expect:** it appears in 「みんなのチェックイン」; a second one in the same round is
   refused.
+- [ ] 6.1b (0066) `A` 「ひと言を直す」 on their own card there, and saves other
+  words. **Expect:** `B` and the teacher's board show the new words, the
+  numbers stay the same, and `B` has no such button on `A`'s card.
 - [ ] 6.2 タイムライン: open it. **Expect:** a bar per task with a due date; a
-  late one in red; 「カレンダーに追加」 opens Google Calendar.
+  late one in red; 「カレンダーに追加」 opens Google Calendar; the link at the
+  bottom leads to 「カレンダーに予定を表示」 in 設定.
 - [ ] 6.3 タスクの順番: set "B's task after A's task". **Expect:** 「待っています：…」
   on B's task until A's is done; a loop is refused.
 - [ ] 6.4 Give one person 3+ more open tasks than another. **Expect:** the
@@ -298,6 +334,12 @@ Docs' count of the body, not of the whole Doc when it has headings.
   **Expect:** permission prompt, then on.
 - [ ] 8.2 `B` sends `A` a 声かけ. **Expect:** a push on `A`'s phone within a
   minute (unless 23:00–07:00 JST: then at 07:00).
+- [ ] 8.2b On Home, `B` presses `A`'s card in チームのいま. **Expect:** a popup
+  「Aさんに声をかける」; after 送る it says 声かけを送りました. `B`'s own card
+  does nothing. On an iPhone: the popup opens without the keyboard, a ready
+  message fills the box in one tap, and after tapping the box the name, the
+  box and 送る all stay visible above the keyboard. With both apps open, both read オンライン; an hour after `A`
+  closes the app, `A` reads 今日開きました, not まだ開いていません.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.
 - [ ] 8.x (0048) Give `A` a task due tomorrow, with push on. **Expect:** at
@@ -327,8 +369,30 @@ Docs' count of the body, not of the whole Doc when it has headings.
   numbers kept.
 - [ ] 11.2 `C` deletes the account (Settings → アカウントを削除, type 「削除」).
   **Expect:** signed out, landing page; `O`'s student count drops by one.
+- [ ] 11.2b (0067) `A`: 設定 → 「自分のデータをダウンロード」, on a phone too.
+  **Expect:** one text file with `A`'s name, email, tasks, entries with memos,
+  check-ins and writing; no teammate's name or data. On an iPhone, also from
+  the installed app: the file opens or can be saved to Files.
 - [ ] 11.3 Sign out of `A` with something queued offline or an unsaved draft.
   **Expect:** a warning first.
+
+- [ ] 11.4 (0064) `C` opens the class page → 「このクラスを抜ける」 at the
+  bottom. **Expect:** it says what happens to the team and tasks; afterwards
+  the class is gone from Home and クラス, C's tasks are 「担当なし」 and the
+  numbers stay. `C` joins again with the class code.
+- [ ] 11.5 (0064) `O`: class page → 「クラスの設定へ」. Correct the class name.
+  **Expect:** students see the new name. 「学生をクラスから外す」 → `C` → C no
+  longer sees the class.
+- [ ] 11.6 (0064) `O` 「このクラスを終了する」. **Expect:** a notice on every page
+  of the class, 「終わったクラス」 on クラス, no invite link; `C` can't join with
+  the code and is told why; `A`'s board still works. 「クラスを再開する」 undoes it.
+- [ ] 11.7 (0064) `O` makes a new class and deletes it again while it is empty.
+  **Expect:** it is gone. A class with students shows no delete.
+
+- [ ] 11.8 (0065) `O` removes `C`, then 「戻れないように、新しいコードにする」 →
+  「新しいコードにする」 → confirm. **Expect:** a new link and QR; `C` can't come
+  back with the old class link or the old team link; `A` and `B` stay in the
+  class and see a new team code on the board. The new link works.
 
 ## After
 

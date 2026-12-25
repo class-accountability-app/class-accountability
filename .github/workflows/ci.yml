@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
 
-# Least-privilege default: neither job needs more than reading repo contents
+# Least-privilege default: no job needs more than reading repo contents
 # (no PR comments, no pushes, no other GitHub API writes).
 permissions:
   contents: read
@@ -96,6 +96,87 @@ jobs:
           done
           exit $fail
 
+      - name: Check new migrations set search_path and use (select auth.uid())
+        # From 0057 on; 0060 fixed what older migrations left behind.
+        run: bash scripts/check-migration-safety.sh 0057
+
       - name: Audit dependencies
         run: npm audit --audit-level=high
         continue-on-error: true
+
+  privacy:
+    name: Database privacy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # An empty Postgres that lives only for this job: no secrets, no network
+    # access to the live project. The same major version as the live project;
+    # change both together when Supabase is upgraded.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replay every migration, then run every RLS test
+        run: bash scripts/test-rls.sh
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Made-up people click through the logged-in screens of a production
+    # build, on an empty database that lives only for this job: no secrets,
+    # nothing from the live project. Same Postgres version as above.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build the app, then run every browser test
+        run: bash scripts/test-e2e.sh
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+
+      - name: Keep the screenshots of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-report
+          path: playwright-report
+          retention-days: 7

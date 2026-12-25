@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-// The installed app (docs: CLAUDE.md, PWA). Served at /manifest.webmanifest,
+// The installed app (docs/reference.md, Installed app). Served at /manifest.webmanifest,
 // which the proxy never touches (proxy.ts matcher), so it loads logged out.
 // Single theme: the app has no dark mode, so the colours are fixed.
 export default function manifest(): MetadataRoute.Manifest {

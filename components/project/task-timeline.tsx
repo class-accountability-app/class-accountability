@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
@@ -58,6 +59,14 @@ export async function TaskTimeline({
         ))}
       </ul>
       {todayPct !== null && <p className="pt-1 text-xs text-muted">{t('todayLine')}</p>}
+      {/* The calendar feed (0062) keeps every date up to date by itself. */}
+      <p className="pt-3 text-[13px] leading-6 text-muted">{t('feedNote')}</p>
+      <Link
+        href="/settings#settings-calendar"
+        className="inline-flex min-h-11 items-center text-[13px] font-semibold text-accent-text underline underline-offset-4"
+      >
+        {t('feedLink')}
+      </Link>
     </details>
   )
 }

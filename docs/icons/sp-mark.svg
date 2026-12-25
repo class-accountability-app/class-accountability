@@ -1,6 +1,7 @@
 <!-- Study Pods mark (chosen 2026-11-27, replacing the sp letters of 2026-11-06):
      a pea pod, tilted as if just picked, with four peas showing through; the
-     last pea is Penna, "you". Umbra pod on a Hudson tile; the other peas are
+     last pea is "you", in the online green #16a34a (2026-12-24; it was
+     Penna). Umbra pod on a Hudson tile; the other peas are
      cut out in the tile's colour. Source for every app icon and favicon:
      node scripts/make-icons.mjs renders them all from this file. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -11,6 +12,6 @@
     <circle cx="30" cy="50" r="6.2" fill="#ebdbd3"/>
     <circle cx="44" cy="50" r="6.2" fill="#ebdbd3"/>
     <circle cx="58" cy="50" r="6.2" fill="#ebdbd3"/>
-    <circle cx="72" cy="50" r="6.2" fill="#bac8e0"/>
+    <circle cx="72" cy="50" r="6.2" fill="#16a34a"/>
   </g>
 </svg>

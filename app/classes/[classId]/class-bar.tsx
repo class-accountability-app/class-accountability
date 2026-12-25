@@ -1,5 +1,8 @@
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import type { Locale } from '@/i18n/config'
+import { formatDate } from '@/lib/date'
+import { loadClosedClasses } from '../closed'
 import { createClient } from '@/lib/supabase/server'
 
 // The bar on top of every page of a class (2026-11-06, organizing several
@@ -13,13 +16,15 @@ export async function ClassBar({ classId }: { classId: string }) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return null
-  const [{ data }, t] = await Promise.all([
+  const [{ data }, { closed }, t, locale] = await Promise.all([
     supabase
       .from('class_memberships')
       .select('class_id, role, classes(name)')
       .eq('user_id', user.id)
       .order('joined_at'),
+    loadClosedClasses(supabase),
     getTranslations('classes'),
+    getLocale() as Promise<Locale>,
   ])
   const mine = ((data as unknown as { class_id: string; role: string; classes: { name: string } | null }[] | null) ?? []).filter(
     (m) => m.classes !== null
@@ -27,8 +32,10 @@ export async function ClassBar({ classId }: { classId: string }) {
   const current = mine.find((m) => m.class_id === classId)
   if (!current) return null
   const others = mine.filter((m) => m.class_id !== classId)
+  const closedAt = closed.get(classId)
 
   return (
+    <>
     <nav aria-label={t('classNav')} className="print-hidden px-4 pt-4 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-wrap items-center gap-2 md:max-w-xl lg:max-w-6xl">
         <Link
@@ -67,5 +74,14 @@ export async function ClassBar({ classId }: { classId: string }) {
         )}
       </div>
     </nav>
+    {/* 0064: every page of a closed class says so. */}
+    {closedAt && (
+      <div className="print-hidden px-4 pt-3 sm:px-6">
+        <p className="mx-auto w-full max-w-md rule-card tint-olive px-5 py-3 text-sm leading-7 text-ink md:max-w-xl lg:max-w-6xl">
+          <strong>{t('closedOn', { date: formatDate(closedAt, locale) })}</strong> {t('closedNote')}
+        </p>
+      </div>
+    )}
+    </>
   )
 }

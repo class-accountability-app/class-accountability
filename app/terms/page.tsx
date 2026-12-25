@@ -48,7 +48,7 @@ const LISTS = {
     'prohibited9',
   ],
   content: ['content1', 'content2', 'content3'],
-  team: ['team1', 'team2', 'team3'],
+  team: ['team1', 'team2', 'team3', 'team4'],
   google: ['google1', 'google2', 'google3', 'google4'],
   change: ['change1', 'change2', 'change3'],
   leave: ['leave1', 'leave2'],

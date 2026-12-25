@@ -1,9 +1,11 @@
 'use client'
 
+import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import { memberStatuses, type AwayRow, type PresenceRow } from '@/lib/team-status'
+import { NudgeDialog, nudgeTarget, type NudgeTarget } from '@/components/nudges/nudge-dialog'
 import { StatusDot } from './status-dot'
 import { useTeamPresence } from './use-team-presence'
 
@@ -14,6 +16,7 @@ type Member = { id: string; name: string; done: number; total: number }
 // they last opened the app and their tasks done. The dot and day come from
 // team_presence() (0035), refreshed every 30 seconds while the page is visible
 // (use-team-presence.ts). Each state has its own shape and word (lib/team-status.ts).
+// Pressing a teammate's name opens 声をかける for them, as in チームのいま.
 // A teammate who set お休み (0049, team_away()) shows 「○日までお休み」.
 export function TeamTable({
   podId,
@@ -29,8 +32,10 @@ export function TeamTable({
   initialAway: AwayRow[]
 }) {
   const t = useTranslations('teamTable')
+  const tNudges = useTranslations('nudges')
   const locale = useLocale() as Locale
   const { presence, away } = useTeamPresence(podId, initial, initialAway)
+  const [target, setTarget] = useState<NudgeTarget | null>(null)
   const statusOf = new Map(memberStatuses(members.map((m) => m.id), presence, away).map((x) => [x.id, x]))
   const onlineCount = members.filter((m) => statusOf.get(m.id)?.state === 'online').length
 
@@ -59,7 +64,19 @@ export function TeamTable({
                 <th scope="row" className="py-2 pr-2 font-semibold text-ink [overflow-wrap:anywhere]">
                   <span className="inline-flex items-center gap-2">
                     <StatusDot state={status.state} />
-                    {m.id === me ? t('you', { name: m.name }) : m.name}
+                    {m.id === me ? (
+                      t('you', { name: m.name })
+                    ) : (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-label={tNudges('openTo', { name: m.name })}
+                        className="-my-2 min-h-11 text-left font-semibold text-ink underline decoration-border underline-offset-4 [overflow-wrap:anywhere]"
+                        onClick={() => setTarget((before) => nudgeTarget(m.id, m.name, before))}
+                      >
+                        {m.name}
+                      </button>
+                    )}
                     <span className="sr-only">{online ? t('online') : t('offline')}</span>
                   </span>
                   {status.awayUntil && (
@@ -88,6 +105,7 @@ export function TeamTable({
         </tbody>
       </table>
       <p className="pt-1.5 text-xs leading-6 text-muted">{t('note')}</p>
+      <NudgeDialog podId={podId} me={me} target={target} />
     </section>
   )
 }

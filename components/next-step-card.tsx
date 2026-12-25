@@ -53,6 +53,15 @@ export async function NextStepCard({
         </RuleSnap>
       )
       break
+    case 'createClass':
+      title = t('createClass.title')
+      why = t('createClass.why')
+      actions = (
+        <Link href="/classes#create-class" className={primaryButtonClass}>
+          {t('createClass.action')}
+        </Link>
+      )
+      break
     case 'share':
       title = t('share.title')
       why = t('share.why', { className: step.className })

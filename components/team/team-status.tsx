@@ -1,10 +1,12 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import { initialOf, tintOf, memberStatuses, onlineFirst, type AwayRow, type MemberStatus, type PresenceRow } from '@/lib/team-status'
+import { NudgeDialog, nudgeTarget, type NudgeTarget } from '@/components/nudges/nudge-dialog'
 import { StatusDot } from './status-dot'
 import { useTeamPresence } from './use-team-presence'
 
@@ -14,7 +16,8 @@ import { useTeamPresence } from './use-team-presence'
 // in their own colour. It shows only what the team already
 // sees (0035, 0049): open now, the last DAY opened (never the time), お休み.
 // 「今日開きました」 is that same day, said as its own state. On phones the
-// cards fold into one row of badges.
+// cards fold into one row of badges. Pressing a teammate's card opens 声をかける
+// for them (2026-12-24); my own card is not a button.
 export function TeamStatus({
   podId,
   me,
@@ -32,8 +35,10 @@ export function TeamStatus({
   sharing: boolean
 }) {
   const t = useTranslations('teamStatus')
+  const tNudges = useTranslations('nudges')
   const locale = useLocale() as Locale
   const { presence, away } = useTeamPresence(podId, initial, initialAway)
+  const [target, setTarget] = useState<NudgeTarget | null>(null)
 
   const nameOf = new Map(members.map((m) => [m.id, m.name]))
   const memberIds = members.map((m) => m.id)
@@ -52,15 +57,13 @@ export function TeamStatus({
             : s.state === 'offline'
               ? t('lastDay', { when: formatDayAgo(s.lastSeenDay!, locale) })
               : t('never')
-    return (
-      <li
-        key={s.id}
-        // Online: the card lights up in this member's tint
-        // (globals.css .member-card). The words and the dot still say it.
-        className={`member-card light-${tintOf(memberIds, s.id, me)} flex items-center gap-3 rounded-2xl px-3 py-2 ${
-          s.state === 'online' ? 'is-lit' : s.state === 'away' ? 'is-away' : s.state === 'today' ? 'is-today' : ''
-        }`}
-      >
+    // Online: the card lights up in this member's tint (globals.css
+    // .member-card). The words and the dot still say it.
+    const cardClass = `member-card light-${tintOf(memberIds, s.id, me)} flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left ${
+      s.state === 'online' ? 'is-lit' : s.state === 'away' ? 'is-away' : s.state === 'today' ? 'is-today' : ''
+    }`
+    const content = (
+      <>
         <span className="relative shrink-0">
           <span
             aria-hidden
@@ -70,7 +73,7 @@ export function TeamStatus({
           </span>
           <StatusDot state={s.state} className="absolute -right-0.5 -bottom-0.5 ring-2 ring-surface" />
         </span>
-        <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-[15px] leading-6 font-semibold text-ink [overflow-wrap:anywhere]">
             {s.id === me ? t('you', { name }) : name}
           </span>
@@ -79,6 +82,23 @@ export function TeamStatus({
             <span className="text-xs leading-5 text-muted">{t('awayUntil', { date: formatDate(s.awayUntil, locale) })}</span>
           )}
         </span>
+      </>
+    )
+    return (
+      <li key={s.id} className="flex">
+        {s.id === me ? (
+          <div className={cardClass}>{content}</div>
+        ) : (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className={cardClass}
+            onClick={() => setTarget((before) => nudgeTarget(s.id, name, before))}
+          >
+            {content}
+            <span className="shrink-0 text-[13px] font-semibold text-ink underline underline-offset-4">{tNudges('open')}</span>
+          </button>
+        )}
       </li>
     )
   }
@@ -124,6 +144,7 @@ export function TeamStatus({
           {t('settings')}
         </Link>
       </p>
+      <NudgeDialog podId={podId} me={me} target={target} />
     </section>
   )
 }

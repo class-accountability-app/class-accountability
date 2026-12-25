@@ -8,6 +8,7 @@ import { CreateClassForm } from './create-class-form'
 import { CodeJoinForm } from '@/components/code-join-form'
 import { JoinClassButton } from '@/components/join-class-button'
 import { classHref } from '@/lib/nav'
+import { loadClosedClasses } from './closed'
 
 type MembershipRow = {
   class_id: string
@@ -34,7 +35,7 @@ export default async function ClassesPage() {
     redirect('/login')
   }
 
-  const [{ data: memberships }, { data: profile }, { data: podRows }, { data: projectRows }, t, locale] = await Promise.all([
+  const [{ data: memberships }, { data: profile }, { data: podRows }, { data: projectRows }, { closed }, t, locale] = await Promise.all([
     supabase
       .from('class_memberships')
       .select('class_id, role, classes(id, name, term, join_code)')
@@ -53,6 +54,7 @@ export default async function ClassesPage() {
       .select('title, deadline, pairings!inner(class_id, status)')
       .eq('status', 'active')
       .eq('pairings.status', 'active'),
+    loadClosedClasses(supabase),
     getTranslations('classes'),
     getLocale() as Promise<Locale>,
   ])
@@ -104,6 +106,15 @@ export default async function ClassesPage() {
       }
     })
 
+  // 0064: closed classes go to a list of their own at the end, still one tap
+  // away; a class without a team there is nothing to act on any more.
+  const open = <T extends { id: string }>(list: T[]) => list.filter((c) => !closed.has(c.id))
+  const teachingOpen = open(teaching)
+  const studyingOpen = open(studying)
+  const ended = [...teaching, ...studying]
+    .filter((c) => closed.has(c.id))
+    .map((c) => ({ ...c, needsTeam: false, lines: [t('closedOn', { date: formatDate(closed.get(c.id)!, locale) })] }))
+
   // Each card says what tapping it does (2026-11-15), instead of a bare arrow,
   // and goes there: the team's board once I'm in a team, else the class page.
   const card = (c: { id: string; name: string; term: string; lines: string[]; needsTeam?: boolean; inTeam?: boolean; action: string }) => (
@@ -137,12 +148,21 @@ export default async function ClassesPage() {
         <header className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 px-0.5">
           <div className="min-w-0">
             <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('title')}</h1>
-            {!canCreate && <p className="pt-1 text-sm leading-7 text-muted">{t('teachersCreate')}</p>}
+            {!canCreate && (
+              <p className="pt-1 text-sm leading-7 text-muted">
+                {t('teachersCreate')}{' '}
+                <Link href="/settings#teacher" className="text-accent-text underline underline-offset-4">
+                  {t('teacherLink')}
+                </Link>
+              </p>
+            )}
           </div>
           <JoinClassButton canCreate={canCreate} />
         </header>
 
-        {rows.length === 0 && (
+        {/* A teacher without a class comes here to create one: the code form stays
+            behind ＋ above, so the create form is the first thing. */}
+        {rows.length === 0 && !canCreate && (
           <section aria-labelledby="join-by-code" className="rule-card flex flex-col gap-3 px-5 py-5">
             <h2 id="join-by-code" className="font-heading text-[17px] leading-7 font-bold text-ink">
               {t('joinByCodeHeading')}
@@ -152,21 +172,30 @@ export default async function ClassesPage() {
           </section>
         )}
 
-        {teaching.length > 0 && (
+        {teachingOpen.length > 0 && (
           <section aria-labelledby="teaching-heading" className="flex flex-col gap-3.5">
             <h2 id="teaching-heading" className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
-              {t('teachingHeading', { count: teaching.length })}
+              {t('teachingHeading', { count: teachingOpen.length })}
             </h2>
-            <ul className="grid gap-4 md:grid-cols-2">{teaching.map(card)}</ul>
+            <ul className="grid gap-4 md:grid-cols-2">{teachingOpen.map(card)}</ul>
           </section>
         )}
 
-        {studying.length > 0 && (
+        {studyingOpen.length > 0 && (
           <section aria-labelledby="studying-heading" className="flex flex-col gap-3.5">
             <h2 id="studying-heading" className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
-              {t('studyingHeading', { count: studying.length })}
+              {t('studyingHeading', { count: studyingOpen.length })}
             </h2>
-            <ul className="grid gap-4 md:grid-cols-2">{studying.map(card)}</ul>
+            <ul className="grid gap-4 md:grid-cols-2">{studyingOpen.map(card)}</ul>
+          </section>
+        )}
+
+        {ended.length > 0 && (
+          <section aria-labelledby="ended-heading" className="flex flex-col gap-3.5">
+            <h2 id="ended-heading" className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
+              {t('endedHeading', { count: ended.length })}
+            </h2>
+            <ul className="grid gap-4 md:grid-cols-2">{ended.map(card)}</ul>
           </section>
         )}
 

@@ -128,10 +128,10 @@ export function formatDate(value: DateInput, locale: Locale): string {
   }).format(toDate(value))
 }
 
-// 2027年3月31日 / 31 Mar 2027: for dates that must not be read as this year's
-// (the legacy plans' last day, the semester on a Stripe receipt).
-export function formatDateWithYear(value: DateInput, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ja' ? 'ja' : 'en-GB', {
+// 2026年1月20日 / Jan 20, 2026: for things read long after, like the printed
+// project report (0061).
+export function formatFullDate(value: DateInput, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: APP_TIME_ZONE,
     year: 'numeric',
     month: locale === 'ja' ? 'long' : 'short',
@@ -150,6 +150,13 @@ function formatTime(date: Date, locale: Locale): string {
 // 14:05 / 2:05 PM, Tokyo time (the editor's 保存しました（14:05）).
 export function formatClock(value: DateInput, locale: Locale): string {
   return formatTime(toDate(value), locale)
+}
+
+// "2026年12月25日 13:05" / "Dec 25, 2026, 1:05 PM": a moment that must still make
+// sense years later, e.g. in the copy of my data.
+export function formatFullDateTime(value: DateInput, locale: Locale): string {
+  const time = formatClock(value, locale)
+  return locale === 'ja' ? `${formatFullDate(value, locale)} ${time}` : `${formatFullDate(value, locale)}, ${time}`
 }
 
 // 今日 / Today, 昨日 / Yesterday, 8日前 / 8 days ago
