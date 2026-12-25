@@ -335,6 +335,44 @@ html:lang(ja) body {
   view-transition-name: sticky-log;
 }
 
+/*
+ * The pill behind the current tab (components/app-nav.tsx): it slides to the
+ * tapped tab and stretches a little on the way, like a pea moving along its
+ * pod. --tab is the tab's number. The side menu's tabs are 64px with 8px
+ * between them. The icon changes colour as the pill reaches it.
+ */
+.tab-pill {
+  transition: transform 0.36s cubic-bezier(0.3, 1.15, 0.4, 1), opacity 0.2s ease-out;
+}
+.tab-pill-x { transform: translateX(calc(var(--tab) * 100%)); }
+.tab-pill-y { transform: translateY(calc(var(--tab) * 72px)); }
+@keyframes tab-stretch-x {
+  40% { transform: scale(1.22, 0.86); }
+}
+@keyframes tab-stretch-y {
+  40% { transform: scale(0.86, 1.3); }
+}
+.tab-pill-x > .tab-pill-stretch { animation: tab-stretch-x 0.36s ease-out; }
+.tab-pill-y > .tab-pill-stretch { animation: tab-stretch-y 0.36s ease-out; }
+.tab-icon {
+  transition: color 0.12s ease-out, background-color 0.15s ease-out;
+}
+.tab-icon.on-pill { transition-delay: 0.08s, 0s; }
+.tab-icon > svg { transition: scale 0.15s ease-out; }
+.tab-link:active .tab-icon > svg { scale: 0.88; }
+@media (hover: hover) {
+  .tab-link:hover .tab-icon:not(.on-pill) { background-color: rgb(255 255 255 / 0.14); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-pill,
+  .tab-icon,
+  .tab-icon > svg {
+    transition: none;
+  }
+  .tab-pill-stretch { animation: none !important; }
+  .tab-link:active .tab-icon > svg { scale: none; }
+}
+
 ::view-transition {
   pointer-events: none;
 }

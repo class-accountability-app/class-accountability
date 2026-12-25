@@ -392,6 +392,10 @@ Mistyped email addresses at login (2026-12-25; no migration): the author typed `
 
 Tests: `lib/auth/email-typo.test.ts`, `e2e/login.spec.ts` (with axe on the question).
 
+## The current tab's pill slides (2026-12-26)
+
+(no migration, the author's ask) In the side menu and the phone's tab bar the porcelain pill vanished from one tab and appeared on the next, and only once the new page had arrived. Now it is one element that slides (`Pill` in `components/app-nav.tsx`, `.tab-pill` in `globals.css`). It leaves on the tap, through `Link`'s `onNavigate` (so not for a click that opens a new window), and follows the address after that. `aria-current` still follows the address only. The bar's view-transition snapshot is live, so the slide keeps running through the page change. Transform and opacity only, no library; nothing slides under reduced motion.
+
 ## An uptime service as the main alert (2026-12-26)
 
 An uptime service as the main alert (2026-12-26; no migration, no code): part 1 of the alerts chose GitHub's schedule over an uptime service. In its first 10 hours GitHub started one of about 20 scheduled runs, so an outage could have gone unnoticed for hours. UptimeRobot now asks `/api/health` every 5 minutes and emails the author. GitHub's check stays as a second one: it also leaves a public record, the `site-alert` issue.

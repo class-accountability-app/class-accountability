@@ -327,6 +327,7 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 |---|---|
 | Page change | Fade: out 120 ms ease-out, in 180 ms ease-out (React `<ViewTransition>`) |
 | Bottom-tab change | Slide in the tab's direction with a fade: out 150 ms ease-in, in 200 ms ease-out. The header, tab bar and sticky ＋記録 stay still. |
+| Current-tab pill | Slides to the tapped tab at once, 360 ms `cubic-bezier(0.3, 1.15, 0.4, 1)`, stretching a little on the way; the icon presses in to 0.88× while held |
 | Quick-log sheet | Slides up 300 ms with `cubic-bezier(0.32, 0.72, 0, 1)`; from 640 px it fades and scales from 0.96 instead |
 | Toast | Opacity 200 ms |
 | Status stamp | 0.5 s, from 2.2× to 1×, `cubic-bezier(0.2, 1.4, 0.4, 1)` |
