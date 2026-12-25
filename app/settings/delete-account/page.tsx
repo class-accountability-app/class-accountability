@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
-import { CONTACT_EMAIL, dataDeletionHref } from '@/lib/contact'
+import { CONTACT_EMAIL, MY_DATA_PATH, dataDeletionHref } from '@/lib/contact'
 import { logServerError } from '@/lib/errors'
 import { DeleteAccountForm } from './delete-form'
 import { loadClosedClasses } from '@/app/classes/closed'
@@ -28,8 +28,9 @@ export default async function DeleteAccountPage() {
     redirect('/login')
   }
 
-  const [t, { closed, stored }, { data: organized, error }] = await Promise.all([
+  const [t, tSettings, { closed, stored }, { data: organized, error }] = await Promise.all([
     getTranslations('deleteAccount'),
+    getTranslations('settings'),
     loadClosedClasses(supabase),
     supabase
       .from('class_memberships')
@@ -98,6 +99,12 @@ export default async function DeleteAccountPage() {
             </ul>
             <p className="text-sm leading-[1.8] text-muted">{t('othersNote')}</p>
             {leavesClosed && <p className="text-sm leading-[1.8] text-ink">{t('closedStay')}</p>}
+            <p className="text-sm leading-[1.8] text-ink">
+              {t('downloadFirst')}{' '}
+              <a href={MY_DATA_PATH} className="font-semibold text-accent-text underline underline-offset-4">
+                {tSettings('myData')}
+              </a>
+            </p>
             <DeleteAccountForm />
             <p className="text-sm leading-[1.8] text-muted">
               {t('emailOption')}{' '}
