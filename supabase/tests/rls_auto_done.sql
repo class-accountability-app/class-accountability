@@ -1,12 +1,13 @@
 -- =============================================================================
--- rls_auto_done.sql — tests for 0054 (done as soon as the target is reached)
+-- rls_auto_done.sql — tests for 0054 and 0069 (done as soon as the target is
+-- reached, also when the entry that reaches it is an existing one that grew)
 -- =============================================================================
 -- ONE transaction that ends in ROLLBACK, like the other files here.
 -- Success is the final row: result = 'all RLS tests passed'.
 --
 -- Cast (all @andrew.ac.jp): A, B teammates in team F (project J); A owns
 -- T1 (count, target 10), T2 (count, no target) and T3 (characters, target 100);
--- B owns T4 (count, target 5).
+-- B owns T4 (count, target 5); A owns T5 (characters, target 100, for writing).
 -- =============================================================================
 
 begin;
@@ -41,7 +42,9 @@ insert into public.project_tasks (id, project_id, title, owner_id, metric, unit,
   ('00000000-0000-4000-8000-000000540103', '00000000-0000-4000-8000-000000540001', 'T3',
    '00000000-0000-4000-8000-0000000054a1', 'characters', null, 100, 'doing'),
   ('00000000-0000-4000-8000-000000540104', '00000000-0000-4000-8000-000000540001', 'T4',
-   '00000000-0000-4000-8000-0000000054b2', 'count', 'slides', 5, 'todo');
+   '00000000-0000-4000-8000-0000000054b2', 'count', 'slides', 5, 'todo'),
+  ('00000000-0000-4000-8000-000000540105', '00000000-0000-4000-8000-000000540001', 'T5',
+   '00000000-0000-4000-8000-0000000054a1', 'characters', null, 100, 'todo');
 
 -- The trigger runs the new function, and the Google-only one is gone.
 do $$
@@ -117,6 +120,57 @@ begin
     raise exception 'FAIL: A must not log on B''s task';
   exception when insufficient_privilege then null;
   end;
+end $$;
+
+-- 0069: writing in the app. The saves of one sitting all grow the same entry
+-- (0030), so the target is reached by an UPDATE, not by a new entry.
+do $$
+declare
+  t5 constant uuid := '00000000-0000-4000-8000-000000540105';
+  doc constant jsonb := '{"type":"doc","content":[{"type":"paragraph"}]}';
+begin
+  update public.project_tasks set input_mode = 'document' where id = t5;
+  perform public.save_task_document(t5, 0, doc, 40);
+  if (select status from public.project_tasks where id = t5) = 'done' then
+    raise exception 'FAIL: 40 of 100 characters must not be done';
+  end if;
+
+  perform public.save_task_document(t5, 1, doc, 99);
+  if (select status from public.project_tasks where id = t5) = 'done' then
+    raise exception 'FAIL: 99 of 100 characters must not be done';
+  end if;
+
+  perform public.save_task_document(t5, 2, doc, 100);
+  if (select count(*) from public.task_progress where task_id = t5) <> 1 then
+    raise exception 'FAIL: these saves should share one entry, or this test proves nothing';
+  end if;
+  if (select status from public.project_tasks where id = t5) <> 'done'
+     or (select done_at from public.project_tasks where id = t5) is null then
+    raise exception 'FAIL: a later save that reaches 100 of 100 should be done, with done_at';
+  end if;
+
+  -- Reopened by hand to keep writing: the next saves leave it open.
+  update public.project_tasks set status = 'doing' where id = t5;
+  perform public.save_task_document(t5, 3, doc, 130);
+  if (select status from public.project_tasks where id = t5) <> 'doing' then
+    raise exception 'FAIL: a save above the target must not close a task that was reopened';
+  end if;
+
+  -- Cut back below the target, then over it again: that is reaching it again.
+  perform public.save_task_document(t5, 4, doc, 80);
+  if (select status from public.project_tasks where id = t5) <> 'doing' then
+    raise exception 'FAIL: going below the target must change nothing';
+  end if;
+  perform public.save_task_document(t5, 5, doc, 105);
+  if (select status from public.project_tasks where id = t5) <> 'done' then
+    raise exception 'FAIL: crossing the target again should be done again';
+  end if;
+
+  -- Deleting text later never reopens it (0054).
+  perform public.save_task_document(t5, 6, doc, 20);
+  if (select status from public.project_tasks where id = t5) <> 'done' then
+    raise exception 'FAIL: done must not be undone by a save';
+  end if;
 end $$;
 
 reset role;

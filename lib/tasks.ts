@@ -97,9 +97,9 @@ export function parseWholeAmount(raw: string): number | null {
 }
 
 // The status of a counted task after its numbers were corrected: an entry
-// changed or removed, or the goal moved. The database finishes a task when a
-// NEW entry reaches the goal (0054) and never reopens one, so a typo (1000 for
-// 10) would leave a task done for good. Only crossing the goal changes
+// changed or removed, or the goal moved. The database finishes a task when an
+// entry reaches the goal (0054, 0069) but never reopens one, so a typo (1000
+// for 10) would leave a task done for good. Only crossing the goal changes
 // anything: a task someone marked done below its goal stays done.
 export function statusAfterCorrection(
   status: TaskStatus,

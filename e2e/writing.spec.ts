@@ -37,3 +37,25 @@ test('writing is saved and counted, and only the writer can read it', async ({ s
   await expect(teacher.page.getByText(t('teacherBoard.writtenInApp')).first()).toBeVisible()
   expect(await teacher.page.content()).not.toContain('secret words')
 })
+
+test('a script that reaches its goal in a later save is done on the board', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Script', characters: { goal: 20 } })
+
+  await taskRow(yui.page, 'Script').getByRole('link', { name: t('project.keepWriting') }).click()
+  await yui.page.waitForURL(/\/write$/)
+  const saved = yui.page.getByText(t('editor.status.saved', { time: '|' }).split('|')[0]).first()
+  await yui.page.getByRole('textbox', { name: t('editor.label') }).click()
+
+  // The first save is under the goal; the second one, in the same sitting, passes it.
+  await yui.page.keyboard.type('0123456789')
+  await yui.page.keyboard.press('Control+s')
+  await expect(saved).toBeVisible()
+  await yui.page.keyboard.type('0123456789')
+  await yui.page.keyboard.press('Control+s')
+  await expect(yui.page.getByText(t('project.done.title'))).toBeVisible()
+
+  await yui.page.goto(`${classPath}/project`)
+  await expect(taskRow(yui.page, 'Script').getByRole('combobox')).toHaveValue('done')
+})
