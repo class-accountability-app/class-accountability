@@ -79,14 +79,15 @@ export async function loadMyPodProject(
 // returns each task's sum to any pod member, never the entries or their
 // notes. If that function isn't there (an older database), fall back to my
 // own tasks only and say so, so teammates' numbers come from check-ins.
+// Only that fallback needs the tasks, so they can still be on their way.
 export async function loadLiveTotals(
   supabase: Supabase,
   projectId: string,
-  tasks: readonly TaskRow[],
+  tasks: readonly TaskRow[] | PromiseLike<readonly TaskRow[]>,
   userId: string,
 ): Promise<{ totals: Map<string, number>; teamLive: boolean }> {
   const { data, error } = await supabase.rpc('project_task_totals', { p_project: projectId })
-  if (error) return { totals: await loadMyLiveTotals(supabase, tasks, userId), teamLive: false }
+  if (error) return { totals: await loadMyLiveTotals(supabase, await tasks, userId), teamLive: false }
   const totals = new Map<string, number>()
   for (const r of (data ?? []) as { task_id: string; total: number | string }[]) totals.set(r.task_id, tidyTotal(Number(r.total)))
   return { totals, teamLive: true }

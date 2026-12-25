@@ -13,38 +13,39 @@ import { EmptyState } from '@/components/empty-state'
 import { ProgressBar } from '@/components/progress-bar'
 import { secondaryButtonClass } from '@/components/buttons'
 import { CreateProjectForm } from './create-project-form'
-import { loadLiveTotals, loadMyPodProject, taskValueText, type TaskRow } from './load'
-import { chosenStart, formatMeeting, isUpcoming, loadPolls } from './meetings/load'
+import { loadMyPodProject, taskValueText } from './load'
+import { loadBoard } from './board/load'
+import { chosenStart, formatMeeting, isUpcoming } from './meetings/load'
 import { FinishProjectButton, ShareOutButton, TemplateTasksForm } from './task-controls'
 import { GoogleSyncOnOpen } from './google-controls'
 import { BoardTaskRow } from './board/task-row'
 import { PlanCards } from './board/plan-cards'
 import { GoogleCard } from './board/google-card'
-import { TeamLinks, type TeamLink } from '@/components/project/team-links'
+import { TeamLinks } from '@/components/project/team-links'
 import { WhatChanged, type ChangeItem } from '@/components/project/what-changed'
 import { boardActivity } from '@/lib/board-activity'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
-import type { BoardTask, SourceRow } from './board/types'
+import type { BoardTask } from './board/types'
 import { loadTeamInvite } from '@/app/team/load'
 import { loadClosedClasses } from '../../closed'
 import { TeamInviteCard } from '@/components/team/team-invite-card'
 import { ClassAnnouncements } from '@/components/class-announcements'
 import { TaskTimeline } from '@/components/project/task-timeline'
 import { TaskOrder } from '@/components/project/task-order'
-import { nextMilestone, waitingOn, type Dependency, type Milestone } from '@/lib/planning'
+import { nextMilestone, waitingOn } from '@/lib/planning'
 import { imbalance, openLoads } from '@/lib/team-balance'
 import { appOrigin } from '@/lib/app-origin'
 import { tokyoToday } from '@/lib/date'
 import { TeamName } from '@/components/team/team-name'
 import { inviteFirst } from '@/lib/team-invite'
-import { TeamTable, type PresenceRow, type AwayRow } from '@/components/team/team-table'
+import { TeamTable } from '@/components/team/team-table'
 import { TeamStatus } from '@/components/team/team-status'
 import { TeamPresenceProvider } from '@/components/team/use-team-presence'
 import { OwnerPresence, OwnerStamp } from '@/components/team/owner-presence'
 import { OwnerCard } from '@/components/team/owner-card'
 import { TeamCodeForm } from '@/components/team/team-code-form'
 import { NudgeForm } from '@/components/nudges/nudge-form'
-import { NudgeList, NudgeListProvider, type NudgeItem } from '@/components/nudges/nudge-list'
+import { NudgeList, NudgeListProvider } from '@/components/nudges/nudge-list'
 import { BackgroundDoneCheck } from '@/components/project/background-done-check'
 import { isRecentFinish } from '@/lib/celebrate'
 
@@ -70,19 +71,24 @@ export default async function ProjectPage({
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const [{ data: cls }, { data: membership }, t, tCommon, locale] = await Promise.all([
-    supabase.from('classes').select('id, name, term').eq('id', classId).maybeSingle(),
-    supabase.from('class_memberships').select('role').eq('class_id', classId).eq('user_id', user.id).maybeSingle(),
+  const [t, tCommon, tGoogle, locale] = await Promise.all([
     getTranslations('project'),
     getTranslations('common'),
+    getTranslations('google'),
     getLocale() as Promise<Locale>,
   ])
-  const tGoogle = await getTranslations('google')
+  // Each `await` below is a trip to the database the reader waits for, so
+  // queries that don't need each other's answer go together (board/load.ts).
+  const [{ data: cls }, { data: membership }, pod, limit, { closed }] = await Promise.all([
+    supabase.from('classes').select('id, name, term').eq('id', classId).maybeSingle(),
+    supabase.from('class_memberships').select('role').eq('class_id', classId).eq('user_id', user.id).maybeSingle(),
+    loadMyPodProject(supabase, classId, user.id, tCommon('unknownPerson')),
+    loadTeamLimit(supabase, classId),
+    loadClosedClasses(supabase),
+  ])
   if (!cls) redirect('/classes')
   // Organizers (0015) are never in pods, so there is no project for them.
   if (membership?.role !== 'student') redirect(`/classes/${classId}`)
-
-  const pod = await loadMyPodProject(supabase, classId, user.id, tCommon('unknownPerson'))
 
   const header = (
     <div className="px-0.5">
@@ -131,20 +137,20 @@ export default async function ProjectPage({
   }
 
   const { project, members } = pod
-  // 0036: the team's name (errors before that migration: then not shown).
-  const { data: teamRow, error: teamNameError } = await supabase
-    .from('pairings')
-    .select('name')
-    .eq('id', pod.podId)
-    .maybeSingle<{ name: string | null }>()
+  const [{ data: teamRow, error: teamNameError }, invite, board, past] = await Promise.all([
+    // 0036: the team's name (errors before that migration: then not shown).
+    supabase.from('pairings').select('name').eq('id', pod.podId).maybeSingle<{ name: string | null }>(),
+    // チームに招待する (0028): the code and QR while there is room (the
+    // class's team size limit, 0053).
+    // Nor in a closed class (0064), where a code fails for anyone new.
+    !closed.has(classId) && !isTeamFull(members.length, limit) ? loadTeamInvite(supabase, pod.podId) : null,
+    project ? loadBoard(supabase, { classId, podId: pod.podId, projectId: project.id, userId: user.id }) : null,
+    // 0033: finished projects stay as history; the team starts the next one.
+    project ? [] : loadPastProjects(supabase, pod.podId),
+  ])
   const teamName = !teamNameError && teamRow ? (
     <TeamName classId={classId} podId={pod.podId} name={teamRow.name} />
   ) : null
-  // チームに招待する (0028): the code and QR while there is room (the
-  // class's team size limit, 0053).
-  // Nor in a closed class (0064), where a code fails for anyone new.
-  const [limit, { closed }] = await Promise.all([loadTeamLimit(supabase, classId), loadClosedClasses(supabase)])
-  const invite = !closed.has(classId) && !isTeamFull(members.length, limit) ? await loadTeamInvite(supabase, pod.podId) : null
   const inviteCard = invite && (
     <TeamInviteCard
       podId={pod.podId}
@@ -161,15 +167,7 @@ export default async function ProjectPage({
   // A team of 1 or 2 sees the invite before the tasks (item E).
   const inviteOnTop = inviteFirst(members.length)
 
-  if (!project) {
-    // 0033: finished projects stay as history; the team starts the next one.
-    const { data: pastRows } = await supabase
-      .from('projects')
-      .select('id, title, finished_at')
-      .eq('pairing_id', pod.podId)
-      .eq('status', 'done')
-      .order('finished_at', { ascending: false })
-    const past = (pastRows as { id: string; title: string; finished_at: string }[] | null) ?? []
+  if (!project || !board) {
     return wrap(
       <>
         {header}
@@ -210,46 +208,14 @@ export default async function ProjectPage({
     )
   }
 
-  const [{ data: taskRows }, { data: checkinRows }] = await Promise.all([
-    supabase
-      .from('project_tasks')
-      .select('id, title, owner_id, metric, unit, target_amount, status, due, input_mode')
-      .eq('project_id', project.id)
-      .order('position')
-      .order('created_at'),
-    supabase
-      .from('project_checkins')
-      .select('user_id, round_start, created_at, snapshot')
-      .eq('project_id', project.id),
-  ])
-  const tasks = (taskRows as TaskRow[] | null) ?? []
-
-  const [{ totals: liveTotals, teamLive }, polls, { data: sourceRows }, { data: hasGoogle }] = await Promise.all([
-    loadLiveTotals(supabase, project.id, tasks, user.id),
-    loadPolls(supabase, project.id),
-    tasks.length > 0
-      ? supabase.from('task_sources').select('task_id, kind, file_id, label, state').in('task_id', tasks.map((x) => x.id))
-      : Promise.resolve({ data: [] as SourceRow[] }),
-    supabase.rpc('has_google_connection'),
-  ])
-  // Google links (0023): what each task is counted from. A teammate's link
-  // carries no numbers; my own linked tasks get their last read time.
-  const sources = new Map(((sourceRows as SourceRow[] | null) ?? []).map((r) => [r.task_id, r]))
+  const { tasks, sources, lastChecked, deps, liveTotals, teamLive, polls, checkinRows, presenceRows, awayRows, linkRows, stuckNotes } = board
   const groupDocId = [...sources.values()].find((r) => r.kind === 'doc_section')?.file_id ?? null
-  const myLinked = tasks.filter((x) => x.owner_id === user.id && sources.has(x.id))
-  const lastChecked = new Map<string, string | null>()
-  await Promise.all(
-    myLinked.map(async (x) => {
-      const { data } = await supabase.rpc('my_task_sync_status', { p_task: x.id }).maybeSingle<{ last_checked_at: string | null }>()
-      lastChecked.set(x.id, data?.last_checked_at ?? null)
-    })
-  )
   // The 自動で記録 card shows on every started project; with nothing to count
   // yet it says so and points to adding a counted task.
   const hasCountedTask = tasks.some((x) => x.metric !== 'status')
 
   const latest = latestCheckins(
-    (checkinRows ?? []).map(
+    checkinRows.map(
       (r): CheckinRow => ({ userId: r.user_id, roundStart: r.round_start, createdAt: r.created_at, snapshot: r.snapshot })
     )
   )
@@ -288,7 +254,7 @@ export default async function ProjectPage({
   const valueText = (task: BoardTask) => taskValueText(t, number, task, task.shown.total)
 
   // 次のチェックイン (mockup hero): when my share for this round is due.
-  const myRounds = (checkinRows ?? []).filter((r) => r.user_id === user.id).map((r) => r.round_start)
+  const myRounds = checkinRows.filter((r) => r.user_id === user.id).map((r) => r.round_start)
   const round = checkinStatus(project.start_date, project.checkin_every_days, myRounds, now)
 
   // 次の打ち合わせ (automation mockup, board): the nearest confirmed meeting,
@@ -299,39 +265,7 @@ export default async function ProjectPage({
   const openPoll = polls.find((p) => p.status === 'open')
   const boardPath = `/classes/${classId}/project`
 
-  // 声かけ in this team that I sent or received (RLS shows nothing else).
-  const [{ data: nudgeRows }, tNudges, { data: presenceRows }, { data: depRows }, { data: milestoneRows }, tPlanning, { data: linkRows }, { data: activityTasks }, { data: projectMeta }, { data: stuckRows }, { data: awayRows }, { data: myPresence }] = await Promise.all([
-    supabase
-      .from('nudges')
-      .select('id, from_user_id, to_user_id, content, created_at')
-      .eq('pairing_id', pod.podId)
-      .or(`from_user_id.eq.${user.id},to_user_id.eq.${user.id}`)
-      .order('created_at', { ascending: false })
-      .limit(20),
-    getTranslations('nudges'),
-    // チームのようす (0035). Before that migration this errors: no table then.
-    supabase.rpc('team_presence', { p_pod: pod.podId }),
-    // 0038: task order and the teacher's milestones (both error before it).
-    tasks.length > 0
-      ? supabase.from('task_dependencies').select('task_id, depends_on').in('task_id', tasks.map((x) => x.id))
-      : Promise.resolve({ data: [] as Dependency[] }),
-    supabase.from('class_milestones').select('id, title, due, target_percent').eq('class_id', classId),
-    getTranslations('planning'),
-    // 0043: チームのリンク (errors before that migration: the card is hidden).
-    supabase.from('project_links').select('id, title, url, added_by, created_at').eq('project_id', project.id).order('created_at'),
-    // 0044: 前回から変わったこと needs when tasks were made and finished.
-    supabase.from('project_tasks').select('id, title, owner_id, created_at, done_at').eq('project_id', project.id),
-    supabase.from('projects').select('created_at').eq('id', project.id).maybeSingle(),
-    // 0047: 「困っています」 (errors before that migration: no flags then).
-    supabase.from('project_tasks').select('id, stuck_note').eq('project_id', project.id).not('stuck_note', 'is', null),
-    // 0049: お休み (errors before that migration: nobody shows as away).
-    supabase.rpc('team_away', { p_pod: pod.podId }),
-    // Whether my own green dot is shown (設定 → オンライン表示); no row yet = on.
-    supabase.from('member_presence').select('share_online').eq('user_id', user.id).maybeSingle(),
-  ])
-  const stuckNotes = new Map(((stuckRows ?? []) as { id: string; stuck_note: string }[]).map((r) => [r.id, r.stuck_note]))
-  const deps = (depRows as Dependency[] | null) ?? null
-  const milestone = nextMilestone((milestoneRows as Milestone[] | null) ?? [], percent, tokyoToday())
+  const milestone = nextMilestone(board.milestones, percent, tokyoToday())
   // Feature batch 1: a gentle hint when open tasks are very unevenly shared.
   const balance = imbalance(openLoads(members.map((m) => m.id), tasks))
   const teamRows = members.map((m) => {
@@ -344,7 +278,7 @@ export default async function ProjectPage({
   // target count, so one I marked done by hand under its target never
   // celebrates; the browser skips any this device already celebrated.
   const doneAt = new Map(
-    ((activityTasks as { id: string; done_at: string | null }[] | null) ?? []).map((r) => [r.id, r.done_at])
+    ((board.activityTasks as { id: string; done_at: string | null }[] | null) ?? []).map((r) => [r.id, r.done_at])
   )
   const recentFinishes = boardTasks
     .filter(
@@ -361,16 +295,20 @@ export default async function ProjectPage({
 
   // 前回から変わったこと: teammates' recent events, as sentences. The browser
   // keeps only the ones newer than this device's last visit.
-  const tChanged = await getTranslations('whatChanged')
-  const changes: ChangeItem[] = activityTasks
+  const [tChanged, tNudges, tPlanning] = await Promise.all([
+    getTranslations('whatChanged'),
+    getTranslations('nudges'),
+    getTranslations('planning'),
+  ])
+  const changes: ChangeItem[] = board.activityTasks
     ? boardActivity(
         {
           me: user.id,
-          projectCreatedAt: projectMeta?.created_at ?? null,
-          tasks: activityTasks,
-          checkins: (checkinRows ?? []).map((c) => ({ user_id: c.user_id, created_at: c.created_at })),
+          projectCreatedAt: board.projectCreatedAt,
+          tasks: board.activityTasks,
+          checkins: checkinRows.map((c) => ({ user_id: c.user_id, created_at: c.created_at })),
           polls,
-          links: (linkRows as { id: string; title: string; added_by: string | null; created_at: string }[] | null) ?? [],
+          links: linkRows ?? [],
         },
         now
       ).map((e) => {
@@ -409,8 +347,8 @@ export default async function ProjectPage({
     presenceRows ? (
       <TeamPresenceProvider
         podId={pod.podId}
-        initial={presenceRows as PresenceRow[]}
-        initialAway={(awayRows as AwayRow[] | null) ?? []}
+        initial={presenceRows}
+        initialAway={awayRows}
       >
         {children}
       </TeamPresenceProvider>
@@ -419,7 +357,7 @@ export default async function ProjectPage({
     )
 
   return wrap(
-    <NudgeListProvider nudges={(nudgeRows as NudgeItem[] | null) ?? []}>
+    <NudgeListProvider nudges={board.nudges}>
       {withPresence(<>
       {/* Anyone in the team adds tasks (0022 RLS), not only the teacher's
           class project, so the button sits next to the title (screen A). */}
@@ -485,16 +423,16 @@ export default async function ProjectPage({
           podId={pod.podId}
           me={user.id}
           members={members.map((m) => ({ id: m.id, name: m.name }))}
-          initial={presenceRows as PresenceRow[]}
-          initialAway={(awayRows as AwayRow[] | null) ?? []}
-          sharing={myPresence?.share_online ?? true}
+          initial={presenceRows}
+          initialAway={awayRows}
+          sharing={board.shareOnline}
         />
       )}
 
       <WhatChanged projectId={project.id} items={changes} />
       <BackgroundDoneCheck userId={user.id} done={recentFinishes} />
 
-      <ClassAnnouncements classId={classId} />
+      <ClassAnnouncements classId={classId} rows={board.announcements} />
       {inviteOnTop && inviteCard}
 
       <div className="flex flex-col gap-7 lg:hidden">{planCards('top')}</div>
@@ -632,12 +570,12 @@ export default async function ProjectPage({
 
       <aside aria-label={t('sideColumn')} className="flex min-w-0 flex-col gap-7">
         <div className="hidden lg:flex lg:flex-col lg:gap-7">{planCards('side')}</div>
-        {linkRows && <TeamLinks classId={classId} projectId={project.id} links={linkRows as TeamLink[]} />}
+        {linkRows && <TeamLinks classId={classId} projectId={project.id} links={linkRows} />}
 
-        <GoogleCard boardPath={boardPath} groupDocId={groupDocId} hasGoogle={hasGoogle === true} hasCountedTask={hasCountedTask} />
+        <GoogleCard boardPath={boardPath} groupDocId={groupDocId} hasGoogle={board.hasGoogle} hasCountedTask={hasCountedTask} />
 
       {presenceRows && (
-        <TeamTable podId={pod.podId} me={user.id} members={teamRows} initial={presenceRows as PresenceRow[]} initialAway={(awayRows as AwayRow[] | null) ?? []} />
+        <TeamTable podId={pod.podId} me={user.id} members={teamRows} initial={presenceRows} initialAway={awayRows} />
       )}
 
       </aside>
@@ -646,4 +584,15 @@ export default async function ProjectPage({
     </NudgeListProvider>,
     true
   )
+}
+
+// The team's finished projects, newest first (0033).
+async function loadPastProjects(supabase: Awaited<ReturnType<typeof createClient>>, podId: string) {
+  const { data } = await supabase
+    .from('projects')
+    .select('id, title, finished_at')
+    .eq('pairing_id', podId)
+    .eq('status', 'done')
+    .order('finished_at', { ascending: false })
+  return (data as { id: string; title: string; finished_at: string }[] | null) ?? []
 }
