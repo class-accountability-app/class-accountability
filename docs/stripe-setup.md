@@ -25,7 +25,7 @@ Already done: the migrations 0057 and 0058 are live, and the `stripe-webhook` Ed
    - URL: `https://kivfaatufbhorvvjhjul.supabase.co/functions/v1/stripe-webhook`
    - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`, nothing else.
    - Copy its **signing secret** (`whsec_…`) into Supabase → Edge Functions → Secrets as `STRIPE_WEBHOOK_SECRET`.
-4. **Payment methods.** In Stripe's payment method settings, leave on only cards (and the wallets that use them). Convenience-store payment and bank transfer arrive days later, and the pages promise card or invoice only.
+4. **Payment methods.** In Stripe's payment method settings, leave on only cards (and the wallets that use them). In a new sandbox, WeChat Pay and Link are on: turn both off. Convenience-store payment and bank transfer arrive days later, and the pages promise card or invoice only.
 5. **Redeploy a preview** (Vercel → Deployments → the newest Preview → Redeploy), so it reads the key, and open it from Vercel. The live site still shows no card button.
 6. **Test** with smoke test 2.10: card `4242 4242 4242 4242`, any future date, any CVC. A preview uses the **live database**, so sign in as a teacher test account and make two new classes: the first takes the semester's free plan, the second has none and shows the card button.
 7. **Clean up**, in the SQL editor (a class with a paid plan can't be deleted in the app). Look first:
@@ -58,4 +58,4 @@ Only once the public pages are merged with the seller's name, the terms are revi
   `select stripe_session_id, outcome, term_start, amount, paid_at from private.payments order by paid_at desc limit 20;`
   An outcome other than `recorded` means the payment bought nothing (the class was already covered, the amount or currency was wrong, or the class was gone): refund it in Stripe.
 - **Refunds** happen only in Stripe's dashboard. Refunding does not remove the plan; if it should, the owner changes the plan by SQL.
-- **The card button is missing.** `STRIPE_SECRET_KEY` is unset or not in the `sk_`/`rk_` format, or the deployment predates it.
+- **The card button is missing.** `STRIPE_SECRET_KEY` is unset or not in the `sk_`/`rk_` format, or the deployment predates it, or it is a test key on the live site (refused on purpose).
