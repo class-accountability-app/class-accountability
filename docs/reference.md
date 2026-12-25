@@ -20,7 +20,7 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 - `scripts/test-e2e.sh` starts everything on 127.0.0.1 and removes it afterwards: a throwaway Postgres with every migration (`scripts/lib/throwaway-db.sh`, shared with the RLS tests), a pinned PostgREST, and `e2e/supabase-stand-in.mjs` in place of Supabase's login. The privacy rules are therefore the real ones. CI runs it on every PR (job "Browser tests").
 - Not covered: Supabase's real login emails and limits, Realtime (online comes from the polling), Edge Functions (pushes, Google counting), Google, Stripe, and Safari. `docs/smoke-test.md` stays the check for those.
 - These people and their login tokens exist only on that machine. The rule about never touching a real user's session (Working style) is unchanged: never point these tests at the live project.
-- Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`), so a changed wording doesn't break a test; a missing key stops it. A test makes its own class and people. Any page crash or 5xx answer fails the test, whatever it was checking.
+- Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`), so a changed wording doesn't break a test; a missing key stops it. A test makes its own class and people. Any page crash, 5xx answer or break of the Content-Security-Policy (`lib/security-headers.ts`) fails the test, whatever it was checking.
 - A change to one of these flows updates its test in the same PR. No retries and no skipping: a test that passes only sometimes is a bug to find.
 
 ## Sign-up, strings and dates
