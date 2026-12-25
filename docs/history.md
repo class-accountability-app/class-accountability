@@ -392,6 +392,16 @@ Mistyped email addresses at login (2026-12-25; no migration): the author typed `
 
 Tests: `lib/auth/email-typo.test.ts`, `e2e/login.spec.ts` (with axe on the question).
 
+## An uptime service as the main alert (2026-12-26)
+
+An uptime service as the main alert (2026-12-26; no migration, no code): part 1 of the alerts chose GitHub's schedule over an uptime service. In its first 10 hours GitHub started one of about 20 scheduled runs, so an outage could have gone unnoticed for hours. UptimeRobot now asks `/api/health` every 5 minutes and emails the author. GitHub's check stays as a second one: it also leaves a public record, the `site-alert` issue.
+
+- **Why UptimeRobot:** its terms allow business use on the free plan, which matters once teachers pay. Better Stack labels its free plan for personal projects, and HetrixTools' terms don't clearly allow business use.
+- **What it sees:** only the public health page. It has no key, no login and nothing about a class or a person.
+- **Tested** with a second monitor on an address that is always 404: the email went out 48 seconds after the first failed check and arrived. A real 503 from `/api/health` hasn't been tried; the monitor counts only 2xx and 3xx as up.
+
+How to use it: `docs/reference.md`, "Alerts".
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).
