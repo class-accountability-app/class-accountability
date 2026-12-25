@@ -67,28 +67,32 @@ export function MyTaskHead({
   const done = value === 'done'
   return (
     <div className="flex flex-col">
-      <div className="flex min-h-11 items-center gap-1">
-        <button
-          type="button"
-          aria-pressed={done}
-          aria-label={t('markDone', { title })}
-          disabled={isPending}
-          onClick={() => change(done ? 'doing' : 'done')}
-          className="group -ml-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-        >
-          <span
-            className={`flex h-7 w-7 items-center justify-center rounded-full ${
-              done ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[inset_0_0_0_2px_var(--ink)] group-hover:bg-surface-container'
-            } ${done && stamp ? 'done-check' : ''}`}
+      {/* In a narrow card (two columns on a small laptop) the status drops to
+          its own line, so the title keeps room for a few words. */}
+      <div className="flex min-h-11 flex-wrap items-center gap-1">
+        <div className="flex min-w-0 flex-[1_1_152px] items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={done}
+            aria-label={t('markDone', { title })}
+            disabled={isPending}
+            onClick={() => change(done ? 'doing' : 'done')}
+            className="group -ml-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
           >
-            {done && (
-              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-            )}
-          </span>
-        </button>
-        <span className="min-w-0 flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{title}</span>
+            <span
+              className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                done ? 'bg-ink text-white' : 'bg-surface text-ink shadow-[inset_0_0_0_2px_var(--ink)] group-hover:bg-surface-container'
+              } ${done && stamp ? 'done-check' : ''}`}
+            >
+              {done && (
+                <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              )}
+            </span>
+          </button>
+          <span className="min-w-0 flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{title}</span>
+        </div>
         <label className="sr-only" htmlFor={`status-${taskId}`}>
           {t('statusLabel')}
         </label>
@@ -97,7 +101,7 @@ export function MyTaskHead({
           value={value}
           disabled={isPending}
           onChange={(e) => change(e.target.value as TaskStatus)}
-          className={`status-select is-${value} h-11 shrink-0 px-3.5 text-base disabled:opacity-50`}
+          className={`status-select is-${value} ml-auto h-11 shrink-0 px-3.5 text-base disabled:opacity-50`}
         >
           {TASK_STATUSES.map((s) => (
             <option key={s} value={s}>
