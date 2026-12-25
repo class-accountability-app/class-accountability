@@ -1,5 +1,27 @@
 import { LOGIN_CODE } from './settings.mjs'
 import { button, expect, joinPathOn, logIn, newClass, newTeam, test } from './helpers'
+import { tokyoToday } from '../lib/date'
+import { showTermsNotice } from '../lib/terms-notice'
+
+test('the login page asks for agreement to the terms, and Home tells everyone about them once', async ({ newBrowser, signUp, t }) => {
+  const loggedOut = await newBrowser()
+  await loggedOut.goto('/login')
+  await expect(loggedOut.getByText(t('publicFooter.consent'))).toBeVisible()
+
+  const { page } = await signUp('Yui')
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  const notice = page.getByRole('region', { name: t('termsNotice.title') })
+  // After 31 March 2027 the notice is no longer shown to anyone.
+  if (showTermsNotice(tokyoToday(new Date()))) {
+    await expect(notice.getByRole('link', { name: t('termsNotice.terms') })).toHaveAttribute('href', '/terms')
+    await button(notice, t('termsNotice.ok')).click()
+  }
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
 
 test('a wrong code is refused, the right one logs in, signing out locks the pages again', async ({ newBrowser, t }) => {
   const page = await newBrowser()

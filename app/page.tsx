@@ -6,9 +6,11 @@ import { createClient } from '@/lib/supabase/server'
 import { pickHomeProject } from '@/lib/home-project'
 import { ProjectHome } from '@/components/home/project-home'
 import { TeacherViewNotice } from '@/components/home/teacher-view-notice'
+import { TermsNotice } from '@/components/home/terms-notice'
+import { TERMS_EFFECTIVE, showTermsNotice } from '@/lib/terms-notice'
 import { nextStep } from '@/lib/next-step'
 import { classHref } from '@/lib/nav'
-import { formatDateWithWeekday } from '@/lib/date'
+import { formatDateWithWeekday, formatFullDate, tokyoToday } from '@/lib/date'
 import { NextStepCard } from '@/components/next-step-card'
 import { JoinClassButton } from '@/components/join-class-button'
 import { Landing } from '@/components/landing/landing'
@@ -143,6 +145,9 @@ export default async function Home({
           </div>
           <JoinClassButton canCreate={profile?.can_create_classes === true} />
         </div>
+
+        {/* 2026-12-19: everyone is told once that the 利用規約 apply from 1 January 2027. */}
+        {showTermsNotice(tokyoToday(now)) && <TermsNotice effectiveLabel={formatFullDate(TERMS_EFFECTIVE, locale)} />}
 
         {/* 0046: students are told once that the teacher can now see team boards. */}
         {classes.some((c) => !c.organizer) && <TeacherViewNotice />}

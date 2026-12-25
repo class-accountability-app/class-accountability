@@ -149,7 +149,7 @@
     "termLabel": "Term",
     "termPlaceholder": "e.g. 2026 Fall",
     "submit": "Create class",
-    "planNote": "Your first class each semester is free. Each further class is ¥{price, number} per semester. Students never pay."
+    "planNote": "Your first class each semester is free. Each further class is ¥{price, number} per semester, tax included. Students never pay."
   },
   "classPlan": {
     "heading": "Plan for this class",
@@ -618,6 +618,7 @@
     "contact": "Contact: ",
     "copyright": "© 2026 Study Pods",
     "terms": "Terms of service",
+    "consent": "By continuing, you agree to the terms of service and the privacy policy.",
     "pricing": "Pricing",
     "legal": "Commercial disclosure",
     "teachers": "For teachers"
@@ -1944,6 +1945,14 @@
     "notSeen": "Your teacher cannot see earlier check-ins, text written in Study Pods, the contents of Google files, or nudges.",
     "ok": "Got it",
     "policy": "Read the privacy policy"
+  },
+  "termsNotice": {
+    "title": "Study Pods now has terms of service",
+    "body": "From {date}, using Study Pods is subject to the terms of service. If you keep using it after that date, you agree to them.",
+    "students": "Students never pay, and nothing about how you use the app changes.",
+    "ok": "Got it",
+    "terms": "Read the terms of service",
+    "privacy": "Read the privacy policy"
   },
   "teamStatus": {
     "heading": "Your team right now",
