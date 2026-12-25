@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { isPublicPath, skipsNameCheck } from './public-paths'
 
 describe('isPublicPath', () => {
-  it.each(['/', '/privacy', '/terms', '/teachers', '/teachers/demo', '/robots.txt', '/sitemap.xml', '/login', '/auth/confirm', '/auth/callback'])(
+  it.each(['/', '/privacy', '/terms', '/teachers', '/teachers/demo', '/robots.txt', '/sitemap.xml', '/api/health', '/login', '/auth/confirm', '/auth/callback'])(
     '%s is public',
     (path) => {
       expect(isPublicPath(path)).toBe(true)
@@ -31,6 +31,8 @@ describe('isPublicPath', () => {
     '/authorize',
     '/sw.js/x',
     '/offline',
+    '/api/health/extra',
+    '/api/google/connect',
   ])('%s still needs a login', (path) => {
     expect(isPublicPath(path)).toBe(false)
   })

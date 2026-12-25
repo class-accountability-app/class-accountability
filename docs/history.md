@@ -339,6 +339,10 @@ Project wrap-up (feature batch 1, K2; no migration): finished projects in the bo
 
 Browser test download limit (2026-12-25; no migration): the CI job "Browser tests" hung twice in one day while apt fetched Playwright's font packages, once for the job's whole 15 minutes. "Install the browser" in `.github/workflows/ci.yml` now installs the system packages and the browser as two parts, each with one minute and three tries. This retries a download only: the tests themselves still have no retries.
 
+## Health check and alerts, part 1 (2026-12-25)
+
+Health check and alerts, part 1 (2026-12-25; no migration): before this, nothing told the author when the site was down. `/api/health` (public, `lib/public-paths.ts`) asks the database the login page's own question (`signup_university_only()`, 0056, already open to anon) with an 8-second limit and answers 200 or 503 with fixed names and `ok` / `failing` only (`lib/health.ts`): never a number, an error message or anything about a class or a person. `.github/workflows/health.yml` runs `scripts/check-health.mjs` at :07 and :37. It tries three times, 30 seconds apart, and keeps one public GitHub issue (label `site-alert`, assigned to the author, so GitHub emails it) open while something is wrong: no second issue while one is open, and it closes by itself. The issue's words come from the script, never from the answer. Chosen over an uptime service: no new account, no key, no cost. Not covered: login emails, and until part 2 the scheduled jobs, Google counting and pushes (`docs/plans/alerts-plan.md`). Tests: `lib/health.test.ts`, `scripts/check-health.test.ts`, `e2e/health.spec.ts`. How to use it: `docs/reference.md`, "Alerts".
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).
