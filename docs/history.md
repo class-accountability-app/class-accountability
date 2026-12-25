@@ -355,6 +355,8 @@ Security headers and the global error page (2026-12-25; no migration; hardening 
 - **Report-only:** the full Content-Security-Policy. It blocks nothing; the browser writes what it would block to its console, and nothing is sent anywhere. The browser tests fail on such a line. Checked locally with the Google Picker only up to Google's refusal of a made-up key, so **don't enforce it before `docs/smoke-test.md` 12 passes on the live site**. Enforcing it should come with a nonce per request (`proxy.ts`) instead of `'unsafe-inline'` for scripts: with that, the policy limits where scripts load from but not an injected inline one. A service worker follows the policy sent with `/sw.js`.
 - **`app/global-error.tsx`** shows when the root layout itself fails, which `app/error.tsx` can't catch because it sits inside it. It has no next-intl and doesn't know the language, so it shows Japanese with English underneath, and its button reloads the page. Its words are a copy of `errorPage` (`lib/global-error-text.ts`, kept equal by a test), because importing the message files would add both to every page.
 
+- **Sign-out** (`app/auth/signout/route.ts`) now redirects to the path `/login` instead of a full address built from `request.url`. In a build run on 127.0.0.1 that address said `localhost`, which `form-action` counts as another site; the browser tests found it.
+
 Tests: `lib/security-headers.test.ts`, `lib/global-error-text.test.ts`, `e2e/helpers.ts`.
 
 ## Scope and roadmap, as first planned
