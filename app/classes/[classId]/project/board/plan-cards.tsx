@@ -18,8 +18,9 @@ export async function PlanCards({
 }: {
   classId: string
   where: 'top' | 'side'
-  // When my share for this round is due (lib/checkin.ts).
-  round: ReturnType<typeof checkinStatus>
+  // When my share for this round is due (lib/checkin.ts). Null once the
+  // project's deadline has passed: nothing is asked, the feed stays.
+  round: ReturnType<typeof checkinStatus> | null
   // The nearest confirmed meeting, with its time already as text.
   nextMeeting: { id: string; title: string; when: string } | null
   // A poll still being answered, shown when no meeting is set.
@@ -33,17 +34,19 @@ export async function PlanCards({
       <section aria-labelledby={`checkin-heading-${where}`} className="rule-card flex flex-col px-5 py-5">
         <p className="font-meta text-xs leading-7 font-bold tracking-[0.04em] text-accent-text">{t('checkin.kicker')}</p>
         <h2 id={`checkin-heading-${where}`} className="font-heading text-[17px] leading-7 font-bold text-ink">
-          {formatDateWithWeekday(round.dueOn, locale)}
+          {round ? formatDateWithWeekday(round.dueOn, locale) : t('checkin.pausedTitle')}
         </h2>
         <p className="text-[13px] leading-7 text-muted">
-          {round.submitted
-            ? t('checkin.done', { date: formatDate(round.nextRoundStart, locale) })
-            : round.daysUntilDue > 0
-              ? t('checkin.left', { count: round.daysUntilDue })
-              : t('checkin.today')}
+          {!round
+            ? t('checkin.paused')
+            : round.submitted
+              ? t('checkin.done', { date: formatDate(round.nextRoundStart, locale) })
+              : round.daysUntilDue > 0
+                ? t('checkin.left', { count: round.daysUntilDue })
+                : t('checkin.today')}
         </p>
         <div className="flex flex-wrap gap-2.5 pt-3.5">
-          {!round.submitted && (
+          {round && !round.submitted && (
             <Link href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} flex-1`}>
               {t('checkin.submit')}
             </Link>

@@ -1231,7 +1231,9 @@
       "promptStuck": "Stuck on:",
       "promptNext": "Next:",
       "titleKicker": "This round's",
-      "intro": "Your numbers and note go to your team. Your writing itself is never shown."
+      "intro": "Your numbers and note go to your team. Your writing itself is never shown.",
+      "pausedTitle": "Paused",
+      "paused": "Check-ins stopped at the deadline. They start again when you pick a new one."
     },
     "feed": {
       "title": "Check-in, {date}",
@@ -1354,6 +1356,18 @@
       "confirmBody": "Once finished, nobody can log on its tasks, check in or schedule meetings for it. Its numbers stay as history, and your team can start the next project.",
       "confirm": "Finish",
       "cancel": "Cancel"
+    },
+    "deadlinePassed": {
+      "title": "The deadline has passed. Is your project finished?",
+      "body": "It was due {date}. If you’re done, finish it. If not, pick a new deadline.",
+      "finished": "Yes, finish it",
+      "more": "We need more time",
+      "openTasks": "{count, plural, one {# task isn’t done yet.} other {# tasks aren’t done yet.}}",
+      "moreTitle": "When is the new deadline?",
+      "askTeacher": "Your teacher set up this project. Check with them before you change the deadline.",
+      "dateLabel": "New deadline",
+      "dateHint": "The tasks’ own due dates stay as they are.",
+      "save": "Move the deadline"
     },
     "history": {
       "heading": "Past projects",
