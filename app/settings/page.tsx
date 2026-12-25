@@ -6,7 +6,7 @@ import { setLocale } from '@/i18n/actions'
 import { locales, type Locale } from '@/i18n/config'
 import { addDaysYmd, formatDate, formatTimeAgo, tokyoToday } from '@/lib/date'
 import { AWAY_MAX_DAYS, isAway } from '@/lib/away'
-import { DELETE_ACCOUNT_PATH, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
+import { DELETE_ACCOUNT_PATH, MY_DATA_PATH, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 import { feedbackUrl } from '@/lib/feedback'
 import { DisplayNameForm } from './display-name-form'
 import { InstallRow } from './install-row'
@@ -29,6 +29,7 @@ function Chevron() {
   return (
     <svg
       aria-hidden
+      className="ml-3 shrink-0"
       width="8"
       height="14"
       viewBox="0 0 10 16"
@@ -44,7 +45,8 @@ function Chevron() {
 
 // Screen 13. Of its two notification switches only 声かけの通知 is built
 // (Prompt 10); there are no email nudges, so no 「メールでも受け取る」.
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ download?: string }> }) {
+  const downloadFailed = (await searchParams).download === 'failed'
   const supabase = await createClient()
   const {
     data: { user },
@@ -213,6 +215,24 @@ export default async function SettingsPage() {
             {t('terms')}
             <Chevron />
           </Link>
+          {/* A plain link: the answer is a file, so there is no page to open. */}
+          <a
+            id="my-data"
+            href={MY_DATA_PATH}
+            aria-describedby={downloadFailed ? 'my-data-error' : undefined}
+            className={`${rowClass} scroll-mt-4 border-b border-border text-ink`}
+          >
+            <span className="flex flex-col py-2">
+              {t('myData')}
+              <span className="text-[13px] font-normal text-muted">{t('myDataHint')}</span>
+              {downloadFailed && (
+                <span id="my-data-error" role="alert" className="text-[13px] font-normal text-error">
+                  {t('myDataError')}
+                </span>
+              )}
+            </span>
+            <Chevron />
+          </a>
           {/* Deleting by email is still possible; the page says how. */}
           <Link
             href={DELETE_ACCOUNT_PATH}

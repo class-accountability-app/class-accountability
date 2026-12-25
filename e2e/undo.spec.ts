@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { addTask, button, expect, joinTeam, newClass, newTeam, taskRow, test } from './helpers'
 
 test('a wrong entry can be corrected, and the total follows', async ({ signUp, t }) => {
@@ -19,6 +20,28 @@ test('a wrong entry can be corrected, and the total follows', async ({ signUp, t
 
   await yui.page.goBack()
   await expect(row.getByText(t('project.valueCount', { total: '5', target: '10', unit: 'p' })).first()).toBeVisible()
+})
+
+test('a person can download their own data, and nothing of a teammate’s', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  await addTask(ken, t, { title: 'Handout', count: { unit: 'p', goal: 5 } })
+
+  await yui.page.goto('/settings')
+  const saved = yui.page.waitForEvent('download')
+  await yui.page.getByRole('link', { name: t('settings.myData') }).click()
+  const file = await saved
+  expect(file.suggestedFilename()).toMatch(/^study-pods-\d{4}-\d{2}-\d{2}\.txt$/)
+  const text = await readFile(await file.path(), 'utf8')
+  for (const mine of [yui.email, 'Yui', 'Slides', 'Statistics 201']) expect(text).toContain(mine)
+  for (const theirs of [ken.email, 'Ken', 'Handout']) expect(text).not.toContain(theirs)
+
+  const stranger = await signUp('Sora')
+  await stranger.page.context().clearCookies()
+  await stranger.page.goto('/settings/my-data')
+  await expect(stranger.page).toHaveURL(/\/login/)
 })
 
 test('deleting an account takes the person out and leaves the team its task', async ({ signUp, t, locale }) => {

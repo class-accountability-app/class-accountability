@@ -152,6 +152,13 @@ export function formatClock(value: DateInput, locale: Locale): string {
   return formatTime(toDate(value), locale)
 }
 
+// "2026年12月25日 13:05" / "Dec 25, 2026, 1:05 PM": a moment that must still make
+// sense years later, e.g. in the copy of my data.
+export function formatFullDateTime(value: DateInput, locale: Locale): string {
+  const time = formatClock(value, locale)
+  return locale === 'ja' ? `${formatFullDate(value, locale)} ${time}` : `${formatFullDate(value, locale)}, ${time}`
+}
+
 // 今日 / Today, 昨日 / Yesterday, 8日前 / 8 days ago
 export function formatDayAgo(value: DateInput, locale: Locale, now: Date = new Date()): string {
   return relative(locale, Math.max(0, tokyoDaysAgo(value, now)), 'day')

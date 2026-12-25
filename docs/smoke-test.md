@@ -359,6 +359,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
   numbers kept.
 - [ ] 11.2 `C` deletes the account (Settings → アカウントを削除, type 「削除」).
   **Expect:** signed out, landing page; `O`'s student count drops by one.
+- [ ] 11.2b (0067) `A`: 設定 → 「自分のデータをダウンロード」, on a phone too.
+  **Expect:** one text file with `A`'s name, email, tasks, entries with memos,
+  check-ins and writing; no teammate's name or data. On an iPhone, also from
+  the installed app: the file opens or can be saved to Files.
 - [ ] 11.3 Sign out of `A` with something queued offline or an unsaved draft.
   **Expect:** a warning first.
 

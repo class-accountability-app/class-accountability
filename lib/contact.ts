@@ -14,6 +14,9 @@ export const TEACHER_DEMO_PATH = '/teachers/demo'
 // 設定 → アカウントを削除.
 export const DELETE_ACCOUNT_PATH = '/settings/delete-account'
 
+// 設定 → 自分のデータをダウンロード (0067): answers with a file, not a page.
+export const MY_DATA_PATH = '/settings/my-data'
+
 // Where the landing page says 「アカウントを削除しました」 (only a notice; anyone
 // can open it, and it says nothing about who was deleted).
 export const ACCOUNT_DELETED_PATH = '/?deleted=1'
