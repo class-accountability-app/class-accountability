@@ -1,8 +1,8 @@
 # Stripe setup (card payments for the class plan, 0058)
 
-Teachers pay ¥3,000 per extra class per semester by card on Stripe Checkout. Students never pay. This page is the author's checklist; Claude can't do these steps (no Stripe account, and api.stripe.com isn't reachable from its sessions).
+Teachers pay ¥3,000 per extra class per semester by card on Stripe Checkout. Students never pay. This page is the author's checklist: the account and the keys are the author's to handle, never pasted into a chat.
 
-**Do everything in test mode first.** Switch to live mode only after smoke test 2.10 passes in test mode and the public pages (`/pricing`, `/legal`, the terms' payment section, the privacy policy) are merged.
+**Do everything in a Stripe sandbox (test mode) first, on a Vercel preview, never on www.study-pods.org.** Stripe's test card numbers are public, so a test key on the live site would let any teacher "pay" with one and get a real plan. Switch to live mode only after smoke test 2.10 passes in test mode and the public pages (`/pricing`, `/legal`, the terms' payment section, the privacy policy) are merged.
 
 ## How it fits together
 
@@ -15,18 +15,42 @@ The Next.js server never holds the Supabase admin key, and the Edge Function nev
 
 ## Steps
 
-1. **Account.** Create a Stripe account (Japan) in the author's name. Fill in the business details Stripe asks for; for a sole proprietor this is the author. The 特定商取引法 page (`/legal`, PR 3) must match what you enter.
-2. **Receipts.** Settings → Customer emails → turn on "Successful payments", so every payer gets a receipt from Stripe.
-3. **Keys (test mode).** Developers → API keys. Put the **secret key** (`sk_test_…`) in Vercel as `STRIPE_SECRET_KEY` (Production and Preview, never `NEXT_PUBLIC_`). A restricted key (`rk_test_…`) with only "Checkout Sessions: write" also works and is safer. Never paste a key into a chat, an issue or the repo.
-4. **Apply the migrations** 0057 and 0058 (after a dry run with `rls_class_plans.sql` and `rls_class_payments.sql`).
-5. **Deploy the Edge Function** `stripe-webhook` with `verify_jwt = false` (Stripe's signature is the authentication).
-6. **Webhook.** Developers → Webhooks → Add endpoint:
-   - URL: `https://<project ref>.supabase.co/functions/v1/stripe-webhook`
+Already done: the migrations 0057 and 0058 are live, and the `stripe-webhook` Edge Function is deployed (2026-12-25, `verify_jwt = false`: Stripe's signature is the authentication). Until step 3 it refuses every call.
+
+### Test (no real money, no identity check needed)
+
+1. **Account.** Create a Stripe account (Japan) in the author's name and open its sandbox (test mode). Turn on two-step login with a passkey or an authenticator app.
+2. **Key.** In the sandbox, create a **restricted key** (`rk_test_…`) with one permission, Checkout Sessions: write. Put it in Vercel → Settings → Environment Variables as `STRIPE_SECRET_KEY`, for **Preview only** (untick Production and Development), marked Sensitive. Never `NEXT_PUBLIC_`.
+3. **Webhook.** In the sandbox, open Webhooks and add an endpoint (Stripe also calls it an event destination):
+   - URL: `https://kivfaatufbhorvvjhjul.supabase.co/functions/v1/stripe-webhook`
    - Events: `checkout.session.completed` and `checkout.session.async_payment_succeeded`, nothing else.
    - Copy its **signing secret** (`whsec_…`) into Supabase → Edge Functions → Secrets as `STRIPE_WEBHOOK_SECRET`.
-7. **Redeploy** the Vercel project so it reads `STRIPE_SECRET_KEY`. The card button appears on a class without a plan.
-8. **Test** with smoke test 2.10 (card `4242 4242 4242 4242`, any future date, any CVC).
-9. **Live mode.** Repeat steps 3, 6 and 7 with the live key and a live webhook endpoint.
+4. **Payment methods.** In Stripe's payment method settings, leave on only cards (and the wallets that use them). Convenience-store payment and bank transfer arrive days later, and the pages promise card or invoice only.
+5. **Redeploy a preview** (Vercel → Deployments → the newest Preview → Redeploy), so it reads the key, and open it from Vercel. The live site still shows no card button.
+6. **Test** with smoke test 2.10: card `4242 4242 4242 4242`, any future date, any CVC. A preview uses the **live database**, so sign in as a teacher test account and make two new classes: the first takes the semester's free plan, the second has none and shows the card button.
+7. **Clean up**, in the SQL editor (a class with a paid plan can't be deleted in the app). Look first:
+   ```sql
+   select p.stripe_session_id, p.outcome, p.paid_at, c.name
+   from private.payments p left join public.classes c on c.id = p.class_id
+   where p.stripe_session_id like 'cs_test_%';
+   ```
+   Only if every class listed is a test class, take off its test plan and the test payments:
+   ```sql
+   delete from public.class_plans
+   where kind = 'paid'
+     and class_id in (select class_id from private.payments where stripe_session_id like 'cs_test_%');
+   delete from private.payments where stripe_session_id like 'cs_test_%';
+   ```
+   Then delete both test classes in the app (class settings).
+
+### Live (real money)
+
+Only once the public pages are merged with the seller's name, the terms are reviewed, and Vercel is on a paid plan (Hobby is non-commercial).
+
+8. **Activate the account.** Fill in the business details, identity and bank account Stripe asks for; for a sole proprietor this is the author. The 特定商取引法 page (`/legal`) must match them.
+9. **Receipts.** Settings → Customer emails → turn on "Successful payments", so every payer gets a receipt from Stripe.
+10. **Live key and webhook.** Repeat steps 2–4 in live mode, with two differences: the live key (`rk_live_…`) goes in Vercel for **Production only**, and the live webhook's signing secret **replaces** the test one in Supabase (it holds one at a time, so test payments stop being recorded).
+11. **Redeploy Production** and make one real payment yourself, then refund it in Stripe.
 
 ## When something goes wrong
 

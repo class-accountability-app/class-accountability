@@ -21,7 +21,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 - **Paying:** students never pay. Each teacher gets one free class per semester; more cost ¥3,000 per class and semester. A class without a plan takes no new students, but nobody loses anything.
 - **Login** is a 6-digit code or a button by email. Never assume one mail app.
 
-**Not live yet:** card payments (`stripe-webhook` not deployed, no key; `docs/stripe-setup.md`), the legal and pricing pages (#168 and #169 wait for the seller's details), and `/terms` is a draft. No payment or invoice before #168 is live.
+**Not live yet:** card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`), the legal and pricing pages (#168 and #169 wait for the seller's details), and `/terms` is a draft. No payment or invoice before #168 is live.
 
 ## Stack
 
@@ -116,7 +116,7 @@ What to keep true:
 
 ### Edge Functions and pushes
 
-`supabase/functions/`: `send-nudge-push` (every push), `sync-google-progress` (Google counting) and `stripe-webhook` (not deployed). All deploy with `verify_jwt = false`; their HMAC signature is the login.
+`supabase/functions/`: `send-nudge-push` (every push), `sync-google-progress` (Google counting) and `stripe-webhook` (card payments). All deploy with `verify_jwt = false`; their HMAC signature is the login.
 
 - **Never put a secret in a pg_net request**: its queue is readable. Requests carry a signature made from Vault's `push_webhook_secret`.
 - **Deploy the function before the migration** that sends it something new.
