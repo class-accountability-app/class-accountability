@@ -1,13 +1,9 @@
 // Accessibility check (axe-core, WCAG 2.1 AA) of the pages that need no login.
 // Start a production build first, then: node scripts/axe-public.mjs [baseUrl]
-// Logged-in pages are checked by the author in Chrome DevTools (never with a
-// captured session; CLAUDE.md, Working style).
-import { createRequire } from 'node:module'
-
-// Playwright is preinstalled on the machine, not a project dependency.
-const load = createRequire(import.meta.url)
-const { chromium } = load('playwright')
-const axe = load('axe-core')
+// A full run of scripts/test-e2e.sh (so CI too) does this on its own build.
+// The logged-in screens: e2e/accessibility.spec.ts.
+import { chromium } from '@playwright/test'
+import { axeProblems } from './lib/axe.mjs'
 
 const base = process.argv[2] ?? 'http://localhost:3000'
 // Every page a logged-out visitor can reach: the landing page, login (also
@@ -26,15 +22,10 @@ await (async () => {
     const page = await ctx.newPage()
     for (const path of PAGES) {
       await page.goto(base + path, { waitUntil: 'networkidle' })
-      await page.addScriptTag({ content: axe.source })
-      const violations = await page.evaluate(
-        async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations
-      )
-      for (const v of violations) {
-        failed++
-        console.log(`${locale} ${width} ${path}: ${v.impact} ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`)
-      }
-      if (violations.length === 0) console.log(`${locale} ${width} ${path}: ok`)
+      const problems = await axeProblems(page)
+      failed += problems.length
+      for (const problem of problems) console.log(`${locale} ${width} ${path}: ${problem}`)
+      if (problems.length === 0) console.log(`${locale} ${width} ${path}: ok`)
     }
     await ctx.close()
   }

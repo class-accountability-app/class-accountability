@@ -21,6 +21,7 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 - Not covered: Supabase's real login emails and limits, Realtime (online comes from the polling), Edge Functions (pushes, Google counting), Google, Stripe, and Safari. `docs/smoke-test.md` stays the check for those.
 - These people and their login tokens exist only on that machine. The rule about never touching a real user's session (Working style) is unchanged: never point these tests at the live project.
 - Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`), so a changed wording doesn't break a test; a missing key stops it. A test makes its own class and people. Any page crash, 5xx answer or break of the Content-Security-Policy (`lib/security-headers.ts`) fails the test, whatever it was checking.
+- Accessibility (since 2026-12-25): `e2e/accessibility.spec.ts` runs axe-core on the logged-in screens, and a full run also does `scripts/axe-public.mjs` on the same build. Both use `scripts/lib/axe.mjs`, so the rules are the same (`wcag2a`, `wcag2aa`, `wcag21aa`). A check looks at the page as it is at that moment: open the folded parts, dialogs and error messages first. axe finds only part of the possible problems; keyboard and screen reader use are still checked by hand.
 - A change to one of these flows updates its test in the same PR. No retries and no skipping: a test that passes only sometimes is a bug to find.
 
 ## Sign-up, strings and dates
@@ -66,11 +67,17 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 
 ## Alerts
 
-- **What it is:** GitHub asks https://www.study-pods.org/api/health twice an hour (`.github/workflows/health.yml`). When it fails three times in a row, an issue labelled `site-alert` opens and is assigned to the author; it closes by itself at the next good check. GitHub can start scheduled runs late or drop one, so expect to hear within about an hour.
+- **What it is:** GitHub asks https://www.study-pods.org/api/health twice an hour (`.github/workflows/health.yml`). When it fails three times in a row, an issue labelled `site-alert` opens and is assigned to the author; it closes by itself at the next good check. When something else breaks meanwhile, its title changes and a comment says so. GitHub can start scheduled runs late or drop one, so expect to hear within about an hour.
 - **When one arrives:** open `/api/health` yourself.
   - It doesn't open at all: Vercel → the project → Deployments and Logs; roll back if a deployment just went out.
   - `"database":"failing"`: the Supabase dashboard. A paused project (free plan) has a button to restore it; otherwise look at status.supabase.com.
+  - `"jobs":"failing"`: Supabase → Integrations → Cron → the job's history says why a run failed. If all runs succeed, a Vault secret is missing (names: history.md, 0018 and 0026).
+  - `"functions":"failing"`: Supabase → Edge Functions → the function → Logs. 401 on every call: `PUSH_WEBHOOK_SECRET` and Vault's `push_webhook_secret` differ. 500: a secret is missing.
+  - `"google":"failing"`: the logs of `sync-google-progress`, then the Google Cloud project (APIs on, consent screen, client secret).
+  - `"push":"failing"`: the logs of `send-nudge-push` give the status. 401 or 403: the VAPID keys. It can stay up to a day after the fix, until good sends outnumber the failed ones.
+  - `"background":"failing"`: `system_health()` (0068) itself gives an error; Vercel's logs have its code.
   - It says ok: it has recovered, and the next check closes the issue.
 - **Test it:** GitHub → Actions → Health check → Run workflow, tick the box. An issue opens and an email should arrive; run it again without the tick, or wait, and it closes.
 - **It can switch itself off:** GitHub disables scheduled workflows in a public repo after 60 days without activity. Actions → Health check → Enable workflow.
-- **Not covered:** login emails (sending one is the only test), and the background jobs until part 2 (`docs/plans/alerts-plan.md`).
+- **When a background check fails** and how it decides: the header of `0068_system_health.sql`.
+- **Not covered:** login emails (sending one is the only test).

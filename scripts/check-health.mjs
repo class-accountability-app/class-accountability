@@ -1,6 +1,6 @@
 // Is Study Pods up? Asks /api/health, and keeps ONE GitHub issue open while
 // something is wrong: opened when it breaks (GitHub emails the assignee),
-// closed when it works again. Run by .github/workflows/health.yml.
+// retitled with a comment when something else breaks, closed when all works again. Run by .github/workflows/health.yml.
 //
 //   node scripts/check-health.mjs            check the live site
 //   node scripts/check-health.mjs --dry-run  only print what it would do
@@ -18,7 +18,14 @@ const WAIT_MS = 30_000
 const TIMEOUT_MS = 20_000
 
 // Every check /api/health may report, in words for the issue.
-export const CHECKS = { database: 'Database' }
+export const CHECKS = {
+  database: 'Database',
+  jobs: 'Scheduled jobs',
+  functions: 'Edge Functions',
+  google: 'Google counting',
+  push: 'Push notifications',
+  background: 'Background checks could not be read',
+}
 
 // What one answer means: null = all fine, otherwise the problem in words.
 // `answer` is null when nothing came back at all.
@@ -36,10 +43,13 @@ export function problemIn(answer) {
   return `The site answers with an error (HTTP ${answer.httpStatus})`
 }
 
-// One alert at a time: `openIssue` is the open alert's number, or null.
-export function nextStep(problem, openIssue) {
-  if (problem) return openIssue ? 'wait' : 'open'
-  return openIssue ? 'close' : 'nothing'
+export const titleFor = (problem) => `Study Pods: ${problem}`
+
+// One alert at a time: `alert` is the open one ({ number, title }), or null.
+export function nextStep(problem, alert) {
+  if (!problem) return alert ? 'close' : 'nothing'
+  if (!alert) return 'open'
+  return alert.title === titleFor(problem) ? 'wait' : 'update'
 }
 
 async function ask() {
@@ -68,9 +78,12 @@ const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim()
 async function main() {
   const dryRun = process.argv.includes('--dry-run')
   const problem = await findProblem()
-  const open = dryRun ? '' : gh('issue', 'list', '--label', LABEL, '--state', 'open', '--json', 'number', '--jq', '.[0].number // empty')
-  const step = nextStep(problem, open || null)
-  console.log(`Problem: ${problem ?? 'none'}. Open alert: ${open || 'none'}. Next: ${step}`)
+  const [alert = null] = dryRun
+    ? []
+    : JSON.parse(gh('issue', 'list', '--label', LABEL, '--state', 'open', '--json', 'number,title'))
+  // A test never touches a real alert that is already open.
+  const step = process.env.FAKE_FAILURE === 'true' && alert ? 'wait' : nextStep(problem, alert)
+  console.log(`Problem: ${problem ?? 'none'}. Open alert: ${alert?.number ?? 'none'}. Next: ${step}`)
   if (dryRun) return
 
   if (step === 'open') {
@@ -85,10 +98,13 @@ async function main() {
     ].join('\n')
     const assignee = process.env.ALERT_ASSIGNEE
     console.log(
-      gh('issue', 'create', '--title', `Study Pods: ${problem}`, '--label', LABEL, '--body', body, ...(assignee ? ['--assignee', assignee] : []))
+      gh('issue', 'create', '--title', titleFor(problem), '--label', LABEL, '--body', body, ...(assignee ? ['--assignee', assignee] : []))
     )
+  } else if (step === 'update') {
+    gh('issue', 'edit', String(alert.number), '--title', titleFor(problem))
+    gh('issue', 'comment', String(alert.number), '--body', `Now: **${problem}**`)
   } else if (step === 'close') {
-    gh('issue', 'close', open, '--comment', 'The check passes again.')
+    gh('issue', 'close', String(alert.number), '--comment', 'The check passes again.')
   }
 }
 

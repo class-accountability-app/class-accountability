@@ -166,7 +166,7 @@ signal: the same thing is always said in words.
 | `--ink` / `--accent` Umbra | `#1f1f1f` | Text, filled buttons, links (underlined), tab bar, side menu | White on it 16.5:1 |
 | `--muted` | `#4a4a4a` | Secondary text | 8.9:1 on white |
 | `--outline` | `#6b6970` | Field outlines | 5.5:1 on white |
-| `--error` | `#b3261e` | Errors only (the palette has no red) | 6.5:1 on white |
+| `--error` | `#8c1d18` | Errors only (the palette has no red) | 9.1:1 on white, 5.0:1 or more on the light tints |
 
 ### The four tints (each means one thing)
 
@@ -423,8 +423,8 @@ copy that a test keeps in step.
   2.4.11).
 - **Motion:** reduced motion is respected everywhere (section 9).
 - **Language:** `lang` is set per locale, so Japanese typesetting rules apply.
-- **Checks:** `node scripts/axe-public.mjs` covers the public pages; the
-  author checks signed-in pages in Chrome DevTools.
+- **Checks:** `node scripts/axe-public.mjs` covers the public pages,
+  `e2e/accessibility.spec.ts` the signed-in ones; CI runs both.
 
 ## 12. Applications and asset inventory
 
