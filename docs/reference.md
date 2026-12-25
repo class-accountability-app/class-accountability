@@ -21,6 +21,7 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 - Not covered: Supabase's real login emails and limits, Realtime (online comes from the polling), Edge Functions (pushes, Google counting), Google, Stripe, and Safari. `docs/smoke-test.md` stays the check for those.
 - These people and their login tokens exist only on that machine. The rule about never touching a real user's session (Working style) is unchanged: never point these tests at the live project.
 - Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`), so a changed wording doesn't break a test; a missing key stops it. A test makes its own class and people. Any page crash or 5xx answer fails the test, whatever it was checking.
+- Accessibility (since 2026-12-25): `e2e/accessibility.spec.ts` runs axe-core on the logged-in screens, and a full run also does `scripts/axe-public.mjs` on the same build. Both use `scripts/lib/axe.mjs`, so the rules are the same (`wcag2a`, `wcag2aa`, `wcag21aa`). A check looks at the page as it is at that moment: open the folded parts, dialogs and error messages first. axe finds only part of the possible problems; keyboard and screen reader use are still checked by hand.
 - A change to one of these flows updates its test in the same PR. No retries and no skipping: a test that passes only sometimes is a bug to find.
 
 ## Sign-up, strings and dates

@@ -30,7 +30,7 @@
   --online: #16a34a;
   --online-strong: #15803d;
   --status-stale: #4e4d52; /* 8.4:1 on white, 4.6:1 or more on every tint (2026-11-16) */
-  --error: #b3261e; /* 6.5:1 on white; the palette has no red */
+  --error: #8c1d18; /* 9.1:1 on white, 5.0:1 or more on the page and every tint but full Farmer's Market (2026-12-25); the palette has no red */
   --tint-penna: #bac8e0;
   --tint-hudson: #ebdbd3;
   --tint-rubble: #d0bea3;
