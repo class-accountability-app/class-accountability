@@ -99,8 +99,12 @@ http
     const { pathname } = new URL(req.url, 'http://stand-in')
 
     if (pathname.startsWith('/rest/v1')) {
+      // Logged out, supabase-js sends the public key as the token too. Supabase
+      // reads that as "nobody" (anon); PostgREST would refuse our made-up key.
+      const headers = { ...req.headers }
+      if (headers.apikey && headers.authorization === `Bearer ${headers.apikey}`) delete headers.authorization
       const forward = http.request(
-        { host: '127.0.0.1', port: POSTGREST_PORT, path: req.url.slice('/rest/v1'.length) || '/', method: req.method, headers: req.headers },
+        { host: '127.0.0.1', port: POSTGREST_PORT, path: req.url.slice('/rest/v1'.length) || '/', method: req.method, headers },
         (answer) => {
           res.writeHead(answer.statusCode, answer.headers)
           answer.pipe(res)
