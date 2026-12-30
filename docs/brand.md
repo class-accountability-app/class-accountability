@@ -439,6 +439,7 @@ copy that a test keeps in step.
 | Favicons | `app/favicon.ico` (16/32/48), `app/icon1.png` (32), `app/icon2.png` (192) | Tab: rounded tile (corner radius 22), pod at 1.1× |
 | Header lockup | `components/brand-mark.tsx`, `components/nav.tsx` | Section 4 |
 | Link preview | `docs/og-image/og-image.html` → `app/opengraph-image.png` | Porcelain, lockup, hero headline with the Penna highlight; keep in step with the landing hero |
+| Teachers' one-pager | `docs/teacher-one-pager/teacher-one-pager.html` → `study-pods-for-teachers.pdf` | One A4 page in Japanese, white ground for office printers; `node scripts/make-teacher-pdf.mjs` |
 | Web app manifest | `app/manifest.ts` | Name "Study Pods", theme and background `#f5f4f7`, single theme |
 | Push notification | `public/sw.js`, `send-nudge-push` | Title "Study Pods", app icon, a lock-screen-safe body |
 | Offline page | `public/offline.html` | Static, bilingual, no cached personal data |
