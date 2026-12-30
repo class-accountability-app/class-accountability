@@ -44,11 +44,12 @@ export async function saveMeetingNote(classId: string, pollId: string, body: str
   // nobody change which meeting a note belongs to, so every save was refused.
   const change = () =>
     supabase.from('meeting_notes').update({ body, updated_by: user.id }).eq('poll_id', pollId).select('poll_id')
-  let { data, error } = await change()
-  if (!error && data?.length === 0) {
+  const changed = await change()
+  let error = changed.error
+  if (changed.data?.length === 0) {
     ;({ error } = await supabase.from('meeting_notes').insert({ poll_id: pollId, body, updated_by: user.id }))
     // A teammate wrote the first note a moment earlier: the last save wins.
-    if (error?.code === DB_CODES.uniqueViolation) ({ data, error } = await change())
+    if (error?.code === DB_CODES.uniqueViolation) ({ error } = await change())
   }
   if (error) return { error: toErrorKey('saveMeetingNote', error, PLANNING_ERRORS) }
   revalidatePath(`/classes/${classId}/project/meetings/${pollId}`)
