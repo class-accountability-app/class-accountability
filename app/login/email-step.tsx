@@ -8,6 +8,7 @@ import { loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
 import { suggestEmail } from '@/lib/auth/email-typo'
 import { saveLoginAttempt, type LoginAttempt } from '@/lib/auth/login-code'
 import { sendLoginCode } from './send-code'
+import { useBotCheck } from './use-bot-check'
 
 // Screen 01: ask for the email address and send the code.
 export function EmailStep({
@@ -24,6 +25,7 @@ export function EmailStep({
   const t = useTranslations('login')
   const tCommon = useTranslations('common')
 
+  const botCheck = useBotCheck()
   const emailRef = useRef<HTMLInputElement>(null)
   const [email, setEmail] = useState('')
   const [error, setError] = useState<ErrorKey | null>(null)
@@ -77,7 +79,7 @@ export function EmailStep({
 
   function send(address: string) {
     startTransition(async () => {
-      const { error } = await sendLoginCode(address, next)
+      const { error } = await sendLoginCode(address, next, await botCheck.getToken())
       if (error) {
         setError(loginErrorKeyFor(error, address, universityOnly))
         return
@@ -116,6 +118,7 @@ export function EmailStep({
               setEmail(e.target.value)
               setSuggestion(null)
             }}
+            onFocus={botCheck.preload}
             placeholder={t('emailPlaceholder')}
             {...describedField(error, 'login-email-error', 'login-email-hint')}
             className="h-12 w-full rounded-lg border border-border bg-surface px-3.5 text-ink placeholder:text-muted"
@@ -124,6 +127,7 @@ export function EmailStep({
           <p id="login-email-hint" className="text-[13px] text-muted">
             {t(universityOnly ? 'emailHint' : 'emailHintAny')}
           </p>
+          {botCheck.box}
         </div>
         {suggestion ? (
           <div role="group" aria-labelledby="login-typo-question" className="rule-card tint-hudson flex flex-col gap-3 px-5 py-5">

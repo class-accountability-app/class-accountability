@@ -10,12 +10,14 @@ import { createClient } from '@/lib/supabase/client'
 // only read `next` out of it (see nextFromRedirectTo); emails built from the
 // old template still send the student through /auth/callback, so the old
 // link keeps working.
-export function sendLoginCode(email: string, next: string) {
+// `captchaToken` comes from the bot check (lib/bot-check.ts), undefined while
+// that is off.
+export function sendLoginCode(email: string, next: string, captchaToken: string | undefined) {
   const redirectTo = new URL('/auth/callback', window.location.origin)
   if (next !== '/') redirectTo.searchParams.set('next', next)
 
   return createClient().auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: redirectTo.toString() },
+    options: { emailRedirectTo: redirectTo.toString(), captchaToken },
   })
 }

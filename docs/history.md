@@ -437,6 +437,19 @@ Package updates (2026-12-30, the author's ask; no migration): Next.js 16.4.6 →
 - `npm audit` reports one moderate problem, in `minimatch` under ESLint. It only reads our own lint patterns, never on the site; the fix (11.0.25, 2026-12-25) was too new.
 - next-intl's helper packages are now called `@eloqnt/*`: same author, same repository.
 
+## 0070: limits, a bot check and the keyboard's place (2026-12-30)
+
+An audit of the whole app (2026-12-30, the author's ask) for missing limits, keyboard and alt-text problems, tables without RLS, messages without consent and functions that start themselves. RLS is on everywhere, no text messages exist, pushes need a tap and have an off switch, no function starts itself, and the alt texts are fine. What was missing is fixed here.
+
+- **Daily limits** (`SP025`; Tokyo days): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. Before, one account could send any number of pushes to a team or a class. `private.daily_use` keeps one count per person or class and kind, because counting the rows would be reset by deleting an announcement and posting it again. Triggers do it, so every way in is covered; the database's own work isn't limited. A repeated save with the same `client_id` still reads as "already saved". An offline entry refused by the limit stays on the phone and goes out the next day (`offline-log-sync.tsx`).
+- **100 tasks per project** (`SP026`), with the project's row locked, as for links (0043). There is no limit on the number of projects.
+- **Finished projects aren't counted any more:** the 5-minute Google job kept reading their files, and `record_synced_count()` could still change their totals, because 0033's guard lets service_role through. The three functions now ask for an active project of an active team.
+- **Bot check on the login page** (Cloudflare Turnstile, `lib/bot-check.ts`, `app/login/use-bot-check.tsx`): a script could use up the day's login emails for everybody. Off until `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set; Supabase checks the token once that is turned on there. Without a token (an ad blocker, an outage) the request goes out anyway and Supabase decides, so the app's side can't lock anyone out. Each send gets its own token. Cloudflare's script loads when the email field is touched and is invisible unless it wants a tap. The privacy policy names Cloudflare. Steps, in order: `docs/auth-email/README.md`, section 6.
+- **The keyboard's place** (`components/use-step-focus.ts`): in eight places the pressed button was replaced by a form or a question and the focus was lost, so the next Tab started at the top. Now it goes to the step and back, or to a heading that stays (`focusHeading`) when the button is gone for good. On a touch screen it goes to the form and not into the field, so the keyboard doesn't open by itself. The text of an old version (`history-panel.tsx`) can be scrolled with the arrow keys.
+- **Notifications:** `public/sw.js` knew 3 of the 10 kinds of push. The others took the tag of a 声かけ and replaced an unread one. A test now compares the list with the function's.
+
+Tests: `rls_limits.sql`, `lib/bot-check.test.ts`, `push-kinds.test.ts`, `e2e/keyboard.spec.ts`, `e2e/limits.spec.ts`, and new cases in `e2e/login.spec.ts` and `e2e/accessibility.spec.ts`. The browser tests run with the bot check on, against a stand-in for Cloudflare's script. The real one is `docs/smoke-test.md` 1.1d.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

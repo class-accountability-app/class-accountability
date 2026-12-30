@@ -39,7 +39,8 @@ begin
       -- left out on purpose: the classes list shows it (role), the team's shared
       -- notes, and records that only run the app
       'public.classes.created_by', 'public.meeting_notes.updated_by',
-      'public.push_events.user_id', 'private.google_sync_requests.user_id'
+      'public.push_events.user_id', 'private.google_sync_requests.user_id',
+      'private.daily_use.user_id'
     ]);
   if missing is not null then raise exception 'FAIL: my_data() says nothing about %', missing; end if;
 end $$;

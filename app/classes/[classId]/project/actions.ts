@@ -448,7 +448,12 @@ export async function logTaskProgress(
   })
   if (error && error.code !== DB_CODES.uniqueViolation) {
     // RLS refuses an entry on someone else's task (or a status-only task).
-    return { error: toErrorKey('logTaskProgress', error, { [DB_CODES.insufficientPrivilege]: 'notOwnTask' }) }
+    return {
+      error: toErrorKey('logTaskProgress', error, {
+        [DB_CODES.insufficientPrivilege]: 'notOwnTask',
+        [DB_CODES.dailyLimit]: 'progressDailyLimit',
+      }),
+    }
   }
 
   // The first entry means the work has started.

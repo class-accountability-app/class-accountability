@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type RefObject } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -17,12 +17,14 @@ import { becomeOrganizer } from '@/app/settings/actions'
 // 設定 (onCancel) or a link (cancelHref).
 export function RegisterTeacher({
   title,
+  titleRef,
   titleId,
   cancelLabel,
   onCancel,
   cancelHref,
 }: {
   title?: string
+  titleRef?: RefObject<HTMLHeadingElement | null>
   titleId: string
   cancelLabel: string
   onCancel?: () => void
@@ -36,7 +38,7 @@ export function RegisterTeacher({
   return (
     <div role="group" aria-labelledby={titleId} className="flex flex-col gap-3">
       {title && (
-        <h3 id={titleId} className="text-[15px] font-semibold text-ink">
+        <h3 ref={titleRef} id={titleId} tabIndex={-1} className="text-[15px] font-semibold text-ink outline-none">
           {title}
         </h3>
       )}

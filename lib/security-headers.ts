@@ -1,25 +1,30 @@
 // The security headers every page and file is sent with (next.config.ts).
 // HSTS is not here: Vercel already sends it.
 
+import { BOT_CHECK_ORIGIN } from './bot-check'
+
 type Header = { key: string; value: string }
+// `botCheck`: the login page's check is set up, so its script and frame are allowed.
+type SecurityEnv = { supabaseUrl?: string; dev?: boolean; botCheck?: boolean }
 
 // The full Content-Security-Policy. Sent as Report-Only: the browser only
 // writes what it would have blocked to its console. Enforce it only after the
 // Google Picker has been used under it on the live site (docs/smoke-test.md).
-export function contentSecurityPolicy(env: { supabaseUrl?: string; dev?: boolean }): string {
+export function contentSecurityPolicy(env: SecurityEnv): string {
+  const botCheck = env.botCheck ? [BOT_CHECK_ORIGIN] : []
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     // Next puts each page's data in inline scripts. Allowing exactly those
     // needs a nonce per request (proxy.ts), a step for when this is enforced.
     // React's development build uses eval; the production one doesn't.
-    'script-src': ["'self'", "'unsafe-inline'", ...(env.dev ? ["'unsafe-eval'"] : []), 'https://apis.google.com'],
+    'script-src': ["'self'", "'unsafe-inline'", ...(env.dev ? ["'unsafe-eval'"] : []), 'https://apis.google.com', ...botCheck],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
     // Login and live presence go from the browser straight to Supabase.
     'connect-src': ["'self'", ...supabaseSources(env.supabaseUrl)],
-    // The Google Picker (components/google-picker.ts).
-    'frame-src': ['https://docs.google.com'],
+    // The Google Picker (components/google-picker.ts) and the bot check.
+    'frame-src': ['https://docs.google.com', ...botCheck],
     'worker-src': ["'self'"],
     'manifest-src': ["'self'"],
     'object-src': ["'none'"],
@@ -40,7 +45,7 @@ function supabaseSources(url: string | undefined): string[] {
   return [origin, origin.replace(/^http/, 'ws')]
 }
 
-export function securityHeaders(env: { supabaseUrl?: string; dev?: boolean }): Header[] {
+export function securityHeaders(env: SecurityEnv): Header[] {
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     // No other site may show the app inside a frame and trick someone into

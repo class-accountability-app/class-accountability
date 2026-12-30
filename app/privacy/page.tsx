@@ -101,6 +101,7 @@ export default async function PrivacyPage() {
         <li>{t('serviceSupabase')}</li>
         <li>{t('serviceVercel')}</li>
         <li>{t('serviceResend')}</li>
+        <li>{t('serviceCloudflare')}</li>
         <li>{t('serviceGoogle')}</li>
         <li>{t('serviceStripe')}</li>
         <li>{t('servicePush')}</li>

@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders({
           supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
           dev: process.env.NODE_ENV === "development",
+          botCheck: Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
         }),
       },
       // The token in a calendar feed's address is the permission to read it.

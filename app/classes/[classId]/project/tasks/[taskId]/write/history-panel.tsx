@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
 import { formatDateTime } from '@/lib/date'
 import { DocView } from '@/components/doc-view'
+import { useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { getVersion, listVersions, type VersionItem } from './actions'
 
@@ -31,10 +32,12 @@ export function HistoryPanel({
   const locale = useLocale() as Locale
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRef = useRef<HTMLButtonElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const [open, setOpen] = useState(false)
   const [versions, setVersions] = useState<VersionItem[] | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const { openerRef: restoreRef, stepRef: confirmRef } = useStepFocus<HTMLParagraphElement>(confirming)
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<ErrorKey | null>(null)
 
@@ -44,6 +47,12 @@ export function HistoryPanel({
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
   }, [open])
+
+  // The 「見る」 button is gone once its version is shown: on to the title, which
+  // says which version this is.
+  useEffect(() => {
+    if (preview) titleRef.current?.focus()
+  }, [preview])
 
   async function show() {
     setOpen(true)
@@ -96,7 +105,7 @@ export function HistoryPanel({
         className="m-auto flex max-h-[min(90dvh,760px)] w-[calc(100%-2rem)] max-w-2xl flex-col rounded-[20px] bg-surface p-0 text-ink shadow-[inset_0_0_0_1px_var(--border)] backdrop:bg-ink/40 [&:not([open])]:hidden"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2">
-          <h2 id="history-title" className="font-heading text-[17px] leading-7 font-bold">
+          <h2 ref={titleRef} id="history-title" tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold outline-none">
             {preview ? t('previewTitle', { when: when(preview.item) }) : t('title')}
           </h2>
           <button
@@ -108,7 +117,9 @@ export function HistoryPanel({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-3">
+        {/* A version has nothing in it to Tab to, so the box itself takes the
+            focus: the arrow keys scroll it. */}
+        <div role="region" aria-labelledby="history-title" tabIndex={0} className="flex-1 overflow-y-auto px-5 py-3">
           {error && (
             <p role="alert" className="mb-2 text-sm font-semibold text-accent-text">
               {tErrors(error)}
@@ -155,7 +166,7 @@ export function HistoryPanel({
               <p className="text-sm leading-7 text-muted">{t('restoreWait')}</p>
             ) : confirming ? (
               <div role="group" aria-labelledby="restore-confirm" className="flex flex-col gap-2">
-                <p id="restore-confirm" className="text-sm leading-7">
+                <p ref={confirmRef} id="restore-confirm" tabIndex={-1} className="text-sm leading-7 outline-none">
                   {t('restoreConfirm')}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -168,7 +179,7 @@ export function HistoryPanel({
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => setConfirming(true)} className={`${secondaryButtonClass} self-start`}>
+              <button ref={restoreRef} type="button" onClick={() => setConfirming(true)} className={`${secondaryButtonClass} self-start`}>
                 {t('restore')}
               </button>
             )}

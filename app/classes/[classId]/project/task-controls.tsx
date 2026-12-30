@@ -8,6 +8,7 @@ import { TASK_STATUSES, type TaskStatus } from '@/lib/tasks'
 import { STUCK_NOTE_MAX } from '@/lib/stuck'
 import { celebrateTaskDone } from '@/lib/celebrate'
 import { FormError } from '@/components/form-errors'
+import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
@@ -187,12 +188,14 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
   const tCommon = useTranslations('common')
   const router = useRouter()
   const [asking, setAsking] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLParagraphElement>(asking)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
 
   if (!asking) {
     return (
       <button
+        ref={openerRef}
         type="button"
         className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
         onClick={() => setAsking(true)}
@@ -204,7 +207,7 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
 
   return (
     <div role="group" aria-labelledby={`finish-${projectId}`} className="rule-card flex flex-col px-5 py-5">
-      <p id={`finish-${projectId}`} className="font-heading text-[17px] leading-7 font-bold text-ink">
+      <p ref={stepRef} id={`finish-${projectId}`} tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
         {t('confirmTitle')}
       </p>
       <p className="text-[13px] leading-7 text-muted">{t('confirmBody')}</p>
@@ -221,6 +224,8 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
                 setError(result.error)
                 return
               }
+              // A different page comes next: start at its top (app/layout.tsx).
+              focusHeading('main')
               router.refresh()
             })
           }
@@ -362,13 +367,14 @@ export function ShareOutButton({ classId, projectId, count }: { classId: string;
   const tCommon = useTranslations('common')
   const router = useRouter()
   const [confirming, setConfirming] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLParagraphElement>(confirming)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
 
   if (!confirming) {
     return (
       <div className="pt-2">
-        <button type="button" className={`${secondaryButtonClass} w-full`} onClick={() => setConfirming(true)}>
+        <button ref={openerRef} type="button" className={`${secondaryButtonClass} w-full`} onClick={() => setConfirming(true)}>
           {t('shareOut.open')}
         </button>
       </div>
@@ -376,7 +382,9 @@ export function ShareOutButton({ classId, projectId, count }: { classId: string;
   }
   return (
     <div role="group" aria-label={t('shareOut.open')} className="flex flex-col gap-2 pt-2">
-      <p className="text-sm leading-7 text-ink">{t('shareOut.confirm', { count })}</p>
+      <p ref={stepRef} tabIndex={-1} className="text-sm leading-7 text-ink outline-none">
+        {t('shareOut.confirm', { count })}
+      </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -387,7 +395,11 @@ export function ShareOutButton({ classId, projectId, count }: { classId: string;
               setError(null)
               const result = await shareOutTasks(classId, projectId)
               if (result.error) setError(result.error)
-              else setConfirming(false)
+              else {
+                // Nothing is left to hand out, so this card goes away.
+                focusHeading('members-heading')
+                setConfirming(false)
+              }
               router.refresh()
             })
           }
