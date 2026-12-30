@@ -470,6 +470,19 @@ Cleaner tab changes and smooth pop-ups (2026-12-31, the author's ask, from scree
 
 Tests: `lib/page-hold.test.ts`, `lib/kept-pages.test.ts` and `e2e/motion.spec.ts`, the only browser tests that run without reduced motion.
 
+## My tasks first on the board (2026-12-31)
+
+My tasks first on the board (2026-12-31, the author's go-ahead after a look through the whole app; no migration).
+
+- **The board's order.** In a small team the first task was about 2,150 px down on a phone, two and a half screens. Now 「あなたのタスク」 (`#my-tasks-heading`) comes right after the overall progress, with my card and the tasks nobody has yet; the template form is there too while there are no tasks. Then the invite, チームのいま, 前回から変わったこと, check-in and meeting (on phones), and 「メンバー」 with only the teammates' cards. The first task is about 710 px down, on the first screen. Finishing a task by ＋記録 moves the focus to the new heading.
+- **A teacher's announcement** stays above my tasks for 7 days, then moves below them (`announcementsFirst()` in `lib/board-order.ts`), so an old one doesn't push them away again.
+- **The invite** is the whole card only for someone who is alone; from two members on it is one line that opens (`inviteFolded()`). The class page still shows the whole card.
+- **Notices on Home** about a change are only for accounts from before it: the terms for accounts up to 25 December 2026 (the login page's consent line), the teacher's view for accounts up to 14 November 2026 (`lib/terms-notice.ts`, by the account's `created_at`).
+- **One way back.** The class bar (クラス一覧 and the class switcher) shows only on the class page and the board (`showsClassBar()` in `lib/nav.ts`); the pages inside have their own ← 戻る. The note that a class is closed still shows on all of them.
+- Small: English plurals (“1 teams”), no “0” beside タスクの順番, and the empty 声かけ page offers “Join a class” to someone who is in none.
+
+Tests: `lib/board-order.test.ts`, `lib/team-invite.test.ts`, `lib/terms-notice.test.ts`, `lib/nav.test.ts`; in the browser `project.spec.ts` (the first screen shows the task) and `login.spec.ts` (`signUp(…, { today: true })` is a new account; the others count as old ones).
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

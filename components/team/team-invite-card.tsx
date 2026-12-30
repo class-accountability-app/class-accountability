@@ -24,6 +24,7 @@ export function TeamInviteCard({
   className,
   projectTitle,
   small = false,
+  folded = false,
 }: {
   podId: string
   classId: string
@@ -34,6 +35,8 @@ export function TeamInviteCard({
   className: string
   projectTitle?: string | null
   small?: boolean
+  // One line that opens, instead of the whole card.
+  folded?: boolean
 }) {
   const t = useTranslations('teamInvite')
   const id = useId()
@@ -66,11 +69,8 @@ export function TeamInviteCard({
     }
   }
 
-  return (
-    <section id={TEAM_INVITE_ID} aria-labelledby={`${id}-heading`} className="rule-card flex scroll-mt-4 flex-col px-5 py-5">
-      <h2 id={`${id}-heading`} className="font-heading text-[17px] leading-7 font-bold text-ink">
-        {t('heading')}
-      </h2>
+  const content = (
+    <>
       {small && <p className="text-[13px] leading-7 font-semibold text-ink">{t('smallTeam')}</p>}
       <p className="text-[13px] leading-7 text-muted">{t('body')}</p>
       <p className="sr-only">{t('messageLabel')}</p>
@@ -129,6 +129,39 @@ export function TeamInviteCard({
         </button>
         <FormError error={state.error} />
       </form>
+    </>
+  )
+
+  if (folded) {
+    return (
+      <details id={TEAM_INVITE_ID} className="rule-card group scroll-mt-4 px-5 py-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-heading text-[17px] leading-7 font-bold text-ink [&::-webkit-details-marker]:hidden">
+          {t('heading')}
+          <svg
+            aria-hidden
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="shrink-0 group-open:-scale-y-100"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        {content}
+      </details>
+    )
+  }
+  return (
+    <section id={TEAM_INVITE_ID} aria-labelledby={`${id}-heading`} className="rule-card flex scroll-mt-4 flex-col px-5 py-5">
+      <h2 id={`${id}-heading`} className="font-heading text-[17px] leading-7 font-bold text-ink">
+        {t('heading')}
+      </h2>
+      {content}
     </section>
   )
 }

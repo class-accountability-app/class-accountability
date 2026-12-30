@@ -30,7 +30,7 @@ test('a student’s board keeps the keyboard’s place', async ({ signUp, t }) =
   const { page } = yui
   const mine = taskRow(page, 'Slides')
   const cancel = t('common.cancel')
-  const members = page.locator('#members-heading')
+  const myTasks = page.locator('#my-tasks-heading')
 
   // ＋記録
   const log = button(mine, t('project.log.open'))
@@ -65,7 +65,7 @@ test('a student’s board keeps the keyboard’s place', async ({ signUp, t }) =
   await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('6')
   await press(button(mine, t('project.log.submit')))
   await expect(log).toHaveCount(0)
-  await expect(members).toBeFocused()
+  await expect(myTasks).toBeFocused()
 
   // プロジェクトを完了する
   const finish = button(page, t('project.finish.button'))

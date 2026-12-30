@@ -7,7 +7,7 @@ import { pickHomeProject } from '@/lib/home-project'
 import { ProjectHome } from '@/components/home/project-home'
 import { TeacherViewNotice } from '@/components/home/teacher-view-notice'
 import { TermsNotice } from '@/components/home/terms-notice'
-import { TERMS_EFFECTIVE, showTermsNotice } from '@/lib/terms-notice'
+import { TERMS_EFFECTIVE, showTeacherViewNotice, showTermsNotice } from '@/lib/terms-notice'
 import { nextStep } from '@/lib/next-step'
 import { classHref } from '@/lib/nav'
 import { formatDateWithWeekday, formatFullDate, tokyoToday } from '@/lib/date'
@@ -123,6 +123,7 @@ export default async function Home({
       invited: invitedTo.has(m.class_id),
       project: (homeProject?.classId === m.class_id ? 'started' : 'none') as 'started' | 'none',
     }))
+  const signedUp = tokyoToday(new Date(user.created_at))
   const step = nextStep({ classes, canCreate: profile?.can_create_classes === true })
   const tClasses = await getTranslations('classes')
 
@@ -143,11 +144,11 @@ export default async function Home({
           <JoinClassButton canCreate={profile?.can_create_classes === true} />
         </div>
 
-        {/* 2026-12-19: everyone is told once that the 利用規約 apply from 1 January 2027. */}
-        {showTermsNotice(tokyoToday(now)) && <TermsNotice effectiveLabel={formatFullDate(TERMS_EFFECTIVE, locale)} />}
+        {/* 2026-12-19: people from before the login page's consent line are told once that the 利用規約 apply from 1 January 2027. */}
+        {showTermsNotice(tokyoToday(now), signedUp) && <TermsNotice effectiveLabel={formatFullDate(TERMS_EFFECTIVE, locale)} />}
 
-        {/* 0046: students are told once that the teacher can now see team boards. */}
-        {classes.some((c) => !c.organizer) && <TeacherViewNotice />}
+        {/* 0046: students from before that are told once that the teacher can now see team boards. */}
+        {showTeacherViewNotice(signedUp) && classes.some((c) => !c.organizer) && <TeacherViewNotice />}
 
         {homeProject ? (
           <ProjectHome

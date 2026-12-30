@@ -34,7 +34,8 @@ type Fixtures = {
   newBrowser: () => Promise<Page>
   // A new account that arrives at `path` and says who it is on the way.
   // `invited` = the path is a class or team link, so nobody asks for a role.
-  signUp: (name: string, options?: { path?: string; teacher?: boolean; invited?: 'class' | 'team' }) => Promise<Person>
+  // The account counts as an old one (January 2026) unless `today`.
+  signUp: (name: string, options?: { path?: string; teacher?: boolean; invited?: 'class' | 'team'; today?: boolean }) => Promise<Person>
 }
 
 // While a page loads, React holds streamed content in hidden <div id="S:…">
@@ -110,9 +111,9 @@ export const test = base.extend<Fixtures>({
   },
 
   signUp: async ({ newBrowser, t }, provide) => {
-    await provide(async (name, { path = '/', teacher = false, invited } = {}) => {
+    await provide(async (name, { path = '/', teacher = false, invited, today = false } = {}) => {
       const page = await newBrowser()
-      const email = `${crypto.randomUUID()}@example.com`
+      const email = `${today ? 'today-' : ''}${crypto.randomUUID()}@example.com`
       await page.goto(`/login?next=${encodeURIComponent(path)}`)
       await logIn(page, t, email)
       await page.waitForURL((url) => url.pathname !== '/login')

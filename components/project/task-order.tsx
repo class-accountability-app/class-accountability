@@ -59,7 +59,7 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
     <details className="rule-card px-5 py-5">
       <summary className="flex min-h-11 cursor-pointer items-center justify-between font-heading text-[17px] font-bold text-ink">
         {t('orderHeading')}
-        <span className="text-[13px] font-normal text-muted">{t('orderCount', { count: deps.length })}</span>
+        {deps.length > 0 && <span className="text-[13px] font-normal text-muted">{t('orderCount', { count: deps.length })}</span>}
       </summary>
       <p className="text-[13px] leading-7 text-muted">{t('orderWhy')}</p>
       {deps.length > 0 && (
