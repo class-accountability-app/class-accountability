@@ -325,7 +325,7 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 
 | Moment | Spec |
 |---|---|
-| Page change, tabs too | The old page stays until the new one is here (grey boxes only after 500 ms), then goes at once; the new one fades in, 180 ms ease-out. Two pages are never drawn over each other. The header and tab bar stay still. |
+| Page change, tabs too | The old page stays until the new one is here (grey boxes only after 500 ms), then goes at once; the new one fades in from 45 %, 140 ms ease-out. A tapped tab fades the old page to 45 % straight away, 200 ms. Two pages are never drawn over each other. The header and tab bar stay still. |
 | Current-tab pill | Slides to the tapped tab at once, 360 ms `cubic-bezier(0.3, 1.15, 0.4, 1)`, stretching a little on the way; the icon presses in to 0.88× while held |
 | Pop-up | Fades and grows from 0.96, 260 ms `cubic-bezier(0.32, 0.72, 0, 1)`; out 180 ms ease-in |
 | Sheet (nudge, join a class) | On phones it slides up 300 ms with the same curve and down in 220 ms; from 640 px it moves like a pop-up |
@@ -334,7 +334,7 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 | Milestone (25/50/75/100%) | One soft swell to 1.18×, 450 ms, after a 500 ms delay |
 | Progress bar | scaleX 0.4 s ease |
 | Finished task | The check stamps in (as the status stamp), then the card rises and the team's bar grows by that task: 0.6 s after 1.1 s |
-| Dropdown list, class switcher | Fades in and drops 6 px, 200 ms ease-out; out 160 ms ease-in. The arrow flips over and stays symmetrical, 200 ms. |
+| Dropdown list (with a mouse), class switcher | On touch screens a dropdown opens the phone's own menu. Otherwise it fades in and drops 6 px, 200 ms ease-out; out 160 ms ease-in. The arrow flips over and stays symmetrical, 200 ms. |
 | Online dot | Green pulse ring to 6 px, 2.2 s, repeating |
 | Online member card | Glow breathing 10 ↔ 22 px, 2.8 s, repeating |
 | Landing opening | The demo board rises 40 px and scales from 0.94, with a slight overshoot and a landing shadow, 1.1 s at a 0.55 s delay. Then the Penna highlight sweeps under the last headline line, 0.9 s at a 1.35 s delay. |

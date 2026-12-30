@@ -49,6 +49,10 @@ test('a tab goes from one page straight to the next, and shows it is loading onl
   const { started, seen } = await watch(page)
 
   await tab('nudges').click()
+  // The old page answers at once, together with the tab.
+  const main = page.getByRole('main')
+  await expect(main).toHaveCSS('opacity', '0.45')
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText(settings)
   const loading = page.getByRole('main').locator('[aria-busy="true"]')
   await expect(loading).toBeVisible()
   // The old page was there until then, and never together with the new one.
@@ -61,6 +65,7 @@ test('a tab goes from one page straight to the next, and shows it is loading onl
   await expect(loading).toHaveCount(0)
   expect((await seen()).filter((s) => s.title.includes(' + '))).toEqual([])
   expect(await started()).toContain('page-in')
+  await expect(main).toHaveCSS('opacity', '1')
 })
 
 test('pop-ups open and close with an animation', async ({ signUp, t }, info) => {
@@ -110,22 +115,32 @@ test('pop-ups open and close with an animation', async ({ signUp, t }, info) => 
   expect(await settings.started()).toContain('pop-out')
 })
 
-test('the lists under a button open softly and close again', async ({ signUp, t }) => {
+test('the lists under a button open softly and close again', async ({ signUp, t }, info) => {
   const { joinPath } = await newClass(signUp, t, 'Statistics 201')
   const other = await newClass(signUp, t, 'Economics 101')
   const { student } = await newTeam(signUp, t, joinPath, 'Yui')
   const { page } = student
 
-  // The status of my own task, a real <select> with a styled list.
+  // The status of my own task. With a mouse the list is our own card (its
+  // animation sends no events, so this looks at the style); a phone shows its
+  // own menu. Either way the choice is saved.
   await addTask(student, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
-  // Its animation sends no events, so this looks at the style instead.
   const status = taskRow(page, 'Slides').getByRole('combobox')
   const animation = () => status.evaluate((el) => getComputedStyle(el, '::picker(select)').animationName)
-  expect(await animation()).toBe('none')
-  await status.click()
-  await expect.poll(animation).toBe('menu-in')
-  await page.keyboard.press('Escape')
-  await expect.poll(animation).toBe('none')
+  if (info.project.name === 'phone-ja') {
+    expect(await status.evaluate((el) => getComputedStyle(el).appearance)).toBe('none')
+    await status.selectOption('doing')
+  } else {
+    expect(await animation()).toBe('none')
+    await status.click()
+    await expect.poll(animation).toBe('menu-in')
+    await status.locator('option[value="doing"]').click()
+    await expect.poll(animation).toBe('none')
+  }
+  await expect(status).toHaveValue('doing')
+  await expect(status).toBeEnabled()
+  await page.reload()
+  await expect(status).toHaveValue('doing')
 
   await page.goto(other.joinPath)
   await button(page, t('join.submit')).click()

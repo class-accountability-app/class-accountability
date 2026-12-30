@@ -349,10 +349,16 @@ html:lang(ja) body {
  * header and the tab bar are outside it and stay still.
  */
 @keyframes page-in {
-  from { opacity: 0; }
+  from { opacity: 0.45; }
 }
 .page-enter {
-  animation: page-in 180ms ease-out;
+  animation: page-in 140ms ease-out;
+}
+/* A tapped tab: the page answers together with the pill, while the next one is
+   on its way. That one starts where this ends, so the screen is never empty. */
+body:has(.tab-bar[data-leaving]) main {
+  opacity: 0.45;
+  transition: opacity 200ms ease-out;
 }
 
 /*
@@ -429,6 +435,9 @@ html:lang(ja) body {
 @media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none !important;
+  }
+  body:has(.tab-bar[data-leaving]) main {
+    opacity: 1;
   }
 
   .online-pulse,
@@ -740,12 +749,25 @@ html {
 
 /*
  * Dropdowns (2026-12-26). They stay real <select>s: the keyboard, screen
- * readers and the iPhone's own picker work without any script. Browsers that
- * let a page style the open list (appearance: base-select: Chrome and Edge
- * 135+, and new iPhones) show it as one of our cards; the others keep their
- * own list.
+ * readers and the phone's own menu work without any script. With a mouse,
+ * browsers that let a page style the open list (appearance: base-select:
+ * Chrome and Edge 135+, Safari 27) show it as one of our cards. On touch
+ * screens the phone shows its own menu: choosing from the styled one did
+ * nothing on an iPhone (2026-12-31). The arrow is the same drawing in both,
+ * in Umbra, because a background can't take a token.
  */
+@media (hover: none), (pointer: coarse) {
+  select {
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%231f1f1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+    background-size: 14px 14px;
+    background-repeat: no-repeat;
+  }
+}
 @supports (appearance: base-select) {
+@media (hover: hover) and (pointer: fine) {
   select,
   ::picker(select) {
     appearance: base-select;
@@ -824,6 +846,7 @@ html {
     margin-left: auto;
   }
 }
+}
 
 /* The status of my own task: a pill, olive once it is done. */
 .status-select {
@@ -837,6 +860,7 @@ html {
 .status-select.is-done { background-color: color-mix(in srgb, var(--tint-olive) 45%, white); }
 .status-select option { background-color: var(--surface); }
 @supports (appearance: base-select) {
+@media (hover: hover) and (pointer: fine) {
   .status-select option:hover,
   .status-select option:focus-visible { background-color: var(--surface-container); }
   /* An empty, a half and a full circle beside the words. */
@@ -850,6 +874,7 @@ html {
   }
   .status-select option[value="doing"]::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
   .status-select option[value="done"]::before { background: var(--ink); }
+}
 }
 @media (prefers-reduced-motion: reduce) {
   ::picker(select),

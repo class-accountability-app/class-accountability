@@ -76,6 +76,8 @@ function usePill(current: TabId | null, pathname: string) {
   return {
     shown,
     moved,
+    // On the way to another tab: the old page fades with the pill (globals.css).
+    leaving: tapped !== null && tapped !== current,
     go: (tab: TabId) => {
       setTapped(tab)
       if (tab !== shown) setMoved(true)
@@ -108,7 +110,7 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
   const t = useTranslations('nav')
   const pathname = usePathname()
   const current = activeTab(pathname)
-  const { shown, moved, go } = usePill(current, pathname)
+  const { shown, moved, leaving, go } = usePill(current, pathname)
   if (hidesTabBar(pathname)) return null
 
   return (
@@ -116,6 +118,7 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
       <div aria-hidden className="h-[calc(96px+env(safe-area-inset-bottom))] shrink-0 md:hidden" />
       <nav
         aria-label={t('main')}
+        data-leaving={leaving || undefined}
         className="tab-bar fixed right-[calc(12px+env(safe-area-inset-right))] bottom-[calc(12px+env(safe-area-inset-bottom))] left-[calc(12px+env(safe-area-inset-left))] z-20 rounded-[28px] bg-ink md:hidden"
       >
         <div className="relative mx-1.5">
@@ -163,13 +166,14 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
   const t = useTranslations('nav')
   const pathname = usePathname()
   const current = activeTab(pathname)
-  const { shown, moved, go } = usePill(current, pathname)
+  const { shown, moved, leaving, go } = usePill(current, pathname)
   if (isOutsideApp(pathname)) return null
 
   return (
     <div className="print-hidden hidden w-[120px] shrink-0 md:block">
       <nav
         aria-label={t('main')}
+        data-leaving={leaving || undefined}
         className="tab-bar sticky top-4 mt-4 ml-4 w-24 rounded-[28px] bg-ink py-4"
       >
         <div className="relative mx-auto w-20">

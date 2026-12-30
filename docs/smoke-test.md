@@ -442,8 +442,10 @@ The browser tests can't see Safari. Reduce Motion off (設定 → アクセシ�
 - [ ] 13.1 Tap through the four tabs. **Expect:** the old page stays until the
   new one is there, never two pages over each other; grey boxes only on a slow
   connection.
-- [ ] 13.2 On the board, tap the status of a task of mine. **Expect:** the list
-  fades in; both arms of the arrow are the same length, and it flips over.
+- [ ] 13.2 On the board, tap the status of a task of mine. **Expect:** the
+  iPhone's own menu opens; choosing 進行中 changes the status, also after a
+  reload, and so does the round check. Both arms of the arrow are the same
+  length.
 - [ ] 13.3 Open and close 「クラスに参加」, a 声かけ from a teammate's name, and
   the class switcher (two classes). **Expect:** each moves in and out softly.
 - [ ] 13.4 Turn Reduce Motion on and repeat 13.1–13.3. **Expect:** nothing
