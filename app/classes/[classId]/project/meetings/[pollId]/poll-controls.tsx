@@ -171,6 +171,8 @@ export function VoteGrid({
 }
 
 // Pick the meeting time: the best time is preselected, any time can be chosen.
+// Until I choose one myself, the box follows the answers: a tap on ○ above can
+// change which time is best.
 export function ConfirmPoll({
   classId,
   pollId,
@@ -187,7 +189,8 @@ export function ConfirmPoll({
   const tCommon = useTranslations('common')
   const router = useRouter()
   const id = useId()
-  const [choice, setChoice] = useState(defaultOptionId ?? options[0]?.id ?? '')
+  const [picked, setPicked] = useState<string | null>(null)
+  const choice = picked ?? defaultOptionId ?? options[0]?.id ?? ''
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
 
@@ -213,7 +216,7 @@ export function ConfirmPoll({
       <select
         id={`${id}-choice`}
         value={choice}
-        onChange={(e) => setChoice(e.target.value)}
+        onChange={(e) => setPicked(e.target.value)}
         className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
       >
         {options.map((o) => (
