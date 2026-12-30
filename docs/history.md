@@ -450,6 +450,14 @@ Package updates (2026-12-30, the author's ask; no migration): Next.js 16.4.6 →
 
 Tests: `rls_limits.sql`, `lib/bot-check.test.ts`, `push-kinds.test.ts`, `e2e/keyboard.spec.ts`, `e2e/limits.spec.ts`, and new cases in `e2e/login.spec.ts` and `e2e/accessibility.spec.ts`. The browser tests run with the bot check on, against a stand-in for Cloudflare's script. The real one is `docs/smoke-test.md` 1.1d.
 
+## Offline entries survive a server error (2026-12-30)
+
+Offline entries survive a server error (2026-12-30, the author's go-ahead; no migration): `OfflineLogSync` deleted a waiting ＋記録 entry after almost any answer from the server, so a short database problem while it was being sent lost the student's entry without a word. Now `afterSending()` (`lib/offline-log.ts`) decides: saved, or refused for good (not my task any more, project finished, amount or memo not valid) removes it; signed out, the daily limit and too many requests stop until the next time; anything else, unknown errors included, keeps the entry and goes on with the next one, so one bad entry can't block the others. The list names what may be deleted, so a new error is kept by default. A kept entry is tried again when the app opens or the connection comes back, for 7 days as before.
+
+Unchanged on purpose: `/login` still clears the queue (a shared computer), so an entry is lost when the login ran out before it was sent. An entry refused for good is still removed without a message.
+
+Tests: `lib/offline-log.test.ts` and a second test in `e2e/offline.spec.ts`, which makes the database fail for one person.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

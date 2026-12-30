@@ -8,6 +8,8 @@
 // drafts (lib/local-draft.ts); entries older than 7 days or another
 // student's are dropped.
 
+import type { ErrorKey } from './errors'
+
 export type QueuedLog = {
   clientId: string
   userId: string
@@ -30,6 +32,25 @@ export function sortQueue(all: QueuedLog[], userId: string, now: number): { send
   }
   send.sort((a, b) => a.queuedAt - b.queuedAt)
   return { send, drop }
+}
+
+// The refusals that no later try can change. Any other error may pass (a short
+// database problem, or one we don't know), so the entry stays.
+const REFUSED_FOR_GOOD: ReadonlySet<ErrorKey> = new Set<ErrorKey>([
+  'notOwnTask',
+  'projectFinished',
+  'logAmountInvalid',
+  'tooLong',
+])
+
+// These would meet every other entry too: the rest waits for the next time.
+const STOPS_ALL: ReadonlySet<ErrorKey> = new Set<ErrorKey>(['signedOut', 'progressDailyLimit', 'rateLimited'])
+
+// What to do with an entry once the server answered: 'remove' it (saved, or
+// refused for good), 'keep' it and go on with the next, or 'stop' for now.
+export function afterSending(error: ErrorKey | null): 'remove' | 'keep' | 'stop' {
+  if (error === null || REFUSED_FOR_GOOD.has(error)) return 'remove'
+  return STOPS_ALL.has(error) ? 'stop' : 'keep'
 }
 
 // The browser knows it has no connection: queue without trying.

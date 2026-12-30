@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUEUE_MAX_AGE_MS, isOffline, sortQueue, type QueuedLog } from './offline-log'
+import { QUEUE_MAX_AGE_MS, afterSending, isOffline, sortQueue, type QueuedLog } from './offline-log'
 
 const entry = (over: Partial<QueuedLog>): QueuedLog => ({
   clientId: 'c',
@@ -22,6 +22,26 @@ describe('sortQueue', () => {
     const { send, drop } = sortQueue([a, b, other, old], 'me', now)
     expect(send.map((e) => e.clientId)).toEqual(['b', 'a'])
     expect(drop.map((e) => e.clientId).sort()).toEqual(['o', 'x'])
+  })
+})
+
+describe('afterSending', () => {
+  it('removes an entry that is saved or refused for good', () => {
+    for (const error of [null, 'notOwnTask', 'projectFinished', 'logAmountInvalid', 'tooLong'] as const) {
+      expect(afterSending(error), String(error)).toBe('remove')
+    }
+  })
+
+  it('keeps an entry after an error that may pass, and goes on with the next', () => {
+    expect(afterSending('generic')).toBe('keep')
+    // Any error nobody thought of here is kept too, never deleted.
+    expect(afterSending('notAllowed')).toBe('keep')
+  })
+
+  it('stops when the other entries would be refused as well', () => {
+    for (const error of ['signedOut', 'progressDailyLimit', 'rateLimited'] as const) {
+      expect(afterSending(error), error).toBe('stop')
+    }
   })
 })
 

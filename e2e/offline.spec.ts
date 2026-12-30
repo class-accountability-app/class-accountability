@@ -1,4 +1,4 @@
-import { addTask, button, expect, newClass, newTeam, taskRow, test } from './helpers'
+import { addTask, button, expect, newClass, newTeam, setUsedToday, taskRow, test } from './helpers'
 
 test('entries made without a connection are sent once, on reconnecting or the next visit', async ({ signUp, t }) => {
   const { joinPath } = await newClass(signUp, t)
@@ -44,4 +44,31 @@ test('entries made without a connection are sent once, on reconnecting or the ne
       all.onsuccess = () => { open.result.close(); resolve(all.result) }
     }
   }))).toBe(0)
+})
+
+test('an entry the server fails to save stays on the phone and is sent later', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const { page } = yui
+  const mine = taskRow(page, 'Slides')
+  const total = (count: string) => mine.getByText(t('project.valueCount', { total: count, target: '10', unit: 'p' })).first()
+
+  // One more than the largest integer: the database fails with an error the
+  // app doesn't know, for this person only.
+  setUsedToday(yui, 'progress', 2_147_483_647)
+  await page.context().setOffline(true)
+  await button(mine, t('project.log.open')).click()
+  await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await button(mine, t('project.log.submit')).click()
+  await expect(mine.getByText(t('project.log.queued'))).toBeVisible()
+  const failed = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/project'))
+  await page.context().setOffline(false)
+  expect((await failed).status()).toBe(200)
+  await (await failed).finished()
+  await expect(total('0')).toBeVisible()
+
+  setUsedToday(yui, 'progress', 0)
+  await page.reload()
+  await expect(total('4')).toBeVisible()
 })
