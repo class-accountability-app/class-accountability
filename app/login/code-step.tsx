@@ -17,6 +17,7 @@ import {
 } from '@/lib/auth/login-code'
 import { OUTLOOK_INBOX_URL, gmailInboxUrl } from '@/lib/auth/mail-links'
 import { sendLoginCode } from './send-code'
+import { useBotCheck } from './use-bot-check'
 
 // Screen 02: enter the 6-digit code from the email, in the tab that asked for it.
 export function CodeStep({
@@ -34,6 +35,7 @@ export function CodeStep({
   const tCommon = useTranslations('common')
   const standalone = useStandalone()
 
+  const botCheck = useBotCheck()
   const codeRef = useRef<HTMLInputElement>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState<ErrorKey | null>(null)
@@ -115,7 +117,7 @@ export function CodeStep({
     setResending(true)
     setResendError(null)
     setResent(false)
-    const { error } = await sendLoginCode(attempt.email, attempt.next)
+    const { error } = await sendLoginCode(attempt.email, attempt.next, await botCheck.getToken())
     setResending(false)
     if (error) {
       setResendError(loginErrorKeyFor(error, attempt.email, universityOnly))
@@ -230,6 +232,7 @@ export function CodeStep({
             {resending ? tCommon('sending') : t('resend')}
           </button>
         )}
+        {botCheck.box}
         <FormError error={resendError} />
         {/* Rendered empty first, so screen readers announce the text when it appears. */}
         <p role="status" className="text-sm text-ink">

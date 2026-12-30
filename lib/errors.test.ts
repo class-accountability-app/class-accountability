@@ -114,6 +114,17 @@ describe('errorKeyFor (client login)', () => {
     expect(log).not.toHaveBeenCalled()
   })
 
+  it('explains a failed bot check, on the first send too', () => {
+    const failed = { code: 'captcha_failed', message: 'captcha protection: request disallowed', status: 400 }
+    expect(errorKeyFor(failed)).toBe('botCheckFailed')
+    expect(loginErrorKeyFor(failed, 'taro@gmail.com', false)).toBe('botCheckFailed')
+  })
+
+  it('maps the limits of 0070', () => {
+    expect(errorKeyFor({ code: 'SP026', message: 'x' })).toBe('projectTasksFull')
+    expect(errorKeyFor({ code: 'SP025', message: 'x' }, { [DB_CODES.dailyLimit]: 'pollDailyLimit' })).toBe('pollDailyLimit')
+  })
+
   it('maps rate limits by code or by a bare 429', () => {
     expect(errorKeyFor({ code: 'over_email_send_rate_limit', message: 'x' })).toBe('rateLimited')
     expect(errorKeyFor({ message: 'Too many requests', status: 429 })).toBe('rateLimited')

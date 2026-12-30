@@ -60,6 +60,24 @@ function loadsCompletely(page: Page) {
   }
 }
 
+// Stands in for Cloudflare's script: like the real one it draws a widget and
+// calls back with a token that works once. 'asks' wants a tap first.
+export const botCheckScript = (asks = false) => `
+  window.turnstile = {
+    render(box, options) {
+      const pass = () => options.callback('made-up-token-' + crypto.randomUUID())
+      if (!${asks}) { setTimeout(pass); return 'widget' }
+      const tap = document.createElement('button')
+      tap.type = 'button'
+      tap.textContent = 'I am human'
+      tap.onclick = pass
+      box.append(tap)
+      setTimeout(() => options['before-interactive-callback']())
+      return 'widget'
+    },
+    remove() { for (const b of document.querySelectorAll('button')) if (b.textContent === 'I am human') b.remove() },
+  }`
+
 export const test = base.extend<Fixtures>({
   t: async ({ locale }, provide) => {
     await provide(wordsFor(locale))
@@ -69,7 +87,11 @@ export const test = base.extend<Fixtures>({
     const problems: string[] = []
     const pages: Page[] = []
     await provide(async () => {
-      const page = await (await browser.newContext()).newPage()
+      const context = await browser.newContext()
+      await context.route('https://challenges.cloudflare.com/**', (route) =>
+        route.fulfill({ contentType: 'text/javascript', body: botCheckScript() })
+      )
+      const page = await context.newPage()
       loadsCompletely(page)
       page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`))
       // Also anything the Content-Security-Policy would block. The policy only
@@ -168,19 +190,30 @@ export async function newTeam(
 // The app can't do that (a start day never changes, a new deadline is today or
 // later), so the throwaway database's superuser does, past the triggers.
 export function letDeadlinePass(person: Person): void {
-  if (!process.env.E2E_DB) throw new Error('Start this with scripts/test-e2e.sh')
-  const changed = execFileSync(
-    'psql',
-    ['-XAtq', '-v', 'ON_ERROR_STOP=1', '-v', `email=${person.email}`, '-U', 'supabase_admin', '-d', process.env.E2E_DB],
-    {
-      encoding: 'utf8',
-      input: `set session_replication_role = replica;
-        with today as (select (now() at time zone 'Asia/Tokyo')::date as day)
-        update public.projects set start_date = today.day - 10, deadline = today.day - 1
-        from today where created_by = (select id from auth.users where email = :'email') returning 1;`,
-    }
+  const changed = asDatabaseOwner(
+    person,
+    `set session_replication_role = replica;
+     with today as (select (now() at time zone 'Asia/Tokyo')::date as day)
+     update public.projects set start_date = today.day - 10, deadline = today.day - 1
+     from today where created_by = (select id from auth.users where email = :'email') returning 1;`
   )
-  expect(changed.trim(), 'one project was moved').toBe('1')
+  expect(changed, 'one project was moved').toBe('1')
+}
+
+// Sets how much of today's allowance this person has used (0070).
+export function setUsedToday(person: Person, kind: 'poll' | 'progress', used: number): void {
+  asDatabaseOwner(
+    person,
+    `insert into private.daily_use (kind, user_id, day, used)
+     select '${kind}', id, (now() at time zone 'Asia/Tokyo')::date, ${used} from auth.users where email = :'email'
+     on conflict (user_id, class_id, kind) do update set day = excluded.day, used = excluded.used;`
+  )
+}
+
+function asDatabaseOwner(person: Person, sql: string): string {
+  if (!process.env.E2E_DB) throw new Error('Start this with scripts/test-e2e.sh')
+  const args = ['-XAtq', '-v', 'ON_ERROR_STOP=1', '-v', `email=${person.email}`, '-U', 'supabase_admin', '-d', process.env.E2E_DB]
+  return execFileSync('psql', args, { encoding: 'utf8', input: sql }).trim()
 }
 
 export async function joinTeam(signUp: Fixtures['signUp'], t: Words, teamPath: string, name: string): Promise<Person> {

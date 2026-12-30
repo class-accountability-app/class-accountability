@@ -76,6 +76,12 @@ const FREE_CLASS_USED = 'SP022'
 const CLASS_CLOSED = 'SP023'
 // Raised by delete_class (0064): it still has students, or a paid plan.
 const CLASS_NOT_DELETABLE = 'SP024'
+// Raised by the daily limits (0070_limits.sql): 5 polls and 200 entries per
+// person, 10 announcements per class, 10 new classes per teacher. Call sites
+// give it the right key for what was being made.
+const DAILY_LIMIT = 'SP025'
+// Raised by limit_project_tasks (0070): a project has at most 100 tasks.
+const PROJECT_TASKS_FULL = 'SP026'
 
 export const DB_CODES = {
   uniqueViolation: PG_UNIQUE_VIOLATION,
@@ -106,6 +112,8 @@ export const DB_CODES = {
   freeClassUsed: FREE_CLASS_USED,
   classClosed: CLASS_CLOSED,
   classNotDeletable: CLASS_NOT_DELETABLE,
+  dailyLimit: DAILY_LIMIT,
+  projectTasksFull: PROJECT_TASKS_FULL,
 } as const
 
 const EMAIL_PATTERN = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g
@@ -165,8 +173,11 @@ export function errorKeyFor(
   if (code && byCode[code]) return byCode[code]
   if (code === PROJECT_FINISHED) return 'projectFinished'
   if (code === CLASS_CLOSED) return 'classClosed'
+  if (code === PROJECT_TASKS_FULL) return 'projectTasksFull'
   if (isEmailDomainError(error)) return 'emailDomain'
   if (code === 'email_address_invalid') return 'emailInvalid'
+  // The bot check on the login page (lib/bot-check.ts) gave no valid token.
+  if (code === 'captcha_failed') return 'botCheckFailed'
   if ((code && RATE_LIMIT_CODES.has(code)) || error?.status === 429) return 'rateLimited'
   if (code === PG_INSUFFICIENT_PRIVILEGE) return 'notAllowed'
   return 'generic'

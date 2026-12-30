@@ -52,6 +52,13 @@ describe('contentSecurityPolicy', () => {
     expect(sourcesOf(contentSecurityPolicy({ supabaseUrl }), 'connect-src')).toEqual(["'self'"])
   })
 
+  it('allows the bot check only once it is set up', () => {
+    expect(contentSecurityPolicy(env)).not.toContain('cloudflare')
+    const policy = contentSecurityPolicy({ ...env, botCheck: true })
+    expect(sourcesOf(policy, 'script-src')).toContain('https://challenges.cloudflare.com')
+    expect(sourcesOf(policy, 'frame-src')).toContain('https://challenges.cloudflare.com')
+  })
+
   it('allows eval only in development', () => {
     expect(contentSecurityPolicy(env)).not.toContain('unsafe-eval')
     expect(sourcesOf(contentSecurityPolicy({ ...env, dev: true }), 'script-src')).toContain("'unsafe-eval'")

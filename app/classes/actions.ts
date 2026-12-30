@@ -38,6 +38,7 @@ export async function createClass(formData: FormData): Promise<ActionResult> {
     return {
       error: toErrorKey('createClass', error, {
         [DB_CODES.insufficientPrivilege]: 'classCreateNotAllowed',
+        [DB_CODES.dailyLimit]: 'classDailyLimit',
       }),
     }
   }

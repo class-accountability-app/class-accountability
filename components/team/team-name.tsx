@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_NAME_MAX } from '@/lib/organizer'
 import { FieldError, describedField } from '@/components/form-errors'
+import { useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { renameTeam } from '@/app/classes/[classId]/organizer-actions'
 
@@ -17,6 +18,7 @@ export function TeamName({ classId, podId, name }: { classId: string; podId: str
   const id = useId()
   const router = useRouter()
   const [editing, setEditing] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLFormElement>(editing, { field: true })
   const [value, setValue] = useState(name ?? '')
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -26,6 +28,7 @@ export function TeamName({ classId, podId, name }: { classId: string; podId: str
       <p className="flex flex-wrap items-center gap-x-2 text-[13px] leading-7 text-muted">
         <span className="font-semibold text-ink">{name ?? t('unnamed')}</span>
         <button
+          ref={openerRef}
           type="button"
           onClick={() => setEditing(true)}
           className="inline-flex min-h-11 items-center text-[13px] text-accent-text underline underline-offset-4"
@@ -38,7 +41,10 @@ export function TeamName({ classId, podId, name }: { classId: string; podId: str
 
   return (
     <form
-      className="flex flex-col gap-1.5 py-1.5"
+      ref={stepRef}
+      tabIndex={-1}
+      aria-label={name ? t('rename') : t('giveName')}
+      className="flex flex-col gap-1.5 py-1.5 outline-none"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)

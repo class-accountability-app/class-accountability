@@ -71,6 +71,7 @@ export async function createPoll(
     return {
       error: toErrorKey('createPoll', error, {
         [DB_CODES.pollTimesInvalid]: 'pollTimePast',
+        [DB_CODES.dailyLimit]: 'pollDailyLimit',
         [DB_CODES.insufficientPrivilege]: 'notAllowed',
       }),
     }

@@ -36,6 +36,12 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   **Expect:** the hint says only @andrew.ac.jp, and sending the code shows
   「@andrew.ac.jp のメールアドレスだけ使えます…」. Set it back to `false`
   afterwards if sign-up should stay open.
+- [ ] 1.1d (2026-12-30, once the bot check is on: `docs/auth-email/README.md`,
+  section 6) Log in on a computer, on a phone and in the installed iPhone app,
+  and send the code again after a minute. **Expect:** all of them work, mostly
+  without anything to tap. With `https://challenges.cloudflare.com` blocked
+  (DevTools → Network → block), sending the code says
+  「ロボットではないことを確かめられませんでした…」.
 - [ ] 1.1c (2026-12-17) Logged out, open the login page's 「利用規約」 link.
   **Expect:** `/terms` opens without a login, says 「施行日：2027年1月1日」 (no draft
   notice), section 12 names the court of the operator's address, and its
@@ -426,6 +432,8 @@ is missing something, not that the app is broken.
   Policy」.
 - [ ] 12.3 Push on a phone (8.2, 8.3) still arrives and opens the app.
 - [ ] 12.4 Invite cards: コピー and the share button still work.
+- [ ] 12.5 (0070) Leave a 声かけ notification unread and let a teammate start a
+  poll. **Expect:** two notifications; the 声かけ stays.
 
 ## After
 

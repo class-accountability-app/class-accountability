@@ -7,6 +7,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { TASK_CHIPS, parseWholeAmount, type TaskMetric } from '@/lib/tasks'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { isOffline, queueLog } from '@/lib/offline-log'
 import { celebrateTaskDone } from '@/lib/celebrate'
 import { logTaskProgress } from './actions'
@@ -36,6 +37,7 @@ export function TaskLog({
   const id = useId()
   const amountRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLFormElement>(open, { field: true })
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [clientId, setClientId] = useState(() => crypto.randomUUID())
@@ -88,10 +90,13 @@ export function TaskLog({
         setError(result.error)
         return
       }
+      // The row moves to the finished tasks and this form goes with it.
+      const reached = 'reached' in result && result.reached
+      if (reached) focusHeading('members-heading')
       done('saved')
       // 0054: this entry took the task to its target, so it is done now. The
       // celebration lives in the layout: this form disappears on refresh.
-      if ('reached' in result && result.reached) celebrateTaskDone(title, { taskId, userId, team: result.team })
+      if (reached) celebrateTaskDone(title, { taskId, userId, team: result.team })
       router.refresh()
     })
   }
@@ -100,6 +105,7 @@ export function TaskLog({
     return (
       <div className="flex items-center gap-3 pb-3.5">
         <button
+          ref={openerRef}
           type="button"
           className={secondaryButtonClass}
           onClick={() => {
@@ -119,7 +125,7 @@ export function TaskLog({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3.5 pb-3.5" aria-label={t('log.heading', { title })}>
+    <form ref={stepRef} tabIndex={-1} onSubmit={submit} noValidate className="flex flex-col gap-3.5 pb-3.5 outline-none" aria-label={t('log.heading', { title })}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-amount`} className="text-sm font-semibold text-ink">
           {metric === 'characters' ? t('log.amountCharacters') : t('log.amountCount', { unit: unit ?? '' })}

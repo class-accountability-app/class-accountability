@@ -103,14 +103,27 @@ async function trim(cache) {
 //
 // The send-nudge-push Edge Function sends { title, body } for a nudge (who
 // nudged, never the memo: lock screens are visible to others), plus `kind`
-// and `path` for a meeting reminder or a stalled task (0025). Every push shows
+// and `path` for the other kinds (0025 and later). Every push shows
 // a notification; iOS cancels the subscription of a site that receives a push
 // without showing one. The tag (the kind) makes a new push replace the
 // previous one of the same kind instead of stacking. Nothing here touches
 // Cache Storage.
 
 const NUDGES_URL = '/nudges'
-const PUSH_KINDS = ['nudge', 'meeting_reminder', 'task_stalled']
+// Every kind the function sends (a test checks this list against it): one that
+// is missing here would take the tag 'nudge' and replace an unread 声かけ.
+const PUSH_KINDS = [
+  'nudge',
+  'meeting_reminder',
+  'poll_created',
+  'poll_vote_due',
+  'checkin_due',
+  'task_stalled',
+  'task_due_soon',
+  'announcement',
+  'weekly_digest',
+  'team_inactive',
+]
 // The only pages a push may open besides 声かけ: the project board and a
 // meeting (supabase/functions/_shared/push-path.ts; a test checks they match).
 const PUSH_PATH = /^\/classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/project(\/meetings\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)?$/

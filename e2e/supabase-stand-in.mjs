@@ -54,8 +54,17 @@ const userOf = (id, email) => ({
   created_at: '2026-01-01T00:00:00Z',
 })
 
+// Like Supabase with the bot check on: a request for a code needs a token, and
+// each token works once.
+const usedTokens = new Set()
+
 async function auth(path, req, body) {
   if (path === '/otp') {
+    const token = body.gotrue_meta_security?.captcha_token
+    if (!token?.startsWith('made-up-token-') || usedTokens.has(token)) {
+      return [400, { code: 400, error_code: 'captcha_failed', msg: 'captcha protection: request disallowed' }]
+    }
+    usedTokens.add(token)
     // Like Supabase, the account is made when the code is asked for, so the
     // sign-up trigger (0056) decides here.
     try {

@@ -1,9 +1,10 @@
 'use client'
 
-import { useId, useRef, useState, useTransition } from 'react'
+import { useId, useState, useTransition, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
+import { useStepFocus } from '@/components/use-step-focus'
 import { emptyActionClass } from '@/components/empty-state'
 import { sendNudge } from '@/app/classes/[classId]/project/nudge-actions'
 import { useAddNudge } from './nudge-list'
@@ -66,19 +67,20 @@ function NudgeFields({
   podId,
   fromUserId,
   toUserId,
+  formRef,
   onSent,
   onCancel,
 }: {
   podId: string
   fromUserId: string
   toUserId: string
+  formRef: RefObject<HTMLFormElement | null>
   onSent: () => void
   onCancel: () => void
 }) {
   const t = useTranslations('nudges')
   const tCommon = useTranslations('common')
   const id = useId()
-  const formRef = useRef<HTMLFormElement>(null)
   const { isPending, error, handleSubmit } = useSendNudge({ podId, fromUserId, toUserId, onSent })
   useFocusFirstInvalid(formRef, error)
 
@@ -88,7 +90,14 @@ function NudgeFields({
   return (
     // w-full makes the open form wrap onto its own line under the name
     // (the card's header row is flex-wrap), instead of widening the row.
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-2 text-left">
+    <form
+      ref={formRef}
+      tabIndex={-1}
+      aria-label={t('open')}
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex w-full flex-col gap-2 text-left outline-none"
+    >
       <label htmlFor={fieldId} className="text-sm font-medium text-ink">
         {t('messageLabel')}
       </label>
@@ -137,11 +146,13 @@ export function NudgeForm({
   const t = useTranslations('nudges')
   const [isOpen, setIsOpen] = useState(false)
   const [sent, setSent] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLFormElement>(isOpen, { field: true })
 
   if (!isOpen) {
     return (
       <div className={`flex flex-col gap-1 ${block ? 'items-stretch' : 'items-start'}`}>
         <button
+          ref={openerRef}
           type="button"
           onClick={() => {
             setSent(false)
@@ -167,6 +178,7 @@ export function NudgeForm({
       podId={podId}
       fromUserId={fromUserId}
       toUserId={toUserId}
+      formRef={stepRef}
       onCancel={() => setIsOpen(false)}
       onSent={() => {
         setIsOpen(false)

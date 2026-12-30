@@ -107,3 +107,19 @@ After that week, put the address limits back to 30: they slow down someone guess
 | Two codes within 60 seconds | 429 `over_email_send_rate_limit`, "… after 42 seconds" | `resendTooSoon`: wait a minute |
 
 The health check doesn't see any of these: it sends no email.
+
+## 6. The bot check (Cloudflare Turnstile)
+
+Asking for a code sends an email and makes an account. Without a check, a script can use up the day's emails and lock everyone out. The code is in the app but off until these steps are done, **in this order**: turned on in Supabase first, nobody could log in.
+
+1. **Cloudflare** (free account) → Turnstile → Add widget. Mode: Managed. Hostnames: `study-pods.org`, `www.study-pods.org`, and `localhost` to try it on your own computer. It gives a site key (public) and a secret key.
+2. **Vercel** → Settings → Environment Variables → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the **site key**. Redeploy: the key goes in when the site is built.
+3. **Check:** log in on the live site. It works as before. In DevTools → Network, the request `otp` has a `captcha_token` in its body. No token: stop here.
+4. **Supabase** → Authentication → Bot and Abuse Protection → Enable CAPTCHA protection → Turnstile → the **secret key**. It goes straight there, never into chat or the repo.
+5. **Check** `docs/smoke-test.md` 1.1d right away.
+
+**To turn it off** (students can't log in, or Cloudflare is down): switch it off in Supabase first. That alone is enough.
+
+A preview address on Vercel isn't in the widget's hostnames, so login fails there while the check is on in Supabase. Add its hostname in Cloudflare if you need it.
+
+A failed check is `captcha_failed` from Supabase and `botCheckFailed` in the app: reload, or turn off the ad blocker for this page.

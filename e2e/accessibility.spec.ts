@@ -146,6 +146,16 @@ test('the writing editor is accessible', async ({ signUp, t }) => {
   await expect(page.getByText(t('editor.status.saved', { time: '|' }).split('|')[0]).first()).toBeVisible()
   await unfold(page)
   await expectAccessible(page, 'the editor')
+
+  // 履歴: the list, then one version, which can be scrolled with the keyboard.
+  await button(page, t('editor.history.open')).click()
+  const history = page.getByRole('dialog')
+  const show = history.getByRole('button', { name: t('editor.history.preview') })
+  await expect(show.first()).toBeVisible()
+  await expectAccessible(page, 'the versions')
+  await show.first().click()
+  await expect(button(history, t('editor.history.restore'))).toBeVisible()
+  await expectAccessible(page, 'one version')
 })
 
 test('a teacher’s screens are accessible', async ({ signUp, t }) => {
