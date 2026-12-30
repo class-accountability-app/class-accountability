@@ -1,0 +1,141 @@
+import type { Locator, Page } from '@playwright/test'
+import { button, expect, expectNoSidewaysScroll, joinTeam, newClass, newTeam, test, type Words } from './helpers'
+
+// A poll with three times next week (none of them has passed yet), opened
+// fresh. `times` is how the page writes them, earliest first.
+async function newPoll(page: Page, t: Words, meetings: string, title: string): Promise<{ poll: string; times: string[] }> {
+  await page.goto(`${meetings}/new`)
+  await page.getByLabel(t('project.poll.titleLabel')).fill(title)
+  await button(page, t('project.poll.nextWeek')).click()
+  const grid = page.getByRole('table').getByRole('button')
+  for (const n of [0, 1, 2]) await grid.nth(n).click()
+  await button(page, t('project.poll.submit')).click()
+  await page.waitForURL(/\/meetings\/[0-9a-f-]{36}$/)
+  const poll = new URL(page.url()).pathname
+  await page.goto(poll)
+  const groups = page.getByRole('main').getByRole('group')
+  await expect(groups).toHaveCount(3)
+  const times = await groups.evaluateAll((all) => all.map((group) => group.getAttribute('aria-label') ?? ''))
+  return { poll, times }
+}
+
+// One time in the list of answers.
+function timeRow(page: Page, time: string): Locator {
+  return page.getByRole('listitem').filter({ has: page.getByRole('group', { name: time, exact: true }) })
+}
+
+// Taps ○ △ or ✕ and waits until the count under the time has followed.
+async function answer(page: Page, t: Words, time: string, how: 'yes' | 'maybe' | 'no', tally: { yes: number; maybe: number; no: number }) {
+  await button(timeRow(page, time), t(`project.vote.answers.${how}`)).click()
+  await expect(timeRow(page, time).getByText(t('project.vote.tally', tally), { exact: true })).toBeVisible()
+}
+
+const chosenTime = (page: Page, t: Words) =>
+  page.getByLabel(t('project.vote.chooseLabel'), { exact: true }).locator('option:checked')
+
+test('a team votes on times, fixes the one everyone can make, and keeps notes', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const meetings = `${classPath}/project/meetings`
+
+  // A poll needs a title and at least two times.
+  await yui.page.goto(`${meetings}/new`)
+  await button(yui.page, t('project.poll.submit')).click()
+  await expect(yui.page.getByText(t('errors.titleRequired'))).toBeVisible()
+  await yui.page.getByLabel(t('project.poll.titleLabel')).fill('Midway check')
+  await button(yui.page, t('project.poll.submit')).click()
+  await expect(yui.page.getByText(t('errors.pollTimesTooFew'))).toBeVisible()
+
+  const { poll, times } = await newPoll(yui.page, t, meetings, 'Midway check')
+  await expect(yui.page.getByRole('heading', { name: t('project.vote.summaryNone') })).toBeVisible()
+
+  // The box to fix a time follows the answers, on the page they are given on.
+  await answer(yui.page, t, times[0], 'no', { yes: 0, maybe: 0, no: 1 })
+  await answer(yui.page, t, times[1], 'yes', { yes: 1, maybe: 0, no: 0 })
+  await answer(yui.page, t, times[2], 'maybe', { yes: 0, maybe: 1, no: 0 })
+  await expect(
+    yui.page.getByRole('heading', { name: t('project.vote.summaryBest', { when: times[1], yes: 1, total: 2 }) })
+  ).toBeVisible()
+  await expect(chosenTime(yui.page, t)).toHaveText(times[1])
+  await expectNoSidewaysScroll(yui.page)
+
+  // Ken is told that his answer is missing, and sees who can't come when.
+  await ken.page.goto(meetings)
+  const waiting = ken.page.getByRole('main').getByRole('link', { name: /Midway check/ })
+  await expect(waiting).toContainText(t('project.meetings.notAnswered'))
+  await ken.page.goto(poll)
+  await expect(timeRow(ken.page, times[0]).getByText(t('project.vote.whoNo', { names: 'Yui' }))).toBeVisible()
+  await answer(ken.page, t, times[0], 'yes', { yes: 1, maybe: 0, no: 1 })
+  await answer(ken.page, t, times[1], 'yes', { yes: 2, maybe: 0, no: 0 })
+  await expect(ken.page.getByRole('heading', { name: t('project.vote.summaryEveryone', { when: times[1] }) })).toBeVisible()
+
+  // Yui fixes it. Ken's page is still open and old: his answer is refused and
+  // goes back to what it was.
+  await yui.page.reload()
+  await expect(chosenTime(yui.page, t)).toHaveText(times[1])
+  await expect(yui.page.getByText(t('project.vote.confirmEveryone'))).toBeVisible()
+  await button(yui.page, t('project.vote.confirm')).click()
+  await expect(yui.page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  await expect(yui.page.getByRole('main').getByText(times[1]).first()).toBeVisible()
+  const first = timeRow(ken.page, times[0])
+  await button(first, t('project.vote.answers.no')).click()
+  await expect(ken.page.getByText(t('errors.pollClosed'))).toBeVisible()
+  await expect(button(first, t('project.vote.answers.yes'))).toHaveAttribute('aria-pressed', 'true')
+
+  // The team shares one note, and the time fits in a calendar.
+  await ken.page.reload()
+  await ken.page.getByLabel(t('planning.notesLabel')).fill('Ken brings the survey')
+  await button(ken.page, t('planning.notesSave')).click()
+  await expect(ken.page.getByText(t('planning.notesSaved'), { exact: true })).toBeVisible()
+  await yui.page.reload()
+  await expect(yui.page.getByLabel(t('planning.notesLabel'))).toHaveValue('Ken brings the survey')
+  // A teammate changes the same note.
+  await yui.page.getByLabel(t('planning.notesLabel')).fill('Yui brings the survey')
+  await button(yui.page, t('planning.notesSave')).click()
+  await expect(yui.page.getByText(t('planning.notesSaved'), { exact: true })).toBeVisible()
+  await ken.page.reload()
+  await expect(ken.page.getByLabel(t('planning.notesLabel'))).toHaveValue('Yui brings the survey')
+  const file = await yui.page.request.get(`${poll}/calendar`)
+  expect(file.status()).toBe(200)
+  expect(await file.text()).toContain('SUMMARY:Midway check')
+
+  // The board names the meeting for everyone.
+  await ken.page.goto(`${classPath}/project`)
+  await expect(ken.page.getByRole('heading', { name: 'Midway check' })).toBeVisible()
+  await expect(ken.page.getByRole('link', { name: t('project.meetingCard.open') })).toHaveAttribute('href', poll)
+})
+
+test('a poll and a fixed meeting can be called off', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const { page } = yui
+  const meetings = `${classPath}/project/meetings`
+
+  const dropped = await newPoll(page, t, meetings, 'Rehearsal')
+  await button(page, t('project.vote.cancel')).click()
+  await expect(page.getByText(t('project.vote.cancelled'))).toBeVisible()
+  await ken.page.goto(dropped.poll)
+  await expect(ken.page.getByText(t('project.vote.cancelled'))).toBeVisible()
+  await expect(ken.page.getByRole('main').getByRole('group')).toHaveCount(0)
+
+  // Anyone can fix a time before everyone has answered, also not the best one.
+  const { poll, times } = await newPoll(page, t, meetings, 'Last check')
+  await answer(page, t, times[0], 'yes', { yes: 1, maybe: 0, no: 0 })
+  await page.getByLabel(t('project.vote.chooseLabel'), { exact: true }).selectOption({ label: times[2] })
+  // A choice of my own stays, whatever is answered afterwards.
+  await answer(page, t, times[1], 'yes', { yes: 1, maybe: 0, no: 0 })
+  await expect(chosenTime(page, t)).toHaveText(times[2])
+  await button(page, t('project.vote.confirm')).click()
+  await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  await ken.page.goto(meetings)
+  await expect(ken.page.getByRole('main').getByRole('link', { name: /Last check/ })).toContainText(times[2])
+
+  await button(page, t('project.meeting.cancel')).click()
+  await expect(page.getByText(t('project.vote.cancelled'))).toBeVisible()
+  await ken.page.reload()
+  await expect(ken.page.getByText(t('project.meetings.noUpcoming'))).toBeVisible()
+  await expect(ken.page.getByText(t('project.meetings.noOpen'))).toBeVisible()
+  expect((await ken.page.request.get(`${poll}/calendar`)).status(), 'no calendar file for a meeting that is off').toBe(404)
+})

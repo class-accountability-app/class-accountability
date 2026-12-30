@@ -26,6 +26,8 @@ export function MeetingNotes({
   const id = useId()
   const [body, setBody] = useState(initial)
   const [saved, setSaved] = useState(initial)
+  // Not `saved !== initial`: a save refreshes the page, and `initial` with it.
+  const [justSaved, setJustSaved] = useState(false)
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
 
@@ -59,15 +61,19 @@ export function MeetingNotes({
             setError(null)
             startTransition(async () => {
               const result = await saveMeetingNote(classId, pollId, body)
-              if (result.error) setError(result.error)
-              else setSaved(body)
+              if (result.error) {
+                setError(result.error)
+                return
+              }
+              setSaved(body)
+              setJustSaved(true)
             })
           }}
           className={secondaryButtonClass}
         >
           {isPending ? tCommon('working') : t('notesSave')}
         </button>
-        {body === saved && saved !== initial && (
+        {justSaved && body === saved && (
           <span role="status" className="text-[13px] text-status-active">
             {t('notesSaved')}
           </span>
