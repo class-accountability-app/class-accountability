@@ -40,9 +40,16 @@ export async function saveMeetingNote(classId: string, pollId: string, body: str
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return { error: 'signedOut' }
-  const { error } = await supabase
-    .from('meeting_notes')
-    .upsert({ poll_id: pollId, body, updated_by: user.id }, { onConflict: 'poll_id' })
+  // Not an upsert: that also sets poll_id on the existing row, and 0038 lets
+  // nobody change which meeting a note belongs to, so every save was refused.
+  const change = () =>
+    supabase.from('meeting_notes').update({ body, updated_by: user.id }).eq('poll_id', pollId).select('poll_id')
+  let { data, error } = await change()
+  if (!error && data?.length === 0) {
+    ;({ error } = await supabase.from('meeting_notes').insert({ poll_id: pollId, body, updated_by: user.id }))
+    // A teammate wrote the first note a moment earlier: the last save wins.
+    if (error?.code === DB_CODES.uniqueViolation) ({ data, error } = await change())
+  }
   if (error) return { error: toErrorKey('saveMeetingNote', error, PLANNING_ERRORS) }
   revalidatePath(`/classes/${classId}/project/meetings/${pollId}`)
   return { error: null }

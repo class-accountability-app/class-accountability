@@ -18,6 +18,8 @@ test('finishing a task by hand is one tap, celebrated once, and can be taken bac
   await expect(check('Slides')).toHaveAttribute('aria-pressed', 'true')
   await expect(status('Slides')).toHaveValue('done')
   await expectNoSidewaysScroll(page)
+  // The menu is faded and locked while it saves; axe looks once it is done.
+  await expect(status('Slides')).toBeEnabled()
   await expectAccessible(page, 'the board with a task just finished')
   await button(page, t('project.done.close')).click()
 

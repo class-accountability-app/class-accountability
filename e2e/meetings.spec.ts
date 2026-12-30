@@ -90,6 +90,12 @@ test('a team votes on times, fixes the one everyone can make, and keeps notes', 
   await expect(ken.page.getByText(t('planning.notesSaved'), { exact: true })).toBeVisible()
   await yui.page.reload()
   await expect(yui.page.getByLabel(t('planning.notesLabel'))).toHaveValue('Ken brings the survey')
+  // A teammate changes the same note.
+  await yui.page.getByLabel(t('planning.notesLabel')).fill('Yui brings the survey')
+  await button(yui.page, t('planning.notesSave')).click()
+  await expect(yui.page.getByText(t('planning.notesSaved'), { exact: true })).toBeVisible()
+  await ken.page.reload()
+  await expect(ken.page.getByLabel(t('planning.notesLabel'))).toHaveValue('Yui brings the survey')
   const file = await yui.page.request.get(`${poll}/calendar`)
   expect(file.status()).toBe(200)
   expect(await file.text()).toContain('SUMMARY:Midway check')
