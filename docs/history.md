@@ -458,6 +458,17 @@ Unchanged on purpose: `/login` still clears the queue (a shared computer), so an
 
 Tests: `lib/offline-log.test.ts` and a second test in `e2e/offline.spec.ts`, which makes the database fail for one person.
 
+## Cleaner tab changes and smooth pop-ups (2026-12-31)
+
+Cleaner tab changes and smooth pop-ups (2026-12-31, the author's ask, from screenshots and a recording of an iPhone; no migration).
+
+- **Tabs and pages.** A tap on a tab showed the old and the new page drawn over each other for about 270 ms, then grey boxes, then the page. The mix came from React's `<ViewTransition>`: both pages are on the screen while one fades out and the other in, and on the iPhone the old one stayed at full strength. Setting its classes to `none` still ran a transition underneath, so it is gone altogether. Now `PageTransition` fades the new page in with plain CSS, after the old one is gone, and the first page of a visit doesn't fade. For the grey boxes, `PageSkeleton` suspends for 500 ms (`lib/page-hold.ts`): React then keeps the old page, and a page that comes sooner replaces it directly. The slide between tabs and `tabTransitionTypes` are gone.
+- **Pop-ups.** The sign-out warning, the editor's questions, version history, the QR code in class and the class switcher simply appeared. All of them, and the nudge and join-class sheets, now share `.pop-up` / `.quick-sheet` and `lib/dialog.ts`. Closing waits for its animation (`data-closing`) and then calls `close()`. The old way, a transition of `display` and `overlay`, can't work in Safari, which has no `overlay`: the dialog left its place at once. The "task done" card goes down before it disappears.
+- **Dropdowns.** New iPhones support `appearance: base-select` as well, so they show our card, but skipped its opening transition (`@starting-style`). Opening is a keyframe animation now. The arrow was two borders of a small box, which Safari doesn't keep square, so one arm was longer; it is a drawing used as a mask now, and flips instead of turning.
+- **Still to see on an iPhone:** the dropdown. The Safari engine that runs on Linux (WebKitGTK 2.52) opens and closes the dialogs and the class switcher as intended, but has no `base-select`. Closing the dropdown may still be instant there.
+
+Tests: `lib/page-hold.test.ts` and `e2e/motion.spec.ts`, the only browser tests that run without reduced motion.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

@@ -135,7 +135,8 @@ What to keep true:
 - **Service worker** (`public/sw.js`): caches only build files, icons and the offline page, never a page or data. Bump `VERSION` when those change. `manifest.webmanifest`, `sw.js` and `offline.html` must never redirect to /login.
 - **On the device:** unsaved writing, offline ＋記録 and notices sit in IndexedDB or localStorage. Sign-out, `/login` and account deletion clear drafts and queued entries; anything new that holds a student's data must be cleared there too.
 - **iPhone:** installed apps have their own cookies (so the code, not the email's button), ask for notification permission straight from a tap, and the keyboard covers fixed dialogs (`lib/keyboard-sheet.ts`).
-- **Page transitions:** a new folder with several pages needs its own `template.tsx`; never wrap `{children}` in a layout with another `<ViewTransition>`.
+- **Page changes:** a new folder with several pages needs its own `template.tsx`. No `<ViewTransition>`: iPhone Safari drew two pages over each other.
+- **Pop-ups:** every `<dialog>` is a `.pop-up` or `.quick-sheet`, opened and closed with `openDialog()` / `closeDialog()` (`lib/dialog.ts`), never `close()` directly: that skips the closing animation.
 - **Public pages** are listed in `lib/public-paths.ts`, the sitemap, robots and `scripts/axe-public.mjs`: add a new one to all four.
 - **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link preview from `docs/og-image/og-image.html`, changed together with the landing hero copy.
 - **The teacher's board and the public demo** share `components/teacher/team-board-view.tsx`.

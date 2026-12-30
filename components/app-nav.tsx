@@ -11,7 +11,6 @@ import {
   isOutsideApp,
   showsHeaderSignOutOnPhones,
   tabHref,
-  tabTransitionTypes,
   type NavClass,
   type TabId,
 } from '@/lib/nav'
@@ -134,7 +133,6 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
                 <li key={tab} className="flex">
                   <Link
                     href={tabHref(tab, classes)}
-                    transitionTypes={tabTransitionTypes(current, tab)}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`tab-link relative flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[11px] text-page-bg focus-visible:outline-page-bg ${
@@ -189,7 +187,6 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
                 <li key={tab}>
                   <Link
                     href={tabHref(tab, classes)}
-                    transitionTypes={tabTransitionTypes(current, tab)}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`tab-link flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-[20px] text-xs text-page-bg focus-visible:outline-page-bg ${

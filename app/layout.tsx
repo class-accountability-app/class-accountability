@@ -117,7 +117,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           {/* Live presence on my teams' channels (0051). Always rendered (with
               no teams it does nothing), so joining a first team doesn't
-              remount the page. A provider only, no <ViewTransition>. */}
+              remount the page. */}
           <LivePresenceProvider
             userId={user?.id ?? ''}
             podIds={myTeams.map((r) => r.pairing_id)}

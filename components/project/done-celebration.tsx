@@ -17,19 +17,30 @@ import { TASK_DONE_EVENT, teamBar, type TaskDoneDetail } from '@/lib/celebrate'
 // (docs/brand.md). It says the same in words, through a polite live region,
 // and closes itself after a few seconds. Under reduced motion nothing moves.
 const SHOW_MS = 6500
+// .done-card.is-leaving in globals.css.
+const LEAVE_MS = 200
 
 export function DoneCelebration() {
   const t = useTranslations('project.done')
   const [shown, setShown] = useState<(TaskDoneDetail & { more: number; key: number }) | null>(null)
+  const [leaving, setLeaving] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // The card goes down first, then it is gone.
+  function leave() {
+    if (timer.current) clearTimeout(timer.current)
+    setLeaving(true)
+    timer.current = setTimeout(() => setShown(null), LEAVE_MS)
+  }
 
   useEffect(() => {
     const onDone = (e: Event) => {
       const detail = (e as CustomEvent<TaskDoneDetail>).detail
       if (!detail || typeof detail.title !== 'string') return
       setShown({ ...detail, more: typeof detail.more === 'number' && detail.more > 0 ? detail.more : 0, key: Date.now() })
+      setLeaving(false)
       if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => setShown(null), SHOW_MS)
+      timer.current = setTimeout(() => leave(), SHOW_MS)
     }
     window.addEventListener(TASK_DONE_EVENT, onDone)
     return () => {
@@ -37,11 +48,6 @@ export function DoneCelebration() {
       if (timer.current) clearTimeout(timer.current)
     }
   }, [])
-
-  function close() {
-    if (timer.current) clearTimeout(timer.current)
-    setShown(null)
-  }
 
   const bar = teamBar(shown?.team)
 
@@ -54,7 +60,7 @@ export function DoneCelebration() {
       {shown && (
         <div
           key={shown.key}
-          className="done-card rule-card tint-olive pointer-events-auto flex w-full max-w-sm items-center gap-3.5 px-5 py-4 shadow-[0_10px_28px_rgb(31_31_31_/_0.16)]"
+          className={`done-card ${leaving ? 'is-leaving' : ''} rule-card tint-olive pointer-events-auto flex w-full max-w-sm items-center gap-3.5 px-5 py-4 shadow-[0_10px_28px_rgb(31_31_31_/_0.16)]`}
         >
           <svg aria-hidden width="64" height="64" viewBox="0 0 100 100" className="shrink-0">
             <rect x="4" y="4" width="92" height="92" rx="26" fill="var(--tint-hudson)" />
@@ -99,7 +105,7 @@ export function DoneCelebration() {
           </div>
           <button
             type="button"
-            onClick={close}
+            onClick={leave}
             aria-label={t('close')}
             className="-mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface/60"
           >

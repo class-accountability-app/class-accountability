@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   activeTab,
-  tabTransitionTypes,
   classesHref,
   classHref,
   hidesTabBar,
@@ -87,18 +86,6 @@ describe('showsHeaderSignOutOnPhones', () => {
     expect(showsHeaderSignOutOnPhones('/start/pod')).toBe(true)
     expect(showsHeaderSignOutOnPhones('/')).toBe(false)
     expect(showsHeaderSignOutOnPhones('/settings')).toBe(false)
-  })
-})
-
-describe('tabTransitionTypes', () => {
-  it('slides towards the tab that was tapped', () => {
-    expect(tabTransitionTypes('home', 'nudges')).toEqual(['tab-forward'])
-    expect(tabTransitionTypes('settings', 'classes')).toEqual(['tab-back'])
-  })
-
-  it('fades for the current tab and for pages outside the tabs', () => {
-    expect(tabTransitionTypes('classes', 'classes')).toBeUndefined()
-    expect(tabTransitionTypes(null, 'home')).toBeUndefined()
   })
 })
 

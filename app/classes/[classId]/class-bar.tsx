@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
+import { MenuSummary } from '@/components/menu-summary'
 import { loadClosedClasses } from '../closed'
 import { createClient } from '@/lib/supabase/server'
 
@@ -48,14 +49,14 @@ export async function ClassBar({ classId }: { classId: string }) {
           {t('allClasses')}
         </Link>
         {others.length > 0 && (
-          <details className="relative">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-ink shadow-[inset_0_0_0_1px_var(--border)] [&::-webkit-details-marker]:hidden">
+          <details className="menu-details relative">
+            <MenuSummary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-ink shadow-[inset_0_0_0_1px_var(--border)] [&::-webkit-details-marker]:hidden">
               <span className="max-w-[14rem] truncate">{current.classes!.name}</span>
               <span className="sr-only">{t('switchClass')}</span>
               <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M6 9l6 6 6-6" />
               </svg>
-            </summary>
+            </MenuSummary>
             <ul className="absolute left-0 z-30 mt-2 flex min-w-[16rem] flex-col rounded-[20px] bg-surface p-2 shadow-[0_8px_24px_rgba(31,31,31,0.16)]">
               <li className="px-3 pt-1 pb-2 font-meta text-xs text-muted">{t('switchClass')}</li>
               {others.map((m) => (

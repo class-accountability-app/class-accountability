@@ -1,0 +1,143 @@
+import type { Page } from '@playwright/test'
+import { addTask, button, expect, newClass, newTeam, taskRow, test } from './helpers'
+
+// The other tests run with reduced motion. These look at the motion itself.
+test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+// Writes down every animation that starts, and what the page shows whenever it
+// changes. Nothing here depends on how fast the computer is.
+async function watch(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { started: string[]; seen: { at: number; title: string; loading: boolean }[]; tapped: number }
+    w.started = []
+    w.seen = []
+    document.addEventListener('animationstart', (e) => w.started.push(e.animationName), true)
+    document.addEventListener('click', () => (w.tapped = performance.now()), true)
+    new MutationObserver(() => {
+      const titles = [...document.querySelectorAll('main h1')].map((h) => h.textContent)
+      w.seen.push({ at: performance.now() - w.tapped, title: titles.join(' + '), loading: !!document.querySelector('main [aria-busy="true"]') })
+    }).observe(document.querySelector('main')!, { childList: true, subtree: true })
+  })
+  return {
+    started: () => page.evaluate(() => (window as unknown as { started: string[] }).started),
+    seen: () => page.evaluate(() => (window as unknown as { seen: { at: number; title: string; loading: boolean }[] }).seen),
+  }
+}
+
+test('a tab goes from one page straight to the next, and shows it is loading only when that is slow', async ({ signUp, t }) => {
+  const { page } = await signUp('Yui')
+  // The app fetches a tab's loading page ahead of the tap. Before it is here,
+  // the old page simply stays until the new one comes.
+  const ready = page.waitForEvent('requestfinished', (r) => {
+    const headers = r.headers()
+    return new URL(r.url()).pathname === '/nudges' && !!headers['next-router-prefetch'] && !headers['next-router-segment-prefetch']
+  })
+  await page.goto('/settings')
+  await ready
+  const tab = (id: string) => page.getByRole('navigation', { name: t('nav.main') }).getByRole('link', { name: t(`nav.tabs.${id}`), exact: true })
+  const settings = await page.getByRole('main').getByRole('heading', { level: 1 }).innerText()
+  // The answer for the next page waits until the test lets it go.
+  let answer = () => {}
+  const asked = new Promise<void>((resolve) => (answer = resolve))
+  await page.route(
+    (url) => url.pathname === '/nudges' && url.searchParams.has('_rsc'),
+    async (route) => {
+      if (!route.request().headers()['next-router-prefetch']) await asked
+      await route.continue()
+    }
+  )
+  const { started, seen } = await watch(page)
+
+  await tab('nudges').click()
+  const loading = page.getByRole('main').locator('[aria-busy="true"]')
+  await expect(loading).toBeVisible()
+  // The old page was there until then, and never together with the new one.
+  const first = (await seen()).find((s) => s.loading || s.title !== settings)!
+  expect(first).toMatchObject({ title: '', loading: true })
+  expect(first.at).toBeGreaterThan(450)
+
+  answer()
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(loading).toHaveCount(0)
+  expect((await seen()).filter((s) => s.title.includes(' + '))).toEqual([])
+  expect(await started()).toContain('page-in')
+})
+
+test('pop-ups open and close with an animation', async ({ signUp, t }, info) => {
+  const phone = info.project.name === 'phone-ja'
+  const { page, email } = await signUp('Yui')
+  await page.goto('/')
+  const { started } = await watch(page)
+
+  // The sheet: the same way out for ×, Esc and a click beside it.
+  const sheet = page.getByRole('dialog', { name: t('joinClass.title') })
+  for (const close of [() => button(sheet, t('joinClass.close')).click(), () => page.keyboard.press('Escape'), () => page.mouse.click(5, 5)]) {
+    const before = (await started()).length
+    await page.getByRole('main').getByRole('button', { name: t('joinClass.buttonCode') }).click()
+    await expect.poll(async () => (await started()).slice(before)).toContain(phone ? 'sheet-in' : 'pop-in')
+    await close()
+    await expect(sheet).toBeHidden()
+    expect((await started()).slice(before)).toContain(phone ? 'sheet-out' : 'pop-out')
+  }
+  // The keyboard's place is back on the button.
+  await expect(page.getByRole('main').getByRole('button', { name: t('joinClass.buttonCode') })).toBeFocused()
+
+  // The question before logging out: something is still waiting on this device.
+  await page.goto('/settings')
+  await page.evaluate(
+    (note) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('study-pods-offline', 1)
+        open.onupgradeneeded = () => open.result.createObjectStore('logs', { keyPath: 'clientId' })
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const save = open.result.transaction('logs', 'readwrite')
+          save.objectStore('logs').put({ clientId: 'c', userId: 'u', classId: 'k', taskId: 't', amount: '1', note, queuedAt: Date.now() })
+          save.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      }),
+    email
+  )
+  const settings = await watch(page)
+  await button(page, t('nav.signOut')).filter({ visible: true }).first().click()
+  const question = page.getByRole('dialog', { name: t('signOut.unsavedTitle') })
+  await expect.poll(settings.started).toContain('pop-in')
+  await button(question, t('signOut.cancel')).click()
+  await expect(question).toBeHidden()
+  expect(await settings.started()).toContain('pop-out')
+})
+
+test('the lists under a button open softly and close again', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t, 'Statistics 201')
+  const other = await newClass(signUp, t, 'Economics 101')
+  const { student } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = student
+
+  // The status of my own task, a real <select> with a styled list.
+  await addTask(student, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  // Its animation sends no events, so this looks at the style instead.
+  const status = taskRow(page, 'Slides').getByRole('combobox')
+  const animation = () => status.evaluate((el) => getComputedStyle(el, '::picker(select)').animationName)
+  expect(await animation()).toBe('none')
+  await status.click()
+  await expect.poll(animation).toBe('menu-in')
+  await page.keyboard.press('Escape')
+  await expect.poll(animation).toBe('none')
+
+  await page.goto(other.joinPath)
+  await button(page, t('join.submit')).click()
+  await page.waitForURL(/\/classes\/[0-9a-f-]{36}/)
+
+  const { started } = await watch(page)
+  const switcher = page.locator('details.menu-details')
+  const list = switcher.getByRole('link', { name: 'Statistics 201' })
+  await switcher.locator('summary').click()
+  await expect(list).toBeVisible()
+  await expect.poll(started).toContain('menu-in')
+  await switcher.locator('summary').click()
+  await expect(list).toBeHidden()
+  expect(await started()).toContain('menu-out')
+})

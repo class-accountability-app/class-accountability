@@ -1,27 +1,22 @@
-import { ViewTransition } from 'react'
+'use client'
 
-// Page transitions (Prompt 11). Used by every template.tsx: a template,
-// unlike a layout, remounts when the segment right below it changes, so this
-// boundary's enter/exit fire on each navigation at that level. The root
-// template covers the top-level pages (the four tabs); app/classes,
-// app/classes/[classId] and app/settings have their own for the pages
-// inside them. Only the page content moves; the header and tab bar live in
-// the root layout and stay still (globals.css names them).
-// - between the bottom tabs: a short horizontal slide in the tab's direction
-//   (Link transitionTypes, lib/nav.ts)
-// - every other navigation: a quick fade
-// - default="none": logging, server-action refreshes and anything else that
-//   isn't a navigation never animate
-// Browsers without view transitions switch at once; under reduced motion
-// nothing moves (globals.css).
+import { useState, useSyncExternalStore } from 'react'
+
+const never = () => () => {}
+
+// Page changes. Used by every template.tsx: a template, unlike a layout,
+// remounts when the segment right below it changes, so each new page fades in
+// once (.page-enter in globals.css). The old page is gone by then: the two are
+// never on the screen together. While the new page loads, the old one stays
+// (components/page-skeleton.tsx). A save or a refresh of the same page doesn't
+// remount it, so nothing moves then.
+//
+// Plain CSS and not React's <ViewTransition>: iPhone Safari drew the old page
+// at full strength under the new one until the animation was over.
 export function PageTransition({ children }: { children: React.ReactNode }) {
-  return (
-    <ViewTransition
-      enter={{ 'tab-forward': 'tab-forward', 'tab-back': 'tab-back', default: 'page-fade' }}
-      exit={{ 'tab-forward': 'tab-forward', 'tab-back': 'tab-back', default: 'page-fade' }}
-      default="none"
-    >
-      {children}
-    </ViewTransition>
-  )
+  // The first page comes as HTML from the server and is simply there; only
+  // pages opened from inside the app fade in.
+  const inBrowser = useSyncExternalStore(never, () => true, () => false)
+  const [fadesIn] = useState(inBrowser)
+  return <div className={`flex min-w-0 flex-1 flex-col ${fadesIn ? 'page-enter' : ''}`}>{children}</div>
 }

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { primaryButtonClass } from '@/components/buttons'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { useKeyboardPlacement } from '@/components/use-keyboard-placement'
+import { closeDialog, openDialog } from '@/lib/dialog'
 import { initialOf } from '@/lib/team-status'
 import { useSendNudge } from './nudge-form'
 
@@ -32,8 +33,8 @@ export function NudgeDialog({ podId, me, target }: { podId: string; me: string; 
 
   useEffect(() => {
     const dialog = ref.current
-    if (!target || !dialog || dialog.open) return
-    dialog.showModal()
+    if (!target || !dialog) return
+    openDialog(dialog)
     // With a mouse and a real keyboard, typing can start at once. On a touch
     // screen that would open the keyboard over the popup, so the title gets
     // the focus instead (and a screen reader says who this is for).
@@ -47,9 +48,13 @@ export function NudgeDialog({ podId, me, target }: { podId: string; me: string; 
       aria-labelledby={`${id}-title`}
       className="quick-sheet nudge-sheet mx-auto mt-auto mb-3 w-[min(440px,calc(100vw-24px))] overflow-y-auto overscroll-contain rounded-[24px] bg-surface p-5 text-ink backdrop:bg-black/40 sm:my-auto sm:p-6"
       style={place ? { marginTop: place.top, marginBottom: 'auto', maxHeight: place.maxHeight } : undefined}
+      onCancel={(e) => {
+        e.preventDefault()
+        closeDialog(e.currentTarget)
+      }}
       // A click on the backdrop (the dialog itself, outside its content) closes it.
       onClick={(e) => {
-        if (e.target === e.currentTarget) ref.current?.close()
+        if (e.target === e.currentTarget) closeDialog(e.currentTarget)
       }}
     >
       {target && (
@@ -60,7 +65,7 @@ export function NudgeDialog({ podId, me, target }: { podId: string; me: string; 
           me={me}
           target={target}
           typing={place !== null}
-          close={() => ref.current?.close()}
+          close={() => closeDialog(ref.current)}
         />
       )}
     </dialog>

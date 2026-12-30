@@ -1,11 +1,21 @@
+'use client'
+
+import { use } from 'react'
+import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { pageHold } from '@/lib/page-hold'
 
 // What a page shows while its data loads (the loading.tsx files): the shape
-// of a page (a title and a few cards) in quiet grey, so a tap answers at once
-// instead of the old page sitting still. Screen readers hear 読み込み中 once;
-// the pulse stops under reduced motion.
+// of a page (a title and a few cards) in quiet grey, so a slow page isn't an
+// old page sitting still. Only a slow one: for the first moment (HOLD_MS) this
+// component waits too, and React keeps the old page on the screen instead of
+// flashing grey boxes. Screen readers hear 読み込み中 once; the pulse stops
+// under reduced motion.
 export function PageSkeleton({ cards = 3 }: { cards?: number }) {
   const t = useTranslations('common')
+  const path = usePathname()
+  const wait = typeof window === 'undefined' ? null : pageHold(path)
+  if (wait) use(wait)
   return (
     <div className="flex flex-1 flex-col px-4 py-7 sm:px-6" role="status" aria-busy="true">
       <span className="sr-only">{t('loading')}</span>
