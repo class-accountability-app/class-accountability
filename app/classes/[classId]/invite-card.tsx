@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { RuleSnap } from '@/components/rule-snap'
 import { RenewClassCode } from '@/components/teacher/renew-class-code'
+import { closeDialog, openDialog } from '@/lib/dialog'
 
 // クラスに招待する (screen 06): the join link, its QR code, and the
 // full-screen view for the classroom projector.
@@ -169,13 +170,13 @@ function PresentDialog({
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    dialog.showModal()
+    openDialog(dialog)
     // Full screen is a nicety: some browsers (iOS Safari) refuse, and the
     // dialog already covers the viewport.
     dialog.requestFullscreen?.().catch(() => {})
 
     function onFullscreenChange() {
-      if (!document.fullscreenElement) dialog?.close()
+      if (!document.fullscreenElement) closeDialog(dialog)
     }
     document.addEventListener('fullscreenchange', onFullscreenChange)
     return () => {
@@ -189,17 +190,20 @@ function PresentDialog({
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
       onClose={onClose}
-      className="m-0 h-dvh max-h-none w-dvw max-w-none bg-surface p-0 text-ink backdrop:bg-ink/60"
+      onCancel={(e) => {
+        e.preventDefault()
+        closeDialog(e.currentTarget)
+      }}
+      className="pop-up m-0 h-dvh max-h-none w-dvw max-w-none bg-surface p-0 text-ink backdrop:bg-ink/60"
     >
       <div className="flex h-full w-full flex-col items-center justify-center gap-[2.5vh] px-6 py-6">
-        <form method="dialog" className="absolute top-4 right-4">
-          <button
-            type="submit"
-            className="btn min-h-12 rounded-full border border-ink bg-surface px-5 text-base font-semibold text-ink"
-          >
-            {t('close')}
-          </button>
-        </form>
+        <button
+          type="button"
+          onClick={() => closeDialog(dialogRef.current)}
+          className="btn absolute top-4 right-4 min-h-12 rounded-full border border-ink bg-surface px-5 text-base font-semibold text-ink"
+        >
+          {t('close')}
+        </button>
 
         <h2 id={`${id}-title`} className="font-heading text-[clamp(1.5rem,4vh,3rem)] font-bold">
           {classTitle}

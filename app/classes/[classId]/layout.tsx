@@ -1,7 +1,7 @@
 import { ClassBar } from './class-bar'
 
 // Every page of a class gets the class bar (back to the list, switch class).
-// No <ViewTransition> here: template.tsx below animates the pages (CLAUDE.md).
+// template.tsx below fades the pages in (components/page-transition.tsx).
 export default async function ClassLayout({
   children,
   params,

@@ -435,6 +435,23 @@ is missing something, not that the app is broken.
 - [ ] 12.5 (0070) Leave a 声かけ notification unread and let a teammate start a
   poll. **Expect:** two notifications; the 声かけ stays.
 
+## 13. Motion on an iPhone (2026-12-31)
+
+The browser tests can't see Safari. Reduce Motion off (設定 → アクセシビリティ → 動作).
+
+- [ ] 13.1 Tap through the four tabs. **Expect:** the old page stays until the
+  new one is there, never two pages over each other; grey boxes only on a slow
+  connection. From about two seconds after opening the app, each tab opens at
+  once, also the first time.
+- [ ] 13.2 On the board (not Home, whose labels can't be tapped), tap the status
+  of a task of mine. **Expect:** our list fades in, both arms of the arrow are
+  the same length and it flips over. Choosing 進行中 changes the status, also
+  after a reload.
+- [ ] 13.3 Open and close 「クラスに参加」, a 声かけ from a teammate's name, and
+  the class switcher (two classes). **Expect:** each moves in and out softly.
+- [ ] 13.4 Turn Reduce Motion on and repeat 13.1–13.3. **Expect:** nothing
+  moves, everything still works.
+
 ## After
 
 - Count `auth.users` again if you used new test addresses; run

@@ -105,9 +105,23 @@ describe('loadBoard', () => {
 })
 
 describe('loadMyPodProject', () => {
-  it('takes two steps: my team, then its projects and members', async () => {
-    const { db, run } = fakeDb({ pairing_members: [{ pairing_id: 'p' }], projects: [] })
-    const { rounds } = await run(loadMyPodProject(db, 'c', 'me', '?'))
-    expect(rounds).toEqual([['pairing_members'], ['projects', 'pairing_members']])
+  it('reads my team, its projects and its members in one step', async () => {
+    const project = (id: string, deadline: string | null) => ({ id, title: id, deadline, created_at: '2026-12-01' })
+    const member = (user_id: string, name: string | null) => ({ user_id, profiles: name && { display_name: name } })
+    const { db, run } = fakeDb({
+      pairing_members: [
+        { pairing_id: 'p', pairings: { projects: [project('later', null), project('soon', '2026-12-31')], pairing_members: [member('me', 'Yui'), member('x', null)] } },
+      ],
+    })
+    const { result, rounds } = await run(loadMyPodProject(db, 'c', 'me', '?'))
+    expect(rounds).toEqual([['pairing_members']])
+    expect(result?.project?.id).toBe('soon')
+    expect(result?.projects).toHaveLength(2)
+    expect(result?.members).toEqual([{ id: 'me', name: 'Yui' }, { id: 'x', name: '?' }])
+  })
+
+  it('is null without a team', async () => {
+    const { db, run } = fakeDb({})
+    expect((await run(loadMyPodProject(db, 'c', 'me', '?'))).result).toBeNull()
   })
 })

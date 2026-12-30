@@ -6,6 +6,7 @@ import type { JSONContent } from '@tiptap/core'
 import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
 import { formatDateTime } from '@/lib/date'
+import { closeDialog, openDialog } from '@/lib/dialog'
 import { DocView } from '@/components/doc-view'
 import { useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
@@ -42,10 +43,8 @@ export function HistoryPanel({
   const [error, setError] = useState<ErrorKey | null>(null)
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
+    if (open) openDialog(dialogRef.current)
+    else closeDialog(dialogRef.current)
   }, [open])
 
   // The 「見る」 button is gone once its version is shown: on to the title, which
@@ -98,11 +97,15 @@ export function HistoryPanel({
       <dialog
         ref={dialogRef}
         aria-labelledby="history-title"
+        onCancel={(e) => {
+          e.preventDefault()
+          setOpen(false)
+        }}
         onClose={() => {
           setOpen(false)
           openerRef.current?.focus()
         }}
-        className="m-auto flex max-h-[min(90dvh,760px)] w-[calc(100%-2rem)] max-w-2xl flex-col rounded-[20px] bg-surface p-0 text-ink shadow-[inset_0_0_0_1px_var(--border)] backdrop:bg-ink/40 [&:not([open])]:hidden"
+        className="pop-up m-auto flex max-h-[min(90dvh,760px)] w-[calc(100%-2rem)] max-w-2xl flex-col rounded-[20px] bg-surface p-0 text-ink shadow-[inset_0_0_0_1px_var(--border)] backdrop:bg-ink/40 [&:not([open])]:hidden"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2">
           <h2 ref={titleRef} id="history-title" tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold outline-none">

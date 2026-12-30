@@ -76,14 +76,6 @@ export function activeTab(pathname: string): TabId | null {
   return null
 }
 
-// Page transitions (app/template.tsx): moving to a tab to the right slides
-// the content left ('tab-forward'), to the left slides it right. The current
-// tab itself, or a page outside the tabs, gets the plain fade (no type).
-export function tabTransitionTypes(from: TabId | null, to: TabId): string[] | undefined {
-  if (from === null || from === to) return undefined
-  return [TAB_IDS.indexOf(to) > TAB_IDS.indexOf(from) ? 'tab-forward' : 'tab-back']
-}
-
 // A teacher-only account: an organizer of at least one class and a student
 // of none. Organizers can't be in a team (0015), so 声かけ never has anything
 // for them; their third tab is お知らせ instead (2026-11-13).

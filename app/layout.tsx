@@ -12,6 +12,7 @@ import { PwaSupport } from '@/components/pwa'
 import { PushSync } from '@/components/push'
 import { PresencePing } from '@/components/presence'
 import { OfflineLogSync } from '@/components/offline-log-sync'
+import { KeptPages } from '@/components/kept-pages'
 import { DoneCelebration } from '@/components/project/done-celebration'
 import { LivePresenceProvider } from '@/components/team/live-presence'
 import './globals.css'
@@ -117,7 +118,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           {/* Live presence on my teams' channels (0051). Always rendered (with
               no teams it does nothing), so joining a first team doesn't
-              remount the page. A provider only, no <ViewTransition>. */}
+              remount the page. */}
           <LivePresenceProvider
             userId={user?.id ?? ''}
             podIds={myTeams.map((r) => r.pairing_id)}
@@ -131,6 +132,7 @@ export default async function RootLayout({
             </div>
           </div>
           <PublicFooter signedIn={!!user} />
+          {user && <KeptPages />}
           {user && <TabBar classes={classes} teacherOnly={teacherOnly} />}
           <PwaSupport />
           {user && <PushSync />}

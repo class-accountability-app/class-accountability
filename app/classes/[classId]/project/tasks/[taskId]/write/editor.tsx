@@ -164,6 +164,19 @@ export function Editor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor])
 
+  // Leaving after a save: saving doesn't revalidate, and the board may still be
+  // kept from before the writing (its count would be the old one).
+  const savedHere = useRef(false)
+  useEffect(() => {
+    if (state.version !== initial.version) savedHere.current = true
+  }, [state.version, initial.version])
+  useEffect(
+    () => () => {
+      if (savedHere.current) router.refresh()
+    },
+    [router]
+  )
+
   // 目標に届きました (0054): once a save has stored text that reaches the
   // target, the database has marked the task done; celebrate that once. A
   // task already done, or already over its target when the editor opened,

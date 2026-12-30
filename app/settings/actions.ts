@@ -36,6 +36,8 @@ export async function setAway(until: string | null): Promise<ActionResult> {
   const supabase = await createClient()
   const { error } = await supabase.rpc('set_away', { p_until: value })
   if (error) return { error: toErrorKey('setAway', error, { [DB_CODES.checkViolation]: 'awayDateInvalid' }) }
+  // It shows on Home and on every board.
+  revalidatePath('/', 'layout')
   return { error: null }
 }
 

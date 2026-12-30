@@ -68,7 +68,8 @@ export default async function Home({
   // Project first: a student whose team has a project sees its summary here
   // (components/home/project-home.tsx), the one due soonest. RLS returns only
   // the projects of pods I am in.
-  const [{ data: projectRows }, { closed }] = await Promise.all([
+  const now = new Date()
+  const [{ data: projectRows }, { closed }, { data: profile }, { data: memberships }, { data: pods }, { data: invites }, t, locale] = await Promise.all([
     supabase
       .from('projects')
       .select('deadline, created_at, pairings!inner(class_id, status)')
@@ -76,16 +77,6 @@ export default async function Home({
       .eq('status', 'active'),
     // 0064: a closed class is left out of Home; クラス still lists it.
     loadClosedClasses(supabase),
-  ])
-  const homeProject = pickHomeProject(
-    ((projectRows ?? []) as unknown as { deadline: string | null; created_at: string; pairings: { class_id: string } }[])
-      .filter((r) => !closed.has(r.pairings.class_id))
-      .map((r) => ({ classId: r.pairings.class_id, deadline: r.deadline, createdAt: r.created_at })
-    )
-  )
-
-  const now = new Date()
-  const [{ data: profile }, { data: memberships }, { data: pods }, { data: invites }, t, locale] = await Promise.all([
     supabase.from('profiles').select('display_name, can_create_classes').eq('id', user.id).single(),
     supabase
       .from('class_memberships')
@@ -107,6 +98,12 @@ export default async function Home({
     getTranslations('home'),
     getLocale() as Promise<Locale>,
   ])
+  const homeProject = pickHomeProject(
+    ((projectRows ?? []) as unknown as { deadline: string | null; created_at: string; pairings: { class_id: string } }[])
+      .filter((r) => !closed.has(r.pairings.class_id))
+      .map((r) => ({ classId: r.pairings.class_id, deadline: r.deadline, createdAt: r.created_at })
+    )
+  )
 
   const teamSize = new Map(
     ((pods ?? []) as unknown as { pairings: { class_id: string; pairing_members: unknown[] } }[]).map((p) => [
