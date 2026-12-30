@@ -1,6 +1,7 @@
 import { ClassBar } from './class-bar'
 
-// Every page of a class gets the class bar (back to the list, switch class).
+// The class bar: back to the list, switch class, and on every page the note
+// that a class is closed.
 // template.tsx below fades the pages in (components/page-transition.tsx).
 export default async function ClassLayout({
   children,

@@ -38,7 +38,8 @@ import { imbalance, openLoads } from '@/lib/team-balance'
 import { appOrigin } from '@/lib/app-origin'
 import { tokyoToday } from '@/lib/date'
 import { TeamName } from '@/components/team/team-name'
-import { inviteFirst } from '@/lib/team-invite'
+import { inviteFirst, inviteFolded } from '@/lib/team-invite'
+import { announcementsFirst } from '@/lib/board-order'
 import { TeamTable } from '@/components/team/team-table'
 import { TeamStatus } from '@/components/team/team-status'
 import { TeamPresenceProvider } from '@/components/team/use-team-presence'
@@ -163,9 +164,11 @@ export default async function ProjectPage({
       className={cls.name}
       projectTitle={project?.title ?? null}
       small={inviteFirst(members.length)}
+      folded={inviteFolded(members.length)}
     />
   )
-  // A team of 1 or 2 sees the invite before the tasks (item E).
+  // A team of 1 or 2 sees the invite near the top (item E), a larger one at
+  // the bottom.
   const inviteOnTop = inviteFirst(members.length)
 
   if (!project || !board) {
@@ -361,6 +364,77 @@ export default async function ProjectPage({
       children
     )
 
+  // Each person's card, and one for the tasks without an owner.
+  const ownerCard = (group: (typeof groups)[number]) => {
+    const memberIds = members.map((m) => m.id)
+    const mine = group.ownerId === user.id
+    const name =
+      group.ownerId === null
+        ? t('unassigned')
+        : mine
+          ? t('you', { name: nameOf.get(user.id) ?? '' })
+          : (nameOf.get(group.ownerId) ?? tCommon('unknownPerson'))
+    const checkin = group.ownerId && !mine ? latest.get(group.ownerId) : undefined
+    // The card's colour says who is here (2026-11-15): Penna for my own
+    // card, a teammate's tint while they are online, white while they
+    // are not (OwnerCard). A late task says so in words on its row.
+    return (
+      <OwnerCard key={group.ownerId ?? 'unassigned'} userId={group.ownerId} me={user.id} memberIds={memberIds}>
+        <div className="flex min-h-7 items-center gap-2.5">
+          {group.ownerId !== null && (
+            <OwnerStamp userId={group.ownerId} memberIds={memberIds} hasTasks={group.tasks.length > 0} />
+          )}
+          <h3 className="flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
+          {/* Is the person who has these tasks here right now? */}
+          {group.ownerId !== null && !mine && <OwnerPresence userId={group.ownerId} memberIds={memberIds} me={user.id} />}
+        </div>
+        {group.ownerId !== null && !mine && (
+          <NudgeForm podId={pod.podId} fromUserId={user.id} toUserId={group.ownerId} />
+        )}
+
+        {group.tasks.length === 0 ? (
+          <p className="text-[13px] leading-7 text-muted">{t('noTasksYet')}</p>
+        ) : (
+          <ul className="flex flex-col">
+            {group.tasks.map((task) => (
+              <BoardTaskRow
+                key={task.id}
+                classId={classId}
+                userId={user.id}
+                task={task}
+                value={valueText(task)}
+                mine={mine}
+                unassigned={group.ownerId === null}
+                source={sources.get(task.id)}
+                lastChecked={mine ? lastChecked.get(task.id) : undefined}
+                waitingTitles={deps && task.status !== 'done' ? waitingOn(task.id, deps, tasks).map((w) => w.title) : []}
+                teammates={teammates}
+                stuckNote={stuckNotes.get(task.id) ?? null}
+                locale={locale}
+                now={now}
+              />
+            ))}
+          </ul>
+        )}
+
+        {group.ownerId === null && members.length > 1 && group.tasks.length > 0 && (
+          <ShareOutButton classId={classId} projectId={project.id} count={group.tasks.length} />
+        )}
+        {group.ownerId !== null && !mine && !teamLive && (
+          <p className="font-meta text-xs leading-7 text-muted">
+            {checkin ? t('asOf', { date: formatDate(checkin.roundStart, locale) }) : t('noCheckin')}
+          </p>
+        )}
+        {mine && <p className="text-[13px] leading-7 text-muted">{t('log.fine')}</p>}
+      </OwnerCard>
+    )
+  }
+  // Mine and the ones nobody has yet are what I can do something about.
+  const upFirst = groups.filter((group) => group.ownerId === user.id || group.ownerId === null)
+  const others = groups.filter((group) => !upFirst.includes(group))
+  const announcements = <ClassAnnouncements classId={classId} rows={board.announcements} />
+  const newsFirst = announcementsFirst(board.announcements, now)
+
   return wrap(
     <NudgeListProvider nudges={board.nudges}>
       {withPresence(<>
@@ -434,7 +508,28 @@ export default async function ProjectPage({
         </div>
       </section>
 
-      {/* チームのいま (2026-11-15): who is here, before anything else. */}
+      {newsFirst && announcements}
+
+      {sources.size > 0 && <GoogleSyncOnOpen />}
+      {googleResult && (
+        <p role="status" className={`px-0.5 text-sm leading-7 ${googleResult === 'connected' ? 'text-status-active' : 'text-accent-text'}`}>
+          {tGoogle(`result.${googleResult}`)}
+        </p>
+      )}
+
+      {/* My tasks come first (2026-12-31): on a phone they were two and a half
+          screens down. */}
+      <section aria-labelledby="my-tasks-heading" className="flex flex-col gap-3.5">
+        <h2 id="my-tasks-heading" tabIndex={-1} className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink outline-none">
+          {t('myTasks')}
+        </h2>
+        {tasks.length === 0 && <TemplateTasksForm classId={classId} projectId={project.id} />}
+        <div className="flex flex-col gap-7">{upFirst.map(ownerCard)}</div>
+      </section>
+      <BackgroundDoneCheck userId={user.id} done={recentFinishes} />
+      {inviteOnTop && inviteCard}
+
+      {/* チームのいま (2026-11-15): who is here. */}
       {presenceRows && (
         <TeamStatus
           podId={pod.podId}
@@ -447,19 +542,10 @@ export default async function ProjectPage({
       )}
 
       <WhatChanged projectId={project.id} items={changes} />
-      <BackgroundDoneCheck userId={user.id} done={recentFinishes} />
-
-      <ClassAnnouncements classId={classId} rows={board.announcements} />
-      {inviteOnTop && inviteCard}
+      {!newsFirst && announcements}
 
       <div className="flex flex-col gap-7 lg:hidden">{planCards('top')}</div>
 
-      {sources.size > 0 && <GoogleSyncOnOpen />}
-      {googleResult && (
-        <p role="status" className={`px-0.5 text-sm leading-7 ${googleResult === 'connected' ? 'text-status-active' : 'text-accent-text'}`}>
-          {tGoogle(`result.${googleResult}`)}
-        </p>
-      )}
       {balance && (
         <p className="rounded-2xl bg-primary-container px-4 py-3 text-[13px] leading-6 text-on-primary-container">
           {t('balanceHint', {
@@ -471,84 +557,23 @@ export default async function ProjectPage({
         </p>
       )}
 
-      <section aria-labelledby="members-heading" className="flex flex-col gap-7">
-        <div className="-mb-7 flex items-start justify-between gap-3 px-0.5">
-          <div className="min-w-0">
-            <h2 id="members-heading" tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
-              {t('members')}
-            </h2>
-            <p className="text-[13px] leading-7 text-muted">{t(teamLive ? 'membersWhyLive' : 'membersWhy')}</p>
+      <div className="flex flex-col gap-7">
+        {others.length > 0 && (
+          <section aria-labelledby="members-heading" className="flex flex-col gap-7">
+          <div className="-mb-7 flex items-start justify-between gap-3 px-0.5">
+            <div className="min-w-0">
+              <h2 id="members-heading" tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
+                {t('members')}
+              </h2>
+              <p className="text-[13px] leading-7 text-muted">{t(teamLive ? 'membersWhyLive' : 'membersWhy')}</p>
+            </div>
           </div>
-        </div>
 
-        {tasks.length === 0 && <TemplateTasksForm classId={classId} projectId={project.id} />}
-
-        <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
-        {groups.map((group) => {
-          const memberIds = members.map((m) => m.id)
-          const mine = group.ownerId === user.id
-          const name =
-            group.ownerId === null
-              ? t('unassigned')
-              : mine
-                ? t('you', { name: nameOf.get(user.id) ?? '' })
-                : (nameOf.get(group.ownerId) ?? tCommon('unknownPerson'))
-          const checkin = group.ownerId && !mine ? latest.get(group.ownerId) : undefined
-          // The card's colour says who is here (2026-11-15): Penna for my own
-          // card, a teammate's tint while they are online, white while they
-          // are not (OwnerCard). A late task says so in words on its row.
-          return (
-            <OwnerCard key={group.ownerId ?? 'unassigned'} userId={group.ownerId} me={user.id} memberIds={memberIds}>
-              <div className="flex min-h-7 items-center gap-2.5">
-                {group.ownerId !== null && (
-                  <OwnerStamp userId={group.ownerId} memberIds={memberIds} hasTasks={group.tasks.length > 0} />
-                )}
-                <h3 className="flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
-                {/* Is the person who has these tasks here right now? */}
-                {group.ownerId !== null && !mine && <OwnerPresence userId={group.ownerId} memberIds={memberIds} me={user.id} />}
-              </div>
-              {group.ownerId !== null && !mine && (
-                <NudgeForm podId={pod.podId} fromUserId={user.id} toUserId={group.ownerId} />
-              )}
-
-              {group.tasks.length === 0 ? (
-                <p className="text-[13px] leading-7 text-muted">{t('noTasksYet')}</p>
-              ) : (
-                <ul className="flex flex-col">
-                  {group.tasks.map((task) => (
-                    <BoardTaskRow
-                      key={task.id}
-                      classId={classId}
-                      userId={user.id}
-                      task={task}
-                      value={valueText(task)}
-                      mine={mine}
-                      unassigned={group.ownerId === null}
-                      source={sources.get(task.id)}
-                      lastChecked={mine ? lastChecked.get(task.id) : undefined}
-                      waitingTitles={deps && task.status !== 'done' ? waitingOn(task.id, deps, tasks).map((w) => w.title) : []}
-                      teammates={teammates}
-                      stuckNote={stuckNotes.get(task.id) ?? null}
-                      locale={locale}
-                      now={now}
-                    />
-                  ))}
-                </ul>
-              )}
-
-              {group.ownerId === null && members.length > 1 && group.tasks.length > 0 && (
-                <ShareOutButton classId={classId} projectId={project.id} count={group.tasks.length} />
-              )}
-              {group.ownerId !== null && !mine && !teamLive && (
-                <p className="font-meta text-xs leading-7 text-muted">
-                  {checkin ? t('asOf', { date: formatDate(checkin.roundStart, locale) }) : t('noCheckin')}
-                </p>
-              )}
-              {mine && <p className="text-[13px] leading-7 text-muted">{t('log.fine')}</p>}
-            </OwnerCard>
-          )
-        })}
-        </div>
+          <div className="grid gap-7 lg:grid-cols-2 lg:items-start">
+          {others.map(ownerCard)}
+          </div>
+          </section>
+        )}
 
         <div className="px-0.5">
           <Link
@@ -563,7 +588,7 @@ export default async function ProjectPage({
         <div className="px-0.5">
           <FinishProjectButton classId={classId} projectId={project.id} />
         </div>
-      </section>
+      </div>
 
       <TaskTimeline
         tasks={tasks.map((x) => ({ id: x.id, title: x.title, due: x.due, status: x.status }))}

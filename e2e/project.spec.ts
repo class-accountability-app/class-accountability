@@ -52,3 +52,31 @@ test('two students share a project: join, log progress, finish a task, check in'
   await expect(button(ken.page, t('project.feed.noteEdit'))).toHaveCount(0)
   await expectNoSidewaysScroll(ken.page)
 })
+
+test('the board starts with my tasks, and the invite is one line once someone has joined', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  const invite = page.locator('#team-invite')
+  const send = invite.getByRole('link', { name: t('teamInvite.shareLine') })
+  // Alone: the whole card.
+  await expect(send).toBeVisible()
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  await joinTeam(signUp, t, teamPath, 'Ken')
+  await page.reload()
+
+  // The first screen shows the task, on the phone too.
+  const top = await taskRow(page, 'Slides').evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+  expect(top).toBeLessThan(page.viewportSize()!.height)
+
+  await expect(send).toBeHidden()
+  await invite.locator('summary').click()
+  await expect(send).toBeVisible()
+
+  // Inside the board there is one way back.
+  const bar = page.getByRole('navigation', { name: t('classes.classNav') })
+  await expect(bar).toBeVisible()
+  await page.getByRole('link', { name: t('project.checkin.submit') }).first().click()
+  await expect(page.getByRole('link', { name: t('project.back') })).toBeVisible()
+  await expect(bar).toHaveCount(0)
+})

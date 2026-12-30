@@ -8,6 +8,7 @@ import {
   showsHeaderSignOutOnPhones,
   tabHref,
   isTeacherOnly,
+  showsClassBar,
 } from './nav'
 
 describe('classesHref', () => {
@@ -86,6 +87,15 @@ describe('showsHeaderSignOutOnPhones', () => {
     expect(showsHeaderSignOutOnPhones('/start/pod')).toBe(true)
     expect(showsHeaderSignOutOnPhones('/')).toBe(false)
     expect(showsHeaderSignOutOnPhones('/settings')).toBe(false)
+  })
+})
+
+describe('showsClassBar', () => {
+  it('is only on the class page and the board, not on the pages inside', () => {
+    for (const path of ['/classes/abc', '/classes/abc/project']) expect(showsClassBar(path)).toBe(true)
+    for (const path of ['/classes', '/classes/abc/project/checkin', '/classes/abc/project/tasks/new', '/classes/abc/teams/xyz']) {
+      expect(showsClassBar(path)).toBe(false)
+    }
   })
 })
 

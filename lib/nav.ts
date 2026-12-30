@@ -63,6 +63,14 @@ export function tabHref(tab: TabId, classes: readonly NavClass[]): string {
   }
 }
 
+// クラス一覧 and the class switcher, above the class page and the team's board.
+// The pages inside have their own way back, and two in a row only confuse.
+const CLASS_BAR_PAGE = /^\/classes\/[^/]+(\/project)?$/
+
+export function showsClassBar(pathname: string): boolean {
+  return CLASS_BAR_PAGE.test(pathname)
+}
+
 function isUnder(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }

@@ -3,7 +3,7 @@ import { botCheckScript, button, expect, expectAccessible, expectNoSidewaysScrol
 import { tokyoToday } from '../lib/date'
 import { showTermsNotice } from '../lib/terms-notice'
 
-test('the login page asks for agreement to the terms, and Home tells everyone about them once', async ({ newBrowser, signUp, t }) => {
+test('the login page asks for agreement to the terms, and Home tells older accounts about them once', async ({ newBrowser, signUp, t }) => {
   const loggedOut = await newBrowser()
   await loggedOut.goto('/login')
   await expect(loggedOut.getByText(t('publicFooter.consent'))).toBeVisible()
@@ -13,7 +13,7 @@ test('the login page asks for agreement to the terms, and Home tells everyone ab
   await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
   const notice = page.getByRole('region', { name: t('termsNotice.title') })
   // After 31 March 2027 the notice is no longer shown to anyone.
-  if (showTermsNotice(tokyoToday(new Date()))) {
+  if (showTermsNotice(tokyoToday(new Date()), '2026-01-01')) {
     await expect(notice.getByRole('link', { name: t('termsNotice.terms') })).toHaveAttribute('href', '/terms')
     await button(notice, t('termsNotice.ok')).click()
   }
@@ -36,6 +36,16 @@ test('Home tells a student once that the teacher can see the team’s board', as
   await page.reload()
   await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
   await expect(notice).toHaveCount(0)
+})
+
+test('a new account isn’t told about changes from before it', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { page } = await signUp('Yui', { path: joinPath, invited: 'class', today: true })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  await expect(page.getByText(t('nextStep.label'))).toBeVisible()
+  await expect(page.getByRole('region', { name: t('termsNotice.title') })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: t('teacherViewNotice.title') })).toHaveCount(0)
 })
 
 test('a wrong code is refused, the right one logs in, signing out locks the pages again', async ({ newBrowser, t }) => {

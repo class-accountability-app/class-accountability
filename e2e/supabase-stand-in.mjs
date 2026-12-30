@@ -51,7 +51,8 @@ const userOf = (id, email) => ({
   role: 'authenticated',
   app_metadata: {},
   user_metadata: {},
-  created_at: '2026-01-01T00:00:00Z',
+  // Old accounts, so Home still tells them what changed; `today-…` is new.
+  created_at: email.startsWith('today-') ? new Date().toISOString() : '2026-01-01T00:00:00Z',
 })
 
 // Like Supabase with the bot check on: a request for a code needs a token, and

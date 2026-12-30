@@ -141,6 +141,11 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   copy). On the class page the same step scrolls to the same card under
   あなたのチーム, which shows while the team has fewer than 6 members and is
   gone in a full team. The class join link stays under 「このクラスに人を招く」.
+- [ ] 2.u (2026-12-31) `A` with a task, in a team of two, opens the board on a
+  phone. **Expect:** 「あなたのタスク」 with the task on the first screen;
+  「チームに招待する」 is one line that opens. On タスクを追加 or チェックイン there
+  is only 「← 戻る」, no 「クラス一覧」 above it. A new account sees no 「変わりました」
+  notice on Home.
 - [ ] 2.v (2026-11-16, live online status; needs 0051 applied and Realtime's
   "Allow public access" OFF) `A` on a phone, `B` on a laptop, both on the
   board. **Expect:** when `B` opens the board, `B`'s card on `A`'s phone turns

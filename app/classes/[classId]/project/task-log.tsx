@@ -92,7 +92,7 @@ export function TaskLog({
       }
       // The row moves to the finished tasks and this form goes with it.
       const reached = 'reached' in result && result.reached
-      if (reached) focusHeading('members-heading')
+      if (reached) focusHeading('my-tasks-heading')
       done('saved')
       // 0054: this entry took the task to its target, so it is done now. The
       // celebration lives in the layout: this form disappears on refresh.

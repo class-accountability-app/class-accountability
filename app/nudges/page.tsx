@@ -125,7 +125,7 @@ export default async function NudgesPage() {
             body={t('emptyBody')}
             action={
               <Link href={podHref} className={emptyActionClass}>
-                {t('viewPod')}
+                {t(classIds.length === 0 ? 'joinClass' : 'viewPod')}
               </Link>
             }
             ruled

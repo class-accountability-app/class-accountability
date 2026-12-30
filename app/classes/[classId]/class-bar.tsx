@@ -5,8 +5,9 @@ import { formatDate } from '@/lib/date'
 import { MenuSummary } from '@/components/menu-summary'
 import { loadClosedClasses } from '../closed'
 import { createClient } from '@/lib/supabase/server'
+import { OnClassPages } from './on-class-pages'
 
-// The bar on top of every page of a class (2026-11-06, organizing several
+// The bar on top of the class page and the board (2026-11-06, organizing several
 // classes): back to クラス一覧, and with more than one class a menu to jump
 // straight to another. A <details> menu of plain links: works before
 // hydration and with the keyboard. Shows nothing to someone not in the class
@@ -37,6 +38,7 @@ export async function ClassBar({ classId }: { classId: string }) {
 
   return (
     <>
+    <OnClassPages>
     <nav aria-label={t('classNav')} className="print-hidden px-4 pt-4 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-wrap items-center gap-2 md:max-w-xl lg:max-w-6xl">
         <Link
@@ -75,6 +77,7 @@ export async function ClassBar({ classId }: { classId: string }) {
         )}
       </div>
     </nav>
+    </OnClassPages>
     {/* 0064: every page of a closed class says so. */}
     {closedAt && (
       <div className="print-hidden px-4 pt-3 sm:px-6">
