@@ -439,7 +439,7 @@ Package updates (2026-12-30, the author's ask; no migration): Next.js 16.4.6 →
 
 ## 0070: limits, a bot check and the keyboard's place (2026-12-30)
 
-An audit of the whole app (2026-12-30, the author's ask) for missing limits, keyboard and alt-text problems, tables without RLS, messages without consent and functions that start themselves. RLS is on everywhere, no text messages exist, pushes need a tap and have an off switch, no function starts itself, and the alt texts are fine. What was missing is fixed here.
+0070 (`limits`; standalone; applied 2026-12-30 after a dry run with three tests, the live functions compared with this repo): an audit of the whole app (the author's ask) for missing limits, keyboard and alt-text problems, tables without RLS, messages without consent and functions that start themselves. RLS is on everywhere, no text messages exist, pushes need a tap and have an off switch, no function starts itself, and the alt texts are fine. What was missing is fixed here.
 
 - **Daily limits** (`SP025`; Tokyo days): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. Before, one account could send any number of pushes to a team or a class. `private.daily_use` keeps one count per person or class and kind, because counting the rows would be reset by deleting an announcement and posting it again. Triggers do it, so every way in is covered; the database's own work isn't limited. A repeated save with the same `client_id` still reads as "already saved". An offline entry refused by the limit stays on the phone and goes out the next day (`offline-log-sync.tsx`).
 - **100 tasks per project** (`SP026`), with the project's row locked, as for links (0043). There is no limit on the number of projects.
