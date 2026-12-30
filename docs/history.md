@@ -483,6 +483,10 @@ My tasks first on the board (2026-12-31, the author's go-ahead after a look thro
 
 Tests: `lib/board-order.test.ts`, `lib/team-invite.test.ts`, `lib/terms-notice.test.ts`, `lib/nav.test.ts`; in the browser `project.spec.ts` (the first screen shows the task) and `login.spec.ts` (`signUp(…, { today: true })` is a new account; the others count as old ones).
 
+## The accessibility check waits for the page's title (2026-12-31)
+
+The accessibility check waits for the page's title (2026-12-31, tests only). After PR #214 was merged the browser tests failed once on `main`: axe found no `<title>` on the teacher's view of a board. Going from page to page, Next.js takes the title away and puts it back (12 ms later, about 100 ms on a slow machine), and axe looked in between. `expectAccessible()` now waits for a title first; a page that never gets one still fails.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).
