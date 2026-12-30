@@ -10,9 +10,6 @@ import { AnnouncementManager, type Announcement } from '@/components/teacher/ann
 
 const NUDGES_SHOWN = 50
 
-// A tab: going back to it within 30 seconds shows it at once (docs/reference.md).
-export const unstable_dynamicStaleTime = 30
-
 // Screen 12: nudges this student has received, newest first. There is no
 // read/unread state in the database yet, so there is no unread dot.
 export default async function NudgesPage() {

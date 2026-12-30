@@ -18,9 +18,6 @@ type MembershipRow = {
 type PodRow = { pairings: { class_id: string; name: string | null; pairing_members: unknown[] } }
 type ProjectRow = { title: string; deadline: string | null; pairings: { class_id: string } }
 
-// A tab: going back to it within 30 seconds shows it at once (docs/reference.md).
-export const unstable_dynamicStaleTime = 30
-
 // クラス (2026-11-06: easier to organize several classes). The classes I teach
 // and the classes I'm in, as two groups of cards; each card says in words
 // where I stand (my team and project, or students and teams for a class I

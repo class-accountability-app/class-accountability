@@ -441,7 +441,8 @@ The browser tests can't see Safari. Reduce Motion off (設定 → アクセシ�
 
 - [ ] 13.1 Tap through the four tabs. **Expect:** the old page stays until the
   new one is there, never two pages over each other; grey boxes only on a slow
-  connection.
+  connection. From about two seconds after opening the app, each tab opens at
+  once, also the first time.
 - [ ] 13.2 On the board (not Home, whose labels can't be tapped), tap the status
   of a task of mine. **Expect:** our list fades in, both arms of the arrow are
   the same length and it flips over. Choosing 進行中 changes the status, also

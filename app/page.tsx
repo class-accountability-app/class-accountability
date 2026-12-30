@@ -40,9 +40,6 @@ type MembershipRow = {
   classes: { id: string; name: string; term: string } | null
 }
 
-// A tab: going back to it within 30 seconds shows it at once (docs/reference.md).
-export const unstable_dynamicStaleTime = 30
-
 // Home (project first, 2026-10-30; a real Home again since 2026-11-06). A
 // student whose team has a project sees what is theirs to do in it (tasks,
 // check-in, meeting, 声かけ, announcements) with the board one tap away.

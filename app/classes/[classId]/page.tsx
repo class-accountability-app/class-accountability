@@ -50,9 +50,6 @@ type Invitation = {
   kind: 'invite' | 'request'
 }
 
-// A tab: going back to it within 30 seconds shows it at once (docs/reference.md).
-export const unstable_dynamicStaleTime = 30
-
 // A class page (screen 06; labels made explicit 2026-11-15): for a student,
 // 「チームのボードを開く」 at the top (the one way to the board), 次にやること,
 // announcements, invitations to me, あなたのチーム (invite a classmate, answer

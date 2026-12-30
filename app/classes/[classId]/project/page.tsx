@@ -52,9 +52,6 @@ import { isRecentFinish } from '@/lib/celebrate'
 
 const GOOGLE_RESULTS = ['connected', 'denied', 'failed', 'unavailable'] as const
 
-// A tab: going back to it within 30 seconds shows it at once (docs/reference.md).
-export const unstable_dynamicStaleTime = 30
-
 // The team board (docs/mockups/phase4/group-projects.html, view "board"): the
 // pod's one project, its tasks grouped by member. My own numbers are live;
 // a teammate's numbers appear only as they shared them in their latest

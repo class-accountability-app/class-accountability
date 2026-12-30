@@ -6,10 +6,6 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // A page loaded ahead of a tap (components/app-nav.tsx) is good for this
-  // many seconds, the shortest Next allows. The tabs' own pages say the same
-  // for going back to them (unstable_dynamicStaleTime in each page).
-  experimental: { staleTimes: { static: 30 } },
   async headers() {
     return [
       {

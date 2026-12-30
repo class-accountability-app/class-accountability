@@ -349,16 +349,16 @@ html:lang(ja) body {
  * header and the tab bar are outside it and stay still.
  */
 @keyframes page-in {
-  from { opacity: 0.45; }
+  from { opacity: 0.6; }
 }
 .page-enter {
-  animation: page-in 140ms ease-out;
+  animation: page-in 120ms ease-out;
 }
 /* A tapped tab: the page answers together with the pill, while the next one is
    on its way. That one starts where this ends, so the screen is never empty. */
 body:has(.tab-bar[data-leaving]) main {
-  opacity: 0.45;
-  transition: opacity 200ms ease-out;
+  opacity: 0.6;
+  transition: opacity 160ms ease-out;
 }
 
 /*

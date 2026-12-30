@@ -325,7 +325,7 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 
 | Moment | Spec |
 |---|---|
-| Page change, tabs too | The old page stays until the new one is here (grey boxes only after 500 ms), then goes at once; the new one fades in from 45 %, 140 ms ease-out. A tapped tab fades the old page to 45 % straight away, 200 ms. Two pages are never drawn over each other. The header and tab bar stay still. |
+| Page change, tabs too | The old page stays until the new one is here (grey boxes only after 500 ms), then goes at once; the new one fades in from 60 %, 120 ms ease-out. A tapped tab fades the old page to 60 % straight away, 160 ms. Two pages are never drawn over each other. The header and tab bar stay still. |
 | Current-tab pill | Slides to the tapped tab at once, 360 ms `cubic-bezier(0.3, 1.15, 0.4, 1)`, stretching a little on the way; the icon presses in to 0.88× while held |
 | Pop-up | Fades and grows from 0.96, 260 ms `cubic-bezier(0.32, 0.72, 0, 1)`; out 180 ms ease-in |
 | Sheet (nudge, join a class) | On phones it slides up 300 ms with the same curve and down in 220 ms; from 640 px it moves like a pop-up |

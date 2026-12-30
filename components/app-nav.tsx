@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -67,12 +67,10 @@ function TabIcon({ tab }: { tab: TabId }) {
 function usePill(current: TabId | null, pathname: string) {
   const [tapped, setTapped] = useState<TabId | null>(null)
   const [moved, setMoved] = useState(false)
-  const [aimed, setAimed] = useState<TabId | null>(null)
   const [seenPath, setSeenPath] = useState(pathname)
   if (seenPath !== pathname) {
     setSeenPath(pathname)
     setTapped(null)
-    setAimed(null)
   }
   const shown = tapped ?? current
   return {
@@ -80,18 +78,25 @@ function usePill(current: TabId | null, pathname: string) {
     moved,
     // On the way to another tab: the old page fades with the pill (globals.css).
     leaving: tapped !== null && tapped !== current,
-    // The whole page starts loading when the finger lands on the tab or the
-    // mouse comes over it, and not only when the tap is over.
-    ahead: (tab: TabId) => ({
-      prefetch: aimed === tab ? true : null,
-      onTouchStart: () => setAimed(tab),
-      onMouseEnter: () => setAimed(tab),
-    }),
     go: (tab: TabId) => {
       setTapped(tab)
       if (tab !== shown) setMoved(true)
     },
   }
+}
+
+// The other tabs' pages are loaded before they are tapped (kept-pages.tsx), but
+// only a moment after the app opens: the page in front comes first, and so do
+// the tabs' light loading pages, for a tap on a slow line.
+const AHEAD_AFTER_MS = 1000
+
+function useLoadAhead(): boolean {
+  const [ahead, setAhead] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setAhead(true), AHEAD_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  return ahead
 }
 
 // The porcelain pill behind the current tab's icon: one element that slides
@@ -119,7 +124,8 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
   const t = useTranslations('nav')
   const pathname = usePathname()
   const current = activeTab(pathname)
-  const { shown, moved, leaving, ahead, go } = usePill(current, pathname)
+  const { shown, moved, leaving, go } = usePill(current, pathname)
+  const ahead = useLoadAhead()
   if (hidesTabBar(pathname)) return null
 
   return (
@@ -145,7 +151,7 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
                 <li key={tab} className="flex">
                   <Link
                     href={tabHref(tab, classes)}
-                    {...(isCurrent ? {} : ahead(tab))}
+                    prefetch={ahead && !isCurrent ? true : null}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`tab-link relative flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[11px] text-page-bg focus-visible:outline-page-bg ${
@@ -176,7 +182,8 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
   const t = useTranslations('nav')
   const pathname = usePathname()
   const current = activeTab(pathname)
-  const { shown, moved, leaving, ahead, go } = usePill(current, pathname)
+  const { shown, moved, leaving, go } = usePill(current, pathname)
+  const ahead = useLoadAhead()
   if (isOutsideApp(pathname)) return null
 
   return (
@@ -201,7 +208,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
                 <li key={tab}>
                   <Link
                     href={tabHref(tab, classes)}
-                    {...(isCurrent ? {} : ahead(tab))}
+                    prefetch={ahead && !isCurrent ? true : null}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`tab-link flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-[20px] text-xs text-page-bg focus-visible:outline-page-bg ${
