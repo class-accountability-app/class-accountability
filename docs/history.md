@@ -416,6 +416,10 @@ How to use it: `docs/reference.md`, "Alerts".
 
 Dropdowns: every `<select>` stays native, and browsers with `appearance: base-select` (Chrome and Edge 135+) open it as one of our cards, in CSS only (end of `globals.css`). iPhones and other browsers keep their own list. Tailwind's compiler refuses `::picker(select):popover-open`, so the open state is `select:open::picker(select)`.
 
+## Login limits on a class's first day (2026-12-30)
+
+Login limits (2026-12-30, the author's ask; no migration): a class that logs in together can meet three limits (Resend's 100 emails a day, Supabase's emails an hour, and 30 requests in 5 minutes per IP address, which one campus Wi-Fi shares), and the app answered with 「短い時間に何度も送信されました」, also to a student who had tried once, or with the generic error. Now `loginErrorKeyFor` (the first send and a resend; `resendErrorKeyFor` is gone), `codeErrorKeyFor` and `confirmOutcomeFor` in `lib/errors.ts` tell them apart: `networkBusy` (wait or use mobile data), `loginEmailDown` (no emails now; also for a 5xx, since the browser can't read why) and `resendTooSoon` (the 60 seconds between two codes). Supabase gives the hourly limit and the 60 seconds one code, so only its message separates them (`JUST_SENT`); if that wording changes, the student reads `loginEmailDown`. `rateLimited` stays for server actions. The numbers and the steps before a first lesson: `docs/auth-email/README.md`, section 5. Tests: `lib/errors.test.ts`, `e2e/login.spec.ts` (made-up answers: the stand-in has no limits).
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

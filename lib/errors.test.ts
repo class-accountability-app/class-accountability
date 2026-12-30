@@ -6,7 +6,6 @@ import {
   errorKeyFor,
   loginErrorKeyFor,
   redactEmails,
-  resendErrorKeyFor,
   toErrorKey,
 } from './errors'
 import ja from '@/messages/ja.json'
@@ -60,9 +59,9 @@ describe('loginErrorKeyFor (signInWithOtp in the browser)', () => {
     expect(loginErrorKeyFor(retryable500, ' Taro@Example.COM ')).toBe('emailDomain')
   })
 
-  it('keeps a 500 for a university address generic (a real outage)', () => {
-    expect(loginErrorKeyFor(retryable500, '23b0000@andrew.ac.jp')).toBe('generic')
-    expect(loginErrorKeyFor(retryable500, '23B0000@ANDREW.AC.JP')).toBe('generic')
+  it('says no email can be sent for a 500 with a university address (an outage, or no emails left)', () => {
+    expect(loginErrorKeyFor(retryable500, '23b0000@andrew.ac.jp')).toBe('loginEmailDown')
+    expect(loginErrorKeyFor(retryable500, '23B0000@ANDREW.AC.JP')).toBe('loginEmailDown')
   })
 
   it('does not treat look-alike domains as the university', () => {
@@ -72,7 +71,7 @@ describe('loginErrorKeyFor (signInWithOtp in the browser)', () => {
 
   it('still maps rate limits and other known errors normally', () => {
     expect(loginErrorKeyFor({ message: 'Too many requests', status: 429 }, 'taro@gmail.com')).toBe(
-      'rateLimited'
+      'networkBusy'
     )
     expect(loginErrorKeyFor({ code: 'email_address_invalid', message: 'x', status: 400 }, 'a@b')).toBe(
       'emailInvalid'
@@ -90,24 +89,20 @@ describe('loginErrorKeyFor (signInWithOtp in the browser)', () => {
 
   describe('while sign-up is open to any address (0056 switch off)', () => {
     it('never blames the domain for a 500', () => {
-      expect(loginErrorKeyFor(retryable500, 'taro@gmail.com', false)).toBe('generic')
+      expect(loginErrorKeyFor(retryable500, 'taro@gmail.com', false)).toBe('loginEmailDown')
       expect(loginErrorKeyFor({ message: 'Database error saving new user', status: 500 }, 'taro@gmail.com', false)).toBe(
-        'generic'
+        'loginEmailDown'
       )
+      expect(loginErrorKeyFor({ message: 'Database error saving new user' }, 'taro@gmail.com', false)).toBe('generic')
     })
 
     it('still maps rate limits and invalid addresses', () => {
       expect(loginErrorKeyFor({ message: 'Too many requests', status: 429 }, 'taro@gmail.com', false)).toBe(
-        'rateLimited'
+        'networkBusy'
       )
       expect(
         loginErrorKeyFor({ code: 'email_address_invalid', message: 'x', status: 400 }, 'a@b', false)
       ).toBe('emailInvalid')
-    })
-
-    it('passes the switch through when resending', () => {
-      expect(resendErrorKeyFor(retryable500, 'taro@gmail.com', false)).toBe('generic')
-      expect(resendErrorKeyFor(retryable500, 'taro@gmail.com')).toBe('emailDomain')
     })
   })
 })
@@ -131,6 +126,8 @@ describe('errorKeyFor (client login)', () => {
   })
 })
 
+// 30 requests in 5 minutes from one IP address, e.g. a class on campus Wi-Fi.
+const perIpLimit = { code: 'over_request_rate_limit', message: 'Request rate limit reached', status: 429 }
 // What Supabase returns for a wrong code and for an expired one: the same.
 const otpExpired = { code: 'otp_expired', message: 'Token has expired or is invalid', status: 403 }
 
@@ -139,10 +136,8 @@ describe('codeErrorKeyFor (verifyOtp with the 6-digit code)', () => {
     expect(codeErrorKeyFor(otpExpired)).toBe('codeInvalid')
   })
 
-  it('maps too many attempts to the rate-limit message', () => {
-    expect(codeErrorKeyFor({ code: 'over_request_rate_limit', message: 'x', status: 429 })).toBe(
-      'rateLimited'
-    )
+  it('blames the shared network, not the student, for the per-IP limit', () => {
+    expect(codeErrorKeyFor(perIpLimit)).toBe('networkBusy')
   })
 
   it('keeps an outage generic', () => {
@@ -150,16 +145,24 @@ describe('codeErrorKeyFor (verifyOtp with the 6-digit code)', () => {
   })
 })
 
-describe('resendErrorKeyFor', () => {
-  it('maps the per-address email limit to "wait before resending"', () => {
+describe('the limits a class can meet on its first day', () => {
+  it('tells the three apart when a code is sent', () => {
+    const send = (error: Parameters<typeof loginErrorKeyFor>[0]) => loginErrorKeyFor(error, 'a@andrew.ac.jp', false)
+    expect(send(perIpLimit)).toBe('networkBusy')
     expect(
-      resendErrorKeyFor({ code: 'over_email_send_rate_limit', message: 'x', status: 429 }, 'a@andrew.ac.jp')
+      send({
+        code: 'over_email_send_rate_limit',
+        message: 'For security purposes, you can only request this after 42 seconds.',
+        status: 429,
+      })
     ).toBe('resendTooSoon')
+    expect(send({ code: 'over_email_send_rate_limit', message: 'email rate limit exceeded', status: 429 })).toBe(
+      'loginEmailDown'
+    )
   })
 
-  it('maps other errors like the first send', () => {
-    expect(resendErrorKeyFor({ message: '{}', status: 500 }, 'taro@gmail.com')).toBe('emailDomain')
-    expect(resendErrorKeyFor({ message: 'x', status: 429 }, 'a@andrew.ac.jp')).toBe('rateLimited')
+  it('keeps a lost connection apart from an email that can’t be sent', () => {
+    expect(loginErrorKeyFor({ message: 'Failed to fetch', status: 0 }, 'a@andrew.ac.jp', false)).toBe('generic')
   })
 })
 
@@ -170,9 +173,7 @@ describe('confirmOutcomeFor (the email button)', () => {
   })
 
   it('keeps the button for a rate limit', () => {
-    expect(confirmOutcomeFor({ code: 'over_request_rate_limit', message: 'x', status: 429 })).toBe(
-      'rateLimited'
-    )
+    expect(confirmOutcomeFor(perIpLimit)).toBe('networkBusy')
   })
 
   it('keeps the button for a network failure or an outage', () => {

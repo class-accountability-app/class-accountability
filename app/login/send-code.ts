@@ -3,7 +3,8 @@ import { createClient } from '@/lib/supabase/client'
 // Sends the email with the 6-digit code and the button. Runs in the browser on
 // purpose: each student's request reaches Supabase from their own IP, so
 // Supabase's per-IP auth limits apply per student, not to the whole class
-// behind Vercel's IPs. Used for the first send and for resends.
+// behind Vercel's IPs. (Students on one campus Wi-Fi can still share an
+// address: docs/auth-email/README.md, section 5.) Used for the first send and for resends.
 //
 // emailRedirectTo becomes {{ .RedirectTo }} in the email. The new templates
 // only read `next` out of it (see nextFromRedirectTo); emails built from the

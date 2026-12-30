@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useStandalone } from '@/components/pwa'
 import { createClient } from '@/lib/supabase/client'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
-import { codeErrorKeyFor, resendErrorKeyFor, type ErrorKey } from '@/lib/errors'
+import { codeErrorKeyFor, loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
 import {
   CODE_LENGTH,
   clearLoginAttempt,
@@ -118,7 +118,7 @@ export function CodeStep({
     const { error } = await sendLoginCode(attempt.email, attempt.next)
     setResending(false)
     if (error) {
-      setResendError(resendErrorKeyFor(error, attempt.email, universityOnly))
+      setResendError(loginErrorKeyFor(error, attempt.email, universityOnly))
       return
     }
     const updated = { ...attempt, sentAt: Date.now() }
