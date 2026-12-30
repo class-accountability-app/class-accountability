@@ -23,7 +23,7 @@ Supabase's built-in sender is for testing only.
 
 A class logging in during one lesson would hit that limit. Send through a mail service instead, from `no-reply@study-pods.org`.
 
-**Resend** is one way. Its free tier (3,000 emails a month, 100 a day at the time of writing) covers a class; Amazon SES or Postmark work the same way.
+**Resend** is one way. Its free plan (3,000 emails a month, 100 a day) is enough for testing and a small class, not for a big class's first day (section 5); Amazon SES or Postmark work the same way.
 
 1. **Add the domain in Resend.** Sign up, then Domains → Add `study-pods.org`. Resend shows DNS records:
    - SPF (TXT)
@@ -35,7 +35,7 @@ A class logging in during one lesson would hit that limit. Send through a mail s
 5. **Point Supabase at it.** Authentication → Emails → SMTP Settings → enable custom SMTP:
    - Host `smtp.resend.com`, port `465`, username `resend`, password: the API key.
    - Sender email `no-reply@study-pods.org`, sender name `Study Pods`.
-6. **Raise the limit.** Authentication → Rate Limits → set emails per hour so a whole class can log in at once (for example 100). The per-address limits still stop abuse.
+6. **Raise the limit.** Authentication → Rate Limits → set emails per hour so a whole class can log in at once (for example 100). The per-address limits still stop abuse. What a class needs: section 5.
 7. **Test.** Run the checks in section 4.
 
 ## 2. Templates and subjects
@@ -74,3 +74,36 @@ Use test accounts only (`private.allowed_test_emails`), never a student's.
    - The code's blue box and the button are easy to read in Japanese and English.
    - No Japanese line breaks in the middle of a word; each English line sits right under its Japanese.
    - The mark shows, or with images blocked, the email still reads well without it.
+
+## 5. Before a class's first day
+
+Everyone logs in within the same few minutes, often on one campus Wi-Fi. Three limits then count. Values as seen in the two dashboards on 2026-12-30:
+
+| Limit | Where | Now | For a class of 50 |
+|---|---|---|---|
+| Emails a day | Resend → Settings → Usage | 100 (free plan) | 150: needs the paid plan, which has no daily limit |
+| Emails an hour, whole project | Supabase → Authentication → Rate Limits, "sending emails" | 100 | 150 |
+| Requests in 5 minutes **from one IP address**, counted apart for asking for a code and for entering it | The same page, "sign-ups … sign-ins (OTP, magic link)" and "token verifications" | 30 and 30 | 150 and 150 |
+
+**How many emails:** count three for each student. One is the first login, one is the installed iPhone app (it has its own login, apart from Safari), one is a resend or a second device. Two classes that start on the same day add up.
+
+**The address limit is the first one a class meets.** A campus Wi-Fi often sends everyone out through one address, so with 30 the 31st student within five minutes is refused. Mobile data has another address.
+
+A week before:
+
+- [ ] Resend: on the paid plan if students × 3 is over 100. Look at the plan a few days ahead, not in the morning of the lesson.
+- [ ] Supabase: the three numbers above are at least students × 3 (emails an hour) and 150 (both address limits). Some projects report that a burst of more than 30 at once is still refused; the student's message then says to wait or use mobile data.
+- [ ] Ask the teacher to share the class link the day before, so part of the class has logged in already.
+
+After that week, put the address limits back to 30: they slow down someone guessing codes.
+
+**What a student reads** (`loginErrorKeyFor` in `lib/errors.ts`):
+
+| Cause | Supabase's answer | Message |
+|---|---|---|
+| Address limit | 429 `over_request_rate_limit` | `networkBusy`: wait a few minutes or use mobile data |
+| Hourly limit | 429 `over_email_send_rate_limit`, "email rate limit exceeded" | `loginEmailDown`: no emails right now, tell the teacher |
+| Daily limit at Resend, or an outage | 500 (the browser can't see why) | `loginEmailDown` |
+| Two codes within 60 seconds | 429 `over_email_send_rate_limit`, "… after 42 seconds" | `resendTooSoon`: wait a minute |
+
+The health check doesn't see any of these: it sends no email.

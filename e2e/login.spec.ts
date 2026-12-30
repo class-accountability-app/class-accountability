@@ -108,3 +108,33 @@ test('logging in again brings a student back to the same team', async ({ newBrow
   await expect(phone).toHaveURL(board)
   await expect(phone.getByText('Final presentation').first()).toBeVisible()
 })
+
+// A class on one campus Wi-Fi shares an address, and Supabase limits requests
+// per address. The stand-in has no limits, so the answers are given here.
+test('at a login limit, a student reads what is wrong and what to do', async ({ newBrowser, t }) => {
+  const page = await newBrowser()
+  let answer: { error_code: string; msg: string } | null = null
+  await page.route(/\/auth\/v1\/(otp|verify)/, async (route) => {
+    if (!answer || route.request().method() === 'OPTIONS') return route.fallback()
+    await route.fulfill({ status: 429, headers: { 'access-control-allow-origin': '*' }, json: { code: 429, ...answer } })
+  })
+  const busy = { error_code: 'over_request_rate_limit', msg: 'Request rate limit reached' }
+  await page.goto('/login')
+  await page.getByLabel(t('login.emailLabel')).fill(`${crypto.randomUUID()}@example.com`)
+
+  answer = busy
+  await button(page, t('login.submit')).click()
+  await expect(page.getByText(t('errors.networkBusy'))).toBeVisible()
+
+  answer = { error_code: 'over_email_send_rate_limit', msg: 'email rate limit exceeded' }
+  await button(page, t('login.submit')).click()
+  await expect(page.getByText(t('errors.loginEmailDown'))).toBeVisible()
+  await expectAccessible(page, 'the login page with an error')
+
+  answer = null
+  await button(page, t('login.submit')).click()
+  await expect(page.getByLabel(t('login.codeLabel'))).toBeVisible()
+  answer = busy
+  await page.getByLabel(t('login.codeLabel')).fill(LOGIN_CODE)
+  await expect(page.getByText(t('errors.networkBusy'))).toBeVisible()
+})

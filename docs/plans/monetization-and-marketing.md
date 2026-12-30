@@ -36,7 +36,7 @@ Keep Study Pods **free for every student, forever**. Earn from **teachers and de
 |---|---|---|---|
 | Vercel (hosting) | Hobby, free | **Pro, about $20/month** | Hobby is for non-commercial personal use only. Any commercial use needs Pro or Enterprise. |
 | Supabase (database, auth, functions) | Free | **Pro, $25/month** | Free projects pause after a week of inactivity and have small caps (500 MB database, limited egress). Pro does not pause and has a spend cap on by default. Realtime connection limits per plan: **(check)** on the pricing page. |
-| Email (Resend) | Free tier | Free tier | 3,000 emails a month at the time of writing **(check)**. Enough for a few classes logging in daily. |
+| Email (Resend) | Free tier | Free tier | 3,000 emails a month **and 100 a day** (checked 2026-12-30). Too few for a big class's first day: the paid plan for that month (`docs/auth-email/README.md`, section 5). |
 | Google Cloud | Free | Free | `drive.file` is a non-sensitive scope, so there is no full OAuth verification and no 100-user cap. Google may still ask for a basic brand check of the consent screen. |
 | Domain | study-pods.org | Same | Yearly renewal. |
 

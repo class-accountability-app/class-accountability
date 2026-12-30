@@ -137,6 +137,22 @@ const RATE_LIMIT_CODES = new Set([
   'over_sms_send_rate_limit',
 ])
 
+// Supabase uses one code for two email limits: the wait of 60 seconds between
+// two emails to one address ("… you can only request this after 42 seconds"),
+// and the project's emails per hour ("email rate limit exceeded").
+const JUST_SENT = /only request this|after \d+ seconds?/i
+
+// What a limit means while someone logs in. The usual one is per IP address
+// (30 requests in 5 minutes): students on one campus Wi-Fi share an address,
+// so a student who tried once can meet it. null when the error is no limit.
+function loginLimitKey(error: RawError): ErrorKey | null {
+  if (error?.code === 'over_email_send_rate_limit') {
+    return JUST_SENT.test(error.message ?? '') ? 'resendTooSoon' : 'loginEmailDown'
+  }
+  if (errorKeyFor(error) === 'rateLimited') return 'networkBusy'
+  return null
+}
+
 // The friendly message key for an error. Pure, so the browser can use it too
 // (login calls Supabase Auth from the client; Supabase's auth logs keep the
 // raw error there). `byCode` lets a call site give a code a specific meaning
@@ -167,14 +183,23 @@ export const UNIVERSITY_EMAIL_DOMAIN = 'andrew.ac.jp'
 // only interpret a failure here; we never block an address before sending,
 // so an older account on another domain can still sign in. While sign-up is
 // open to any address (`universityOnly` false), nothing refuses a domain, so
-// such a failure is a plain error, never "wrong domain".
+// such a failure is a plain error, never "wrong domain". A 5xx also comes when
+// the mail service refuses to send (Resend's free plan: 100 emails a day), so
+// what is left says that no email can be sent now. The first send and a resend
+// share this.
 export function loginErrorKeyFor(error: RawError, email: string, universityOnly = true): ErrorKey {
+  const limit = loginLimitKey(error)
+  if (limit) return limit
   const key = errorKeyFor(error)
-  if (!universityOnly) return key === 'emailDomain' ? 'generic' : key
-  const domain = email.trim().toLowerCase().split('@').pop()
-  if (key === 'generic' && error?.status === 500 && domain !== UNIVERSITY_EMAIL_DOMAIN) {
-    return 'emailDomain'
+  const serverFailed = (error?.status ?? 0) >= 500
+  if (universityOnly) {
+    if (key === 'emailDomain') return key
+    const domain = email.trim().toLowerCase().split('@').pop()
+    if (key === 'generic' && error?.status === 500 && domain !== UNIVERSITY_EMAIL_DOMAIN) {
+      return 'emailDomain'
+    }
   }
+  if (key === 'generic' || key === 'emailDomain') return serverFailed ? 'loginEmailDown' : 'generic'
   return key
 }
 
@@ -183,14 +208,7 @@ export function loginErrorKeyFor(error: RawError, email: string, universityOnly 
 // so the two share one message that covers both.
 export function codeErrorKeyFor(error: RawError): ErrorKey {
   if (error?.code === 'otp_expired') return 'codeInvalid'
-  return errorKeyFor(error)
-}
-
-// Resending the code. Supabase lets one address request an email once every
-// 60 seconds; the countdown normally prevents that, so hitting it is rare.
-export function resendErrorKeyFor(error: RawError, email: string, universityOnly = true): ErrorKey {
-  if (error?.code === 'over_email_send_rate_limit') return 'resendTooSoon'
-  return loginErrorKeyFor(error, email, universityOnly)
+  return loginLimitKey(error) ?? errorKeyFor(error)
 }
 
 // The email button (/auth/confirm). "expired" shows screen 15: the token is
@@ -199,8 +217,8 @@ export function resendErrorKeyFor(error: RawError, email: string, universityOnly
 // a Supabase outage (5xx) keeps screen 14 with a message, so pressing again
 // can still work.
 export function confirmOutcomeFor(error: RawError): 'expired' | ErrorKey {
-  const key = errorKeyFor(error)
-  if (key === 'rateLimited') return key
+  const limit = loginLimitKey(error)
+  if (limit) return limit
   const status = error?.status ?? 0
   if (status === 0 || status >= 500) return 'generic'
   return 'expired'
