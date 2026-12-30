@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Study Pods：先生の方へ</title>
+<!--
+  Source of study-pods-for-teachers.pdf (one A4 page, Japanese). Remake it with
+  `node scripts/make-teacher-pdf.mjs`, which also takes the picture of the demo
+  board and draws the QR code. The words follow forTeachers and pricing in
+  messages/ja.json: change them together (CLAUDE.md, Who sees what).
+  White ground, not Porcelain: teachers print it on office printers.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Outfit:wght@300;400;600;700&display=block">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 210mm; height: 297mm; padding: 11mm 15mm 9mm; overflow: hidden; background: #fff; color: #1f1f1f;
+         display: flex; flex-direction: column; justify-content: space-between;
+         font: 400 9.4pt/1.7 'Outfit', 'Noto Sans JP', sans-serif; word-break: auto-phrase; font-feature-settings: 'palt' 0; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+  .muted { color: #4a4a4a; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 2.6mm; font-weight: 600; font-size: 15pt; letter-spacing: -.025em; line-height: 1; }
+  .brand svg { width: 9.5mm; height: 9.5mm; }
+  .top p { font-size: 9pt; }
+
+  h1 { font-size: 27pt; line-height: 1.36; font-weight: 300; }
+  h1 span { display: block; }
+  h1 .strong { font-weight: 700; width: fit-content; background: linear-gradient(#bac8e0, #bac8e0) 0 88% / 100% 32% no-repeat; }
+  .lead { margin-top: 3mm; font-size: 10.6pt; line-height: 1.8; }
+
+  h2 { font-size: 12pt; line-height: 1.5; font-weight: 700; }
+  h3 { font-size: 10.6pt; line-height: 1.5; font-weight: 700; }
+
+  .main { display: grid; grid-template-columns: 69mm 1fr; gap: 10mm; align-items: center; }
+  figure { background: #f5f4f7; border-radius: 5mm; padding: 3.6mm 3.6mm 2.6mm; }
+  .shot { display: grid; gap: 2.4mm; }
+  .shot img { width: 100%; display: block; border-radius: 4mm; }
+  .shot img + img { border-radius: 4mm 4mm 0 0; }
+  figcaption { margin-top: 2mm; font-size: 7.6pt; line-height: 1.5; color: #4a4a4a; }
+  .gains { display: grid; gap: 5.4mm; }
+  .gains p { margin-top: .6mm; }
+
+  .sees { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; background: #f5f4f7; border-radius: 5mm; padding: 4.2mm 6mm; }
+  .sees li { position: relative; padding-left: 5mm; font-size: 8.9pt; line-height: 1.65; }
+  .sees h2 { margin-bottom: 1mm; }
+  .sees svg { position: absolute; left: 0; top: 1.35mm; width: 3mm; height: 3mm; fill: none; stroke: #1f1f1f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .steps ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 1.6mm; }
+  .steps li { border-top: .5mm solid #1f1f1f; padding-top: 1.8mm; }
+  .steps p { font-size: 8.7pt; line-height: 1.65; }
+
+  .end { display: grid; grid-template-columns: 1fr auto; gap: 8mm; align-items: center; background: #1f1f1f; color: #fff; border-radius: 5mm; padding: 4mm 4.4mm 4mm 7mm; }
+  .price { font-size: 17pt; line-height: 1.4; font-weight: 700; }
+  .end p + p { margin-top: 1mm; }
+  .end .small { font-size: 8.7pt; line-height: 1.65; }
+  .try { display: flex; align-items: center; gap: 5mm; }
+  .try .words { text-align: right; }
+  .try .url { margin-top: 0; }
+  .end .url { margin-top: 1.6mm; font-weight: 600; font-size: 10.4pt; white-space: nowrap; }
+  .qr { width: 27mm; height: 27mm; background: #fff; border-radius: 2.4mm; padding: .6mm; overflow: hidden; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+
+  footer { display: flex; justify-content: space-between; font-size: 7.8pt; line-height: 1.5; color: #4a4a4a; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="4" y="4" width="92" height="92" rx="26" fill="#ebdbd3"/>
+      <g transform="translate(-2.2 6.5) rotate(-25 50 50)">
+        <path d="M10 50 Q50 20 90 50 Q50 80 10 50 Z" fill="#1f1f1f"/>
+        <path d="M89 49 q7 -2 8 -10" fill="none" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="30" cy="50" r="6.2" fill="#ebdbd3"/><circle cx="44" cy="50" r="6.2" fill="#ebdbd3"/>
+        <circle cx="58" cy="50" r="6.2" fill="#ebdbd3"/><circle cx="72" cy="50" r="6.2" fill="#16a34a"/>
+      </g></svg>Study Pods</div>
+    <p class="muted">グループ課題のある授業を担当する先生へ</p>
+  </div>
+
+  <header>
+    <h1><span>グループ課題の進み具合が、</span><span class="strong">授業の外でもわかります。</span></h1>
+    <p class="lead">学生はチームのプロジェクトをタスクに分けて進めます。先生は、だれが何を担当し、どこまで進んだかをチームごとに見られます。チャットも順位もありません。</p>
+  </header>
+
+  <section class="main">
+    <figure>
+      <div class="shot"><img src="board-progress.png" alt="チームのボード：全体の進み具合"><img src="board-tasks.png" alt="チームのボード：タスクごとの担当者、締切、進み具合"></div>
+      <figcaption>先生の画面のデモ（名前と数字は架空です）</figcaption>
+    </figure>
+    <div class="gains">
+      <div>
+        <h3>遅れているチームに気づけます</h3>
+        <p>締切までの日数と進み具合をくらべて、チームごとに「順調」か「遅れ気味」かを表示します。</p>
+      </div>
+      <div>
+        <h3>進み具合を自動で数えられます</h3>
+        <p>学生が Google のドキュメントやスライドをつなぐと、文字数や枚数が記録されます。読み取るのは数だけです。</p>
+      </div>
+      <div>
+        <h3>終わったら、レポートを印刷できます</h3>
+        <p>タスクの結果と、メンバーごとの担当・完了・チェックインの数をまとめます。成績はつけません。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sees">
+    <div>
+      <h2>先生に見えるもの</h2>
+      <ul data-icon="yes">
+        <li>学生の表示名と、所属しているチーム</li>
+        <li>タスクと担当者、進み具合の数字、完了した日</li>
+        <li>チェックイン（数日ごとの進み具合とメモ）</li>
+        <li>打ち合わせの予定と、チームのリンク</li>
+      </ul>
+    </div>
+    <div>
+      <h2>先生に見えないもの</h2>
+      <ul data-icon="no">
+        <li>学生が書いた文章と、Google のファイルの中身</li>
+        <li>記録に付けたメモと、学生どうしの声かけ</li>
+        <li>「困っています」のメモ、お休み、オンライン状態</li>
+        <li>日程調整への回答と、打ち合わせのメモ</li>
+        <li>メールアドレス</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>準備は3ステップ</h2>
+    <ol>
+      <li><h3>1. 先生として登録する</h3><p>メールに届くコードでログインします。パスワードはありません。</p></li>
+      <li><h3>2. クラスと課題を作る</h3><p>締切とタスクを決めると、どのチームにも同じ課題が届きます。</p></li>
+      <li><h3>3. 学生を招待する</h3><p>リンクかQRコードを授業で見せます。アプリのインストールは不要です。</p></li>
+    </ol>
+  </section>
+
+  <section class="end">
+    <div>
+      <p class="price">学期ごとに1クラスは無料</p>
+      <p class="small">2つ目からは1クラス1学期3,000円（税込、請求書払い）。<br>学生が払うことはありません。</p>
+      <p class="url">はじめる：<a href="https://www.study-pods.org/teachers">study-pods.org/teachers</a></p>
+    </div>
+    <div class="try">
+      <div class="words">
+        <p class="url">先生の画面のデモ</p>
+        <p class="small">登録なしで見られます</p>
+      </div>
+      <a class="qr" href="https://www.study-pods.org/teachers/demo" aria-label="先生の画面のデモを開く"><!--QR--></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>学生が開発・運営しているプロジェクトです。ご質問は <a href="mailto:contact@study-pods.org">contact@study-pods.org</a> まで</span>
+    <span>データの扱い：<a href="https://www.study-pods.org/privacy">study-pods.org/privacy</a></span>
+  </footer>
+  <script>
+    const icons = { yes: 'M1.5 6.5 4.5 9.5 10.5 2.5', no: 'M2 2 10 10M10 2 2 10' }
+    for (const ul of document.querySelectorAll('ul[data-icon]'))
+      for (const li of ul.children) li.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${icons[ul.dataset.icon]}"/></svg>`)
+  </script>
+</body>
+</html>

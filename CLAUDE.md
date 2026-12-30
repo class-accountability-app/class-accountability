@@ -92,7 +92,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 | Email address | no | no | no |
 
 - Only counts are ever read from Google, never text or cell values. Research uses counts only, never text, with groups under 5 hidden (`private.research_*`; **after any change to the excluded list, delete earlier exports and export again**). Never print anything about a real account beyond those outputs.
-- **When this table or the price changes, change these together:** the privacy policy and its date, the terms, `/pricing`, `project.teacherSees`, `teacher.privacy`, the landing FAQ, `forTeachers`, `my_data()` and this table. If the pilot has a consent form, tell the author to check it.
+- **When this table or the price changes, change these together:** the privacy policy and its date, the terms, `/pricing`, `project.teacherSees`, `teacher.privacy`, the landing FAQ, `forTeachers`, the teachers' PDF (`docs/teacher-one-pager/`, then `node scripts/make-teacher-pdf.mjs`), `my_data()` and this table. If the pilot has a consent form, tell the author to check it.
 
 ## Data model
 
