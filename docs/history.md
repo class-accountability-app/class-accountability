@@ -428,6 +428,15 @@ Teachers' one-pager (2026-12-30, the author's ask; no migration): `docs/teacher-
 
 Browser tests for meetings and offline entries (2026-12-30, the author's ask; no migration): `e2e/meetings.spec.ts` follows a team from the poll to the fixed time (answers and who can't come, an answer on an old page refused, the shared note, the .ics file, the board's card) and calls off a poll and a fixed meeting; `e2e/offline.spec.ts` logs without a connection and checks that each entry arrives once, on reconnecting or on the next visit. They showed two bugs, fixed here. `ConfirmPoll` took the best time once, when the page opened, so whoever answered and then pressed 「この日時にきめる」 on the same page fixed the first time in the list instead of the best one. The box now follows the answers until the person picks a time. And no meeting note could be saved: `saveMeetingNote` upserted, which also sets `poll_id` on the existing row, and 0038 grants updates of the text columns only, so Postgres refused every save, the first one too (42501). It now updates, and inserts when there is no note yet; the grants stay as they are. 0038's RLS test never saw it because it inserts and updates separately. 「保存しました」 also no longer depends on the text the page opened with, which a save refreshes.
 
+## Package updates (2026-12-30)
+
+Package updates (2026-12-30, the author's ask; no migration): Next.js 16.4.6 → 16.5.3 (16.5.2 fixes eight security problems, among them server action redirects and `<Link>` prefetch), React 19.2.4 → 19.3.1, Supabase client and SSR, next-intl 4.17.4, all `@tiptap/*` 3.35.3, docx 9.18.0, Tailwind 4.3.5, Playwright, axe-core, ESLint's Next rules, and the Node types now match Node 24. No app code changed.
+
+- Only releases at least 10 days old were taken (`npm install --before=…`), because a hijacked release is usually found within days. The next update can do the same.
+- Left alone, each a major version to do by itself: ESLint 10, TypeScript 7, Vitest 5.
+- `npm audit` reports one moderate problem, in `minimatch` under ESLint. It only reads our own lint patterns, never on the site; the fix (11.0.25, 2026-12-25) was too new.
+- next-intl's helper packages are now called `@eloqnt/*`: same author, same repository.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).
