@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { readQueue, removeQueued, sortQueue } from '@/lib/offline-log'
+import { afterSending, readQueue, removeQueued, sortQueue } from '@/lib/offline-log'
 import { logTaskProgress } from '@/app/classes/[classId]/project/actions'
 
 // Sends ＋記録 entries saved while offline (lib/offline-log.ts): when the app
@@ -32,10 +32,11 @@ export function OfflineLogSync({ userId }: { userId: string }) {
             // Still no connection: keep the rest for the next try.
             break
           }
-          // Today's limit (0070) is reached: they still count tomorrow.
-          if (result.error === 'progressDailyLimit') break
-          // Saved, or refused for good (not my task any more, project
-          // finished): either way it never needs sending again.
+          // An entry is deleted only when it never needs sending again. A
+          // kept one goes out the next time.
+          const next = afterSending(result.error)
+          if (next === 'stop') break
+          if (next === 'keep') continue
           await removeQueued(entry.clientId)
           sent++
         }
