@@ -21,7 +21,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 - **Paying:** students never pay. Each teacher gets one free class per semester; more cost ¥3,000 per class and semester. A class without a plan takes no new students, but nobody loses anything.
 - **Login** is a 6-digit code or a button by email. Never assume one mail app.
 
-**Not live yet:** card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`). `/legal` names the seller (`SELLER_NAME` in `lib/legal.ts`); without it a live key shows no card button.
+**Not live yet:** the bot check on the login page (`docs/auth-email/README.md`, section 6); card payments (`stripe-webhook` is deployed, but there are no keys; test keys go on Vercel's Preview only; `docs/stripe-setup.md`). `/legal` names the seller (`SELLER_NAME` in `lib/legal.ts`); without it a live key shows no card button.
 
 ## Stack
 
@@ -103,12 +103,13 @@ Tables in `public`, by topic. `private` holds secrets, switches and records with
 - **Projects:** `projects` (`status` active or done), `project_tasks`, `task_progress`, `project_checkins`, `task_dependencies`, `project_links`, `task_sources` (Google links)
 - **Meetings:** `meeting_polls`, `meeting_poll_options`, `meeting_poll_votes`, `meeting_notes`
 - **Writing:** `task_documents`, `task_document_versions`
-- **Per person:** `push_subscriptions`, `calendar_feeds`; queues `push_events`, `push_held_nudges`
+- **Per person:** `push_subscriptions`, `calendar_feeds`; queues `push_events`, `push_held_nudges`; `private.daily_use` (today's counts)
 
 What to keep true:
 
 - **Two ways to write.** Projects, tasks, manual entries, task order, team links, meeting notes, poll answers, nudges and invitations are written directly, under RLS and triggers. Everything else (joining, teams, class settings, check-ins, polls, writing, Google links, presence) goes only through checked functions. Add a function rather than widening a policy.
 - **Totals are summed from `task_progress` on read**, never stored. The server's clock stamps entries; `client_id` makes a repeated save harmless. Only `record_synced_count()` (service_role) writes Google numbers.
+- **Daily limits** (0070, triggers, `SP025`): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. A project has at most 100 tasks (`SP026`).
 - **A finished project is read-only** (`SP016`), a closed class takes no new students (`SP023`), and a class without a plan takes none either (`SP021`).
 - **Queries for "my team's project" filter `status = 'active'`** and expect several; `loadMyPodProject()` picks the one shown (`lib/current-project.ts`).
 - **Deleting an account** (`delete_my_account()`) cascades from `profiles`. A new column that points at a person needs a cascade or `set null` on purpose, and must be added to `my_data()` or listed as left out (`rls_my_data.sql` fails otherwise). An auth table without a foreign key (like `auth.flow_state`) needs its own delete there.
@@ -130,6 +131,7 @@ What to keep true:
 - **Supabase queries run only when awaited.** `void supabase.rpc(…)` sends nothing (a test refuses it).
 - **Rules live in pure, tested functions in `lib/`**; pages and actions call them.
 - **Documents:** never render one as HTML (`components/doc-view.tsx`; no `dangerouslySetInnerHTML`); the server recounts and re-checks every save (`lib/doc-schema.ts`); saving never calls `revalidatePath`. All `@tiptap/*` packages stay on one exact version.
+- **A button that is replaced by a form or a question** keeps the keyboard's place with `useStepFocus` (`components/use-step-focus.ts`).
 - **Service worker** (`public/sw.js`): caches only build files, icons and the offline page, never a page or data. Bump `VERSION` when those change. `manifest.webmanifest`, `sw.js` and `offline.html` must never redirect to /login.
 - **On the device:** unsaved writing, offline ＋記録 and notices sit in IndexedDB or localStorage. Sign-out, `/login` and account deletion clear drafts and queued entries; anything new that holds a student's data must be cleared there too.
 - **iPhone:** installed apps have their own cookies (so the code, not the email's button), ask for notification permission straight from a tap, and the keyboard covers fixed dialogs (`lib/keyboard-sheet.ts`).

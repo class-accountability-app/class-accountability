@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { CLASS_PROJECTS_MAX, type ClassProjectTaskRow } from '@/lib/class-project'
 import { FormError } from '@/components/form-errors'
+import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { secondaryButtonClass } from '@/components/buttons'
 import { ClassProjectForm } from '@/components/teacher/class-project-form'
 import { deleteClassProject } from '@/app/classes/[classId]/class-project-actions'
@@ -26,7 +27,7 @@ export function ClassProjectList({ classId, projects }: { classId: string; proje
   return (
     <section aria-labelledby="class-projects-heading" className="flex w-full flex-col gap-3.5">
       <div>
-        <h2 id="class-projects-heading" className="font-heading text-[17px] leading-7 font-bold text-ink">
+        <h2 id="class-projects-heading" tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
           {t('title')}
         </h2>
         <p className="text-[13px] leading-7 text-muted">{t('why')}</p>
@@ -72,12 +73,14 @@ export function ClassProjectList({ classId, projects }: { classId: string; proje
 function RemoveProject({ classId, projectId }: { classId: string; projectId: string }) {
   const t = useTranslations('classProject')
   const [asking, setAsking] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLParagraphElement>(asking)
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
 
   if (!asking) {
     return (
       <button
+        ref={openerRef}
         type="button"
         onClick={() => setAsking(true)}
         className="inline-flex min-h-11 items-center self-start text-[13px] text-muted underline underline-offset-4"
@@ -88,7 +91,9 @@ function RemoveProject({ classId, projectId }: { classId: string; projectId: str
   }
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="text-sm leading-7 text-ink">{t('removeConfirm')}</p>
+      <p ref={stepRef} tabIndex={-1} className="text-sm leading-7 text-ink outline-none">
+        {t('removeConfirm')}
+      </p>
       <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
@@ -98,6 +103,8 @@ function RemoveProject({ classId, projectId }: { classId: string; projectId: str
             startTransition(async () => {
               const result = await deleteClassProject(classId, projectId)
               setError(result.error)
+              // Its row leaves the list, this question with it.
+              if (!result.error) focusHeading('class-projects-heading')
             })
           }
         >

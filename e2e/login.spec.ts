@@ -1,5 +1,5 @@
 import { LOGIN_CODE } from './settings.mjs'
-import { button, expect, expectAccessible, joinPathOn, logIn, newClass, newTeam, test } from './helpers'
+import { botCheckScript, button, expect, expectAccessible, expectNoSidewaysScroll, joinPathOn, logIn, newClass, newTeam, test } from './helpers'
 import { tokyoToday } from '../lib/date'
 import { showTermsNotice } from '../lib/terms-notice'
 
@@ -137,4 +137,42 @@ test('at a login limit, a student reads what is wrong and what to do', async ({ 
   answer = busy
   await page.getByLabel(t('login.codeLabel')).fill(LOGIN_CODE)
   await expect(page.getByText(t('errors.networkBusy'))).toBeVisible()
+})
+
+// Every login in these tests goes through the stand-in for Cloudflare's check
+// (helpers.ts) and needs a new token. Here: when it wants a tap, on a resend,
+// and when it can't load.
+test('the check for robots asks for a tap when it must, and says so when it fails', async ({ newBrowser, t }) => {
+  const page = await newBrowser()
+  const script = (body: string | null) =>
+    page.route('https://challenges.cloudflare.com/**', (route) =>
+      body === null ? route.abort() : route.fulfill({ contentType: 'text/javascript', body })
+    )
+  const tap = button(page, 'I am human')
+
+  await script(null)
+  await page.goto('/login')
+  await page.getByLabel(t('login.emailLabel')).fill(`${crypto.randomUUID()}@example.com`)
+  await button(page, t('login.submit')).click()
+  await expect(page.getByText(t('errors.botCheckFailed'))).toBeVisible()
+
+  await script(botCheckScript(true))
+  await button(page, t('login.submit')).click()
+  await expect(page.getByText(t('login.botCheck'))).toBeVisible()
+  await expectNoSidewaysScroll(page)
+  await expectAccessible(page, 'the login page with the check for robots')
+  await tap.click()
+  await expect(page.getByLabel(t('login.codeLabel'))).toBeVisible()
+
+  // The code can be sent again after a minute, with a token of its own.
+  await page.evaluate(() => {
+    for (const [key, value] of Object.entries(sessionStorage)) {
+      const saved = JSON.parse(value)
+      if (saved?.sentAt) sessionStorage.setItem(key, JSON.stringify({ ...saved, sentAt: saved.sentAt - 61_000 }))
+    }
+  })
+  await page.reload()
+  await button(page, t('login.resend')).click()
+  await tap.click()
+  await expect(page.getByText(t('login.resent'))).toBeVisible()
 })

@@ -186,7 +186,7 @@ export async function postAnnouncement(classId: string, body: string): Promise<A
   if ([...text].length > ANNOUNCEMENT_MAX) return { error: 'announcementTooLong' }
   const supabase = await createClient()
   const { error } = await supabase.rpc('post_class_announcement', { p_class: classId, p_body: text })
-  if (error) return { error: toErrorKey('postAnnouncement', error, TEAM_ERRORS) }
+  if (error) return { error: toErrorKey('postAnnouncement', error, { ...TEAM_ERRORS, [DB_CODES.dailyLimit]: 'announcementDailyLimit' }) }
   refresh(classId)
   return { error: null }
 }

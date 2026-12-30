@@ -59,6 +59,8 @@ fi
 # (and the live project's address) can't end up in this build.
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:$STAND_IN_PORT
 export NEXT_PUBLIC_SUPABASE_ANON_KEY=browser-tests-only
+# The bot check is on, with a stand-in for Cloudflare's script (e2e/helpers.ts).
+export NEXT_PUBLIC_TURNSTILE_SITE_KEY=browser-tests-only
 export NEXT_PUBLIC_VAPID_PUBLIC_KEY= NEXT_PUBLIC_FEEDBACK_URL=
 export NEXT_PUBLIC_GOOGLE_CLIENT_ID= NEXT_PUBLIC_GOOGLE_API_KEY= NEXT_PUBLIC_GOOGLE_APP_ID=
 export GOOGLE_CLIENT_SECRET= GOOGLE_TOKEN_KEY= STRIPE_SECRET_KEY=

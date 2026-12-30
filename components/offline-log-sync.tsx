@@ -21,8 +21,9 @@ export function OfflineLogSync({ userId }: { userId: string }) {
         const { send, drop } = sortQueue(await readQueue(), userId, Date.now())
         for (const entry of drop) await removeQueued(entry.clientId)
         for (const entry of send) {
+          let result
           try {
-            await logTaskProgress(entry.classId, entry.taskId, {
+            result = await logTaskProgress(entry.classId, entry.taskId, {
               amount: entry.amount,
               note: entry.note,
               clientId: entry.clientId,
@@ -31,6 +32,8 @@ export function OfflineLogSync({ userId }: { userId: string }) {
             // Still no connection: keep the rest for the next try.
             break
           }
+          // Today's limit (0070) is reached: they still count tomorrow.
+          if (result.error === 'progressDailyLimit') break
           // Saved, or refused for good (not my task any more, project
           // finished): either way it never needs sending again.
           await removeQueued(entry.clientId)
