@@ -43,6 +43,9 @@ function Chevron() {
   )
 }
 
+// A tab: going back to it within 30 seconds shows it at once (docs/reference.md).
+export const unstable_dynamicStaleTime = 30
+
 // Screen 13. Of its two notification switches only 声かけの通知 is built
 // (Prompt 10); there are no email nudges, so no 「メールでも受け取る」.
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ download?: string }> }) {

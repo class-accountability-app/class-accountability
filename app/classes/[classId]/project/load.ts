@@ -43,36 +43,37 @@ export async function loadMyPodProject(
   unknownName: string,
   wantProjectId?: string | null
 ) {
-  const { data: myPod } = await supabase
-    .from('pairing_members')
-    .select('pairing_id, pairings!inner(class_id, status)')
-    .eq('user_id', userId)
-    .eq('pairings.class_id', classId)
-    .eq('pairings.status', 'active')
-    .limit(1)
-    .maybeSingle()
-  if (!myPod) return null
-
-  const [{ data: projectRows }, { data: memberRows }, jar] = await Promise.all([
-    supabase
-      .from('projects')
-      .select('id, title, start_date, deadline, checkin_every_days, class_project_id, created_at')
-      .eq('pairing_id', myPod.pairing_id)
-      .eq('status', 'active'),
+  // One trip: my team with its active projects and its members.
+  const [{ data }, jar] = await Promise.all([
     supabase
       .from('pairing_members')
-      .select('user_id, joined_at, profiles(display_name)')
-      .eq('pairing_id', myPod.pairing_id)
-      .order('joined_at'),
+      .select(
+        'pairing_id, pairings!inner(class_id, status, projects(id, title, start_date, deadline, checkin_every_days, class_project_id, created_at), pairing_members(user_id, joined_at, profiles(display_name)))'
+      )
+      .eq('user_id', userId)
+      .eq('pairings.class_id', classId)
+      .eq('pairings.status', 'active')
+      .eq('pairings.projects.status', 'active')
+      .order('joined_at', { referencedTable: 'pairings.pairing_members' })
+      .limit(1)
+      .maybeSingle(),
     cookies(),
   ])
-  const projects = sortProjects((projectRows as (ProjectRow & { created_at: string })[] | null) ?? [])
+  const myPod = data as unknown as {
+    pairing_id: string
+    pairings: {
+      projects: (ProjectRow & { created_at: string })[]
+      pairing_members: { user_id: string; joined_at: string; profiles: { display_name: string } | null }[]
+    }
+  } | null
+  if (!myPod) return null
+  const projects = sortProjects(myPod.pairings.projects)
   const chosen = wantProjectId ?? parseCurrentProjects(jar.get(CURRENT_PROJECT_COOKIE)?.value).get(classId)
   const project: ProjectRow | null = pickCurrentProject(projects, chosen)
 
-  const members = (memberRows ?? []).map((m) => ({
+  const members = myPod.pairings.pairing_members.map((m) => ({
     id: m.user_id,
-    name: (m.profiles as unknown as { display_name: string } | null)?.display_name ?? unknownName,
+    name: m.profiles?.display_name ?? unknownName,
   }))
   return { podId: myPod.pairing_id, project, projects: projects as ProjectRow[], members }
 }

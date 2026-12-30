@@ -67,10 +67,12 @@ function TabIcon({ tab }: { tab: TabId }) {
 function usePill(current: TabId | null, pathname: string) {
   const [tapped, setTapped] = useState<TabId | null>(null)
   const [moved, setMoved] = useState(false)
+  const [aimed, setAimed] = useState<TabId | null>(null)
   const [seenPath, setSeenPath] = useState(pathname)
   if (seenPath !== pathname) {
     setSeenPath(pathname)
     setTapped(null)
+    setAimed(null)
   }
   const shown = tapped ?? current
   return {
@@ -78,6 +80,13 @@ function usePill(current: TabId | null, pathname: string) {
     moved,
     // On the way to another tab: the old page fades with the pill (globals.css).
     leaving: tapped !== null && tapped !== current,
+    // The whole page starts loading when the finger lands on the tab or the
+    // mouse comes over it, and not only when the tap is over.
+    ahead: (tab: TabId) => ({
+      prefetch: aimed === tab ? true : null,
+      onTouchStart: () => setAimed(tab),
+      onMouseEnter: () => setAimed(tab),
+    }),
     go: (tab: TabId) => {
       setTapped(tab)
       if (tab !== shown) setMoved(true)
@@ -110,7 +119,7 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
   const t = useTranslations('nav')
   const pathname = usePathname()
   const current = activeTab(pathname)
-  const { shown, moved, leaving, go } = usePill(current, pathname)
+  const { shown, moved, leaving, ahead, go } = usePill(current, pathname)
   if (hidesTabBar(pathname)) return null
 
   return (
@@ -136,6 +145,7 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
                 <li key={tab} className="flex">
                   <Link
                     href={tabHref(tab, classes)}
+                    {...(isCurrent ? {} : ahead(tab))}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`tab-link relative flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[11px] text-page-bg focus-visible:outline-page-bg ${
@@ -166,7 +176,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
   const t = useTranslations('nav')
   const pathname = usePathname()
   const current = activeTab(pathname)
-  const { shown, moved, leaving, go } = usePill(current, pathname)
+  const { shown, moved, leaving, ahead, go } = usePill(current, pathname)
   if (isOutsideApp(pathname)) return null
 
   return (
@@ -191,6 +201,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
                 <li key={tab}>
                   <Link
                     href={tabHref(tab, classes)}
+                    {...(isCurrent ? {} : ahead(tab))}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`tab-link flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-[20px] text-xs text-page-bg focus-visible:outline-page-bg ${

@@ -47,13 +47,27 @@ export async function ProjectHome({
   if (!pod?.project) return null
   const { project, members } = pod
 
-  const [{ data: taskRows }, { data: checkinRows }, polls, { data: nudgeRows }, { data: presenceRows }, { data: awayRows }, { data: myPresence }] = await Promise.all([
-    supabase
-      .from('project_tasks')
-      .select('id, title, owner_id, metric, unit, target_amount, status, due, input_mode')
-      .eq('project_id', project.id)
-      .order('position')
-      .order('created_at'),
+  // `.then` sends the query now, so what needs the tasks waits only for them
+  // (as in the board's loadBoard).
+  const tasksRead = supabase
+    .from('project_tasks')
+    .select('id, title, owner_id, metric, unit, target_amount, status, due, input_mode')
+    .eq('project_id', project.id)
+    .order('position')
+    .order('created_at')
+    .then(({ data }) => (data as TaskRow[] | null) ?? [])
+  // Which of my tasks count from Google (no numbers here, 0023).
+  const readSources = async () => {
+    const ids = (await tasksRead).map((x) => x.id)
+    if (ids.length === 0) return []
+    const { data } = await supabase.from('task_sources').select('task_id, kind, file_id, label, state').in('task_id', ids)
+    return (data as SourceRow[] | null) ?? []
+  }
+
+  const [tasks, { totals: liveTotals, teamLive }, sourceRows, { data: checkinRows }, polls, { data: nudgeRows }, { data: presenceRows }, { data: awayRows }, { data: myPresence }] = await Promise.all([
+    tasksRead,
+    loadLiveTotals(supabase, project.id, tasksRead, userId),
+    readSources(),
     supabase.from('project_checkins').select('user_id, round_start, created_at, snapshot').eq('project_id', project.id),
     loadPolls(supabase, project.id),
     // 声かけ sent to me in this team (RLS shows only mine).
@@ -70,15 +84,7 @@ export async function ProjectHome({
     supabase.rpc('team_away', { p_pod: pod.podId }),
     supabase.from('member_presence').select('share_online').eq('user_id', userId).maybeSingle(),
   ])
-  const tasks = (taskRows as TaskRow[] | null) ?? []
-  const [{ totals: liveTotals, teamLive }, { data: sourceRows }] = await Promise.all([
-    loadLiveTotals(supabase, project.id, tasks, userId),
-    // Which of my tasks count from Google (no numbers here, 0023).
-    tasks.length > 0
-      ? supabase.from('task_sources').select('task_id, kind, file_id, label, state').in('task_id', tasks.map((x) => x.id))
-      : Promise.resolve({ data: [] as SourceRow[] }),
-  ])
-  const sourceOf = new Map(((sourceRows as SourceRow[] | null) ?? []).map((r) => [r.task_id, r]))
+  const sourceOf = new Map(sourceRows.map((r) => [r.task_id, r]))
   const linked = new Set(sourceOf.keys())
   const latest = latestCheckins(
     (checkinRows ?? []).map(

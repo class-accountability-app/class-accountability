@@ -68,6 +68,48 @@ test('a tab goes from one page straight to the next, and shows it is loading onl
   await expect(main).toHaveCSS('opacity', '1')
 })
 
+test('going back to a tab shows it at once, but never what I have changed since', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = student
+  await addTask(student, t, { title: 'Script', characters: { goal: 100 } })
+  const tab = (id: string) => page.getByRole('navigation', { name: t('nav.main') }).getByRole('link', { name: t(`nav.tabs.${id}`), exact: true })
+  const heading = page.getByRole('main').getByRole('heading', { level: 1 })
+
+  await tab('settings').click()
+  await expect(heading).toHaveText(t('settings.title'))
+  await tab('home').click()
+  await expect(heading).toContainText('Yui')
+  // Nothing is loaded for the second visit.
+  const asked: string[] = []
+  page.on('request', (r) => {
+    const headers = r.headers()
+    if (headers['rsc'] && !headers['next-router-prefetch']) asked.push(new URL(r.url()).pathname)
+  })
+  await tab('settings').click()
+  await expect(heading).toHaveText(t('settings.title'))
+  expect(asked).toEqual([])
+
+  // A new name: Home was kept with the old one.
+  await page.getByLabel(t('settings.nameLabel')).fill('Yuka')
+  await button(page, t('settings.save')).click()
+  await expect(page.getByText(t('settings.saved'), { exact: true })).toBeVisible()
+  await tab('home').click()
+  await expect(heading).toContainText('Yuka')
+
+  // Writing: the board was kept with a count of 0.
+  await tab('classes').click()
+  await taskRow(page, 'Script').getByRole('link', { name: t('project.keepWriting') }).click()
+  await page.waitForURL(/\/write$/)
+  await page.getByRole('textbox', { name: t('editor.label') }).click()
+  await page.keyboard.type('secret words')
+  await page.keyboard.press('Control+s')
+  await expect(page.getByText(t('editor.status.saved', { time: '|' }).split('|')[0]).first()).toBeVisible()
+  await page.getByRole('link', { name: t('editor.back') }).click()
+  await page.waitForURL(/\/project$/)
+  await expect(taskRow(page, 'Script').getByText(t('project.valueChars', { total: '11', target: '100' })).first()).toBeVisible()
+})
+
 test('pop-ups open and close with an animation', async ({ signUp, t }, info) => {
   const phone = info.project.name === 'phone-ja'
   const { page, email } = await signUp('Yui')
@@ -115,28 +157,22 @@ test('pop-ups open and close with an animation', async ({ signUp, t }, info) => 
   expect(await settings.started()).toContain('pop-out')
 })
 
-test('the lists under a button open softly and close again', async ({ signUp, t }, info) => {
+test('the lists under a button open softly and close again', async ({ signUp, t }) => {
   const { joinPath } = await newClass(signUp, t, 'Statistics 201')
   const other = await newClass(signUp, t, 'Economics 101')
   const { student } = await newTeam(signUp, t, joinPath, 'Yui')
   const { page } = student
 
-  // The status of my own task. With a mouse the list is our own card (its
-  // animation sends no events, so this looks at the style); a phone shows its
-  // own menu. Either way the choice is saved.
+  // The status of my own task, a real <select> with a styled list. Its
+  // animation sends no events, so this looks at the style instead.
   await addTask(student, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
   const status = taskRow(page, 'Slides').getByRole('combobox')
   const animation = () => status.evaluate((el) => getComputedStyle(el, '::picker(select)').animationName)
-  if (info.project.name === 'phone-ja') {
-    expect(await status.evaluate((el) => getComputedStyle(el).appearance)).toBe('none')
-    await status.selectOption('doing')
-  } else {
-    expect(await animation()).toBe('none')
-    await status.click()
-    await expect.poll(animation).toBe('menu-in')
-    await status.locator('option[value="doing"]').click()
-    await expect.poll(animation).toBe('none')
-  }
+  expect(await animation()).toBe('none')
+  await status.click()
+  await expect.poll(animation).toBe('menu-in')
+  await status.locator('option[value="doing"]').click()
+  await expect.poll(animation).toBe('none')
   await expect(status).toHaveValue('doing')
   await expect(status).toBeEnabled()
   await page.reload()
