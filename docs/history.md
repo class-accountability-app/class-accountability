@@ -498,7 +498,7 @@ Tests: `rls_limits.sql`, `lib/offline-log.test.ts`, `lib/nav.test.ts`, `lib/erro
 
 ## 0072: an account is a student or a teacher (2026-12-31)
 
-0072 (`account_types`; needs 0059; not applied yet: it must be live before the app that reads `is_student`) is the author's ask: "if the user is registered as a student, don't let it have the option to register as teacher", and two types of account. Until now the answer to 「Study Pods をどう使いますか？」 was never kept (2026-12-24), 設定 offered every student to register as a teacher, and a teacher could join a class as a student.
+0072 (`account_types`; needs 0059; applied 2026-12-31 after a dry run with three tests, the live functions compared with this repo, before the app that reads `is_student`) is the author's ask: "if the user is registered as a student, don't let it have the option to register as teacher", and two types of account. Until now the answer to 「Study Pods をどう使いますか？」 was never kept (2026-12-24), 設定 offered every student to register as a teacher, and a teacher could join a class as a student.
 
 - **In the database:** `profiles.is_student` beside `can_create_classes`, and a CHECK that refuses both. Not one `account_type` column: the teacher's flag is already what the class policy, `my_data()` and the owner's SQL use, and a second copy of it could disagree. Neither set means the account hasn't answered yet.
 - **What makes a student:** `register_as_student()`, from the name step, or joining a class, by a trigger on `class_memberships`, so it holds for a class code and a team code alike. **A teacher:** `become_organizer()`, which now refuses a student (`SP029`). A teacher who joins as a student is refused (`SP028`).
