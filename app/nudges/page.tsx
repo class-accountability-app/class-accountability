@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { formatTimeAgo } from '@/lib/date'
 import { EmptyState, emptyActionClass } from '@/components/empty-state'
 import { PushCard } from './push-card'
+import { accountType } from '@/lib/account-type'
+import { TEACHER_HOME_PATH } from '@/lib/first-run'
 import { isTeacherOnly } from '@/lib/nav'
 import { AnnouncementManager, type Announcement } from '@/components/teacher/announcement-manager'
 
@@ -22,7 +24,7 @@ export default async function NudgesPage() {
     redirect('/login')
   }
 
-  const [{ data: nudges }, { data: memberships }] = await Promise.all([
+  const [{ data: nudges }, { data: memberships }, { data: profile }] = await Promise.all([
     supabase
       .from('nudges')
       .select('id, from_user_id, content, created_at')
@@ -30,12 +32,13 @@ export default async function NudgesPage() {
       .order('created_at', { ascending: false })
       .limit(NUDGES_SHOWN),
     supabase.from('class_memberships').select('class_id, role, classes(name)').eq('user_id', user.id).order('joined_at'),
+    supabase.from('profiles').select('can_create_classes, is_student').eq('id', user.id).maybeSingle(),
   ])
 
-  // A teacher-only account never receives 声かけ (organizers aren't in teams),
+  // A teacher's account never receives 声かけ (organizers aren't in teams),
   // so this tab is their お知らせ: what they've told each class, and a place
   // to write the next one.
-  if (isTeacherOnly((memberships ?? []).map((m) => m.role))) {
+  if (isTeacherOnly(accountType(profile), (memberships ?? []).map((m) => m.role))) {
     const teaching = (memberships ?? []).filter((m) => m.role === 'organizer')
     const [tTeacher, ...lists] = await Promise.all([
       getTranslations('teacherAnnouncements'),
@@ -59,6 +62,18 @@ export default async function NudgesPage() {
             </h1>
             <p className="pt-1 text-sm leading-7 text-muted">{tTeacher('why')}</p>
           </header>
+          {teaching.length === 0 && (
+            <EmptyState
+              illustration="nudges"
+              title={tTeacher('emptyTitle')}
+              body={tTeacher('emptyBody')}
+              action={
+                <Link href={TEACHER_HOME_PATH} className={emptyActionClass}>
+                  {tTeacher('emptyAction')}
+                </Link>
+              }
+            />
+          )}
           {teaching.map((m, i) => (
             <section key={m.class_id} aria-label={(m.classes as unknown as { name: string } | null)?.name ?? ''} className="flex flex-col gap-3.5">
               <div className="flex flex-wrap items-center justify-between gap-x-4 px-0.5">

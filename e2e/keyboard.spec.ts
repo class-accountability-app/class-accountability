@@ -95,12 +95,6 @@ test('handing out tasks keeps the keyboard’s place', async ({ signUp, t }) => 
 })
 
 test('a teacher’s steps keep the keyboard’s place', async ({ signUp, t }) => {
-  // Registering, asked in 設定
-  const { page: settings } = await signUp('Sora')
-  await settings.goto('/settings')
-  const step = settings.getByRole('group', { name: t('settings.teacher.confirmTitle') })
-  await opensAndCloses(settings, button(settings, t('settings.teacher.open')), step, button(step, t('settings.teacher.cancel')))
-
   // Taking a project off the class's list
   const { teacher } = await newClass(signUp, t)
   const { page } = teacher

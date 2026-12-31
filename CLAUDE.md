@@ -17,6 +17,7 @@ The loop: sign up → join a class → start or join a team → the team's proje
 - **Projects:** a team can run several at once, its own or ones the teacher gave every team. Finished ones stay as read-only history. The board (`/classes/[classId]/project`) is the main screen.
 - **A task is measured** by status, by a count (slides, rows, words) or by characters. Numbers come from ＋記録, from the in-app editor, or from a linked Google file that the server re-counts about every 5 minutes in the daytime. A counted task turns done by itself when it reaches its goal.
 - **Teams** are formed by the students or by the teacher. The size limit is per class, 2–10, default 6.
+- **An account is a student or a teacher, for good** (0072): chosen at sign-up, or a student by joining a class. Only the owner's SQL changes it; `accountType()` reads it.
 - **Teachers** ("organizers") sign themselves up. They manage classes and teams and get a read-only view of each team's board. They are never counted as students and never in a team.
 - **Paying:** students never pay. Each teacher gets one free class per semester; more cost ¥3,000 per class and semester. A class without a plan takes no new students, but nobody loses anything.
 - **Login** is a 6-digit code or a button by email. Never assume one mail app.
@@ -110,6 +111,7 @@ What to keep true:
 - **Two ways to write.** Projects, tasks, manual entries, task order, team links, meeting notes, poll answers, nudges and invitations are written directly, under RLS and triggers. Everything else (joining, teams, class settings, check-ins, polls, writing, Google links, presence) goes only through checked functions. Add a function rather than widening a policy.
 - **Totals are summed from `task_progress` on read**, never stored. The server's clock stamps entries; `client_id` makes a repeated save harmless. Only `record_synced_count()` (service_role) writes Google numbers.
 - **Daily limits** (0070, triggers, `SP025`): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. A project has at most 100 tasks (`SP026`), a team 20 projects of its own at once (0071, `SP027`; the teacher's are extra).
+- **Never both types** (0072, a CHECK on `profiles`): a teacher can't join a class as a student (`SP028`), a student can't become a teacher (`SP029`). A teacher from before 0072 may still study in a class: keep that working.
 - **A finished project is read-only** (`SP016`), a closed class takes no new students (`SP023`), and a class without a plan takes none either (`SP021`).
 - **Queries for "my team's project" filter `status = 'active'`** and expect several; `loadMyPodProject()` picks the one shown (`lib/current-project.ts`).
 - **Deleting an account** (`delete_my_account()`) cascades from `profiles`. A new column that points at a person needs a cascade or `set null` on purpose, and must be added to `my_data()` or listed as left out (`rls_my_data.sql` fails otherwise). An auth table without a foreign key (like `auth.flow_state`) needs its own delete there.

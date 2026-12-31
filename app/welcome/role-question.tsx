@@ -4,8 +4,8 @@ import { welcomeHref, type WelcomeRole } from '@/lib/first-run'
 
 const ROLES: WelcomeRole[] = ['student', 'teacher']
 
-// 「Study Pods をどう使いますか？」 (2026-12-24): two links, not a form. The answer
-// is only the next page's address, so Back works and nothing is stored.
+// 「Study Pods をどう使いますか？」 (2026-12-24): two links, not a form. Here the
+// answer is only the next page's address, so Back works; the name step saves it.
 export async function RoleQuestion({ next }: { next: string }) {
   const t = await getTranslations('welcome.role')
   return (

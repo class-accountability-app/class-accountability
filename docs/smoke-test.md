@@ -54,18 +54,23 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   `gmaill.com` (two l's) and send. **Expect:** 「…@gmail.com ではありませんか？」
   and no mail yet; 「はい、直して送る」 sends the code to the right address.
 - [ ] 1.2 `A` enters the code. **Expect:** 「Study Pods をどう使いますか？」;
-  choosing 学生 shows 「表示名を決めましょう」, and saving a name goes to Home.
+  choosing 学生 shows 「表示名を決めましょう」 and that it can't be changed to a
+  teacher later; saving a name goes to Home. 設定 says 「アカウントの種類：学生」,
+  and nothing on Home, クラス or 設定 offers to register as a teacher.
 - [ ] 1.2b A new account that opens a class link (or a team link) first.
-  **Expect:** no question: straight to the name.
-- [ ] 1.2c (needs 0057 and 0059) A new account that chooses 先生. **Expect:**
-  the name, then 「先生として登録しますか？」. 「あとで決める」 goes to Home and
-  registers nothing. 「登録して、クラスを作る」 opens the create-class form, and
-  Home says 「最初のクラスを作りましょう」 until the first class exists.
+  **Expect:** no question: straight to the name, with 「学生ではなく、先生として
+  使う方はこちら」 under the button.
+- [ ] 1.2c (needs 0072) A new account that chooses 先生. **Expect:** what a
+  teacher account does, with the name; 「先生として登録して、クラスを作る」 opens the
+  create-class form. The third tab is お知らせ, ＋ creates a class (no 「コードで
+  クラスに参加」), and Home says 「最初のクラスを作りましょう」 until the first class
+  exists. Opening another class's student link says 「これは学生のためのリンクです」.
 - [ ] 1.2d (2026-12-24) Logged out, the landing page's 「先生の方へ：見えるもの・
   料金」 and 「先生に見えるボードのデモ」. **Expect:** both pages open without
   logging in; the demo says 「デモ（架空のデータ）」 at the top and looks like the
-  board in section 2. 「先生としてはじめる」 with a new account goes login → name
-  → 「先生として登録しますか？」, without the student/teacher question.
+  board in section 2. 「先生としてはじめる」 with a new account goes login → the
+  teacher's name step, without the student/teacher question; logged in as a
+  student it goes to Home.
 - [ ] 1.2e (0062) As a student in a team with a due date on an own task: 設定 →
   「カレンダーに予定を表示」 → 「カレンダー用のURLをつくる」, copy it, and add it in
   Google Calendar on a computer (and with 「カレンダーアプリで開く」 on an iPhone).

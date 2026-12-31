@@ -111,10 +111,11 @@ describe('showsRefusedEntries', () => {
 
 describe('isTeacherOnly', () => {
   it('is an organizer who studies in no class', () => {
-    expect(isTeacherOnly(['organizer'])).toBe(true)
-    expect(isTeacherOnly(['organizer', 'organizer'])).toBe(true)
-    expect(isTeacherOnly(['organizer', 'student'])).toBe(false)
-    expect(isTeacherOnly(['student'])).toBe(false)
-    expect(isTeacherOnly([])).toBe(false)
+    expect(isTeacherOnly('teacher', ['organizer', 'organizer'])).toBe(true)
+    expect(isTeacherOnly('teacher', []), 'before the first class').toBe(true)
+    expect(isTeacherOnly('teacher', ['organizer', 'student']), 'from before 0072').toBe(false)
+    expect(isTeacherOnly('student', ['student'])).toBe(false)
+    expect(isTeacherOnly('student', [])).toBe(false)
+    expect(isTeacherOnly(null, [])).toBe(false)
   })
 })

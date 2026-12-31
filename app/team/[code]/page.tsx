@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { EmptyState, emptyActionClass } from '@/components/empty-state'
+import { StudentsOnly } from '@/components/teacher/students-only'
+import { accountType } from '@/lib/account-type'
 import { TeamJoinForm } from './team-join-form'
 import { isTeamFull, teamLimitOf } from '@/lib/team-size'
 
@@ -29,8 +31,9 @@ export default async function TeamJoinPage({ params }: { params: Promise<{ code:
   } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/team/${code}`)}`)
 
-  const [{ data: team }, t] = await Promise.all([
+  const [{ data: team }, { data: profile }, t] = await Promise.all([
     supabase.rpc('pod_by_join_code', { code }).maybeSingle<PodByCode>(),
+    supabase.from('profiles').select('can_create_classes, is_student').eq('id', user.id).maybeSingle(),
     getTranslations('teamJoin'),
   ])
 
@@ -56,6 +59,9 @@ export default async function TeamJoinPage({ params }: { params: Promise<{ code:
   }
 
   if (team.is_member) redirect(`/classes/${team.class_id}/project`)
+
+  // One from before 0072 may study in this class and can still join its teams.
+  if (accountType(profile) === 'teacher' && !team.in_class) return <StudentsOnly eyebrow={t('eyebrow')} />
 
   const limit = teamLimitOf(team.team_limit)
   const full = isTeamFull(Number(team.member_count), limit)

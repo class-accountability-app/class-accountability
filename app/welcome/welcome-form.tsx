@@ -81,7 +81,7 @@ export function WelcomeForm({
           disabled={isPending}
           className="btn flex h-[52px] w-full items-center justify-center rounded-full bg-accent text-base font-semibold text-white disabled:opacity-50"
         >
-          {isPending ? (joining ? t('joining') : t('saving')) : joining ? t('join') : t('submit')}
+          {isPending ? (joining ? t('joining') : t('saving')) : joining ? t('join') : role === 'teacher' ? t('teacher.submit') : t('submit')}
         </button>
       </div>
     </form>

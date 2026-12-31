@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { appOrigin } from '@/lib/app-origin'
 import { Nav } from '@/components/nav'
 import { SideMenu, TabBar } from '@/components/app-nav'
+import { accountType } from '@/lib/account-type'
 import { isTeacherOnly } from '@/lib/nav'
 import { PublicFooter } from '@/components/public-footer'
 import { PwaSupport } from '@/components/pwa'
@@ -79,7 +80,7 @@ export default async function RootLayout({
     data: { user },
   } = await supabase.auth.getUser()
 
-  const [{ data: memberships }, { data: teamRows }, { data: myPresence }] = user
+  const [{ data: memberships }, { data: teamRows }, { data: myPresence }, { data: profile }] = user
     ? await Promise.all([
         supabase.from('class_memberships').select('class_id, role').eq('user_id', user.id),
         // The classes where I'm in an active team: there the クラス tab opens
@@ -92,14 +93,15 @@ export default async function RootLayout({
         // 「オンライン表示」 (0035): whether I announce myself on my teams'
         // live channels (0051). No row yet = on.
         supabase.from('member_presence').select('share_online').eq('user_id', user.id).maybeSingle(),
+        supabase.from('profiles').select('can_create_classes, is_student').eq('id', user.id).maybeSingle(),
       ])
-    : [{ data: null }, { data: null }, { data: null }]
+    : [{ data: null }, { data: null }, { data: null }, { data: null }]
   const myTeams = (teamRows ?? []) as unknown as { pairing_id: string; pairings: { class_id: string } }[]
   const teamClassIds = new Set(myTeams.map((r) => r.pairings.class_id))
   const classes = (memberships ?? []).map((m) => ({ id: m.class_id, inTeam: teamClassIds.has(m.class_id) }))
-  // A teacher-only account (0015: organizers are never in a team) gets お知らせ
+  // A teacher's account (0015: organizers are never in a team) gets お知らせ
   // where students have 声かけ, which could never show a teacher anything.
-  const teacherOnly = isTeacherOnly((memberships ?? []).map((m) => m.role))
+  const teacherOnly = isTeacherOnly(accountType(profile), (memberships ?? []).map((m) => m.role))
 
   const fontVariables = [outfit]
     .map((font) => font.variable)

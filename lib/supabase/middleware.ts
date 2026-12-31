@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { accountType } from '@/lib/account-type'
 import { isOutsideApp } from '@/lib/nav'
 import { isPublicPath, skipsNameCheck } from '@/lib/public-paths'
 
@@ -48,11 +49,11 @@ export async function updateSession(request: NextRequest) {
   if (user && needsNameCheck(request) && request.cookies.get(NAME_OK_COOKIE)?.value !== user.id) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('name_chosen_at')
+      .select('name_chosen_at, can_create_classes, is_student')
       .eq('id', user.id)
       .maybeSingle()
 
-    if (profile && !profile.name_chosen_at) {
+    if (profile && !(profile.name_chosen_at && accountType(profile))) {
       const redirectUrl = request.nextUrl.clone()
       redirectUrl.pathname = '/welcome'
       redirectUrl.search = ''
@@ -82,11 +83,12 @@ export async function updateSession(request: NextRequest) {
   return supabaseResponse
 }
 
-// Set once the student has chosen a display name (see needsNameCheck). It
+// Set once the account has a display name and a type (see needsNameCheck). It
 // holds the user id, so deleting an account clears it (settings/delete-account).
 export const NAME_OK_COOKIE = 'name_ok'
 
-// Students who haven't chosen a name yet are sent to /welcome first. Only
+// Whoever hasn't chosen a name yet, or whether they study or teach (0072), is
+// sent to /welcome first. Only
 // page loads: never a server action (POST), never /login, /auth/* or /welcome
 // itself (no loops), never a file like /robots.txt.
 function needsNameCheck(request: NextRequest): boolean {

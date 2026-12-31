@@ -6,6 +6,8 @@ import { startsFirstRun } from '@/lib/first-run'
 import { readFirstRunFacts } from '@/lib/first-run-facts'
 import { StepHead } from '@/components/first-run/step-head'
 import { EmptyState, emptyActionClass } from '@/components/empty-state'
+import { StudentsOnly } from '@/components/teacher/students-only'
+import { accountType } from '@/lib/account-type'
 import { JoinForm } from './join-form'
 
 type ClassByCode = {
@@ -36,9 +38,10 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   // class_by_join_code (0012) shows a class and its member count to someone
   // who isn't in it yet; it never returns names.
-  const [{ data: cls }, facts, t] = await Promise.all([
+  const [{ data: cls }, facts, { data: profile }, t] = await Promise.all([
     supabase.rpc('class_by_join_code', { code }).maybeSingle<ClassByCode>(),
     readFirstRunFacts(supabase, user.id),
+    supabase.from('profiles').select('can_create_classes, is_student').eq('id', user.id).maybeSingle(),
     getTranslations('join'),
   ])
 
@@ -66,6 +69,8 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
   if (cls.is_member) {
     redirect(`/classes/${cls.id}`)
   }
+
+  if (accountType(profile) === 'teacher') return <StudentsOnly eyebrow={t('eyebrow')} />
 
   return (
     <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">

@@ -1,5 +1,6 @@
 -- =============================================================================
 -- rls_become_organizer.sql — tests for 0059 (teachers sign themselves up)
+-- Who may not (a student) is in rls_account_types.sql (0072).
 -- =============================================================================
 -- ONE transaction that ends in ROLLBACK, like the other files here.
 -- Success is the final row: result = 'all RLS tests passed'.

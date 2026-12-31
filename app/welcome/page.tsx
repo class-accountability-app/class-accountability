@@ -3,7 +3,9 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { safeNextPath } from '@/lib/auth/next-path'
-import { asksWelcomeRole, joinCodeFromNext, startsFirstRun, welcomeHref, welcomeRole } from '@/lib/first-run'
+import { accountType } from '@/lib/account-type'
+import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
+import { joinCodeFromNext, otherRoleHref, startsFirstRun, welcomeRole } from '@/lib/first-run'
 import { readFirstRunFacts } from '@/lib/first-run-facts'
 import { StepHead } from '@/components/first-run/step-head'
 import { RoleQuestion } from './role-question'
@@ -19,7 +21,9 @@ type ClassByCode = { name: string; term: string }
 // then do the pod and target steps follow.
 //
 // Anyone who didn't come by an invitation is first asked whether they study
-// or teach (2026-12-24, role-question.tsx; rules in lib/first-run.ts).
+// or teach (2026-12-24, role-question.tsx; rules in lib/first-run.ts). The
+// button registers the account as that, for good (0072), so the screen says so
+// and offers the other way; a teacher also reads what that means and costs.
 export default async function WelcomePage({
   searchParams,
 }: {
@@ -39,7 +43,7 @@ export default async function WelcomePage({
 
   const code = joinCodeFromNext(next)
   const [{ data: profile }, { data: cls }, facts, t] = await Promise.all([
-    supabase.from('profiles').select('display_name, name_chosen_at').eq('id', user.id).single(),
+    supabase.from('profiles').select('display_name, name_chosen_at, can_create_classes, is_student').eq('id', user.id).single(),
     // class_by_join_code (0012) names a class to someone who isn't in it yet.
     code
       ? supabase.rpc('class_by_join_code', { code }).maybeSingle<ClassByCode>()
@@ -49,11 +53,12 @@ export default async function WelcomePage({
   ])
 
   // Already chosen (e.g. an old bookmark to /welcome): carry on.
-  if (!profile || profile.name_chosen_at) {
+  const type = accountType(profile)
+  if (!profile || (profile.name_chosen_at && type)) {
     redirect(next)
   }
 
-  const role = welcomeRole(next, rawRole)
+  const role = type ?? welcomeRole(next, rawRole)
   if (role === null) {
     return (
       <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">
@@ -64,7 +69,7 @@ export default async function WelcomePage({
     )
   }
 
-  const joining = cls !== null
+  const joining = cls !== null && role === 'student'
   return (
     <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-col gap-7">
@@ -76,14 +81,30 @@ export default async function WelcomePage({
           <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('title')}</h1>
         </div>
         <p className="text-[15px] leading-7 text-ink/85">{t(role === 'teacher' ? 'bodyTeacher' : 'body', { current: profile.display_name })}</p>
+        {role === 'teacher' && (
+          <section aria-labelledby="teacher-points" className="rule-card flex flex-col gap-2 px-5 py-5">
+            <h2 id="teacher-points" className="text-[15px] font-semibold text-ink">
+              {t('teacher.heading')}
+            </h2>
+            <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-6 text-ink">
+              <li>{t('teacher.pointCreate')}</li>
+              <li>{t('teacher.pointSee')}</li>
+              <li>{t('teacher.pointPlan', { price: CLASS_PLAN_PRICE_YEN })}</li>
+              <li>{t('teacher.pointNoStudent')}</li>
+            </ul>
+          </section>
+        )}
         <WelcomeForm currentName={profile.display_name} next={next} joining={joining} role={role} />
-        {asksWelcomeRole(next) && (
-          <Link
-            href={welcomeHref(next, role === 'teacher' ? 'student' : 'teacher')}
-            className="-mt-3.5 inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
-          >
-            {t(role === 'teacher' ? 'role.changeFromTeacher' : 'role.changeFromStudent')}
-          </Link>
+        {type === null && (
+          <div className="-mt-3.5 flex flex-col gap-1">
+            <p className="text-[13px] leading-6 text-muted">{t(`role.final.${role}`)}</p>
+            <Link
+              href={otherRoleHref(next, role)}
+              className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
+            >
+              {t(role === 'teacher' ? 'role.changeFromTeacher' : 'role.changeFromStudent')}
+            </Link>
+          </div>
         )}
       </div>
     </div>
