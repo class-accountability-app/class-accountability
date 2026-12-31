@@ -23,6 +23,8 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname()
   const shown = FOOTER_PAGES.has(pathname) || (pathname === '/' && !signedIn)
   if (!shown) return null
+  // The two landing pages lead to each other here (2026-12-31).
+  const onTeachers = pathname === TEACHERS_PATH
 
   return (
     <footer className="mt-auto border-t border-border bg-surface">
@@ -34,10 +36,10 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
         <div className="flex flex-col gap-2 sm:items-end">
           <div className="flex flex-col text-sm sm:flex-row sm:flex-wrap sm:justify-end sm:gap-x-6">
             <Link
-              href={TEACHERS_PATH}
+              href={onTeachers ? '/' : TEACHERS_PATH}
               className="inline-flex min-h-11 items-center text-accent-text underline underline-offset-4"
             >
-              {t('teachers')}
+              {t(onTeachers ? 'students' : 'teachers')}
             </Link>
             <Link
               href={PRIVACY_POLICY_PATH}

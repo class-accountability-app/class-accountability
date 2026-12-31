@@ -75,7 +75,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   it is about a team that has been quiet for a week.
 - [ ] 1.2d (2026-12-31) Logged out, open `/`, then 「先生の方へ」 in the footer.
   **Expect:** a page for students and a separate one for teachers
-  (`/teachers`), each with its own picture, questions and start button.
+  (`/teachers`), each with its own picture, questions and start button. There
+  the footer says 「学生の方へ」 and leads back.
   「デモのボードを見る」 opens
   without logging in and says 「デモ（架空のデータ）」 at the top. With a new
   account, 「学生としてはじめる」 goes login → the student's name step and 「先生と

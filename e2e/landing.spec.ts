@@ -3,7 +3,7 @@ import { button, expect, expectNoSidewaysScroll, logIn, test } from './helpers'
 // The two landing pages: / for students and /teachers for teachers. Each
 // start button leads to that kind of account without asking again.
 
-test('students and teachers have separate pages, and the footer leads to the teachers’', async ({ newBrowser, t }) => {
+test('students and teachers have separate pages, and the footer leads from one to the other', async ({ newBrowser, t }) => {
   const page = await newBrowser()
   await page.goto('/')
   await expect(page.getByRole('heading', { name: t('landing.steps.heading') })).toBeVisible()
@@ -15,6 +15,12 @@ test('students and teachers have separate pages, and the footer leads to the tea
   await expect(page.getByRole('heading', { name: t('forTeachers.classLink.heading') })).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: t('landing.hero.cta') })).toHaveCount(0)
   await expectNoSidewaysScroll(page)
+
+  const footer = page.getByRole('contentinfo')
+  await expect(footer.getByRole('link', { name: t('publicFooter.teachers') })).toHaveCount(0)
+  await footer.getByRole('link', { name: t('publicFooter.students') }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: t('landing.steps.heading') })).toBeVisible()
 })
 
 for (const { from, start, final, submit, end } of [
