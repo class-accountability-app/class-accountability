@@ -53,6 +53,12 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 1.1d (2026-12-25) On a phone, logged out, type your own address with
   `gmaill.com` (two l's) and send. **Expect:** 「…@gmail.com ではありませんか？」
   and no mail yet; 「はい、直して送る」 sends the code to the right address.
+- [ ] 1.1e (2026-12-31) On a phone: ask for a code, copy it in the mail app, go
+  back and press 「コピーしたコードを貼り付ける」. **Expect:** an iPhone asks with its
+  「ペースト」 bubble, an Android phone once for permission; then it logs in by
+  itself. On an iPhone with the address in Apple's Mail app, tap the code field
+  after the mail has arrived: does the keyboard offer the code? (Not promised:
+  `docs/history.md`, "Signing out on an iPhone".)
 - [ ] 1.2 `A` enters the code. **Expect:** 「Study Pods をどう使いますか？」;
   choosing 学生 shows 「表示名を決めましょう」 and that it can't be changed to a
   teacher later; saving a name goes to Home. 設定 says 「アカウントの種類：学生」,
@@ -82,6 +88,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   the copied URL in a private window: a 404.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the
   whole UI changes, no untranslated keys (`project.xyz`-style text).
+- [ ] 1.3b (2026-12-31) On an iPhone, in Safari and in the installed app: 設定 →
+  ログアウト. **Expect:** the login page, not 「アドレスが無効です」.
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the
   code. **Expect:** 「チームに入りましょう」 (step 2 of 3) with three cards, each
   with a line of explanation: 「新しいチームを作る」 (→ the project page),

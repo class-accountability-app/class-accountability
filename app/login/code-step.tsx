@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { secondaryButtonClass } from '@/components/buttons'
 import { useStandalone } from '@/components/pwa'
 import { createClient } from '@/lib/supabase/client'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
@@ -9,6 +10,7 @@ import { codeErrorKeyFor, loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
 import {
   CODE_LENGTH,
   clearLoginAttempt,
+  codeInText,
   isCompleteCode,
   normalizeCode,
   saveLoginAttempt,
@@ -46,6 +48,10 @@ export function CodeStep({
   // The last code verified automatically, so a wrong code isn't retried on
   // every re-render; typing a different code verifies again.
   const autoTriedRef = useRef('')
+  const [nothingCopied, setNothingCopied] = useState(false)
+  // Not every browser lets a page read what was copied. Only ever drawn in the
+  // browser (the attempt comes from sessionStorage), so no server guess.
+  const canPaste = typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function'
 
   const [now, setNow] = useState(() => Date.now())
   const secondsLeft = secondsUntilResend(attempt.sentAt, now)
@@ -97,14 +103,32 @@ export function CodeStep({
     window.location.replace(attempt.next)
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const digits = normalizeCode(e.target.value)
+  function enterCode(text: string) {
+    // The code out of a pasted sentence, or whatever digits are typed so far.
+    const digits = codeInText(text) ?? normalizeCode(text)
     setCode(digits)
     if (error) setError(null)
+    setNothingCopied(false)
     if (isCompleteCode(digits) && digits !== autoTriedRef.current) {
       autoTriedRef.current = digits
       void verify(digits)
     }
+  }
+
+  // One tap after copying the code in the mail app. The browser asks before it
+  // hands over what was copied (an iPhone shows its own 「ペースト」 bubble); a no
+  // or no code there leaves the field ready to type in.
+  async function handlePaste() {
+    if (verifyingRef.current) return
+    const copied = codeInText(await navigator.clipboard.readText().catch(() => ''))
+    if (!copied) {
+      setNothingCopied(true)
+      codeRef.current?.focus()
+      return
+    }
+    // Tapped on purpose, so the same code may be tried again.
+    autoTriedRef.current = ''
+    enterCode(copied)
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -174,12 +198,21 @@ export function CodeStep({
             required
             readOnly={verifying}
             value={code}
-            onChange={handleChange}
+            onChange={(e) => enterCode(e.target.value)}
             {...describedField(error, 'login-code-error')}
             className="h-15 w-full rounded-lg border border-border bg-surface px-3.5 text-center font-meta tracking-[0.5em] text-ink"
           />
           </div>
           <FieldError id="login-code-error" error={error} />
+          {canPaste && (
+            <button type="button" onClick={handlePaste} className={`${secondaryButtonClass} mt-1.5 w-full`}>
+              {t('pasteCode')}
+            </button>
+          )}
+          {/* Rendered empty first, so screen readers announce the text when it appears. */}
+          <p role="status" className="text-sm text-ink">
+            {nothingCopied ? t('pasteNothing') : ''}
+          </p>
         </div>
         <button
           type="submit"

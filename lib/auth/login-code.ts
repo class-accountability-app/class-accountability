@@ -14,6 +14,14 @@ export function normalizeCode(input: string): string {
   return input.normalize('NFKC').replace(/\D/g, '').slice(0, CODE_LENGTH)
 }
 
+// The code inside copied text, or null. Someone may copy the whole email or a
+// line of it, where other numbers (15分, a date) stand around the code: only a
+// number of exactly six digits counts, also written "123 456" or "123-456".
+export function codeInText(text: string): string | null {
+  const match = /(?:^|\D)(\d{3})[\s-]?(\d{3})(?!\d)/.exec(text.normalize('NFKC'))
+  return match ? match[1] + match[2] : null
+}
+
 export function isCompleteCode(code: string): boolean {
   return new RegExp(`^[0-9]{${CODE_LENGTH}}$`).test(code)
 }

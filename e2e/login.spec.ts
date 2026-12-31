@@ -70,9 +70,34 @@ test('a wrong code is refused, the right one logs in, signing out locks the page
   await expect(page.getByLabel(t('settings.nameLabel'), { exact: true })).toHaveValue('Yui')
 
   await button(page.getByRole('main'), t('settings.signOut')).click()
-  await page.waitForURL((url) => url.pathname !== '/settings')
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByLabel(t('login.emailLabel'))).toBeVisible()
+  // The whole address and a 303: iPhone Safari can't follow "/login" alone, and
+  // Chromium can. Asked directly, because the browser hides the redirect here.
+  const answer = await page.request.post('/auth/signout', { maxRedirects: 0 })
+  expect([answer.status(), answer.headers().location]).toEqual([303, new URL('/login', page.url()).href])
   await page.goto('/settings')
   await expect(page).toHaveURL(/\/login/)
+})
+
+test('the code can be pasted with one tap, also out of the whole email', async ({ newBrowser, t }) => {
+  const page = await newBrowser()
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/login')
+  await page.getByLabel(t('login.emailLabel')).fill(`${crypto.randomUUID()}@example.com`)
+  await button(page, t('login.submit')).click()
+  const code = page.getByLabel(t('login.codeLabel'))
+  await expect(code).toHaveAttribute('autocomplete', 'one-time-code')
+
+  await page.evaluate(() => navigator.clipboard.writeText('no code here, 15 minutes'))
+  await button(page, t('login.pasteCode')).click()
+  await expect(page.getByText(t('login.pasteNothing'))).toBeVisible()
+  await expect(code).toBeFocused()
+  await expectAccessible(page, 'the code screen')
+
+  await page.evaluate((copied) => navigator.clipboard.writeText(copied), `Your login code\n${LOGIN_CODE}\nExpires in 15 minutes`)
+  await button(page, t('login.pasteCode')).click()
+  await expect(page, 'six digits log in by themselves').toHaveURL(/\/welcome/)
 })
 
 test('a mistyped address is asked about before the code is sent', async ({ newBrowser, t }) => {
