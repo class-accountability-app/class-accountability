@@ -1,20 +1,17 @@
 import Link from 'next/link'
+import { TeacherClassView } from '@/components/teacher/teacher-class-view'
 import { TeamSummary } from '@/components/teacher/team-summary'
-import { TeamManager } from '@/components/teacher/team-manager'
-import { TeamSizeSetting } from '@/components/teacher/team-size-setting'
-import { ClassPlanCard } from '@/components/teacher/class-plan-card'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimitInfo } from './team-limit'
 import { loadClassPlan } from './class-plan'
 import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
-import { AnnouncementManager, type Announcement } from '@/components/teacher/announcement-manager'
-import { MilestoneManager, type MilestoneStatus } from '@/components/teacher/milestone-manager'
+import type { Announcement } from '@/components/teacher/announcement-manager'
+import type { MilestoneStatus } from '@/components/teacher/milestone-manager'
 import { ClassAnnouncements } from '@/components/class-announcements'
-import { groupRoster, type RosterRow } from '@/lib/organizer'
-import { ClassProjectList } from '@/components/teacher/class-project-list'
+import type { RosterRow } from '@/lib/organizer'
 import { rowsFromTasks } from '@/lib/class-project'
 import { redirect } from 'next/navigation'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass } from '@/components/buttons'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
@@ -35,7 +32,6 @@ import { InviteDisclosure } from './invite-disclosure'
 import { loadTeamInvite } from '@/app/team/load'
 import { TeamInviteCard } from '@/components/team/team-invite-card'
 import { TEAM_INVITE_ID, inviteFirst } from '@/lib/team-invite'
-import { ClassSettings } from '@/components/teacher/class-settings'
 import { LeaveClass } from './leave-class'
 import { loadClosedClasses } from '../closed'
 import { pageTitle } from '@/lib/page-title'
@@ -164,122 +160,33 @@ export default async function ClassPodsPage({
       // 0057: this semester's plan (null before the migration: no card).
       loadClassPlan(supabase, classId),
     ])
-    const tTeacher = await getTranslations('teacher')
     const locale = (await getLocale()) as Locale
-    const hasTools = !rosterError && !!rosterRows
-    // Nobody to announce anything to yet: inviting students is the main button.
-    const inviteFirst = !closed && Number(byCode?.member_count ?? 0) === 0
-    // Screen D of the 2026-11-06 design: the class name big, then the team
-    // summary with the class project on the left and the tools on the right
-    // from 1024px. Phones get one column in the same order.
     return (
-      <div className="flex flex-1 flex-col px-4 py-7 sm:px-6">
-        <div className="mx-auto flex w-full max-w-md flex-col gap-7 md:max-w-xl lg:max-w-6xl">
-          <header className="flex flex-wrap items-end justify-between gap-5 px-0.5">
-            <div className="min-w-0">
-              <p className="font-meta text-[13px] leading-7 text-muted">
-                {cls.term} · {tTeacher('organizerRole')}
-              </p>
-              <h1 className="font-heading text-[28px] leading-tight font-light text-ink [overflow-wrap:anywhere] lg:text-[36px]">
-                {tTeacher('classKicker')}
-                <br />
-                <span className="font-bold">{cls.name}</span>
-              </h1>
-              <p className="pt-1 font-meta text-sm leading-7 text-ink">
-                {t('studentCount', { count: Number(byCode?.member_count ?? 0) })}
-              </p>
-              <p className="text-sm leading-[1.8] text-muted">{t('organizerNote')}</p>
-              {/* The settings are the last thing on a long page. */}
-              {closedClasses.stored && hasTools && (
-                <a href="#class-settings" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline underline-offset-4">
-                  {tTeacher('settingsLink')}
-                </a>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {/* With one class the クラス tab opens it directly, so the
-                  create form on /classes needs a way in from here. */}
-              {creator?.can_create_classes && (
-                <Link href="/classes#create-class" className={secondaryButtonClass}>
-                  ＋ {tTeacher('newClass')}
-                </Link>
-              )}
-              {!closed && (
-                <a href="#invite" className={inviteFirst ? primaryButtonClass : secondaryButtonClass}>
-                  {tTeacher('inviteLink')}
-                </a>
-              )}
-              {hasTools && (
-                <a href="#announcements" className={inviteFirst ? secondaryButtonClass : primaryButtonClass}>
-                  {tTeacher('announceLink')}
-                </a>
-              )}
-            </div>
-          </header>
-          <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-            <div className="flex min-w-0 flex-col gap-7">
-              <TeamSummary classId={classId} />
-              <ClassProjectList
-                classId={classId}
-                projects={((classProjects as ClassProjectRow[] | null) ?? []).map((p) => ({
-                  id: p.id,
-                  title: p.title,
-                  deadline: p.deadline ?? '',
-                  deadlineLabel: p.deadline ? formatDate(p.deadline, locale) : null,
-                  every: String(p.checkin_every_days),
-                  tasks: rowsFromTasks(p.tasks),
-                }))}
-              />
-            </div>
-            <aside aria-label={tTeacher('manageLabel')} className="flex min-w-0 flex-col gap-7">
-              {plan && !closed && (
-                <ClassPlanCard
-                  classId={classId}
-                  className={cls.name}
-                  status={plan}
-                  termLabel={`${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`}
-                  coveredUntilLabel={plan.covered_until ? formatDate(plan.covered_until, locale) : null}
-                  cardEnabled={cardPaymentsEnabled()}
-                  paidReturn={paidReturn}
-                />
-              )}
-              {hasTools && (
-                <>
-                  {teamLimit.stored && (
-                    <TeamSizeSetting
-                      classId={classId}
-                      limit={teamLimit.limit}
-                      overCount={
-                        groupRoster(rosterRows as RosterRow[]).teams.filter((team) => team.members.length > teamLimit.limit).length
-                      }
-                    />
-                  )}
-                  <TeamManager classId={classId} roster={rosterRows as RosterRow[]} limit={teamLimit.limit} />
-                  <div id="announcements" className="scroll-mt-4">
-                    <AnnouncementManager classId={classId} announcements={(announcementRows as Announcement[] | null) ?? []} />
-                  </div>
-                </>
-              )}
-              {!milestoneError && milestoneRows && (
-                <MilestoneManager classId={classId} milestones={milestoneRows as MilestoneStatus[]} />
-              )}
-              {!closed && (
-                <div id="invite" className="scroll-mt-4">
-                  {inviteCard}
-                </div>
-              )}
-              {closedClasses.stored && hasTools && (
-                <ClassSettings
-                  classId={classId}
-                  details={{ name: cls.name, university: cls.university, term: cls.term }}
-                  students={(rosterRows as RosterRow[]).map((r) => ({ id: r.user_id, name: r.display_name }))}
-                  closed={closed}
-                />
-              )}
-            </aside>
-          </div>
-        </div>
-      </div>
+      <TeacherClassView
+        classId={classId}
+        details={{ name: cls.name, university: cls.university, term: cls.term }}
+        studentCount={Number(byCode?.member_count ?? 0)}
+        closed={closed}
+        canSettle={closedClasses.stored}
+        newClassHref={creator?.can_create_classes ? '/classes#create-class' : null}
+        summary={<TeamSummary classId={classId} />}
+        projects={((classProjects as ClassProjectRow[] | null) ?? []).map((p) => ({
+          id: p.id,
+          title: p.title,
+          deadline: p.deadline ?? '',
+          deadlineLabel: p.deadline ? formatDate(p.deadline, locale) : null,
+          every: String(p.checkin_every_days),
+          tasks: rowsFromTasks(p.tasks),
+        }))}
+        plan={plan}
+        cardEnabled={cardPaymentsEnabled()}
+        paidReturn={paidReturn}
+        roster={!rosterError && rosterRows ? (rosterRows as RosterRow[]) : null}
+        teamLimit={teamLimit}
+        announcements={(announcementRows as Announcement[] | null) ?? []}
+        milestones={milestoneError ? null : (milestoneRows as MilestoneStatus[] | null)}
+        invite={inviteCard}
+      />
     )
   }
 

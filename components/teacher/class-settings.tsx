@@ -8,7 +8,7 @@ import { CLASS_FIELDS, checkClassDetails, type ClassDetails, type ClassField } f
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { ConfirmDelete } from '@/components/confirm-delete'
-import { deleteClass, removeStudent, setClassClosed, updateClass } from '@/app/classes/[classId]/class-settings-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 const control = 'h-12 w-full rounded-lg border border-outline bg-surface px-3 text-base text-ink'
 const summary =
@@ -31,13 +31,17 @@ export function ClassSettings({
   details,
   students,
   closed,
+  canDelete = true,
 }: {
   classId: string
   details: ClassDetails
   students: Student[]
   closed: boolean
+  /** The public demo has no list of classes to go back to. */
+  canDelete?: boolean
 }) {
   const t = useTranslations('classSettings')
+  const { deleteClass, setClassClosed, refresh } = useTeacherActions()
   const router = useRouter()
   const id = useId()
   return (
@@ -75,14 +79,14 @@ export function ClassSettings({
               body={t('close.body')}
               confirm={t('close.confirm')}
               onDelete={() => setClassClosed(classId, true)}
-              onDone={() => router.refresh()}
+              onDone={refresh}
             />
             <p className="text-[13px] leading-6 text-muted">{t('close.hint')}</p>
           </>
         )}
       </div>
 
-      {students.length === 0 && (
+      {canDelete && students.length === 0 && (
         <ConfirmDelete
           label={t('delete.open')}
           title={t('delete.title', { name: details.name })}
@@ -100,7 +104,7 @@ function DetailsForm({ classId, details }: { classId: string; details: ClassDeta
   const t = useTranslations('classSettings.details')
   const tForm = useTranslations('classForm')
   const tCommon = useTranslations('common')
-  const router = useRouter()
+  const { updateClass, refresh } = useTeacherActions()
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
@@ -124,7 +128,7 @@ function DetailsForm({ classId, details }: { classId: string; details: ClassDeta
         return
       }
       setSaved(true)
-      router.refresh()
+      refresh()
     })
   }
 
@@ -161,7 +165,7 @@ function DetailsForm({ classId, details }: { classId: string; details: ClassDeta
 
 function RemoveStudent({ classId, students, closed }: { classId: string; students: Student[]; closed: boolean }) {
   const t = useTranslations('classSettings.remove')
-  const router = useRouter()
+  const { removeStudent, refresh } = useTeacherActions()
   const id = useId()
   const [picked, setPicked] = useState('')
   const [removed, setRemoved] = useState<string | null>(null)
@@ -199,7 +203,7 @@ function RemoveStudent({ classId, students, closed }: { classId: string; student
           onDone={() => {
             setRemoved(student.name)
             setPicked('')
-            router.refresh()
+            refresh()
           }}
         />
       )}
@@ -221,7 +225,7 @@ function RemoveStudent({ classId, students, closed }: { classId: string; student
 function ReopenClass({ classId }: { classId: string }) {
   const t = useTranslations('classSettings.reopen')
   const tCommon = useTranslations('common')
-  const router = useRouter()
+  const { setClassClosed, refresh } = useTeacherActions()
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
   return (
@@ -235,7 +239,7 @@ function ReopenClass({ classId }: { classId: string }) {
             setError(null)
             const result = await setClassClosed(classId, false)
             if (result.error) setError(result.error)
-            else router.refresh()
+            else refresh()
           })
         }
       >

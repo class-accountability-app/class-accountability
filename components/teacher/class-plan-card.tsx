@@ -2,14 +2,13 @@
 
 import { useId, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { CLASS_PLAN_PRICE_YEN, invoiceRequestHref, planView, type ClassPlanStatus } from '@/lib/class-plan'
 import { LEGAL_PATH, TERMS_PATH } from '@/lib/contact'
 import { FieldError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
-import { chooseFreeClass, startCardPayment } from '@/app/classes/[classId]/organizer-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 // このクラスのプラン (0057), on the organizer's class page. Says in words
 // whether the class is covered this semester and until when (olive), or that
@@ -41,7 +40,7 @@ export function ClassPlanCard({
 }) {
   const t = useTranslations('classPlan')
   const id = useId()
-  const router = useRouter()
+  const { chooseFreeClass, startCardPayment, refresh } = useTeacherActions()
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
   const view = planView(status)
@@ -54,7 +53,7 @@ export function ClassPlanCard({
         setError(result.error)
         return
       }
-      router.refresh()
+      refresh()
     })
   }
 
@@ -89,7 +88,7 @@ export function ClassPlanCard({
       {view.canPay && paidReturn && (
         <div role="status" className="flex flex-col gap-2 rounded-lg bg-surface px-3 py-2">
           <p className="text-sm leading-7 text-ink">{t('checking')}</p>
-          <button type="button" onClick={() => router.refresh()} className={secondaryButtonClass}>
+          <button type="button" onClick={refresh} className={secondaryButtonClass}>
             {t('reload')}
           </button>
         </div>

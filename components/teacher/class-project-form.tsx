@@ -8,7 +8,7 @@ import { CLASS_PROJECT_MAX_TASKS, type ClassProjectTaskRow } from '@/lib/class-p
 import { PROJECT_TEMPLATES, PROJECT_TEMPLATE_KEYS } from '@/lib/project-templates'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
-import { saveClassProject } from '@/app/classes/[classId]/class-project-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 const control =
   'h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted'
@@ -33,6 +33,7 @@ export function ClassProjectForm({
   const tTemplates = useTranslations('templates')
   const locale = useLocale() === 'en' ? 'en' : 'ja'
   const id = useId()
+  const { saveClassProject } = useTeacherActions()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [deadline, setDeadline] = useState(initial?.deadline ?? '')
   const [every, setEvery] = useState(initial?.every ?? '4')

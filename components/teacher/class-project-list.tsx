@@ -8,7 +8,7 @@ import { FormError } from '@/components/form-errors'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { secondaryButtonClass } from '@/components/buttons'
 import { ClassProjectForm } from '@/components/teacher/class-project-form'
-import { deleteClassProject } from '@/app/classes/[classId]/class-project-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 export type ClassProjectItem = {
   id: string
@@ -72,6 +72,7 @@ export function ClassProjectList({ classId, projects }: { classId: string; proje
 
 function RemoveProject({ classId, projectId }: { classId: string; projectId: string }) {
   const t = useTranslations('classProject')
+  const { deleteClassProject } = useTeacherActions()
   const [asking, setAsking] = useState(false)
   const { openerRef, stepRef } = useStepFocus<HTMLParagraphElement>(asking)
   const [error, setError] = useState<ErrorKey | null>(null)

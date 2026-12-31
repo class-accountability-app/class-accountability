@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { isPublicPath, skipsNameCheck } from './public-paths'
 
 describe('isPublicPath', () => {
-  it.each(['/', '/privacy', '/terms', '/pricing', '/legal', '/teachers', '/teachers/demo', '/robots.txt', '/sitemap.xml', '/api/health', '/login', '/auth/confirm', '/auth/callback'])(
+  it.each(['/', '/privacy', '/terms', '/pricing', '/legal', '/teachers', '/teachers/demo', '/teachers/demo/board', '/teachers/demo/report', '/robots.txt', '/sitemap.xml', '/api/health', '/login', '/auth/confirm', '/auth/callback'])(
     '%s is public',
     (path) => {
       expect(isPublicPath(path)).toBe(true)
@@ -47,6 +47,8 @@ describe('skipsNameCheck', () => {
     expect(skipsNameCheck('/legal')).toBe(true)
     expect(skipsNameCheck('/teachers')).toBe(true)
     expect(skipsNameCheck('/teachers/demo')).toBe(true)
+    expect(skipsNameCheck('/teachers/demo/board')).toBe(true)
+    expect(skipsNameCheck('/teachers/demo/report')).toBe(true)
     expect(skipsNameCheck('/')).toBe(false)
   })
 })

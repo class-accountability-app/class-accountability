@@ -1,7 +1,6 @@
 'use client'
 
 import { useId, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
@@ -9,7 +8,7 @@ import { formatDate } from '@/lib/date'
 import { MILESTONE_TITLE_MAX, isMilestoneInput } from '@/lib/planning'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
-import { addMilestone, deleteMilestone } from '@/app/classes/[classId]/organizer-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 export type MilestoneStatus = {
   milestone_id: string
@@ -28,7 +27,7 @@ export function MilestoneManager({ classId, milestones }: { classId: string; mil
   const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
   const id = useId()
-  const router = useRouter()
+  const { addMilestone, deleteMilestone, refresh } = useTeacherActions()
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [percent, setPercent] = useState('')
@@ -45,7 +44,7 @@ export function MilestoneManager({ classId, milestones }: { classId: string; mil
         return
       }
       after?.()
-      router.refresh()
+      refresh()
     })
   }
 

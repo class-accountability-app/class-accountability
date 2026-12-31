@@ -11,7 +11,7 @@
     "legalTitle": "特定商取引法に基づく表記｜Study Pods",
     "teachersTitle": "先生の方へ｜Study Pods",
     "teachersDescription": "グループ課題の進み具合を、チームごとに見られます。学期ごとに1クラスは無料、学生はずっと無料です。",
-    "teacherDemoTitle": "デモのボード（架空のデータ）｜Study Pods"
+    "teacherDemoTitle": "先生の画面のデモ（架空のデータ）｜Study Pods"
   },
   "pageTitles": {
     "login": "ログイン",
@@ -35,7 +35,9 @@
     "newMeeting": "打ち合わせの日程を聞く",
     "meeting": "打ち合わせ",
     "history": "終わったプロジェクト",
-    "teamBoard": "チームのボード（見るだけ）"
+    "teamBoard": "チームのボード（見るだけ）",
+    "demoBoard": "デモ：チームのボード",
+    "demoReport": "デモ：プロジェクトのレポート"
   },
   "common": {
     "listSeparator": "、",
@@ -1735,7 +1737,7 @@
     "makeTeam": "選んだ{count}人でチームを作る",
     "autoSplitLabel": "1チームの人数を選んで、自動でチーム分けする",
     "sizeOption": "{count}人ずつ",
-    "autoSplit": "チームに入っていない{count}人を自動で分ける",
+    "autoSplit": "{count}人を自動で分ける",
     "autoSplitPreview": "{teams}チーム（{sizes}人）になります",
     "teamNo": "チーム{n}",
     "memberCount": "{count}人",
@@ -2010,7 +2012,7 @@
     "title": "グループ課題の進み具合が、<mark>授業の外でもわかります。</mark>",
     "lead": "学生はチームのプロジェクトをタスクに分けて進めます。先生は、だれが何を担当し、どこまで進んだかをチームごとに見られます。チャットも順位もありません。",
     "start": "先生としてはじめる",
-    "demoLink": "デモのボードを見る",
+    "demoLink": "デモを試す",
     "startHint": "メールアドレスだけで始められます。学期ごとに1クラスは無料です。",
     "sees": {
       "eyebrow": "学生のデータについて",
@@ -2062,21 +2064,16 @@
     "question": "ご質問は <email></email> までお送りください。",
     "demo": {
       "label": "デモ（架空のデータ）",
-      "note": "先生に見える画面の見本です。名前、数字、リンクはすべて架空のもので、実在の学生のデータではありません。",
+      "note": "先生の画面の見本です。名前、数字、リンクはすべて架空のものです。ボタンや入力欄は自由に試せます。何も保存も送信もされず、ページを読み込み直すと元にもどります。",
       "back": "← 先生の方への説明にもどる",
       "closing": "自分のクラスで使うには",
-      "closingBody": "先生として登録して、クラスを作ります。学期ごとに1クラスは無料です。"
+      "closingBody": "先生として登録して、クラスを作ります。学期ごとに1クラスは無料です。",
+      "goneTitle": "このプロジェクトはありません",
+      "goneBody": "デモの中で作ったものは、ページを読み込み直すと消えます。"
     },
     "preview": {
       "description": "先生の画面の見本（架空のデータ）：3つのチームの進み具合が並び、2つは順調、1つは遅れ気味と表示されています",
-      "host": "study-pods.org",
-      "className": "統計学 201",
-      "team1": "チームみかん",
-      "team2": "チームあおぞら",
-      "team3": "チームこだま",
-      "project1": "地域の観光を考える",
-      "project2": "学食アンケートの分析",
-      "project3": "通学時間と睡眠の関係"
+      "host": "study-pods.org"
     },
     "classLink": {
       "eyebrow": "学生を招く",
