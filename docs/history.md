@@ -489,7 +489,7 @@ The accessibility check waits for the page's title (2026-12-31, tests only). Aft
 
 ## 0071: a limit on projects, and a word about offline entries that can't be sent (2026-12-31)
 
-0071 (`project_limit`; standalone; not applied yet) and a change in the app that doesn't need it, both offered after the audit (0070) and built on the author's go-ahead.
+0071 (`project_limit`; standalone; applied 2026-12-31 after a dry run with three tests, the live function compared with this repo) and a change in the app that doesn't need it, both offered after the audit (0070) and built on the author's go-ahead.
 
 - **At most 20 projects of a team's own at once** (`SP027`), a trigger with the team's row locked. Finishing or deleting one makes room. The projects a teacher gives (`class_project_id`) aren't counted and never refused, or one full team would make the teacher's 「プロジェクトを追加」 fail for the whole class. The app offers a new project only when none is running, so a student doesn't meet the limit there; it stops a script that writes to the database directly. It doesn't limit starting and finishing projects one after another.
 - **An offline ＋記録 entry the server refuses for good** (another owner or a deleted task, a finished project, a wrong number or memo) was deleted without a word. Now it stays in the phone's queue, marked with the reason (`markRefused()` in `lib/offline-log.ts`), is never sent again, and a card at the top of the screen on Home, the class page and the board shows the task, the number, the memo and why, until 「確認しました」. Not on other pages, so it never moves a text being written. Being in the same queue, it is cleared at sign-out, `/login` and account deletion, and after 7 days. Sign-out asks about entries that can still be sent only.
