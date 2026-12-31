@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { secondaryButtonClass } from '@/components/buttons'
 import { useStandalone } from '@/components/pwa'
 import { createClient } from '@/lib/supabase/client'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
@@ -48,10 +47,6 @@ export function CodeStep({
   // The last code verified automatically, so a wrong code isn't retried on
   // every re-render; typing a different code verifies again.
   const autoTriedRef = useRef('')
-  const [nothingCopied, setNothingCopied] = useState(false)
-  // Not every browser lets a page read what was copied. Only ever drawn in the
-  // browser (the attempt comes from sessionStorage), so no server guess.
-  const canPaste = typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function'
 
   const [now, setNow] = useState(() => Date.now())
   const secondsLeft = secondsUntilResend(attempt.sentAt, now)
@@ -108,27 +103,10 @@ export function CodeStep({
     const digits = codeInText(text) ?? normalizeCode(text)
     setCode(digits)
     if (error) setError(null)
-    setNothingCopied(false)
     if (isCompleteCode(digits) && digits !== autoTriedRef.current) {
       autoTriedRef.current = digits
       void verify(digits)
     }
-  }
-
-  // One tap after copying the code in the mail app. The browser asks before it
-  // hands over what was copied (an iPhone shows its own 「ペースト」 bubble); a no
-  // or no code there leaves the field ready to type in.
-  async function handlePaste() {
-    if (verifyingRef.current) return
-    const copied = codeInText(await navigator.clipboard.readText().catch(() => ''))
-    if (!copied) {
-      setNothingCopied(true)
-      codeRef.current?.focus()
-      return
-    }
-    // Tapped on purpose, so the same code may be tried again.
-    autoTriedRef.current = ''
-    enterCode(copied)
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -181,7 +159,10 @@ export function CodeStep({
           <label htmlFor="login-code" className="text-sm font-semibold text-ink">
             {t('codeLabel')}
           </label>
-          {/* No maxLength: it would cut a pasted "123 456" before the
+          {/* "one-time-code" is what makes a phone offer the code above its
+              keyboard; the email's subject carries it for that
+              (docs/auth-email/README.md, section 2).
+              No maxLength: it would cut a pasted "123 456" before the
               spaces are stripped. normalizeCode keeps it to 6 digits.
               The 28px size is set on a wrapper: globals.css gives every input
               font-size max(16px, 1em), which beats a text-* class on the
@@ -204,15 +185,6 @@ export function CodeStep({
           />
           </div>
           <FieldError id="login-code-error" error={error} />
-          {canPaste && (
-            <button type="button" onClick={handlePaste} className={`${secondaryButtonClass} mt-1.5 w-full`}>
-              {t('pasteCode')}
-            </button>
-          )}
-          {/* Rendered empty first, so screen readers announce the text when it appears. */}
-          <p role="status" className="text-sm text-ink">
-            {nothingCopied ? t('pasteNothing') : ''}
-          </p>
         </div>
         <button
           type="submit"

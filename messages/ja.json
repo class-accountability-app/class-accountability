@@ -77,8 +77,6 @@
     "codeTitle": "メールを確認してください",
     "codeBody": "<strong>{email}</strong> に6桁のコードを送りました。メールのリンクを開いても、ここにコードを入力してもログインできます。",
     "codeLabel": "6桁のコード",
-    "pasteCode": "コピーしたコードを貼り付ける",
-    "pasteNothing": "コピーしたコードが見つかりませんでした。メールの6桁のコードをコピーするか、上に入力してください。",
     "verify": "ログイン",
     "verifying": "ログイン中…",
     "openInGmail": "Gmail で開く",

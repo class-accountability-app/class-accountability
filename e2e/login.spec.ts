@@ -80,23 +80,16 @@ test('a wrong code is refused, the right one logs in, signing out locks the page
   await expect(page).toHaveURL(/\/login/)
 })
 
-test('the code can be pasted with one tap, also out of the whole email', async ({ newBrowser, t }) => {
+test('a phone may fill in the code, and a pasted line of the email is enough', async ({ newBrowser, t }) => {
   const page = await newBrowser()
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/login')
   await page.getByLabel(t('login.emailLabel')).fill(`${crypto.randomUUID()}@example.com`)
   await button(page, t('login.submit')).click()
   const code = page.getByLabel(t('login.codeLabel'))
   await expect(code).toHaveAttribute('autocomplete', 'one-time-code')
-
-  await page.evaluate(() => navigator.clipboard.writeText('no code here, 15 minutes'))
-  await button(page, t('login.pasteCode')).click()
-  await expect(page.getByText(t('login.pasteNothing'))).toBeVisible()
   await expect(code).toBeFocused()
   await expectAccessible(page, 'the code screen')
-
-  await page.evaluate((copied) => navigator.clipboard.writeText(copied), `Your login code\n${LOGIN_CODE}\nExpires in 15 minutes`)
-  await button(page, t('login.pasteCode')).click()
+  await code.fill(`Expires in 15 minutes. Login code: ${LOGIN_CODE}`)
   await expect(page, 'six digits log in by themselves').toHaveURL(/\/welcome/)
 })
 

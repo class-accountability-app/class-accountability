@@ -8,13 +8,13 @@
 <title>ログインコード / Login code</title>
 <!--
   Supabase → Authentication → Emails → Magic Link (used for every login and its code)
-  Subject: Study Pods ログインコード / Login code
+  Subject: ログインコード / Login code: {{ .Token }}
   Generated layout (docs/auth-email/README.md): every line is Japanese with
   its English right under it. Soft pastel brand (docs/brand.md), written as
   hex because email clients ignore the app's CSS: Porcelain #f5f4f7 page,
   white card, Umbra #1f1f1f ink and button, muted #4a4a4a, Penna #bac8e0 for the
-  code, Hudson #ebdbd3 for the iPhone tip. The code is never in the subject
-  or the preview line, which show on lock screens.
+  code, Hudson #ebdbd3 for the iPhone tip. The code is in the subject, so
+  a phone can offer it above its keyboard (README, section 2).
 -->
 </head>
 <body style="margin:0;padding:0;background-color:#f5f4f7;">

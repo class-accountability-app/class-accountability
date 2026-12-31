@@ -124,7 +124,7 @@ What to keep true:
 
 - **Never put a secret in a pg_net request**: its queue is readable. Requests carry a signature made from Vault's `push_webhook_secret`.
 - **Deploy the function before the migration** that sends it something new.
-- Lock-screen words never name a poll, a team, or a login code. Quiet hours are 23:00–07:00 JST. A push opens only paths that match `PUSH_PATH` (`_shared/push-path.ts` and `public/sw.js`, kept equal by a test).
+- Lock-screen words never name a poll, a team, or a login code (the login email's subject does carry the code, so phones can offer it: `docs/auth-email/README.md`, section 2). Quiet hours are 23:00–07:00 JST. A push opens only paths that match `PUSH_PATH` (`_shared/push-path.ts` and `public/sw.js`, kept equal by a test).
 - `_shared/` holds copies of the app's push words and character count; tests keep them equal.
 - Google scope is `drive.file` only. Refresh tokens are stored encrypted with `GOOGLE_TOKEN_KEY`. Secrets go straight into Vercel or Supabase, never into chat or the repo. Names of all settings: `.env.example` and `docs/history.md` (0018, 0026, 0058).
 

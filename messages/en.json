@@ -77,8 +77,6 @@
     "codeTitle": "Check your inbox",
     "codeBody": "We sent a 6-digit code to <strong>{email}</strong>. You can log in by opening the link in the email, or by entering the code here.",
     "codeLabel": "6-digit code",
-    "pasteCode": "Paste the copied code",
-    "pasteNothing": "We couldn’t find a copied code. Copy the 6-digit code from the email, or type it above.",
     "verify": "Log in",
     "verifying": "Logging in…",
     "openInGmail": "Open in Gmail",

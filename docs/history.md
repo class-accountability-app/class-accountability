@@ -565,3 +565,12 @@ The author's ask. Until now `/` spoke to students with one section for teachers 
 **Roadmap:** phase 1 gets the app ready for a pilot with a Japanese university class (Japanese/English UI, then the screens in `docs/mockups/phase1/`). Phase 2 adds the items the mockups README lists (notifications, milestones, weekly stats). **Google Docs automatic tracking moved up from phase 3 into the group-projects work (2026-10-24, `docs/plans/automation-plan.md`).** The proof of concept lives only on the `spike/google-docs-poc` branch, as reference. It is not in `main` (it was merged by mistake in #23 and reverted in #24); never merge that branch — the new work starts fresh and can read it for ideas.
 
 **Cut / out of scope — do NOT build these without being asked:** peer report feedback, cross-university stranger matching, open chat, gamification. These are deliberate cuts, logged as decisions. Don't "helpfully" add them.
+
+## The login code above the phone's keyboard (2026-12-31)
+
+The author's ask: no 「コピーしたコードを貼り付ける」 button, but the code offered on the number pad, as other apps have it. This replaces the part about the login code in "Signing out on an iPhone, and pasting the login code".
+
+- **The code is in the subject of both login emails:** `ログインコード / Login code: {{ .Token }}`. Meta's documentation for WhatsApp codes says how iOS 26 and later do it: the iPhone finds a code of 3 to 8 digits in an app's **notification** and offers it above the keyboard, not while that app is open. Gmail is among the apps in the reports on iOS 26. Our notification left the code out on purpose, so there was nothing to find. Before iOS 26 only Apple's Messages and Mail apps count.
+- **What it costs:** the rule "never in the subject, because it shows on lock screens" is gone for this email. Whoever holds a locked phone that shows its notifications in full can read a code for 15 minutes; an iPhone with Face ID hides them until its owner looks at it, unless that was changed. The app's own pushes keep the rule.
+- **The button is gone.** Pasting into the field still finds the code in a copied line (`codeInText()`).
+- The subjects are settings in Supabase, not code: they work once the author has put them there (`docs/auth-email/README.md`, section 2). Not tested by machine: `docs/smoke-test.md`, 1.1e.
