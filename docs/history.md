@@ -547,6 +547,17 @@ Tests: `lib/google-links.test.ts`; the rest needs Google itself (`docs/smoke-tes
 - **The phone's own filling-in** was already prepared: one field with `autocomplete="one-time-code"`, and six digits log in by themselves. An iPhone offers a code from an email only out of Apple's Mail app, not Gmail or Outlook. Apple has no document on which emails qualify; developers report that the sender's domain has to be exactly the site's, and ours are `study-pods.org` and `www.study-pods.org`. Not changed: it has to be tried on an iPhone first (`docs/smoke-test.md`, 1.1e).
 - The code stays out of the email's subject and preview, which show on lock screens.
 
+## A landing page each for students and teachers (2026-12-31)
+
+The author's ask. Until now `/` spoke to students with one section for teachers in the middle, and `/teachers` was a page of plain text. Since 0072 an account is one or the other, so each has a landing page of its own.
+
+- **Two separate pages.** `/` stays the students' page, so links and search results keep working, and `/teachers` stands on its own. A 「学生の方 / 先生の方」 switch at the top of both was built and taken out before release: the author wanted them apart. The way to `/teachers` from `/` is the footer (先生の方へ) and the answer to 「先生がまだ使っていないときは？」. On `/teachers` the footer's link says 学生の方へ and leads back.
+- **`/teachers`** now has the look of `/`: a picture of a class with three teams (`components/landing/teacher-preview.tsx`, invented teams in the real summary's words and colours), three steps, the class link and QR card (moved from `/`), what happens during the course, what a teacher sees and doesn't, the price, questions and a closing. The two lists, the price and the first words didn't change, so the policy, the PDF and `my_data()` didn't either.
+- **The start buttons say which one you are.** 「学生としてはじめる」 leads to `/start/student` (new), 「先生としてはじめる」 to `/start/teacher`; `welcomeRole()` reads either and /welcome skips its question. The name step still offers the other way. The header's ログイン asks a new account as before.
+- **Corrected:** two texts on `/` still said a student could create a class, which 0072 ended. The questions now say what to do when the teacher doesn't use Study Pods yet.
+- Shared parts are in `components/landing/parts.tsx`. The students' hero words didn't change, so the link preview didn't either.
+- Tests: `e2e/landing.spec.ts`; `scripts/axe-public.mjs` already covers both pages.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

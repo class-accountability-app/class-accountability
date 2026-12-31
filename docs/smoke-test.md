@@ -73,12 +73,15 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   exists. Opening another class's student link says 「これは学生のためのリンクです」.
   設定 has no オンライン表示, お休み, Google or calendar, and 「通知を受け取る」 says
   it is about a team that has been quiet for a week.
-- [ ] 1.2d (2026-12-24) Logged out, the landing page's 「先生の方へ：見えるもの・
-  料金」 and 「先生に見えるボードのデモ」. **Expect:** both pages open without
-  logging in; the demo says 「デモ（架空のデータ）」 at the top and looks like the
-  board in section 2. 「先生としてはじめる」 with a new account goes login → the
-  teacher's name step, without the student/teacher question; logged in as a
-  student it goes to Home.
+- [ ] 1.2d (2026-12-31) Logged out, open `/`, then 「先生の方へ」 in the footer.
+  **Expect:** a page for students and a separate one for teachers
+  (`/teachers`), each with its own picture, questions and start button. There
+  the footer says 「学生の方へ」 and leads back.
+  「デモのボードを見る」 opens
+  without logging in and says 「デモ（架空のデータ）」 at the top. With a new
+  account, 「学生としてはじめる」 goes login → the student's name step and 「先生と
+  してはじめる」 login → the teacher's, both without the student/teacher question.
+  With an account that exists, both end inside the app.
 - [ ] 1.2e (0062) As a student in a team with a due date on an own task: 設定 →
   「カレンダーに予定を表示」 → 「カレンダー用のURLをつくる」, copy it, and add it in
   Google Calendar on a computer (and with 「カレンダーアプリで開く」 on an iPhone).

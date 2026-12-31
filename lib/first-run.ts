@@ -74,20 +74,24 @@ export function joinCodeFromNext(next: string | null | undefined): string | null
 // what the account is, for good (0072).
 export type WelcomeRole = AccountType
 
+// Where the start buttons of the two landing pages lead: the page says which
+// one the visitor is, so the question isn't asked.
+export const STUDENT_START_PATH = '/start/student'
 export const TEACHER_START_PATH = '/start/teacher'
 
 // A new teacher's first page: the form that creates a class.
 export const TEACHER_HOME_PATH = '/classes#create-class'
 
 const INVITE_PATH = /^\/(join|team)\/[^/?#]/
+const STUDENT_START = /^\/start\/student(\?|#|$)/
 const TEACHER_START = /^\/start\/teacher(\?|#|$)/
 
 // Which way this account goes, or null to ask. Someone who came by a class or
-// team invitation is a student, and someone who came for the teacher's page is
-// a teacher: neither is asked, whatever `picked` (from the URL or the form,
+// team invitation or the students' start button is a student, and someone who
+// came by the teachers' is a teacher: neither is asked, whatever `picked` (from the URL or the form,
 // so unchecked) says.
 export function welcomeRole(next: string, picked: unknown): WelcomeRole | null {
-  if (INVITE_PATH.test(next)) return 'student'
+  if (INVITE_PATH.test(next) || STUDENT_START.test(next)) return 'student'
   if (TEACHER_START.test(next)) return 'teacher'
   return picked === 'student' || picked === 'teacher' ? picked : null
 }
@@ -104,8 +108,8 @@ export function afterNameHref(next: string, role: WelcomeRole): string {
 }
 
 // The name step's way to the other answer, for someone who chose the wrong one
-// or followed a link made for the other. An invitation is for students only and
-// /start/teacher for teachers only, so those pages are given up.
+// or followed a link made for the other. An invitation and the /start pages
+// are each for one of them only, so those pages are given up.
 export function otherRoleHref(next: string, role: WelcomeRole): string {
   const other = role === 'teacher' ? 'student' : 'teacher'
   return welcomeHref(asksWelcomeRole(next) ? next : '/', other)

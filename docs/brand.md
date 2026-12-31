@@ -338,6 +338,7 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 | Online dot | Green pulse ring to 6 px, 2.2 s, repeating |
 | Online member card | Glow breathing 10 ↔ 22 px, 2.8 s, repeating |
 | Landing opening | The demo board rises 40 px and scales from 0.94, with a slight overshoot and a landing shadow, 1.1 s at a 0.55 s delay. Then the Penna highlight sweeps under the last headline line, 0.9 s at a 1.35 s delay. |
+| Teachers' page opening | The same, with the picture of a class; its bars fill once, 1.1 s from 1.3 s |
 | Landing demo | One 17.5 s loop of five 3.5 s scenes, all CSS |
 | Card link press | Dips, 0.1 s |
 
@@ -443,7 +444,7 @@ copy that a test keeps in step.
 | Web app manifest | `app/manifest.ts` | Name "Study Pods", theme and background `#f5f4f7`, single theme |
 | Push notification | `public/sw.js`, `send-nudge-push` | Title "Study Pods", app icon, a lock-screen-safe body |
 | Offline page | `public/offline.html` | Static, bilingual, no cached personal data |
-| Landing | `components/landing/` | Hero, demo loop, FAQ; tokens only, no hex |
+| Landing pages | `components/landing/`, `app/teachers/page.tsx` | `/` for students, `/teachers` for teachers; shared parts in `parts.tsx`; tokens only, no hex |
 | Visual guide | https://claude.ai/artifact/2p4gyhA1diWfiSm3YxePVZ | The whole system at a glance |
 
 After `node scripts/make-icons.mjs`, bump `VERSION` in `public/sw.js`.

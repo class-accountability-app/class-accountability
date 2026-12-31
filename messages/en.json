@@ -581,6 +581,7 @@
     "consent": "By continuing, you agree to the terms of service and the privacy policy.",
     "pricing": "Pricing",
     "legal": "Commercial disclosure",
+    "students": "For students",
     "teachers": "For teachers"
   },
   "landing": {
@@ -590,7 +591,7 @@
       "titleLine2": "share the work,",
       "titleLine3": "and finish it together.",
       "body": "Study Pods helps small teams of classmates (usually up to six) split a group presentation or report into tasks. Everyone sees who is doing what and how far it has got. No rankings, no competition.",
-      "cta": "Log in with your email",
+      "cta": "Start as a student",
       "how": "See how it works",
       "ctaHint": "We’ll send a login code to your email address"
     },
@@ -642,7 +643,7 @@
       "eyebrow": "How it works",
       "heading": "Three steps to get started",
       "step1Title": "Join your class",
-      "step1Body": "Join with the link, QR code or class code from your teacher or classmates. If your class isn’t there yet, you can create it.",
+      "step1Body": "Join with the link, QR code or class code from your teacher or classmates. Your teacher creates the class.",
       "step2Title": "Form a team",
       "step2Body": "Start a small team with classmates, or accept an invitation to one.",
       "step3Title": "Split the work and get going",
@@ -681,22 +682,6 @@
       "private3": "What’s inside a connected Google Doc. Only the character count is recorded.",
       "privacyLink": "Read the privacy policy →"
     },
-    "classLink": {
-      "eyebrow": "Setting up a class?",
-      "heading": "One link, and the whole class lands in the same place.",
-      "body": "When you create a class, you get a join link and a QR code. Put them on a lecture slide or a notice board, or fill the screen with Show in class, and students join the right class without searching.",
-      "example": "Example",
-      "cardTitle": "Join link for Statistics 201",
-      "link": "study-pods.org/join/K7M3Q9TX",
-      "copy": "Copy",
-      "codeLabel": "Code",
-      "code": "K7M3 Q9TX",
-      "present": "Show in class",
-      "qrNote": "Ready to drop into a slide or a notice",
-      "figureLabel": "Example: the join link study-pods.org/join/K7M3Q9TX for Statistics 201, the code K7M3 Q9TX, a QR code and a Show in class button",
-      "teachers": "For teachers: what you see, and the price",
-      "demo": "Demo of a teacher’s board"
-    },
     "faq": {
       "eyebrow": "Questions",
       "heading": "Before you start",
@@ -710,14 +695,15 @@
       "podSizeQ": "How many people can be in a team?",
       "podSizeA": "Usually up to six. Your teacher can set it anywhere from 2 to 10 for the class. Small groups make it easier to notice how everyone is doing.",
       "docsQ": "What if I don’t use Google Docs?",
-      "docsA": "Yes. You can also log your progress yourself.",
-      "anyClassQ": "Does it work for any class?",
-      "anyClassA": "Yes. You can create or join a class for any course."
+      "docsA": "That’s fine. You can log your progress yourself.",
+      "anyClassQ": "What if my teacher doesn’t use it yet?",
+      "anyClassA": "Only teachers can create a class, so show your teacher the page for teachers. One class each semester is free, and it works for any subject.",
+      "teachersLink": "See the page for teachers"
     },
     "closing": {
       "heading": "Start your next assignment in a team.",
       "body": "No password needed. We’ll send a login code to your email address.",
-      "cta": "Log in with your email"
+      "cta": "Start as a student"
     },
     "accountDeleted": "Your account has been deleted"
   },
@@ -1996,12 +1982,13 @@
   },
   "forTeachers": {
     "eyebrow": "For teachers",
-    "title": "See how group projects are going between classes.",
+    "title": "See how group projects are going <mark>between classes.</mark>",
     "lead": "Students split their team’s project into tasks. You see who is doing what, and how far along it is, team by team. No chat and no rankings.",
     "start": "Start as a teacher",
     "demoLink": "See a demo board",
     "startHint": "All you need is an email address. One class each semester is free.",
     "sees": {
+      "eyebrow": "Your students’ data",
       "heading": "What you see, and what you don’t",
       "lead": "Students are told the same thing in the app and in the privacy policy.",
       "yesTitle": "You see",
@@ -2015,9 +2002,12 @@
       "no3": "“I’m stuck” notes, breaks, or who is online",
       "no4": "Answers to meeting polls, or meeting notes",
       "no5": "Email addresses",
-      "note": "A team’s board is view only: you can’t change its tasks or numbers."
+      "note": "A team’s board is view only: you can’t change its tasks or numbers.",
+      "yesStamp": "VISIBLE",
+      "noStamp": "HIDDEN"
     },
     "steps": {
+      "eyebrow": "Getting started",
       "heading": "Set up in three steps",
       "title1": "Register as a teacher",
       "body1": "Log in with a code sent to your email, choose a display name and register. There’s no password.",
@@ -2027,6 +2017,7 @@
       "body3": "Show the join link or QR code in class. Students can form their own teams, or you can split the class automatically."
     },
     "during": {
+      "eyebrow": "During the course",
       "heading": "Once the course is running",
       "paceTitle": "Notice teams that are falling behind",
       "paceBody": "Each team’s progress is compared with the days left and marked “{onTrack}” or “{behind}”.",
@@ -2036,11 +2027,12 @@
       "reportBody": "It lists how each task ended and, per member, tasks owned, tasks finished and check-ins shared. It doesn’t give grades."
     },
     "price": {
-      "heading": "Price",
-      "free": "Your first class each semester is free.",
+      "eyebrow": "Price",
+      "heading": "Your first class each semester is free.",
       "paid": "Each further class is ¥{price, number} per semester, tax included.",
       "students": "Students never pay, and the price doesn’t depend on how many you have.",
-      "term": "Semesters run April–September and October–March."
+      "term": "Semesters run April–September and October–March.",
+      "link": "Pricing in detail"
     },
     "question": "Questions? Write to <email></email>.",
     "demo": {
@@ -2050,7 +2042,53 @@
       "closing": "Use it with your own class",
       "closingBody": "Register as a teacher and create a class. One class each semester is free."
     },
-    "home": "← Back to the top page"
+    "preview": {
+      "description": "A sample of a teacher’s screen (made-up data): three teams with their progress, two on track and one behind",
+      "host": "study-pods.org",
+      "className": "Statistics 201",
+      "team1": "Team Mikan",
+      "team2": "Team Aozora",
+      "team3": "Team Kodama",
+      "project1": "Rethinking local tourism",
+      "project2": "Cafeteria survey analysis",
+      "project3": "Commuting time and sleep"
+    },
+    "classLink": {
+      "eyebrow": "Inviting students",
+      "heading": "One link, and the whole class lands in the same place.",
+      "body": "When you create a class, you get a join link and a QR code. Put them on a lecture slide or a notice board, or fill the screen with Show in class, and students join the right class without searching.",
+      "example": "Example",
+      "cardTitle": "Join link for Statistics 201",
+      "link": "study-pods.org/join/K7M3Q9TX",
+      "copy": "Copy",
+      "codeLabel": "Code",
+      "code": "K7M3 Q9TX",
+      "present": "Show in class",
+      "qrNote": "Ready to drop into a slide or a notice",
+      "figureLabel": "Example: the join link study-pods.org/join/K7M3Q9TX for Statistics 201, the code K7M3 Q9TX, a QR code and a Show in class button"
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "heading": "Before you start",
+      "needQ": "What do students need?",
+      "needA": "An email address and a phone or computer. It runs in the browser, so there’s no app to install and no password.",
+      "teamsQ": "Can I choose how teams are made?",
+      "teamsA": "Yes. Students can form their own teams, you can make them yourself, or you can pick a size and split the class automatically. A team is usually up to six people; you can set it anywhere from 2 to 10 for each class.",
+      "googleQ": "Does it work without Google Docs?",
+      "googleA": "Yes. Students can log their progress themselves, or write inside Study Pods. If they connect Google Docs or Slides, characters and slides are counted automatically.",
+      "gradesQ": "Does it give grades?",
+      "gradesA": "No. The report counts tasks owned, tasks finished and check-ins shared. How you grade is up to you.",
+      "dataQ": "What do students register?",
+      "dataA": "An email address and a display name. Email addresses are never shown to you or to teammates.",
+      "privacyLink": "Read the privacy policy",
+      "accountQ": "Can I use an address I registered as a student?",
+      "accountA": "No. An account is a student’s or a teacher’s from the day it’s registered, and that can’t be changed later. Please register with another email address.",
+      "contactQ": "What if I have another question?"
+    },
+    "closing": {
+      "heading": "Try it with your next group project.",
+      "body": "All you need is an email address. One class each semester is free, and students never pay."
+    }
   },
   "calendarFeed": {
     "name": "Study Pods",

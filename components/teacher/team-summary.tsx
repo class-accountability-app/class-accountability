@@ -3,9 +3,10 @@ import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import Link from 'next/link'
-import { expectedPercent, teamPace, type TeamPace } from '@/lib/team-summary'
+import { expectedPercent, teamPace } from '@/lib/team-summary'
 import { projectIdAt, type TeamProjectRow } from '@/lib/teacher-board'
 import { ProgressBar } from '@/components/progress-bar'
+import { PACE_PILL } from './pace-pill'
 
 type RosterName = { display_name: string; team_no: number | null; team_name: string | null }
 
@@ -22,14 +23,6 @@ type SummaryRow = {
   last_activity: string | null
   checkins_this_round: number
   project_title: string | null // 0045; missing before it
-}
-
-// Colour = meaning (2026-11-06): olive on track, Hudson with an outline for
-// behind; the word says it too.
-const PACE_PILL: Record<TeamPace, string> = {
-  onTrack: 'bg-tint-olive text-ink',
-  behind: 'bg-tint-hudson text-ink shadow-[inset_0_0_0_1.5px_var(--ink)]',
-  notStarted: 'bg-surface text-status-stale shadow-[inset_0_0_0_1px_var(--color-border)]',
 }
 
 // The organizer's view of the class (0027, project first): one block per team
