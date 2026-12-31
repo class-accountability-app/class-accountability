@@ -1,3 +1,5 @@
+import type { AccountType } from '@/lib/account-type'
+
 // The app's four destinations, shared by the phone tab bar and the desktop
 // header links, plus the path rules both of them (and the proxy) rely on.
 
@@ -90,9 +92,9 @@ export function activeTab(pathname: string): TabId | null {
   return null
 }
 
-// A teacher-only account: an organizer of at least one class and a student
-// of none. Organizers can't be in a team (0015), so 声かけ never has anything
-// for them; their third tab is お知らせ instead (2026-11-13).
-export function isTeacherOnly(roles: readonly string[]): boolean {
-  return roles.includes('organizer') && !roles.includes('student')
+// A teacher's account that studies in no class (only one from before 0072
+// can). Organizers can't be in a team (0015), so 声かけ never has anything for
+// them; their third tab is お知らせ instead (2026-11-13), from the first day on.
+export function isTeacherOnly(type: AccountType | null, roles: readonly string[]): boolean {
+  return type === 'teacher' && !roles.includes('student')
 }

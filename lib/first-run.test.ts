@@ -7,8 +7,10 @@ import {
   podStepHref,
   startStepRedirect,
   startsFirstRun,
+  TEACHER_HOME_PATH,
   TEACHER_START_PATH,
   afterNameHref,
+  otherRoleHref,
   asksWelcomeRole,
   welcomeHref,
   welcomeRole,
@@ -130,10 +132,17 @@ describe('the student or teacher question', () => {
     for (const bad of ['admin', '', ['teacher'], null]) expect(welcomeRole('/', bad)).toBeNull()
   })
 
-  it('sends a teacher to the confirm step and a student where they were going', () => {
-    expect(afterNameHref('/classes', 'teacher')).toBe(TEACHER_START_PATH)
-    expect(afterNameHref('/classes', 'student')).toBe('/classes')
-    expect(afterNameHref('/', null)).toBe('/')
+  it('sends a teacher to create a class and a student where they were going', () => {
+    expect(afterNameHref('/', 'teacher')).toBe(TEACHER_HOME_PATH)
+    expect(afterNameHref(TEACHER_START_PATH, 'teacher')).toBe(TEACHER_HOME_PATH)
+    expect(afterNameHref('/nudges', 'student')).toBe('/nudges')
+  })
+
+  it('offers the other answer, also to someone who followed a link made for one of the two', () => {
+    expect(otherRoleHref('/nudges', 'student')).toBe('/welcome?role=teacher&next=%2Fnudges')
+    expect(otherRoleHref('/nudges', 'teacher')).toBe('/welcome?role=student&next=%2Fnudges')
+    expect(otherRoleHref('/join/K7M3Q9TX', 'student')).toBe('/welcome?role=teacher')
+    expect(otherRoleHref(TEACHER_START_PATH, 'teacher')).toBe('/welcome?role=student')
   })
 
   it('keeps the wanted page in the links between the steps', () => {

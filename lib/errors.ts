@@ -85,6 +85,11 @@ const PROJECT_TASKS_FULL = 'SP026'
 // Raised by limit_team_projects (0071_project_limit.sql): a team runs at most
 // 20 projects of its own at once.
 const TEAM_PROJECTS_FULL = 'SP027'
+// Raised by 0072_account_types.sql: a teacher's account can't join a class as
+// a student (class_memberships_student_only, register_as_student) ...
+const TEACHER_CANNOT_JOIN = 'SP028'
+// ... and a student's can't become a teacher's (become_organizer).
+const STUDENT_CANNOT_TEACH = 'SP029'
 
 export const DB_CODES = {
   uniqueViolation: PG_UNIQUE_VIOLATION,
@@ -118,6 +123,8 @@ export const DB_CODES = {
   dailyLimit: DAILY_LIMIT,
   projectTasksFull: PROJECT_TASKS_FULL,
   teamProjectsFull: TEAM_PROJECTS_FULL,
+  teacherCannotJoin: TEACHER_CANNOT_JOIN,
+  studentCannotTeach: STUDENT_CANNOT_TEACH,
 } as const
 
 const EMAIL_PATTERN = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g
@@ -179,6 +186,8 @@ export function errorKeyFor(
   if (code === CLASS_CLOSED) return 'classClosed'
   if (code === PROJECT_TASKS_FULL) return 'projectTasksFull'
   if (code === TEAM_PROJECTS_FULL) return 'teamProjectsFull'
+  if (code === TEACHER_CANNOT_JOIN) return 'teacherCannotJoin'
+  if (code === STUDENT_CANNOT_TEACH) return 'studentCannotTeach'
   if (isEmailDomainError(error)) return 'emailDomain'
   if (code === 'email_address_invalid') return 'emailInvalid'
   // The bot check on the login page (lib/bot-check.ts) gave no valid token.

@@ -122,7 +122,7 @@ export const test = base.extend<Fixtures>({
         await page.getByRole('link', { name: t(`welcome.role.${teacher ? 'teacher' : 'student'}.title`) }).click()
       }
       await page.getByLabel(t('welcome.label'), { exact: true }).fill(name)
-      await button(page, t(invited === 'class' ? 'welcome.join' : 'welcome.submit')).click()
+      await button(page, t(invited === 'class' ? 'welcome.join' : teacher ? 'welcome.teacher.submit' : 'welcome.submit')).click()
       await page.waitForURL((url) => url.pathname !== '/welcome')
       return { name, email, page }
     })
@@ -149,7 +149,6 @@ export async function newClass(
 ): Promise<{ teacher: Person; classPath: string; joinPath: string }> {
   const teacher = await signUp('Tanaka', { teacher: true })
   const { page } = teacher
-  await button(page, t('settings.teacher.confirm')).click()
   await page.getByLabel(t('classForm.nameLabel')).fill(name)
   await page.getByLabel(t('classForm.universityLabel')).fill('Example University')
   await page.getByLabel(t('classForm.termLabel')).fill('2026')

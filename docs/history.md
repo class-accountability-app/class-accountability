@@ -496,6 +496,20 @@ The accessibility check waits for the page's title (2026-12-31, tests only). Aft
 
 Tests: `rls_limits.sql`, `lib/offline-log.test.ts`, `lib/nav.test.ts`, `lib/errors.test.ts` and a new one in `e2e/offline.spec.ts`.
 
+## 0072: an account is a student or a teacher (2026-12-31)
+
+0072 (`account_types`; needs 0059; not applied yet: it must be live before the app that reads `is_student`) is the author's ask: "if the user is registered as a student, don't let it have the option to register as teacher", and two types of account. Until now the answer to 「Study Pods をどう使いますか？」 was never kept (2026-12-24), 設定 offered every student to register as a teacher, and a teacher could join a class as a student.
+
+- **In the database:** `profiles.is_student` beside `can_create_classes`, and a CHECK that refuses both. Not one `account_type` column: the teacher's flag is already what the class policy, `my_data()` and the owner's SQL use, and a second copy of it could disagree. Neither set means the account hasn't answered yet.
+- **What makes a student:** `register_as_student()`, from the name step, or joining a class, by a trigger on `class_memberships`, so it holds for a class code and a team code alike. **A teacher:** `become_organizer()`, which now refuses a student (`SP029`). A teacher who joins as a student is refused (`SP028`).
+- **At sign-up** the name step saves both, name and type, says that it can't be changed, and offers the other answer, also to someone who came by an invitation (a teacher could follow a student's link). The proxy leads to `/welcome` until an account has both. A teacher reads there what the account does and costs, so the separate confirm step (`/start/teacher` with 「あとで決める」) and 設定's 「授業で使う（先生の方）」 are gone. `/start/teacher` stays as the address behind 「先生としてはじめる」 and only leads on: a teacher to the create form, a student to Home.
+- **Teachers** have the お知らせ tab before their first class (`isTeacherOnly()` goes by the type now), ＋ only creates a class, and a class or team link says that it is for students (`components/teacher/students-only.tsx`). 設定 shows the type of the account.
+- **Accounts from before:** a teacher stays a teacher and keeps a class they already study in, with its team and 声かけ, but can't join another. Everyone else in a class became a student.
+- **A wrong choice:** delete the account and sign up again with the same address, or the owner's SQL in 0072's header, both columns in one statement.
+- The privacy policy (account line, date) and the terms (`team4`) say so.
+
+Tests: `rls_account_types.sql`, `rls_become_organizer.sql`, `lib/account-type.test.ts`, `lib/first-run.test.ts`, `lib/nav.test.ts`, `lib/errors.test.ts` and two in `e2e/teacher.spec.ts`. Trial run: `dry72.sql`.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

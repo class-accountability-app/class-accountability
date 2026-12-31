@@ -1,3 +1,5 @@
+import type { AccountType } from '@/lib/account-type'
+
 // The first-run flow (Prompt 15, project first since 2026-10-30): name + join
 // → team → the team's project.
 //
@@ -67,12 +69,15 @@ export function joinCodeFromNext(next: string | null | undefined): string | null
 }
 
 // 「Study Pods をどう使いますか？」 (2026-12-24): a new account is asked once, on
-// /welcome before the name, whether it studies or teaches. The answer only
-// picks the next page. It is never stored and gives no rights: creating
-// classes starts with the confirm step on /start/teacher (0059).
-export type WelcomeRole = 'student' | 'teacher'
+// /welcome before the name, whether it studies or teaches. Until the name is
+// saved the answer is only the next page's address, so Back works; then it is
+// what the account is, for good (0072).
+export type WelcomeRole = AccountType
 
 export const TEACHER_START_PATH = '/start/teacher'
+
+// A new teacher's first page: the form that creates a class.
+export const TEACHER_HOME_PATH = '/classes#create-class'
 
 const INVITE_PATH = /^\/(join|team)\/[^/?#]/
 const TEACHER_START = /^\/start\/teacher(\?|#|$)/
@@ -87,16 +92,23 @@ export function welcomeRole(next: string, picked: unknown): WelcomeRole | null {
   return picked === 'student' || picked === 'teacher' ? picked : null
 }
 
-// Whether the question is part of this account's way in, so the name step can
-// offer the other answer.
+// Whether the question is part of this account's way in.
 export function asksWelcomeRole(next: string): boolean {
   return welcomeRole(next, null) === null
 }
 
 // Where the name step leads. A student carries on to the page they wanted
-// (Home, where 次にやること asks for the class code).
-export function afterNameHref(next: string, role: WelcomeRole | null): string {
-  return role === 'teacher' ? TEACHER_START_PATH : next
+// (Home, where 次にやること asks for the class code), a teacher creates a class.
+export function afterNameHref(next: string, role: WelcomeRole): string {
+  return role === 'teacher' ? TEACHER_HOME_PATH : next
+}
+
+// The name step's way to the other answer, for someone who chose the wrong one
+// or followed a link made for the other. An invitation is for students only and
+// /start/teacher for teachers only, so those pages are given up.
+export function otherRoleHref(next: string, role: WelcomeRole): string {
+  const other = role === 'teacher' ? 'student' : 'teacher'
+  return welcomeHref(asksWelcomeRole(next) ? next : '/', other)
 }
 
 // /welcome with this answer, keeping the page they wanted. No role: the question.

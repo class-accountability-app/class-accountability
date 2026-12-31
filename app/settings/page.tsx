@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { setLocale } from '@/i18n/actions'
 import { locales, type Locale } from '@/i18n/config'
 import { addDaysYmd, formatDate, formatTimeAgo, tokyoToday } from '@/lib/date'
+import { accountType } from '@/lib/account-type'
 import { AWAY_MAX_DAYS, isAway } from '@/lib/away'
 import { DELETE_ACCOUNT_PATH, MY_DATA_PATH, PRICING_PATH, PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 import { feedbackUrl } from '@/lib/feedback'
@@ -15,7 +16,6 @@ import { GoogleRow } from './google-row'
 import { OnlineRow } from './online-row'
 import { AwayRow } from './away-row'
 import { CalendarRow } from './calendar-row'
-import { TeacherRow, TEACHER_ROW_ID } from './teacher-row'
 import { SignOutForm } from '@/components/sign-out-form'
 
 const LANGUAGE_NAMES = { ja: '日本語', en: 'English' } as const
@@ -59,7 +59,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   }
 
   const [{ data: profile }, t, tGoogle, locale, { data: hasGoogle }, { data: presence }, { data: awayRow, error: awayError }, { data: feed, error: feedError }, { data: myTeam }] = await Promise.all([
-    supabase.from('profiles').select('display_name, can_create_classes').eq('id', user.id).single(),
+    supabase.from('profiles').select('display_name, can_create_classes, is_student').eq('id', user.id).single(),
     getTranslations('settings'),
     getTranslations('google'),
     getLocale(),
@@ -76,7 +76,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   // The feed holds a team's dates, so a teacher who is in no team has no use
   // for it. Someone who has a feed always sees it, to turn it off.
-  const showCalendar = !feedError && (feed !== null || myTeam !== null || profile?.can_create_classes !== true)
+  const type = accountType(profile)
+  const showCalendar = !feedError && (feed !== null || myTeam !== null || type !== 'teacher')
 
   const emailNoteId = 'settings-email-note'
 
@@ -99,6 +100,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <p id={emailNoteId} className="text-[13px] text-muted [overflow-wrap:anywhere]">
             {t('email', { email: user.email ?? '' })}
           </p>
+          {type && <p className="text-[13px] text-muted">{t(`accountType.${type}`)}</p>}
         </section>
 
         <section
@@ -145,17 +147,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             />
           </section>
         )}
-
-        <section
-          id={TEACHER_ROW_ID}
-          aria-labelledby="settings-teacher"
-          className={`${sectionClass} scroll-mt-4 gap-2.5 px-5 py-5`}
-        >
-          <h2 id="settings-teacher" className="font-heading text-xl font-bold text-ink">
-            {t('teacher.heading')}
-          </h2>
-          <TeacherRow registered={profile?.can_create_classes === true} />
-        </section>
 
         <section aria-labelledby="settings-language" className={`${sectionClass} gap-2.5 px-5 py-5`}>
           <h2 id="settings-language" className="font-heading text-xl font-bold text-ink">

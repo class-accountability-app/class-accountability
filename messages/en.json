@@ -125,8 +125,7 @@
     "joinByCodeHeading": "Join with a code",
     "myClassesHeading": "Your classes",
     "noClasses": "You haven't joined a class yet. Open the link or QR code from your class, or enter the code above.",
-    "teachersCreate": "Students: join with the link, QR code or class code you were given.",
-    "teacherLink": "Teachers: you can start creating classes from Settings",
+    "studentsJoin": "Join with the link, QR code or class code you were given.",
     "organizerMeta": "{term} · Organizer",
     "teachingHeading": "Classes you teach ({count})",
     "studyingHeading": "Classes you're in ({count})",
@@ -321,7 +320,7 @@
     "logHoursInvalid": "Enter a number greater than 0 (up to two decimals, e.g. 1.5).",
     "logNotFound": "This log wasn’t found. It may already have been deleted.",
     "logFailed": "Couldn’t save your log. Check your connection and try again.",
-    "classCreateNotAllowed": "To create a class, register as a teacher first: Settings → “Use it in your course (teachers)”.",
+    "classCreateNotAllowed": "Only a teacher account can create a class.",
     "organizerNoPod": "Class organizers can’t be in teams.",
     "organizerNoTargets": "Class organizers can’t set targets in this class.",
     "organizerHasStudents": "You can’t delete your account while you run an open class that has students. Close the class first.",
@@ -406,7 +405,9 @@
     "classDailyLimit": "You can create up to 10 classes a day. You can create more tomorrow.",
     "botCheckFailed": "We couldn’t check that you’re not a robot. Reload the page and try again. If you use an ad blocker, turn it off for this page.",
     "projectTasksFull": "A project can have up to 100 tasks. Delete one you don’t need before adding another.",
-    "teamProjectsFull": "A team can have up to 20 projects at once. Mark one as finished before you start another."
+    "teamProjectsFull": "A team can have up to 20 projects at once. Mark one as finished before you start another.",
+    "teacherCannotJoin": "A teacher account can’t join a class or team as a student.",
+    "studentCannotTeach": "A student account can’t be changed into a teacher account."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -432,15 +433,21 @@
         "title": "I’m teaching a class (teacher)",
         "body": "Create a class and see how each team is doing."
       },
-      "note": "You can change this later. You can also register as a teacher in Settings.",
+      "note": "You can’t change this later. If you choose the wrong one, you can delete the account and sign up again.",
       "changeFromStudent": "Not a student? Continue as a teacher",
-      "changeFromTeacher": "Not a teacher? Continue as a student"
+      "changeFromTeacher": "Not a teacher? Continue as a student",
+      "final": {
+        "student": "This registers you as a student. You can’t change to a teacher later.",
+        "teacher": "This registers you as a teacher. You can’t change to a student later."
+      }
     },
-    "teacherStart": {
-      "eyebrow": "For teachers",
-      "title": "Register as a teacher?",
-      "later": "Decide later",
-      "laterNote": "To register later, open “Use it in your course (teachers)” in Settings."
+    "teacher": {
+      "heading": "What a teacher account does",
+      "pointCreate": "You can create classes and hand out their join link or QR code.",
+      "pointSee": "In your own classes you see each team's board (tasks, owners, progress, check-ins). You never see what students write, their notes or their nudges.",
+      "pointPlan": "One class per semester is free. Each further class is ¥{price, number} per semester. Students never pay.",
+      "pointNoStudent": "It can’t join a class as a student.",
+      "submit": "Register as a teacher and create a class"
     }
   },
   "settings": {
@@ -490,20 +497,6 @@
       "cleared": "Cancelled.",
       "saved": "Your team can see it now."
     },
-    "teacher": {
-      "heading": "Use it in your course (teachers)",
-      "intro": "Register as a teacher to create classes and invite your students.",
-      "open": "Register as a teacher",
-      "confirmTitle": "Register as a teacher?",
-      "pointCreate": "You can create classes and hand out their join link or QR code.",
-      "pointSee": "In your own classes you see each team's board (tasks, owners, progress, check-ins). You never see what students write, their notes or their nudges.",
-      "pointPlan": "One class per semester is free. Each further class is ¥{price, number} per semester. Students never pay.",
-      "pointStudent": "Classes you take as a student keep working as before.",
-      "confirm": "Register and create a class",
-      "cancel": "Not now",
-      "done": "You're registered as a teacher.",
-      "createLink": "Create a class"
-    },
     "terms": "Terms of service",
     "pricing": "Pricing and commercial disclosure",
     "calendar": {
@@ -535,7 +528,11 @@
     },
     "myData": "Download my data",
     "myDataHint": "Your entries, check-ins, writing and more, in one text file",
-    "myDataError": "The download didn’t work. Please wait a moment and try again."
+    "myDataError": "The download didn’t work. Please wait a moment and try again.",
+    "accountType": {
+      "student": "Account type: student",
+      "teacher": "Account type: teacher"
+    }
   },
   "nudgesPage": {
     "title": "Nudges",
@@ -597,7 +594,10 @@
     "cancel": "Don’t join",
     "invalidTitle": "This link doesn't work",
     "invalidBody": "The link may be old, or the code may be wrong. Ask your teacher to send you a new link.",
-    "home": "Back to Home"
+    "home": "Back to Home",
+    "teacherTitle": "This link is for students",
+    "teacherBody": "A teacher account can’t join a class or team as a student. Your own classes are under Classes.",
+    "teacherAction": "Open my classes"
   },
   "invite": {
     "heading": "Invite to this class",
@@ -780,12 +780,12 @@
   },
   "privacy": {
     "effective": "Effective 31 October 2026",
-    "updated": "Last updated 30 December 2026",
+    "updated": "Last updated 31 December 2026",
     "title": "Privacy policy",
     "intro": "Study Pods (“the service”) is a study app built and run by a student. This page explains what the service collects, how it’s used, and who can see it.",
     "collectHeading": "1. What we collect",
     "accountLabel": "Account:",
-    "accountText": "your email address and display name, and, if you register as a teacher, when you did",
+    "accountText": "your email address and display name, whether you are a student or a teacher, and, if you register as a teacher, when you did",
     "membershipLabel": "Membership:",
     "membershipText": "the classes and teams you join",
     "contentLabel": "What you enter:",
@@ -884,7 +884,7 @@
     "team1": "What you share with your team (tasks, numbers, check-ins and the like) is seen by your teammates.",
     "team2": "Your class’s teacher can view each team’s board (view only). What a teacher can and can’t see is in the <privacy>privacy policy</privacy>.",
     "team3": "The teacher can make teams, and move students to another team, take them out of a team or the class, and close the class. Grades and coursework are for the teacher and the class to decide; we have no part in them.",
-    "team4": "Teachers register themselves in Settings → “Use it in your course (teachers)”. We don't check who a teacher is: take a class code or link only from the teacher who gave it to you.",
+    "team4": "Teachers choose “teacher” themselves when they first sign up, and an account can't be changed from student to teacher or back. We don't check who a teacher is: take a class code or link only from the teacher who gave it to you.",
     "googleHeading": "7. Google connection",
     "google1": "Connecting Google is optional. The service works without it.",
     "google2": "When connected, the service can reach only the files you pick or that it creates, and keeps only counts of characters, slides or rows, never the text.",
@@ -1892,8 +1892,7 @@
     "why": "Enter the class code your teacher gave you.",
     "close": "Close",
     "buttonCode": "Join a class with a code",
-    "createNew": "Create a new class",
-    "teacherLink": "Teachers: create classes from Settings → “Use it in your course”"
+    "createNew": "Create a new class"
   },
   "errorPage": {
     "title": "This page didn't load",
@@ -1946,7 +1945,10 @@
     "kicker": "To your classes",
     "title": "Announcements",
     "why": "What you post here shows on every student's board and class page, and they get a notification.",
-    "openClass": "Open the class page"
+    "openClass": "Open the class page",
+    "emptyTitle": "You have no classes yet",
+    "emptyBody": "Once you create a class, you can post announcements to its students here.",
+    "emptyAction": "Create a class"
   },
   "teacherBoard": {
     "back": "← Back to the class",

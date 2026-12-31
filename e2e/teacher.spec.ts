@@ -1,4 +1,4 @@
-import { addTask, button, expect, expectNoSidewaysScroll, joinPathOn, joinTeam, newClass, newTeam, taskRow, test } from './helpers'
+import { addTask, button, expect, expectAccessible, expectNoSidewaysScroll, joinPathOn, joinTeam, logIn, newClass, newTeam, taskRow, test } from './helpers'
 
 test('a teacher follows a team, posts news and never edits the board', async ({ signUp, t }) => {
   const { teacher, joinPath } = await newClass(signUp, t)
@@ -72,4 +72,57 @@ test('a finished class takes no new students and keeps its boards', async ({ sig
   await expect(late.page.getByText(t('errors.classClosed'))).toBeVisible()
   await yui.page.reload()
   await addTask(yui, t, { title: 'Last touches', count: { unit: 'p', goal: 1 } })
+})
+
+test('a student stays a student and a teacher a teacher', async ({ signUp, t }) => {
+  // A new teacher has the teacher's menu before the first class.
+  const tanaka = await signUp('Tanaka', { teacher: true })
+  await expect(tanaka.page, 'straight to the form that creates a class').toHaveURL(/\/classes#create-class$/)
+  await expect(tanaka.page.getByLabel(t('classForm.nameLabel'))).toBeVisible()
+  await expect(tanaka.page.getByRole('button', { name: t('joinClass.buttonCode') })).toHaveCount(0)
+  await tanaka.page.goto('/nudges')
+  await expect(tanaka.page.getByText(t('teacherAnnouncements.emptyTitle'))).toBeVisible()
+  await expectAccessible(tanaka.page, 'a new teacher’s announcements')
+  await tanaka.page.goto('/settings')
+  await expect(tanaka.page.getByText(t('settings.accountType.teacher'))).toBeVisible()
+
+  // A student is offered no way to become one, and the address gives none.
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  await page.goto('/settings')
+  await expect(page.getByText(t('settings.accountType.student'))).toBeVisible()
+  await expect(page.getByRole('main').getByText(/先生として登録|register as a teacher/i)).toHaveCount(0)
+  await page.goto('/classes')
+  await expect(page.getByRole('button', { name: t('joinClass.buttonCode') })).toBeVisible()
+  await expect(page.getByRole('main').getByText(/先生として登録|register as a teacher/i)).toHaveCount(0)
+  for (const path of ['/start/teacher', '/welcome?role=teacher']) {
+    await page.goto(path)
+    await expect(page).toHaveURL(/\/$/)
+  }
+
+  // A teacher who opens a student's link reads whom it is for.
+  for (const path of [joinPath, teamPath]) {
+    await tanaka.page.goto(path)
+    await expect(tanaka.page.getByRole('heading', { name: t('join.teacherTitle') })).toBeVisible()
+    await expect(button(tanaka.page, t('join.submit'))).toHaveCount(0)
+  }
+  await expectAccessible(tanaka.page, 'a student’s link opened by a teacher')
+})
+
+test('a teacher who came by a student’s link can still sign up as a teacher', async ({ newBrowser, signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const page = await newBrowser()
+  await page.goto(joinPath)
+  await logIn(page, t, `${crypto.randomUUID()}@example.com`)
+  await expect(page.getByText(t('welcome.role.final.student'))).toBeVisible()
+  await expectAccessible(page, 'the name step of a student')
+  await page.getByRole('link', { name: t('welcome.role.changeFromStudent') }).click()
+  await expect(page.getByText(t('welcome.role.final.teacher'))).toBeVisible()
+  await expectNoSidewaysScroll(page)
+  await expectAccessible(page, 'the name step of a teacher')
+  await page.getByLabel(t('welcome.label'), { exact: true }).fill('Suzuki')
+  await button(page, t('welcome.teacher.submit')).click()
+  await expect(page).toHaveURL(/\/classes#create-class$/)
+  await expect(page.getByLabel(t('classForm.nameLabel'))).toBeVisible()
 })

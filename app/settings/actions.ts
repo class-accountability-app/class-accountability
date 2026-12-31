@@ -41,18 +41,6 @@ export async function setAway(until: string | null): Promise<ActionResult> {
   return { error: null }
 }
 
-// 授業で使う（先生の方） (0059): the caller turns on class creation for their own
-// account. The database decides who may (only the signed-in caller, for
-// themselves); what they get for free is limited by the class plans (0057).
-export async function becomeOrganizer(): Promise<ActionResult> {
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('become_organizer')
-  if (error) return { error: toErrorKey('becomeOrganizer', error) }
-  // The tab bar and the class list read can_create_classes.
-  revalidatePath('/', 'layout')
-  return { error: null }
-}
-
 // カレンダーに予定を表示 (0062): makes my feed, or replaces it (the old URL
 // stops working). The database returns the token once and keeps only its hash.
 export async function newCalendarFeed(): Promise<{ error: null; url: string } | { error: ErrorKey }> {

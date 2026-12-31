@@ -21,10 +21,10 @@ type ProjectRow = { title: string; deadline: string | null; pairings: { class_id
 // クラス (2026-11-06: easier to organize several classes). The classes I teach
 // and the classes I'm in, as two groups of cards; each card says in words
 // where I stand (my team and project, or students and teams for a class I
-// run). Joining and creating are the ＋ buttons at the top (the code form
-// shows inline only while I have no class). Other classes aren't listed:
-// since 0013 a class is visible only to its members, and the code is the
-// only way in. Only approved accounts (0015) can create classes.
+// run). The ＋ at the top joins a class (students) or creates one (teachers,
+// 0072); the code form shows inline only while a student has no class. Other
+// classes aren't listed: since 0013 a class is visible only to its members,
+// and the code is the only way in.
 export default async function ClassesPage() {
   const supabase = await createClient()
   const {
@@ -148,20 +148,13 @@ export default async function ClassesPage() {
         <header className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3 px-0.5">
           <div className="min-w-0">
             <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('title')}</h1>
-            {!canCreate && (
-              <p className="pt-1 text-sm leading-7 text-muted">
-                {t('teachersCreate')}{' '}
-                <Link href="/settings#teacher" className="text-accent-text underline underline-offset-4">
-                  {t('teacherLink')}
-                </Link>
-              </p>
-            )}
+            {!canCreate && <p className="pt-1 text-sm leading-7 text-muted">{t('studentsJoin')}</p>}
           </div>
           <JoinClassButton canCreate={canCreate} />
         </header>
 
-        {/* A teacher without a class comes here to create one: the code form stays
-            behind ＋ above, so the create form is the first thing. */}
+        {/* A teacher creates classes and never joins one (0072): their first
+            thing here is the create form. */}
         {rows.length === 0 && !canCreate && (
           <section aria-labelledby="join-by-code" className="rule-card flex flex-col gap-3 px-5 py-5">
             <h2 id="join-by-code" className="font-heading text-[17px] leading-7 font-bold text-ink">
