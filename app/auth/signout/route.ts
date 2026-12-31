@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import type { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { CURRENT_PROJECT_COOKIE } from '@/lib/current-project'
+import { seeOther } from '@/lib/see-other'
 
 const MAX_ENDPOINT_LENGTH = 1024
 
@@ -21,10 +22,7 @@ export async function POST(request: NextRequest) {
   // also log the student out on every other device, e.g. their phone when
   // they log out of a shared lab PC.
   await supabase.auth.signOut({ scope: 'local' })
-  // The path only, so the browser stays on the address it is on. A build run
-  // on 127.0.0.1 has "localhost" in request.url: another site, which the
-  // Content-Security-Policy (form-action) doesn't let this form end on.
-  const response = new NextResponse(null, { status: 307, headers: { Location: '/login' } })
+  const response = await seeOther('/login')
   // Which project each board was on: nothing of the student's stays behind.
   response.cookies.delete(CURRENT_PROJECT_COOKIE)
   return response

@@ -524,6 +524,29 @@ Nine things found by looking at every main screen as a student and as a teacher 
 
 Tests: `lib/team-summary.test.ts`, `e2e/teacher.spec.ts`; `e2e/motion.spec.ts` now opens the ＋ sheet as a student who is in a class.
 
+## Google Slides: why a deck stays at 0, and a re-count on coming back (2026-12-31)
+
+The author asked to check how linked Slides are logged. The counting works: the live `sync-google-progress` is the same as the repo, and the 5-minute job runs without errors. The one linked deck had never logged an entry because it was made from a template and still had nothing but titles on it, which counts as 0 on purpose (2026-11-08). Only the form that makes the deck said so. No database or Edge Function change.
+
+- **The board says the rule** under my own Slides task once the deck has been counted and is still at 0 (`showsSlideRule()` in `lib/google-links.ts`, the text `google.slideTemplateHint`).
+- **Coming back to the board asks for a re-count.** `GoogleSyncOnOpen` asked only once, when the board opened, so someone who added slides and went back to the tab saw the old number until a reload. It now also asks on `visibilitychange`, at most every 2 minutes (`mayAskForCount()`, the database's own limit), and refreshes the board 8 seconds later.
+- **Left as it was (0023's rule):** while a linked task has no owner, its count moves on without being logged, so slides added then aren't in the total of whoever takes the task, until the file is linked again.
+
+Tests: `lib/google-links.test.ts`; the rest needs Google itself (`docs/smoke-test.md`, 5.9).
+
+## Signing out on an iPhone, and pasting the login code (2026-12-31)
+
+**Signing out** showed 「アドレスが無効です」 ("Safari can't open the page because the address is invalid") on the author's iPhone. The session did end, but the page after it never came. Since 2026-12-25 the route answered with only the path (`Location: /login`) and a 307. The likely cause, not yet confirmed on an iPhone: Safari has had trouble with a short address where a service worker is in use (WebKit 282427 is a close case), and ours is. Chromium follows it, so the browser tests saw nothing. A 307 also sends the form a second time, to `/login`.
+
+- `seeOther(path)` (`lib/see-other.ts`) answers 303 with the whole address, from `appOrigin()`, so a build run on 127.0.0.1 still doesn't end on `localhost`. Sign-out and the failed 「自分のデータをダウンロード」 use it. `lib/see-other.test.ts` refuses a `Location` header written by hand in any route.
+- Safari itself isn't in the tests: `docs/smoke-test.md`, 1.3b.
+
+**The login code** (the author's ask: easier to reach, and with the phone's own filling-in).
+
+- **「コピーしたコードを貼り付ける」** under the code field reads what was copied and logs in at once. `codeInText()` (`lib/auth/login-code.ts`) finds the six digits in a copied line or a whole email, where 「15分」 stands beside them; pasting into the field uses it too. An iPhone asks with its own 「ペースト」 bubble first. A browser that doesn't let a page read the clipboard doesn't get the button.
+- **The phone's own filling-in** was already prepared: one field with `autocomplete="one-time-code"`, and six digits log in by themselves. An iPhone offers a code from an email only out of Apple's Mail app, not Gmail or Outlook. Apple has no document on which emails qualify; developers report that the sender's domain has to be exactly the site's, and ours are `study-pods.org` and `www.study-pods.org`. Not changed: it has to be tried on an iPhone first (`docs/smoke-test.md`, 1.1e).
+- The code stays out of the email's subject and preview, which show on lock screens.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

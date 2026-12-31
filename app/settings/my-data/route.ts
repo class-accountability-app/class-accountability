@@ -6,6 +6,7 @@ import { CONTACT_EMAIL } from '@/lib/contact'
 import { tokyoToday } from '@/lib/date'
 import { logServerError } from '@/lib/errors'
 import { myDataText, type MyData } from '@/lib/my-data'
+import { seeOther } from '@/lib/see-other'
 
 // 設定 → 「自分のデータをダウンロード」 (0067). my_data() takes no argument and
 // answers only about whoever is logged in; nothing of it is stored or logged.
@@ -14,8 +15,7 @@ export async function GET() {
   const [{ data, error }, t, locale] = await Promise.all([supabase.rpc('my_data'), getTranslations(), getLocale()])
   if (error || !data) {
     if (error) logServerError('myData', error)
-    // Relative, so it stays on whatever address the app is opened at.
-    return new NextResponse(null, { status: 303, headers: { Location: '/settings?download=failed#my-data' } })
+    return seeOther('/settings?download=failed#my-data')
   }
   const words = t as unknown as (key: string, values?: Record<string, string | number>) => string
   return new NextResponse(myDataText(data as MyData, words, locale as Locale, CONTACT_EMAIL), {

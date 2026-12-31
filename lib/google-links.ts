@@ -109,3 +109,19 @@ export function googleErrorReason(body: unknown): string | null {
   const reason = error?.errors?.[0]?.reason ?? error?.status
   return typeof reason === 'string' && /^[A-Za-z_]{1,64}$/.test(reason) ? reason : null
 }
+
+// The board asks for a re-count when it opens and when the student comes back
+// to it (from the Google file, usually). The database allows one per 2 minutes,
+// so asking sooner would only be a wasted request.
+export const ASK_AGAIN_AFTER_MS = 2 * 60 * 1000
+
+export function mayAskForCount(lastAskedAt: number | null, now: number): boolean {
+  return lastAskedAt === null || now - lastAskedAt >= ASK_AGAIN_AFTER_MS
+}
+
+// A deck made from a template starts at 0 and stays there until something
+// besides a title is on a slide (countSlides). A deck that was read and still
+// says 0 looks broken without that rule beside it.
+export function showsSlideRule(kind: string, read: boolean, total: number | null): boolean {
+  return kind === 'slides' && read && (total ?? 0) === 0
+}

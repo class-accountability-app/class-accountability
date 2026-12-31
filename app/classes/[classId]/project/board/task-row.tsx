@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { formatDate, formatTimeAgo } from '@/lib/date'
+import { showsSlideRule } from '@/lib/google-links'
 import { isOverdue } from '@/lib/project-stats'
 import { ProgressBar } from '@/components/progress-bar'
 import { primaryButtonClass } from '@/components/buttons'
@@ -122,6 +123,10 @@ export async function BoardTaskRow({
             </Link>
           )}
         </div>
+      )}
+      {/* Still 0 slides after a count: say when a template's slides count. */}
+      {mine && source?.state === 'ok' && showsSlideRule(source.kind, Boolean(lastChecked), task.shown.total) && (
+        <p className="pb-1 text-[13px] leading-6 text-muted">{tGoogle('slideTemplateHint')}</p>
       )}
       {mine && source?.state === 'ok' && (
         <div className="pb-2">

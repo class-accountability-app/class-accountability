@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  codeInText,
   confirmTypeFrom,
   isCompleteCode,
   normalizeCode,
@@ -21,6 +22,22 @@ describe('normalizeCode', () => {
     ['', ''],
   ])('turns %j into %j', (input, expected) => {
     expect(normalizeCode(input)).toBe(expected)
+  })
+})
+
+describe('codeInText', () => {
+  it.each([
+    ['123456', '123456'],
+    ['123 456\n', '123456'],
+    ['１２３４５６', '123456'],
+    ['ログインコード\nYour login code\n482913\n有効期限 15分 · Expires in 15 minutes', '482913'],
+    ['Expires in 15 minutes: 482-913.', '482913'],
+  ])('finds the code in %j', (text, code) => {
+    expect(codeInText(text)).toBe(code)
+  })
+
+  it.each(['', 'https://www.study-pods.org', '12345', '1234567', '090-1234-5678', '2026-12-31'])('finds none in %j', (text) => {
+    expect(codeInText(text)).toBeNull()
   })
 })
 

@@ -53,6 +53,12 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 1.1d (2026-12-25) On a phone, logged out, type your own address with
   `gmaill.com` (two l's) and send. **Expect:** 「…@gmail.com ではありませんか？」
   and no mail yet; 「はい、直して送る」 sends the code to the right address.
+- [ ] 1.1e (2026-12-31) On a phone: ask for a code, copy it in the mail app, go
+  back and press 「コピーしたコードを貼り付ける」. **Expect:** an iPhone asks with its
+  「ペースト」 bubble, an Android phone once for permission; then it logs in by
+  itself. On an iPhone with the address in Apple's Mail app, tap the code field
+  after the mail has arrived: does the keyboard offer the code? (Not promised:
+  `docs/history.md`, "Signing out on an iPhone".)
 - [ ] 1.2 `A` enters the code. **Expect:** 「Study Pods をどう使いますか？」;
   choosing 学生 shows 「表示名を決めましょう」 and that it can't be changed to a
   teacher later; saving a name goes to Home. 設定 says 「アカウントの種類：学生」,
@@ -82,6 +88,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   the copied URL in a private window: a 404.
 - [ ] 1.3 Settings → language switch to English and back. **Expect:** the
   whole UI changes, no untranslated keys (`project.xyz`-style text).
+- [ ] 1.3b (2026-12-31) On an iPhone, in Safari and in the installed app: 設定 →
+  ログアウト. **Expect:** the login page, not 「アドレスが無効です」.
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the
   code. **Expect:** 「チームに入りましょう」 (step 2 of 3) with three cards, each
   with a line of explanation: 「新しいチームを作る」 (→ the project page),
@@ -310,8 +318,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 5.9 **Slides from a template.** A count task of `A`'s (unit 枚) → 「Google
   のファイルをつくる・つなぐ」 → テンプレート: 研究発表 → 「つくってつなぐ」. **Expect:**
   0 枚; the deck has a cover with the task's title and 背景 / 目的 / 方法 / 結果 /
-  考察 / まとめ / 参考文献, and no blank first slide. Type into one slide's
-  body: 1 枚. Add an image to another: 2 枚. Add a new slide of your own: 3 枚.
+  考察 / まとめ / 参考文献, and no blank first slide. After the first count the
+  task says that a template slide counts once something besides its title is
+  on it. Type into one slide's body, wait 2 minutes and go back to the board's
+  tab: about 8 seconds later 1 枚, and the sentence is gone. Add an image to another: 2 枚. Add a new slide of your own: 3 枚.
   If 「つくってつなぐ」 shows an error instead, note the time: the server log has
   `createTaskSlides.write` with Google's reason.
 - [ ] 5.10 **Sheet from a template.** Another count task of `A`'s → same card →

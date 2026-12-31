@@ -7,26 +7,40 @@ import type { ErrorKey } from '@/lib/errors'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { DOC_TEMPLATE_KEYS } from '@/lib/doc-templates'
+import { mayAskForCount } from '@/lib/google-links'
 import { SLIDE_TEMPLATE_KEYS } from '@/lib/slide-templates'
 import { SHEET_TEMPLATE_KEYS } from '@/lib/sheet-templates'
 import { createTaskDoc, createTaskSheet, createTaskSlides, requestGoogleSync } from './google-actions'
 
-// Opening the board asks for a re-count of the pod's linked files (the
-// database allows one per student per 2 minutes). When one was asked for, the
-// board refreshes once a few seconds later to show the new numbers.
+// Opening the board, or coming back to it from the Google file, asks for a
+// re-count of the pod's linked files (the database allows one per student per
+// 2 minutes). When one was asked for, the board refreshes once a few seconds
+// later to show the new numbers.
 const REFRESH_AFTER_MS = 8000
 
 export function GoogleSyncOnOpen() {
   const router = useRouter()
-  const asked = useRef(false)
+  const askedAt = useRef<number | null>(null)
   useEffect(() => {
-    if (asked.current) return
-    asked.current = true
     let timer: ReturnType<typeof setTimeout> | undefined
-    requestGoogleSync().then((queued) => {
-      if (queued) timer = setTimeout(() => router.refresh(), REFRESH_AFTER_MS)
-    })
-    return () => clearTimeout(timer)
+    const ask = () => {
+      if (document.visibilityState !== 'visible' || !mayAskForCount(askedAt.current, Date.now())) return
+      askedAt.current = Date.now()
+      requestGoogleSync()
+        .then((queued) => {
+          if (!queued) return
+          clearTimeout(timer)
+          timer = setTimeout(() => router.refresh(), REFRESH_AFTER_MS)
+        })
+        // No connection: the next return, or the 5-minute count, catches up.
+        .catch(() => undefined)
+    }
+    ask()
+    document.addEventListener('visibilitychange', ask)
+    return () => {
+      document.removeEventListener('visibilitychange', ask)
+      clearTimeout(timer)
+    }
   }, [router])
   return null
 }
