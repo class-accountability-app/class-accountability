@@ -310,8 +310,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 5.9 **Slides from a template.** A count task of `A`'s (unit 枚) → 「Google
   のファイルをつくる・つなぐ」 → テンプレート: 研究発表 → 「つくってつなぐ」. **Expect:**
   0 枚; the deck has a cover with the task's title and 背景 / 目的 / 方法 / 結果 /
-  考察 / まとめ / 参考文献, and no blank first slide. Type into one slide's
-  body: 1 枚. Add an image to another: 2 枚. Add a new slide of your own: 3 枚.
+  考察 / まとめ / 参考文献, and no blank first slide. After the first count the
+  task says that a template slide counts once something besides its title is
+  on it. Type into one slide's body, wait 2 minutes and go back to the board's
+  tab: about 8 seconds later 1 枚, and the sentence is gone. Add an image to another: 2 枚. Add a new slide of your own: 3 枚.
   If 「つくってつなぐ」 shows an error instead, note the time: the server log has
   `createTaskSlides.write` with Google's reason.
 - [ ] 5.10 **Sheet from a template.** Another count task of `A`'s → same card →

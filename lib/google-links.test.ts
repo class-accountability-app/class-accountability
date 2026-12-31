@@ -6,7 +6,9 @@ import {
   fileNameFor,
   isFileId,
   isHeadingId,
+  mayAskForCount,
   safeReturnPath,
+  showsSlideRule,
   sourceFileUrl,
   sourceLabel,
 } from './google-links'
@@ -116,5 +118,28 @@ describe('fileNameFor', () => {
     const name = fileNameFor('あ'.repeat(120), 'さとうさん', false)
     expect([...name].length).toBe(60)
     expect(name.endsWith('（さとうさん）')).toBe(true)
+  })
+})
+
+describe('mayAskForCount', () => {
+  const now = 1_800_000_000_000
+  it('asks when the board opens', () => {
+    expect(mayAskForCount(null, now)).toBe(true)
+  })
+  it('asks again on coming back, but not within the 2 minutes the database allows', () => {
+    expect(mayAskForCount(now - 119_000, now)).toBe(false)
+    expect(mayAskForCount(now - 120_000, now)).toBe(true)
+  })
+})
+
+describe('showsSlideRule', () => {
+  it('explains a deck that was counted and still has no slides', () => {
+    expect(showsSlideRule('slides', true, 0)).toBe(true)
+    expect(showsSlideRule('slides', true, null)).toBe(true)
+  })
+  it('says nothing before the first count, once slides count, or for other files', () => {
+    expect(showsSlideRule('slides', false, 0)).toBe(false)
+    expect(showsSlideRule('slides', true, 3)).toBe(false)
+    expect(showsSlideRule('doc', true, 0)).toBe(false)
   })
 })
