@@ -507,6 +507,8 @@ html {
 @keyframes lp-lines { 0%, 10% { stroke-dashoffset: 1 } 60%, 100% { stroke-dashoffset: 0 } }
 @keyframes lp-restamp { 0% { opacity: 0; transform: scale(2.2) } 7% { opacity: 1; transform: scale(.92) } 11%, 100% { opacity: 1; transform: scale(1) } }
 @keyframes lp-loopbar { 0% { transform: scaleX(.06) } 70%, 100% { transform: scaleX(1) } }
+/* The bars on the teachers' page: they fill once and stay. */
+@keyframes lp-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 @keyframes lp-wiggle { 0%, 100% { transform: none } }
 @keyframes lp-float { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(5px, -7px) } }
 @keyframes lp-box { 0% { opacity: 0; transform: scale(2) } 60% { opacity: 1; transform: scale(.94) } 100% { opacity: 1; transform: scale(1) } }

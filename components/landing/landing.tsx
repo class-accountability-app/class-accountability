@@ -2,10 +2,13 @@ import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
-import { PRICING_PATH, PRIVACY_POLICY_PATH, TEACHER_DEMO_PATH, TEACHERS_PATH } from '@/lib/contact'
+import { PRICING_PATH, PRIVACY_POLICY_PATH, TEACHERS_PATH } from '@/lib/contact'
+import { STUDENT_START_PATH } from '@/lib/first-run'
 import { Demo } from './demo'
+import { AudienceSwitch, body, card, Closing, DataCard, Eyebrow, Faq, inlineLink, primaryCta, rise, section, SectionHeading, StepNumber } from './parts'
 
-// The public landing page at / for logged-out visitors, from
+// The public landing page at / for logged-out visitors: the students' page
+// (the teachers' is /teachers; ./parts holds what both use), from
 // docs/mockups/phase1/16-landing-desktop.dc.html (1440) and
 // 16-landing-mobile.dc.html (390). One responsive page: phone first, the
 // desktop grid from lg up. Header, <main> and footer come from the root
@@ -14,44 +17,9 @@ import { Demo } from './demo'
 // lines rise in turn, the demo board launches into place, then a Penna
 // highlight sweeps under the last headline line.
 
-function rise(delay: number, duration = 0.7): CSSProperties {
-  return { animation: `lp-rise ${duration}s ease ${delay}s both` }
-}
-
 function draw(duration: number, delay: number, easing = 'ease'): CSSProperties {
   return { animation: `lp-draw ${duration}s ${easing} ${delay}s forwards` }
 }
-
-const body = 'text-ink'
-const card = 'rounded-lg border border-border bg-surface'
-const section = 'mx-auto w-full max-w-[1440px] border-t border-border px-5 py-12 lg:px-[120px] lg:py-24'
-const primaryCta =
-  'btn inline-flex h-[52px] items-center justify-center rounded-full bg-accent px-7 text-base font-semibold whitespace-nowrap text-white'
-
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="mb-3 font-meta text-[13px] tracking-[0.04em] text-muted lg:text-sm" style={rise(0.1, 0.6)}>
-      {children}
-    </p>
-  )
-}
-
-function SectionHeading({ id, children }: { id?: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="font-heading text-[26px] leading-[1.45] font-bold lg:text-4xl lg:leading-[1.4]" style={rise(0.2, 0.6)}>
-      {children}
-    </h2>
-  )
-}
-
-function StepNumber({ n }: { n: string }) {
-  return (
-    <span className="inline-flex size-[42px] items-center justify-center rounded-full border-[1.5px] border-accent-text font-meta text-[15px] text-accent-text">
-      {n}
-    </span>
-  )
-}
-
 
 export async function Landing({ accountDeleted = false }: { accountDeleted?: boolean }) {
   const [t, locale] = await Promise.all([getTranslations('landing'), getLocale()])
@@ -69,10 +37,12 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
           </p>
         </div>
       )}
+      <AudienceSwitch current="student" />
+
       {/* Hero */}
       <section
         aria-labelledby="landing-title"
-        className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-12 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-[72px] lg:px-[120px] lg:pt-[104px] lg:pb-28"
+        className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-9 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-[72px] lg:px-[120px] lg:pt-16 lg:pb-28"
       >
         <div>
           <p className="mb-4 font-meta text-[13px] tracking-[0.04em] text-muted lg:mb-5 lg:text-sm" style={rise(0.1)}>
@@ -90,7 +60,7 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
             {t('hero.body')}
           </p>
           <div className="mt-7 flex flex-col gap-3 lg:mt-10 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-3" style={rise(0.5)}>
-            <Link href="/login" className={`${primaryCta} w-full lg:w-auto`}>
+            <Link href={STUDENT_START_PATH} className={`${primaryCta} w-full lg:w-auto`}>
               {t('hero.cta')}
             </Link>
             <a href="#how" className="inline-flex min-h-11 items-center self-center font-semibold whitespace-nowrap text-accent-text underline underline-offset-4 lg:ml-3 lg:self-auto">
@@ -233,126 +203,41 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
         </p>
       </section>
 
-      {/* For people setting up a class */}
-      <section aria-labelledby="class-heading" className={`${section} grid grid-cols-[minmax(0,1fr)] gap-7 lg:grid-cols-2 lg:items-center lg:gap-[72px]`}>
-        <div>
-          <Eyebrow>{t('classLink.eyebrow')}</Eyebrow>
-          <SectionHeading id="class-heading">{t('classLink.heading')}</SectionHeading>
-          <p className={`mt-4 text-base leading-[1.85] lg:text-lg ${body}`} style={rise(0.3, 0.6)}>
-            {t('classLink.body')}
-          </p>
-          <div className="mt-6 flex flex-col gap-x-6 gap-y-1 sm:flex-row sm:flex-wrap" style={rise(0.4, 0.6)}>
-            {(
-              [
-                [TEACHERS_PATH, 'classLink.teachers'],
-                [TEACHER_DEMO_PATH, 'classLink.demo'],
-              ] as const
-            ).map(([href, key]) => (
-              <Link
-                key={key}
-                href={href}
-                className="inline-flex min-h-11 items-center self-start font-semibold text-accent-text underline underline-offset-4"
-              >
-                {t(key)}
-              </Link>
-            ))}
-          </div>
-        </div>
-        <figure className={`${card} relative m-0 flex flex-col gap-4 p-6 lg:p-8`} style={rise(0.35, 0.6)}>
-          <figcaption className="sr-only">{t('classLink.figureLabel')}</figcaption>
-          <div aria-hidden className="flex flex-col gap-4">
-            <span className="absolute top-[18px] right-5 rounded-lg border border-dashed border-outline px-2 py-0.5 font-meta text-[11px] text-muted">
-              {t('classLink.example')}
-            </span>
-            <div className="pr-14 font-heading text-lg font-bold lg:text-xl">{t('classLink.cardTitle')}</div>
-            <div className="flex items-stretch gap-2">
-              <div className="flex h-11 min-w-0 grow items-center overflow-hidden rounded-lg border border-border bg-surface-container px-3 font-meta text-sm whitespace-nowrap">
-                {t('classLink.link')}
-              </div>
-              <span className="inline-flex h-11 shrink-0 items-center rounded-full border border-outline bg-surface px-5 text-sm font-medium text-accent-text">
-                {t('classLink.copy')}
-              </span>
-            </div>
-            <div className="flex items-baseline gap-3 font-meta">
-              <span className="text-sm text-muted">{t('classLink.codeLabel')}</span>
-              <span className="text-xl font-bold tracking-[0.12em]">{t('classLink.code')}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 lg:gap-[18px]">
-              <ExampleQr />
-              <div className="flex flex-col items-start gap-3">
-                <p className="max-w-[12em] text-[15px] leading-[1.6] font-semibold text-muted">{t('classLink.qrNote')}</p>
-                <span className="inline-flex h-11 items-center rounded-full border border-outline bg-surface px-5 text-sm font-medium text-accent-text">
-                  {t('classLink.present')}
-                </span>
-              </div>
-            </div>
-          </div>
-        </figure>
-      </section>
+      <Faq
+        id="faq-heading"
+        eyebrow={t('faq.eyebrow')}
+        heading={t('faq.heading')}
+        items={[
+          {
+            q: t('faq.freeQ'),
+            a: (
+              <>
+                {t('faq.freeA', { price: CLASS_PLAN_PRICE_YEN })}{' '}
+                <Link href={PRICING_PATH} className={inlineLink}>
+                  {t('faq.pricingLink')}
+                </Link>
+              </>
+            ),
+          },
+          {
+            q: t('faq.anyClassQ'),
+            a: (
+              <>
+                {t('faq.anyClassA')}{' '}
+                <Link href={TEACHERS_PATH} className={inlineLink}>
+                  {t('faq.teachersLink')}
+                </Link>
+              </>
+            ),
+          },
+          { q: t('faq.teacherQ'), a: t('faq.teacherA') },
+          { q: t('faq.passwordQ'), a: t('faq.passwordA') },
+          { q: t('faq.podSizeQ'), a: t('faq.podSizeA') },
+          { q: t('faq.docsQ'), a: t('faq.docsA') },
+        ]}
+      />
 
-      {/* FAQ */}
-      <section aria-labelledby="faq-heading" className={`${section} grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:items-start lg:gap-[72px]`}>
-        <div>
-          <Eyebrow>{t('faq.eyebrow')}</Eyebrow>
-          <SectionHeading id="faq-heading">{t('faq.heading')}</SectionHeading>
-        </div>
-        <div className="lp-faq border-t border-border" style={rise(0.3, 0.6)}>
-          {(
-            [
-              ['freeQ', 'freeA'],
-              ['teacherQ', 'teacherA'],
-              ['passwordQ', 'passwordA'],
-              ['podSizeQ', 'podSizeA'],
-              ['docsQ', 'docsA'],
-              ['anyClassQ', 'anyClassA'],
-            ] as const
-          ).map(([q, a], i) => (
-            <details key={q} open={i === 0} className="border-b border-border">
-              <summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-heading text-lg leading-[1.5] font-bold lg:text-xl">
-                {t(`faq.${q}`)}
-                <svg aria-hidden width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="lp-faq-icon shrink-0 transition-transform duration-200">
-                  <path d="M9 3v12M3 9h12" />
-                </svg>
-              </summary>
-              <p className={`mb-5 pr-[34px] text-base leading-[1.85] ${body}`}>
-                {t(`faq.${a}`, { price: CLASS_PLAN_PRICE_YEN })}
-                {a === 'freeA' && (
-                  <>
-                    {' '}
-                    <Link href={PRICING_PATH} className="font-semibold text-accent-text underline underline-offset-4">
-                      {t('faq.pricingLink')}
-                    </Link>
-                  </>
-                )}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section
-        aria-labelledby="closing-heading"
-        className="relative mx-5 mb-12 flex flex-col gap-6 rounded-lg border border-border bg-surface px-[22px] py-7 lg:mx-auto lg:mb-24 lg:w-[calc(100%-240px)] lg:max-w-[1200px] lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:px-16 lg:py-14"
-        style={rise(0.2)}
-      >
-        <svg aria-hidden width="170" height="80" viewBox="0 0 170 80" fill="none" className="absolute -top-9 right-12 hidden overflow-visible lg:block">
-          <path d="M4 74 C 40 78, 58 42, 94 50 S 132 52, 144 28" className="stroke-muted" strokeWidth="1.5" strokeDasharray="4 6" strokeLinecap="round" />
-          <g style={{ transformBox: 'fill-box', transformOrigin: 'center', animation: 'none' }}>
-            <path d="M140 24 L168 8 L156 34 L150 26 Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" style={{ fill: 'var(--surface)' }} />
-            <path d="M150 26 L168 8" stroke="currentColor" strokeWidth="1.5" />
-          </g>
-        </svg>
-        <div>
-          <h2 id="closing-heading" className="font-heading text-2xl leading-[1.4] font-bold lg:text-[32px]">
-            {t('closing.heading')}
-          </h2>
-          <p className={`mt-3 max-w-[640px] text-base leading-[1.85] ${body}`}>{t('closing.body')}</p>
-        </div>
-        <Link href="/login" className={`${primaryCta} w-full shrink-0 lg:w-auto`}>
-          {t('closing.cta')}
-        </Link>
-      </section>
+      <Closing heading={t('closing.heading')} text={t('closing.body')} cta={t('closing.cta')} href={STUDENT_START_PATH} />
     </div>
   )
 }
@@ -363,42 +248,6 @@ function Feature({ title, text, delay, children }: { title: string; text: string
       <div aria-hidden>{children}</div>
       <h3 className="font-heading text-xl font-bold lg:text-[22px]">{title}</h3>
       <p className={`text-base leading-[1.85] ${body}`}>{text}</p>
-    </div>
-  )
-}
-
-function DataCard({
-  title,
-  stamp,
-  stampClass,
-  stampAnimation,
-  items,
-  delay,
-}: {
-  title: string
-  stamp: string
-  stampClass: string
-  stampAnimation: string
-  items: string[]
-  delay: number
-}) {
-  return (
-    <div className={`${card} relative overflow-hidden p-6 lg:p-8`} style={rise(delay)}>
-      <span
-        aria-hidden
-        className={`absolute top-[22px] right-5 rounded-lg border-2 px-3 py-1 font-meta text-[15px] font-bold tracking-[0.12em] lg:top-[26px] lg:right-7 ${stampClass}`}
-        style={{ animation: stampAnimation }}
-      >
-        {stamp}
-      </span>
-      <h3 className="mb-4 pr-[110px] font-heading text-xl font-bold lg:text-[22px]">{title}</h3>
-      <ul className={`list-disc pl-[1.2em] text-base leading-[1.85] ${body}`}>
-        {items.map((item) => (
-          <li key={item} className="mb-2 last:mb-0">
-            {item}
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
@@ -441,32 +290,6 @@ function StepThreeArt() {
       <path className="lp-draw" d="M6 44h32" stroke="currentColor" strokeWidth="4" pathLength={1} style={draw(1.2, 1.2, 'cubic-bezier(.3,.9,.3,1)')} />
       <path className="lp-draw" d="M58 44V8" pathLength={1} style={draw(0.5, 0.8)} />
       <path className="lp-draw" d="M58 10h-16l5 6-5 6h16" pathLength={1} style={draw(0.6, 1.3)} />
-    </svg>
-  )
-}
-
-// A decorative QR-like tile for the example card: finder squares and a fixed
-// pattern, not a real code, so nobody scans it to a class that doesn't exist.
-function ExampleQr() {
-  const cells: [number, number][] = []
-  for (let y = 0; y < 25; y++) {
-    for (let x = 0; x < 25; x++) {
-      const inFinder = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16)
-      if (!inFinder && (x * 7 + y * 13 + x * y) % 5 < 2) cells.push([x, y])
-    }
-  }
-  const finder = (x: number, y: number) => (
-    <g key={`${x}-${y}`}>
-      <path d={`M${x} ${y}h7v7h-7z M${x + 1} ${y + 1}v5h5v-5z`} fillRule="evenodd" />
-      <path d={`M${x + 2} ${y + 2}h3v3h-3z`} />
-    </g>
-  )
-  return (
-    <svg width="150" height="150" viewBox="-2 -2 29 29" className="shrink-0 rounded-lg border border-border bg-surface text-ink" fill="currentColor">
-      {finder(0, 0)}
-      {finder(18, 0)}
-      {finder(0, 18)}
-      <path d={cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('')} />
     </svg>
   )
 }

@@ -8,6 +8,7 @@ import {
   startStepRedirect,
   startsFirstRun,
   TEACHER_HOME_PATH,
+  STUDENT_START_PATH,
   TEACHER_START_PATH,
   afterNameHref,
   otherRoleHref,
@@ -123,6 +124,7 @@ describe('the student or teacher question', () => {
   it("is skipped for someone who came for the teacher's page", () => {
     expect(asksWelcomeRole(TEACHER_START_PATH)).toBe(false)
     expect(welcomeRole(TEACHER_START_PATH, 'student')).toBe('teacher')
+    expect(welcomeRole(STUDENT_START_PATH, 'teacher')).toBe('student')
     expect(asksWelcomeRole('/start/teachers')).toBe(true)
   })
 
@@ -143,6 +145,7 @@ describe('the student or teacher question', () => {
     expect(otherRoleHref('/nudges', 'teacher')).toBe('/welcome?role=student&next=%2Fnudges')
     expect(otherRoleHref('/join/K7M3Q9TX', 'student')).toBe('/welcome?role=teacher')
     expect(otherRoleHref(TEACHER_START_PATH, 'teacher')).toBe('/welcome?role=student')
+    expect(otherRoleHref(STUDENT_START_PATH, 'student')).toBe('/welcome?role=teacher')
   })
 
   it('keeps the wanted page in the links between the steps', () => {
