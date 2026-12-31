@@ -258,5 +258,8 @@ export async function expectNoSidewaysScroll(page: Page): Promise<void> {
 // it is in now. Soft: the test goes on and fails at the end, so one run lists
 // the problems of every screen.
 export async function expectAccessible(page: Page, screen: string): Promise<void> {
+  // Going from page to page, Next.js takes the title away and puts it back a
+  // moment later (0.1 s on a slow machine). A page that stays without one fails.
+  await expect(page, `${screen} has a title`).toHaveTitle(/\S/)
   expect.soft(await axeProblems(page), `accessibility of ${screen}`).toEqual([])
 }
