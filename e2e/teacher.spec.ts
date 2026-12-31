@@ -24,6 +24,28 @@ test('a teacher follows a team, posts news and never edits the board', async ({ 
   await expectNoSidewaysScroll(page)
 })
 
+test('a team’s card is folded with its names, and opens to rename it and take a student out', async ({ signUp, t }) => {
+  const { teacher, joinPath } = await newClass(signUp, t)
+  const { teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  await joinTeam(signUp, t, teamPath, 'Ken')
+  const { page } = teacher
+  await page.reload()
+  const card = page.getByRole('region', { name: t('organizer.heading') }).locator('details')
+  const name = card.getByLabel(t('organizer.teamName'), { exact: true })
+  await expect(card).toHaveCount(1)
+  await expect(card).toContainText('Yui')
+  await expect(name).toBeHidden()
+  await card.locator('summary').click()
+  await name.fill('Peas')
+  await button(card, t('organizer.save')).click()
+  await expect(card.getByRole('heading', { name: 'Peas' })).toBeVisible()
+  // It stays open after a save.
+  await card.getByLabel(t('organizer.moveLabel', { name: 'Ken' })).selectOption({ label: t('organizer.removeFromTeam') })
+  await expect(card.getByLabel(t('organizer.moveLabel', { name: 'Ken' }))).toHaveCount(0)
+  await expect(name).toBeVisible()
+  await expectNoSidewaysScroll(page)
+})
+
 test('a teacher’s Home asks for students first, then leads to the teams’ progress', async ({ signUp, t }) => {
   const { teacher, classPath, joinPath } = await newClass(signUp, t)
   const { page } = teacher

@@ -4,6 +4,9 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../../load'
 import { PollForm } from './poll-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('newMeeting')
 
 // 打ち合わせの日程 (mockup view "poll"): a title, a length and 2–8 times.
 export default async function NewPollPage({ params }: { params: Promise<{ classId: string }> }) {

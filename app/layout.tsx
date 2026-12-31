@@ -36,7 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getTranslations('metadata'), getLocale()])
   return {
     metadataBase: new URL(await appOrigin()),
-    title: t('title'),
+    // Each page adds its own name (lib/page-title.ts): 設定｜Study Pods.
+    title: { default: t('title'), template: t('titleTemplate', { name: '%s' }) },
     description: t('description'),
     robots: { index: false, follow: false },
     openGraph: {

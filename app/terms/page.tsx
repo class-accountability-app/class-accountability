@@ -15,7 +15,7 @@ import { CONTACT_EMAIL, LEGAL_PATH, PRICING_PATH, PRIVACY_POLICY_PATH } from '@/
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata')
   return {
-    title: t('termsTitle'),
+    title: { absolute: t('termsTitle') },
     robots: { index: true, follow: true },
     alternates: { canonical: '/terms' },
   }

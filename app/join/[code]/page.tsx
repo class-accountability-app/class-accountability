@@ -9,6 +9,9 @@ import { EmptyState, emptyActionClass } from '@/components/empty-state'
 import { StudentsOnly } from '@/components/teacher/students-only'
 import { accountType } from '@/lib/account-type'
 import { JoinForm } from './join-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('join')
 
 type ClassByCode = {
   id: string

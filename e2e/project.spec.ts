@@ -39,6 +39,15 @@ test('two students share a project: join, log progress, finish a task, check in'
   await ken.page.getByRole('link', { name: t('project.checkin.feed') }).first().click()
   await expect(ken.page.getByText('Slides are ready')).toBeVisible()
 
+  // Yui sees that Ken hasn't shared yet, and can say something right there.
+  await button(yui.page, t('nudges.openTo', { name: 'Ken' })).click()
+  const popup = yui.page.getByRole('dialog', { name: t('nudges.dialogTitle', { name: 'Ken' }) })
+  await button(popup, t('nudges.quickHow')).click()
+  await button(popup, t('nudges.submit')).click()
+  await expect(popup.getByRole('status')).toHaveText(t('nudges.sent'))
+  await button(popup, t('nudges.close')).last().click()
+  await expect(popup).toBeHidden()
+
   // Yui fixes the note; Ken sees the new words and can't change them.
   await button(yui.page, t('project.feed.noteEdit')).click()
   await yui.page.getByLabel(t('project.checkin.noteLabel')).fill('Slides are done')

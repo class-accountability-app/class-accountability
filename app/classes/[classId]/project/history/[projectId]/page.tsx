@@ -9,6 +9,9 @@ import { tidyTotal } from '@/lib/project-board'
 import { ProgressBar } from '@/components/progress-bar'
 import { STATUS_PILL_CLASS, taskValueText, type TaskRow } from '../../load'
 import { CopyProjectButton } from './copy-button'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('history')
 
 // まとめ (feature batch 1): a finished project as the team left it: who owned
 // which task, the final numbers and how many times each member checked in.

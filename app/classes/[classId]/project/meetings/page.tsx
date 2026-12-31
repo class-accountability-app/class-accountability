@@ -7,6 +7,9 @@ import { primaryButtonClass } from '@/components/buttons'
 import { PodProgressLink } from '@/components/pod-progress-link'
 import { loadMyPodProject } from '../load'
 import { chosenStart, formatMeeting, isUpcoming, loadPolls } from './load'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('meetings')
 
 // 打ち合わせ: upcoming meetings, polls still being answered, and 日程をきめる.
 export default async function MeetingsPage({ params }: { params: Promise<{ classId: string }> }) {

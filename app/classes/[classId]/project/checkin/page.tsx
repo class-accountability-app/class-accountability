@@ -9,6 +9,9 @@ import { ProgressBar } from '@/components/progress-bar'
 import { secondaryButtonClass } from '@/components/buttons'
 import { STATUS_PILL_CLASS, loadMyLiveTotals, loadMyPodProject, taskValueText, type TaskRow } from '../load'
 import { CheckinForm } from './checkin-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('checkin')
 
 // チェックイン (mockup view "checkin"): what my share will say, then a note.
 // The preview is my tasks with my live numbers; submit_checkin builds the

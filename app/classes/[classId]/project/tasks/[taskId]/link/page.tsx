@@ -8,6 +8,9 @@ import { LinkForm } from './link-form'
 import { CreateTaskDocForm } from '../../../google-controls'
 import { OpenSourceButton } from '@/components/project/open-source-button'
 import type { SourceKind } from '@/lib/google-links'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('linkTask')
 
 // 「台本」のはかり方 (automation mockup, view "link"): count a task from a heading
 // of the group Doc, from my own Doc (characters), from a Slides file (a

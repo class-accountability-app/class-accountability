@@ -7,6 +7,9 @@ import { formatDateTime } from '@/lib/date'
 import { loadMyPodProject, type TaskRow } from '../../load'
 import { DeleteTask, EditTaskForm } from './edit-task-form'
 import { Entries } from './entries'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('editTask')
 
 const ENTRIES_SHOWN = 50
 

@@ -11,7 +11,7 @@ import { CONTACT_EMAIL, PRICING_PATH } from '@/lib/contact'
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata')
   return {
-    title: t('privacyTitle'),
+    title: { absolute: t('privacyTitle') },
     robots: { index: true, follow: true },
     alternates: { canonical: '/privacy' },
   }

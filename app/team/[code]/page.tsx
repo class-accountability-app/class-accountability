@@ -7,6 +7,9 @@ import { StudentsOnly } from '@/components/teacher/students-only'
 import { accountType } from '@/lib/account-type'
 import { TeamJoinForm } from './team-join-form'
 import { isTeamFull, teamLimitOf } from '@/lib/team-size'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('team')
 
 type PodByCode = {
   pod_id: string

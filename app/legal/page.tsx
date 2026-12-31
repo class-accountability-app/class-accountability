@@ -17,7 +17,7 @@ import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata')
   return {
-    title: t('legalTitle'),
+    title: { absolute: t('legalTitle') },
     robots: { index: true, follow: true },
     alternates: { canonical: '/legal' },
   }

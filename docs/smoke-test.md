@@ -216,7 +216,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 3.3 `A` adds a task: count, unit "words", goal 100. Another: count, unit
   "answers", goal 5. **Expect:** both appear under 「担当が決まっていません」 until claimed.
 - [ ] 3.4 Team name: a student renames the team on the board. **Expect:** `O`
-  sees the new name in チームの管理 and the summary.
+  sees the new name in チームの管理 and the summary. There each team is a folded
+  card with its members' names; opening it shows the name field and the menus.
 - [ ] 3.x (0047) `A` opens 「困っていると伝える」 on their own open task, types
   one line, 「伝える」. **Expect:** `B` sees 「困っています：…」 on that task;
   `B` has no way to clear it; `O`'s team board does not show it. `A` taps
@@ -361,8 +362,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
 
 ## 7. Meetings
 
-- [ ] 7.1 `A` creates a poll: pick 3 times on the week grid, deadline 1 day.
-  **Expect:** the poll page with the vote grid.
+- [ ] 7.1 `A` creates a poll: pick 3 times in the table, deadline 1 day.
+  **Expect:** the table's first day is today (tomorrow after 21:30); then the
+  poll page with the vote grid.
 - [ ] 7.1b (2026-11-16, 0052; needs push on for `B` and `C`, section 8) right
   after 7.1. **Expect:** `B` and `C` get 「Aさんが打ち合わせの日程調整を始めました。
   都合を答えましょう」 within a few seconds (between 23:00 and 7:00 it waits
@@ -391,6 +393,8 @@ Docs' count of the body, not of the whole Doc when it has headings.
   message fills the box in one tap, and after tapping the box the name, the
   box and 送る all stay visible above the keyboard. With both apps open, both read オンライン; an hour after `A`
   closes the app, `A` reads 今日開きました, not まだ開いていません.
+- [ ] 8.2c (2027-01-01) On the page with everyone's check-ins, `B` presses
+  「Aさんに声をかける」 while `A` hasn't shared. **Expect:** the same popup.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.
 - [ ] 8.x (0048) Give `A` a task due tomorrow, with push on. **Expect:** at

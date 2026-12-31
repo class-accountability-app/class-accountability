@@ -6,11 +6,15 @@ import { createClient } from '@/lib/supabase/server'
 import { addDaysYmd, formatDate, tokyoToday } from '@/lib/date'
 import { missingCheckins, previousRoundStart, roundStartFor } from '@/lib/checkin'
 import { snapshotItems } from '@/lib/project-board'
+import { NudgeButton } from '@/components/nudges/nudge-button'
 import { StatusStamp } from '@/components/status-stamp'
 import { STATUS_PILL_CLASS, loadMyPodProject, taskValueText } from '../load'
 import { MyNote } from './my-note'
 import { NOTE_CLASS } from './note-class'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('checkins')
 
 // The check-in feed (mockup view "feed"): one round's shares, who hasn't
 // shared yet, and a link to the round before. Check-ins are the pod's to read
@@ -88,8 +92,6 @@ export default async function CheckinFeedPage({
           </p>
         </div>
 
-        {shared.length === 0 && <p className="rule-card px-5 py-5 text-sm leading-7 text-muted">{t('feed.none')}</p>}
-
         {shared.map((c) => {
           const items = snapshotItems(c.snapshot)
           const name = c.user_id === user.id ? t('you', { name: nameOf.get(user.id) ?? '' }) : (nameOf.get(c.user_id) ?? tCommon('unknownPerson'))
@@ -137,14 +139,19 @@ export default async function CheckinFeedPage({
                 names: waiting.map((id) => (id === user.id ? t('you', { name: nameOf.get(id) ?? '' }) : nameOf.get(id))).join(tCommon('listSeparator')),
               })}
             </p>
-            {!showPrevious && waiting.includes(user.id) ? (
+            {!showPrevious && waiting.includes(user.id) && (
               <Link href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} self-start`}>
                 {t('checkin.submit')}
               </Link>
-            ) : (
-              <Link href={`/classes/${classId}/project`} className={`${secondaryButtonClass} self-start`}>
-                {t('feed.nudge')}
-              </Link>
+            )}
+            {waiting.some((id) => id !== user.id) && (
+              <div className="flex flex-wrap gap-2.5">
+                {waiting
+                  .filter((id) => id !== user.id)
+                  .map((id) => (
+                    <NudgeButton key={id} podId={pod.podId} me={user.id} to={id} name={nameOf.get(id) ?? tCommon('unknownPerson')} full />
+                  ))}
+              </div>
             )}
           </div>
         )}

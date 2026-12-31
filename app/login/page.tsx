@@ -1,6 +1,17 @@
 import { Suspense } from 'react'
+import type { Metadata, ResolvingMetadata } from 'next'
+import { getTranslations } from 'next-intl/server'
+import { pageTitle } from '@/lib/page-title'
 import { createClient } from '@/lib/supabase/server'
 import { LoginFlow } from './login-flow'
+
+// A class or team link shared on LINE leads a visitor who isn't logged in, the
+// preview's robot included, to this page: the preview keeps the app's name and
+// picture and doesn't say 「ログイン」.
+export async function generateMetadata(_: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  const [own, { openGraph }, t] = await Promise.all([pageTitle('login'), parent, getTranslations('metadata')])
+  return { ...own, openGraph: { ...openGraph, title: t('title') } as Metadata['openGraph'] }
+}
 
 // Whether sign-up is limited to the university's addresses right now (0056's
 // switch). Anything unexpected (no migration yet, an outage) reads as true,

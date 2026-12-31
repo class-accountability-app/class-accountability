@@ -117,6 +117,10 @@ function Pill({ shown, moved, tabClass, pillClass }: { shown: TabId | null; move
   )
 }
 
+// The sizes of both menus are in rem, so that they grow as one when someone sets
+// larger text in the browser: with a few of them in px, the menu covered the
+// page and the pill sat on the wrong tab.
+
 // Phones (under 768px): a floating Umbra bar above the home indicator, the
 // current tab on a porcelain pill. The spacer sits in the page flow with the
 // bar's height, so the last thing on a page can always scroll clear of it.
@@ -130,7 +134,7 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
 
   return (
     <>
-      <div aria-hidden className="h-[calc(96px+env(safe-area-inset-bottom))] shrink-0 md:hidden" />
+      <div aria-hidden className="h-[calc(6rem+env(safe-area-inset-bottom))] shrink-0 md:hidden" />
       <nav
         aria-label={t('main')}
         data-leaving={leaving || undefined}
@@ -140,10 +144,10 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
           <Pill
             shown={shown}
             moved={moved}
-            tabClass="tab-pill-x flex h-[68px] w-1/4 flex-col items-center justify-center gap-[3px] text-[11px]"
-            pillClass="h-8 w-14 shrink-0"
+            tabClass="tab-pill-x flex h-[4.25rem] w-1/4 flex-col items-center justify-center gap-[3px] text-[0.6875rem]"
+            pillClass="h-8 w-14 max-w-full shrink-0"
           />
-          <ul className="relative grid h-[68px] grid-cols-4">
+          <ul className="relative grid h-[4.25rem] grid-cols-4">
             {TAB_IDS.map((tab) => {
               const isCurrent = tab === current
               const onPill = tab === shown
@@ -154,13 +158,13 @@ export function TabBar({ classes, teacherOnly = false }: { classes: NavClass[]; 
                     prefetch={ahead && !isCurrent ? true : null}
                     onNavigate={() => go(tab)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className={`tab-link relative flex min-h-12 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[11px] text-page-bg focus-visible:outline-page-bg ${
+                    className={`tab-link relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[22px] text-[0.6875rem] text-page-bg focus-visible:outline-page-bg ${
                       onPill ? 'font-bold' : 'font-medium'
                     }`}
                   >
                     <span
                       aria-hidden
-                      className={`tab-icon flex h-8 w-14 items-center justify-center rounded-full ${onPill ? 'on-pill text-ink' : ''}`}
+                      className={`tab-icon flex h-8 w-14 max-w-full items-center justify-center rounded-full ${onPill ? 'on-pill text-ink' : ''}`}
                     >
                       <TabIcon tab={tab} />
                     </span>
@@ -187,7 +191,7 @@ export function SideMenu({ classes, teacherOnly = false }: { classes: NavClass[]
   if (isOutsideApp(pathname)) return null
 
   return (
-    <div className="print-hidden hidden w-[120px] shrink-0 md:block">
+    <div className="print-hidden hidden w-30 shrink-0 md:block">
       <nav
         aria-label={t('main')}
         data-leaving={leaving || undefined}

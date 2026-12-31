@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = t('teachersTitle')
   const description = t('teachersDescription')
   return {
-    title,
+    title: { absolute: title },
     description,
     robots: { index: true, follow: true },
     alternates: { canonical: TEACHERS_PATH },

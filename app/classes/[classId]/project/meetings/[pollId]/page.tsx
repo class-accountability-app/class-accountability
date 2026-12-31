@@ -16,6 +16,9 @@ import { appOrigin } from '@/lib/app-origin'
 import { CancelPoll, ConfirmPoll, VoteGrid } from './poll-controls'
 import { MeetingNotes } from '@/components/project/meeting-notes'
 import { QuickTaskForm } from '@/components/project/quick-task-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('meeting')
 
 // One poll. Open: the vote grid (mockup "vote") and 〜にきめる. Confirmed: the
 // meeting (mockup "meeting") with each member's latest check-in as the agenda.

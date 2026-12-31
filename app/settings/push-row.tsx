@@ -84,14 +84,14 @@ export function PushRow({ audience }: { audience: 'student' | 'teacher' }) {
           aria-busy={device === null || busy}
           disabled={!usable || busy}
           onClick={() => void toggle()}
-          className={`relative h-8 w-[52px] shrink-0 rounded-full border disabled:opacity-50 ${
+          className={`relative h-8 w-13 shrink-0 rounded-full border disabled:opacity-50 ${
             on ? 'border-accent bg-accent' : 'border-outline bg-surface-container-highest'
           }`}
         >
           <span
             aria-hidden
-            className={`absolute top-[3px] h-6 w-6 rounded-full border border-outline bg-surface ${
-              on ? 'left-[23px]' : 'left-[3px]'
+            className={`absolute top-[0.1875rem] h-6 w-6 rounded-full border border-outline bg-surface ${
+              on ? 'left-[1.4375rem]' : 'left-[0.1875rem]'
             }`}
           />
         </button>

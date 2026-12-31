@@ -9,6 +9,9 @@ import { CodeJoinForm } from '@/components/code-join-form'
 import { JoinClassButton } from '@/components/join-class-button'
 import { classHref } from '@/lib/nav'
 import { loadClosedClasses } from './closed'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('classes')
 
 type MembershipRow = {
   class_id: string

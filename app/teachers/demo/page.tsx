@@ -15,7 +15,7 @@ import { TEACHER_START_PATH } from '@/lib/first-run'
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('metadata')
   return {
-    title: t('teacherDemoTitle'),
+    title: { absolute: t('teacherDemoTitle') },
     robots: { index: true, follow: true },
     alternates: { canonical: TEACHER_DEMO_PATH },
   }

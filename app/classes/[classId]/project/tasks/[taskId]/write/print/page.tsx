@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     .eq('id', taskId)
     .eq('owner_id', user.id)
     .maybeSingle<{ title: string }>()
-  return data ? { title: data.title } : {}
+  return data ? { title: { absolute: data.title } } : {}
 }
 
 // The PDF view (Prompt 12): the saved text alone, on A4 (globals.css @page),
