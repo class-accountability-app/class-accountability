@@ -114,3 +114,44 @@ test('an entry that can never be sent is shown until the student has read it', a
   await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
   await expect(notice).toHaveCount(0)
 })
+
+test('an entry that waited more than a week isn’t sent, and says so', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const { page } = yui
+  const mine = taskRow(page, 'Slides')
+  await page.context().setOffline(true)
+  await button(mine, t('project.log.open')).click()
+  await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await button(mine, t('project.log.submit')).click()
+  await expect(mine.getByText(t('project.log.queued'))).toBeVisible()
+
+  // Eight days pass.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('study-pods-offline')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const tx = open.result.transaction('logs', 'readwrite')
+          const store = tx.objectStore('logs')
+          const all = store.getAll()
+          all.onsuccess = () => all.result.forEach((entry) => store.put({ ...entry, queuedAt: entry.queuedAt - 8 * 86_400_000 }))
+          tx.oncomplete = () => {
+            open.result.close()
+            resolve()
+          }
+        }
+      })
+  )
+  await page.context().setOffline(false)
+  const notice = page.getByRole('status').filter({ hasText: t('refusedEntries.title') })
+  await expect(notice.getByText(t('refusedEntries.entry', { title: 'Slides', amount: '4' }))).toBeVisible()
+  await expect(notice.getByText(t('refusedEntries.reason.tooOld'))).toBeVisible()
+  await page.reload()
+  await expect(notice, 'it waits for the student').toBeVisible()
+  await expect(mine.getByText('0 / 10')).toBeVisible()
+  await button(notice, t('refusedEntries.ok')).click()
+  await expect(notice).toHaveCount(0)
+})

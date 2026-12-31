@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
 import { googleCalendarUrl } from '@/lib/calendar'
 import { timelineRows, type TimelineTask } from '@/lib/timeline'
+import { FoldChevron } from '@/components/fold-chevron'
 
 // タイムライン (feature batch 1): every task with a due date as a bar from the
 // project's start to its due day, late ones in the error colour, with a
@@ -26,10 +27,11 @@ export async function TaskTimeline({
   const [t, locale] = await Promise.all([getTranslations('timeline'), getLocale() as Promise<Locale>])
 
   return (
-    <details className="rule-card px-5 py-5">
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between font-heading text-[17px] font-bold text-ink">
-        {t('heading')}
+    <details className="rule-card group px-5 py-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-heading text-[17px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+        <span className="flex-1">{t('heading')}</span>
         <span className="text-[13px] font-normal text-muted">{t('count', { count: rows.length })}</span>
+        <FoldChevron />
       </summary>
       <ul className="relative mt-2 flex flex-col gap-3">
         {rows.map((r) => (

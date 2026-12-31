@@ -75,7 +75,7 @@ export default async function DeleteAccountPage() {
         <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('title')}</h1>
 
         {blocked ? (
-          <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-[18px]">
+          <section className="flex flex-col gap-3 rule-card px-5 py-5">
             <p className="text-[15px] leading-[1.8] text-ink">{stored ? t('organizerClose') : t('organizerBlocked')}</p>
             {stored && (
               <Link href="/classes" className="text-[15px] font-semibold text-accent-text underline underline-offset-4">
@@ -90,7 +90,7 @@ export default async function DeleteAccountPage() {
             </a>
           </section>
         ) : (
-          <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-[18px]">
+          <section className="flex flex-col gap-4 rule-card px-5 py-5">
             <p className="text-[15px] leading-[1.8] text-ink">{t('intro')}</p>
             <ul className="flex list-disc flex-col gap-1 pl-5 text-[15px] leading-[1.7] text-ink">
               {items.map((item) => (

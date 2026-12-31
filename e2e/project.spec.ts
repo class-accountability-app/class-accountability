@@ -53,7 +53,7 @@ test('two students share a project: join, log progress, finish a task, check in'
   await expectNoSidewaysScroll(ken.page)
 })
 
-test('the board starts with my tasks, and the invite is one line once someone has joined', async ({ signUp, t }) => {
+test('the board starts with the team’s status and my tasks, and the invite is one line once someone has joined', async ({ signUp, t }) => {
   const { joinPath } = await newClass(signUp, t)
   const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
   const { page } = yui
@@ -68,6 +68,9 @@ test('the board starts with my tasks, and the invite is one line once someone ha
   // The first screen shows the task, on the phone too.
   const top = await taskRow(page, 'Slides').evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
   expect(top).toBeLessThan(page.viewportSize()!.height)
+
+  const status = await page.getByRole('region', { name: t('teamStatus.heading') }).evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY)
+  expect(status, 'who is here comes just above my tasks').toBeLessThan(top)
 
   await expect(send).toBeHidden()
   await invite.locator('summary').click()

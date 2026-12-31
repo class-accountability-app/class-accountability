@@ -121,7 +121,7 @@ export function EmailStep({
             onFocus={botCheck.preload}
             placeholder={t('emailPlaceholder')}
             {...describedField(error, 'login-email-error', 'login-email-hint')}
-            className="h-12 w-full rounded-lg border border-border bg-surface px-3.5 text-ink placeholder:text-muted"
+            className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-ink placeholder:text-muted"
           />
           <FieldError id="login-email-error" error={error} />
           <p id="login-email-hint" className="text-[13px] text-muted">

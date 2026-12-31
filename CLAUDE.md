@@ -141,7 +141,7 @@ What to keep true:
 - **Kept pages:** the tabs' pages load before they are tapped. So every save calls `revalidatePath()` (or `router.refresh()` in the browser), or people see their old data, and a tab's page only reads while it renders.
 - **Pop-ups:** every `<dialog>` is a `.pop-up` or `.quick-sheet`, opened and closed with `openDialog()` / `closeDialog()` (`lib/dialog.ts`), never `close()` directly: that skips the closing animation.
 - **Public pages** are listed in `lib/public-paths.ts`, the sitemap, robots and `scripts/axe-public.mjs`: add a new one to all four.
-- **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link preview from `docs/og-image/og-image.html`, changed together with the landing hero copy.
+- **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link previews from `docs/og-image/` (`/` and `/teachers`), changed together with the title of their page.
 - **The teacher's board and the public demo** share `components/teacher/team-board-view.tsx`.
 
 ## Scope discipline

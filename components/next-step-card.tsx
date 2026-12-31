@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import type { NextStep } from '@/lib/next-step'
+import { TEAM_PROGRESS_ID, type NextStep } from '@/lib/next-step'
 import { TEAM_INVITE_ID } from '@/lib/team-invite'
 import { CodeJoinForm } from '@/components/code-join-form'
 import { RuleSnap } from '@/components/rule-snap'
@@ -68,6 +68,16 @@ export async function NextStepCard({
       actions = (
         <Link href={`/classes/${step.classId}#invite`} className={primaryButtonClass}>
           {t('share.action')}
+        </Link>
+      )
+      break
+    case 'teams':
+      title = t('teams.title')
+      why = t('teams.why', { className: step.className })
+      actions = (
+        <Link href={`/classes/${step.classId}#${TEAM_PROGRESS_ID}`} className={primaryButtonClass}>
+          {t('teams.action')}
+          <Chevron />
         </Link>
       )
       break

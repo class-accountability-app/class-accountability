@@ -107,7 +107,7 @@ function NudgeFields({
         maxLength={280}
         rows={2}
         placeholder={t('messagePlaceholder')}
-        className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-ink placeholder:text-muted"
+        className="w-full rounded-lg border border-outline bg-surface px-2 py-1.5 text-ink placeholder:text-muted"
         {...describedField(error, errorId)}
       />
       <FieldError id={errorId} error={error} />

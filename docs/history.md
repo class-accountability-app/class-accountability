@@ -574,3 +574,18 @@ The author's ask: no 「コピーしたコードを貼り付ける」 button, bu
 - **What it costs:** the rule "never in the subject, because it shows on lock screens" is gone for this email. Whoever holds a locked phone that shows its notifications in full can read a code for 15 minutes; an iPhone with Face ID hides them until its owner looks at it, unless that was changed. The app's own pushes keep the rule.
 - **The button is gone.** Pasting into the field still finds the code in a copied line (`codeInText()`).
 - The subjects are settings in Supabase, not code: they work once the author has put them there (`docs/auth-email/README.md`, section 2). Not tested by machine: `docs/smoke-test.md`, 1.1e.
+
+## Six small repairs after a look over the app (2026-12-31)
+
+- **A picture for `/teachers`.** Shared on LINE, the page came without one: a page that sets its own `openGraph` loses the picture of `app/`. It has its own now, `app/teachers/opengraph-image.png`, drawn from `docs/og-image/og-image-teachers.html`. `e2e/landing.spec.ts` checks that both pages have one and that it can be opened.
+- **An arrow on タスクの順番 and タイムライン.** Both cards fold, but a `<summary>` laid out as a row loses the browser's own triangle, so nothing said so. `components/fold-chevron.tsx`, shared with the team's invite card, turns over when the card opens.
+- **「プロジェクトはチームごとに1つです」** hasn't been true since a team can run several (0045). The board without a team now says that projects are done in teams, and its button is in the middle.
+- **A teacher's next step.** Home said 「参加リンクを共有しましょう」 for ever. `nextStep()` now has `teams`: once every open class has a team, it leads to the progress on the newest class's page (`#team-progress`). A class without a team still asks to share its link. Home asks `class_team_summary()` for that, for teachers only.
+- **One look.** The page not found, the empty lists, 「アカウントを削除」 and 「クラスを作成」 have the soft pastel card and buttons. The fields for the class, the login and 声かけ have the outline that the other fields have (`--outline`, 5.5:1) instead of the hairline.
+- **Offline entries of more than 7 days** were thrown away without a word. They still aren't sent, since the server would stamp them with today, but the note about entries that couldn't be sent now shows them (`tooOld`). Every entry in that note stays until it was read; before, it was forgotten after a week.
+
+## Who is here, higher up on the board (2026-12-31)
+
+The author's ask: the members' status was too far down. With my tasks first, 「チームのいま」 had slid below all of them and the invite. It comes right after the overall progress again. On anything narrower than 1280 px it is a slim row (the badges, how many are online, an arrow; `slim` on `TeamStatus`), and the line about 「オンライン表示」 shows once it is open, so 「あなたのタスク」 follows as early as it can: at about 760 px on a 390 px phone. 「チームのようす」, the table with the finished tasks, moved above the team's links and the Google card. `e2e/project.spec.ts` checks both places.
+
+A look over every screen at computer size (1280, 1024 and 700 px; none scrolls sideways) found two more things. The cards of 「チームのいま」 were always two in a row, which left a teammate's words a column four lines high at 1024 px: now there are as many columns as fit cards of 19rem, on Home too. The form for a new class filled only the left half of its card: its three fields sit side by side from 768 px on.

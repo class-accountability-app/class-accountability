@@ -181,7 +181,7 @@ export function CodeStep({
             value={code}
             onChange={(e) => enterCode(e.target.value)}
             {...describedField(error, 'login-code-error')}
-            className="h-15 w-full rounded-lg border border-border bg-surface px-3.5 text-center font-meta tracking-[0.5em] text-ink"
+            className="h-15 w-full rounded-lg border border-outline bg-surface px-3.5 text-center font-meta tracking-[0.5em] text-ink"
           />
           </div>
           <FieldError id="login-code-error" error={error} />

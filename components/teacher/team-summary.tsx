@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import Link from 'next/link'
+import { TEAM_PROGRESS_ID } from '@/lib/next-step'
 import { expectedPercent, teamPace } from '@/lib/team-summary'
 import { projectIdAt, type TeamProjectRow } from '@/lib/teacher-board'
 import { ProgressBar } from '@/components/progress-bar'
@@ -81,7 +82,7 @@ export async function TeamSummary({ classId }: { classId: string }) {
   ]
 
   return (
-    <section aria-labelledby="team-summary-heading" className="flex w-full flex-col gap-3.5">
+    <section id={TEAM_PROGRESS_ID} aria-labelledby="team-summary-heading" className="flex w-full scroll-mt-4 flex-col gap-3.5">
       <div>
         <h2 id="team-summary-heading" className="font-heading text-[17px] leading-7 font-bold text-ink">
           {t('title')}

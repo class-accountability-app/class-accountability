@@ -5,9 +5,9 @@
 // twice saves it once (0022's unique (user_id, client_id), as in 0014).
 // The server stamps the time it arrives, not the time it was typed.
 // Sign-out, /login and account deletion clear the queue, like the editor's
-// drafts (lib/local-draft.ts); entries older than 7 days or another
-// student's are dropped. An entry the server refuses for good stays here,
-// marked, until the student has read that it couldn't be sent.
+// drafts (lib/local-draft.ts); another student's entries are dropped. An entry
+// the server refuses for good, or that waited more than 7 days, stays here,
+// marked, until the student has read that it wasn't sent.
 
 import type { ErrorKey } from './errors'
 
@@ -21,32 +21,34 @@ export type QueuedLog = {
   amount: string
   note: string
   queuedAt: number
-  // Set once the server refused it for good: never sent again.
+  // Set once the server refused it for good, or it got too old: never sent again.
   refused?: RefusedReason
 }
 
-export type RefusedReason = 'notMine' | 'finished' | 'invalid'
+export type RefusedReason = 'notMine' | 'finished' | 'invalid' | 'tooOld'
 
 export const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
-// Which entries to send now, which to tell the student about, and which to
-// throw away.
+// Which entries to send now, which to tell the student about (`expired` ones
+// first need marking as too old), and which to throw away.
 export function sortQueue(
   all: QueuedLog[],
   userId: string,
   now: number
-): { send: QueuedLog[]; refused: QueuedLog[]; drop: QueuedLog[] } {
+): { send: QueuedLog[]; refused: QueuedLog[]; expired: QueuedLog[]; drop: QueuedLog[] } {
   const send: QueuedLog[] = []
   const refused: QueuedLog[] = []
+  const expired: QueuedLog[] = []
   const drop: QueuedLog[] = []
   for (const entry of all) {
-    if (entry.userId !== userId || now - entry.queuedAt > QUEUE_MAX_AGE_MS) drop.push(entry)
+    if (entry.userId !== userId) drop.push(entry)
     else if (entry.refused) refused.push(entry)
+    else if (now - entry.queuedAt > QUEUE_MAX_AGE_MS) expired.push(entry)
     else send.push(entry)
   }
   send.sort((a, b) => a.queuedAt - b.queuedAt)
   refused.sort((a, b) => a.queuedAt - b.queuedAt)
-  return { send, refused, drop }
+  return { send, refused, expired, drop }
 }
 
 // The refusals that no later try can change. Any other error may pass (a short
@@ -126,7 +128,7 @@ export async function queueLog(entry: QueuedLog): Promise<boolean> {
   }
 }
 
-// Keeps an entry the server refused for good, so the student can be told.
+// Keeps an entry that will never be sent, so the student can be told.
 export async function markRefused(entry: QueuedLog, refused: RefusedReason): Promise<void> {
   if (!available() || sealed) return
   try {

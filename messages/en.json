@@ -929,6 +929,11 @@
       "why": "Students join {className} with the link or the QR code.",
       "action": "Show link and QR"
     },
+    "teams": {
+      "title": "See how your teams are doing",
+      "why": "The class page shows how far each team in {className} has come.",
+      "action": "See the progress"
+    },
     "invitation": {
       "title": "You’re invited to a team",
       "why": "You have an invitation to a team in {className}.",
@@ -1069,7 +1074,7 @@
   },
   "project": {
     "noPodTitle": "You’re not in a team yet",
-    "noPodBody": "Each team has one project. Start or join a team on the class page.",
+    "noPodBody": "Projects are done in teams. Start or join a team on the class page.",
     "backToClass": "Go to the class page",
     "back": "← Back",
     "startTitle": "Start your project",
@@ -2244,7 +2249,8 @@
     "reason": {
       "notMine": "The task has a new owner or was deleted.",
       "finished": "The project was finished.",
-      "invalid": "The number or memo wasn’t valid."
+      "invalid": "The number or memo wasn’t valid.",
+      "tooOld": "It couldn’t be sent for a week. Log it again if you still need it."
     },
     "ok": "Got it"
   }
