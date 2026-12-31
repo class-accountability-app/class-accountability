@@ -442,7 +442,7 @@ Package updates (2026-12-30, the author's ask; no migration): Next.js 16.4.6 →
 0070 (`limits`; standalone; applied 2026-12-30 after a dry run with three tests, the live functions compared with this repo): an audit of the whole app (the author's ask) for missing limits, keyboard and alt-text problems, tables without RLS, messages without consent and functions that start themselves. RLS is on everywhere, no text messages exist, pushes need a tap and have an off switch, no function starts itself, and the alt texts are fine. What was missing is fixed here.
 
 - **Daily limits** (`SP025`; Tokyo days): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. Before, one account could send any number of pushes to a team or a class. `private.daily_use` keeps one count per person or class and kind, because counting the rows would be reset by deleting an announcement and posting it again. Triggers do it, so every way in is covered; the database's own work isn't limited. A repeated save with the same `client_id` still reads as "already saved". An offline entry refused by the limit stays on the phone and goes out the next day (`offline-log-sync.tsx`).
-- **100 tasks per project** (`SP026`), with the project's row locked, as for links (0043). There is no limit on the number of projects.
+- **100 tasks per project** (`SP026`), with the project's row locked, as for links (0043). There is no limit on the number of projects (since 0071 there is one).
 - **Finished projects aren't counted any more:** the 5-minute Google job kept reading their files, and `record_synced_count()` could still change their totals, because 0033's guard lets service_role through. The three functions now ask for an active project of an active team.
 - **Bot check on the login page** (Cloudflare Turnstile, `lib/bot-check.ts`, `app/login/use-bot-check.tsx`): a script could use up the day's login emails for everybody. Off until `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set; Supabase checks the token once that is turned on there. Without a token (an ad blocker, an outage) the request goes out anyway and Supabase decides, so the app's side can't lock anyone out. Each send gets its own token. Cloudflare's script loads when the email field is touched and is invisible unless it wants a tap. The privacy policy names Cloudflare. Steps, in order: `docs/auth-email/README.md`, section 6.
 - **The keyboard's place** (`components/use-step-focus.ts`): in eight places the pressed button was replaced by a form or a question and the focus was lost, so the next Tab started at the top. Now it goes to the step and back, or to a heading that stays (`focusHeading`) when the button is gone for good. On a touch screen it goes to the form and not into the field, so the keyboard doesn't open by itself. The text of an old version (`history-panel.tsx`) can be scrolled with the arrow keys.
@@ -454,7 +454,7 @@ Tests: `rls_limits.sql`, `lib/bot-check.test.ts`, `push-kinds.test.ts`, `e2e/key
 
 Offline entries survive a server error (2026-12-30, the author's go-ahead; no migration): `OfflineLogSync` deleted a waiting ＋記録 entry after almost any answer from the server, so a short database problem while it was being sent lost the student's entry without a word. Now `afterSending()` (`lib/offline-log.ts`) decides: saved, or refused for good (not my task any more, project finished, amount or memo not valid) removes it; signed out, the daily limit and too many requests stop until the next time; anything else, unknown errors included, keeps the entry and goes on with the next one, so one bad entry can't block the others. The list names what may be deleted, so a new error is kept by default. A kept entry is tried again when the app opens or the connection comes back, for 7 days as before.
 
-Unchanged on purpose: `/login` still clears the queue (a shared computer), so an entry is lost when the login ran out before it was sent. An entry refused for good is still removed without a message.
+Unchanged on purpose: `/login` still clears the queue (a shared computer), so an entry is lost when the login ran out before it was sent. An entry refused for good is still removed without a message (until 2026-12-31, below).
 
 Tests: `lib/offline-log.test.ts` and a second test in `e2e/offline.spec.ts`, which makes the database fail for one person.
 
@@ -486,6 +486,15 @@ Tests: `lib/board-order.test.ts`, `lib/team-invite.test.ts`, `lib/terms-notice.t
 ## The accessibility check waits for the page's title (2026-12-31)
 
 The accessibility check waits for the page's title (2026-12-31, tests only). After PR #214 was merged the browser tests failed once on `main`: axe found no `<title>` on the teacher's view of a board. Going from page to page, Next.js takes the title away and puts it back (12 ms later, about 100 ms on a slow machine), and axe looked in between. `expectAccessible()` now waits for a title first; a page that never gets one still fails.
+
+## 0071: a limit on projects, and a word about offline entries that can't be sent (2026-12-31)
+
+0071 (`project_limit`; standalone; not applied yet) and a change in the app that doesn't need it, both offered after the audit (0070) and built on the author's go-ahead.
+
+- **At most 20 projects of a team's own at once** (`SP027`), a trigger with the team's row locked. Finishing or deleting one makes room. The projects a teacher gives (`class_project_id`) aren't counted and never refused, or one full team would make the teacher's 「プロジェクトを追加」 fail for the whole class. The app offers a new project only when none is running, so a student doesn't meet the limit there; it stops a script that writes to the database directly. It doesn't limit starting and finishing projects one after another.
+- **An offline ＋記録 entry the server refuses for good** (another owner or a deleted task, a finished project, a wrong number or memo) was deleted without a word. Now it stays in the phone's queue, marked with the reason (`markRefused()` in `lib/offline-log.ts`), is never sent again, and a card at the top of the screen on Home, the class page and the board shows the task, the number, the memo and why, until 「確認しました」. Not on other pages, so it never moves a text being written. Being in the same queue, it is cleared at sign-out, `/login` and account deletion, and after 7 days. Sign-out asks about entries that can still be sent only.
+
+Tests: `rls_limits.sql`, `lib/offline-log.test.ts`, `lib/nav.test.ts`, `lib/errors.test.ts` and a new one in `e2e/offline.spec.ts`.
 
 ## Scope and roadmap, as first planned
 

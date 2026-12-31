@@ -9,6 +9,7 @@ import {
   tabHref,
   isTeacherOnly,
   showsClassBar,
+  showsRefusedEntries,
 } from './nav'
 
 describe('classesHref', () => {
@@ -95,6 +96,15 @@ describe('showsClassBar', () => {
     for (const path of ['/classes/abc', '/classes/abc/project']) expect(showsClassBar(path)).toBe(true)
     for (const path of ['/classes', '/classes/abc/project/checkin', '/classes/abc/project/tasks/new', '/classes/abc/teams/xyz']) {
       expect(showsClassBar(path)).toBe(false)
+    }
+  })
+})
+
+describe('showsRefusedEntries', () => {
+  it('is on Home and the board, never over the editor', () => {
+    for (const path of ['/', '/classes/abc', '/classes/abc/project']) expect(showsRefusedEntries(path)).toBe(true)
+    for (const path of ['/classes/abc/project/tasks/t/write', '/settings', '/login']) {
+      expect(showsRefusedEntries(path)).toBe(false)
     }
   })
 })

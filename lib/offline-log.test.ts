@@ -13,6 +13,17 @@ const entry = (over: Partial<QueuedLog>): QueuedLog => ({
 })
 
 describe('sortQueue', () => {
+  it('never sends a refused entry again, and forgets it after a week too', () => {
+    const now = QUEUE_MAX_AGE_MS + 5000
+    const mine = entry({ clientId: 'a', queuedAt: now, refused: 'finished' })
+    const old = entry({ clientId: 'b', queuedAt: 1, refused: 'notMine' })
+    const other = entry({ clientId: 'c', queuedAt: now, userId: 'someone-else', refused: 'notMine' })
+    const { send, refused, drop } = sortQueue([mine, old, other], 'me', now)
+    expect(send).toEqual([])
+    expect(refused.map((e) => e.clientId)).toEqual(['a'])
+    expect(drop.map((e) => e.clientId).sort()).toEqual(['b', 'c'])
+  })
+
   it('sends my recent entries oldest first and drops the rest', () => {
     const now = 10_000
     const a = entry({ clientId: 'a', queuedAt: 3000 })
@@ -26,10 +37,15 @@ describe('sortQueue', () => {
 })
 
 describe('afterSending', () => {
-  it('removes an entry that is saved or refused for good', () => {
-    for (const error of [null, 'notOwnTask', 'projectFinished', 'logAmountInvalid', 'tooLong'] as const) {
-      expect(afterSending(error), String(error)).toBe('remove')
-    }
+  it('removes an entry that is saved', () => {
+    expect(afterSending(null)).toBe('remove')
+  })
+
+  it('says why an entry is refused for good', () => {
+    expect(afterSending('notOwnTask')).toEqual({ refused: 'notMine' })
+    expect(afterSending('projectFinished')).toEqual({ refused: 'finished' })
+    expect(afterSending('logAmountInvalid')).toEqual({ refused: 'invalid' })
+    expect(afterSending('tooLong')).toEqual({ refused: 'invalid' })
   })
 
   it('keeps an entry after an error that may pass, and goes on with the next', () => {

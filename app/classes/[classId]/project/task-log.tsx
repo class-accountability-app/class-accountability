@@ -70,7 +70,7 @@ export function TaskLog({
     }
     // No connection (feature batch 3): keep it on this phone and send later.
     const queue = async () => {
-      const ok = await queueLog({ clientId, userId, classId, taskId, amount, note, queuedAt: Date.now() })
+      const ok = await queueLog({ clientId, userId, classId, taskId, title, amount, note, queuedAt: Date.now() })
       if (ok) done('queued')
       else setError('offlineNotSaved')
     }

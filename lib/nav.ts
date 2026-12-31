@@ -71,6 +71,12 @@ export function showsClassBar(pathname: string): boolean {
   return CLASS_BAR_PAGE.test(pathname)
 }
 
+// Where a student reads that an offline entry couldn't be sent (Home, the
+// class page and the board), so it never moves a text they are writing.
+export function showsRefusedEntries(pathname: string): boolean {
+  return pathname === '/' || showsClassBar(pathname)
+}
+
 function isUnder(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }

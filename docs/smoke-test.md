@@ -247,6 +247,10 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 4.3 Offline: phone in airplane mode, ＋記録. **Expect:** 「オフラインです。
   この端末に保存しました…」. Airplane mode off, open the board. **Expect:** the
   entry arrives once, within a few seconds.
+- [ ] 4.3b (2026-12-31) As 4.3, but while `A` is in airplane mode `B` finishes
+  the project. Airplane mode off. **Expect:** 「送れなかった記録があります」 with
+  the task, the number, the memo and why; it is still there on Home, and gone
+  after 「確認しました」.
 - [ ] 4.4 「Study Pods で書く」 on a characters task with nothing logged: write
   two sentences, wait for 「保存しました」. **Expect:** the count on the board
   matches the editor's; teammates see the count, never the text.

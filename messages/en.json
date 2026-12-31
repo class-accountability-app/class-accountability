@@ -405,7 +405,8 @@
     "progressDailyLimit": "You can add up to 200 entries a day. You can log again tomorrow.",
     "classDailyLimit": "You can create up to 10 classes a day. You can create more tomorrow.",
     "botCheckFailed": "We couldn’t check that you’re not a robot. Reload the page and try again. If you use an ad blocker, turn it off for this page.",
-    "projectTasksFull": "A project can have up to 100 tasks. Delete one you don’t need before adding another."
+    "projectTasksFull": "A project can have up to 100 tasks. Delete one you don’t need before adding another.",
+    "teamProjectsFull": "A team can have up to 20 projects at once. Mark one as finished before you start another."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -2258,5 +2259,18 @@
     "not4": "What is inside your Google files. Study Pods only reads the count and never keeps the contents.",
     "not5": "Records that keep logins and notifications running, and the keys for connected services.",
     "contact": "Questions? Email {email}."
+  },
+  "refusedEntries": {
+    "title": "Some entries couldn’t be sent",
+    "body": "You logged these while offline. They can no longer be sent, so they aren’t in the totals.",
+    "entry": "{title}: +{amount}",
+    "untitled": "Task",
+    "memo": "Memo: {note}",
+    "reason": {
+      "notMine": "The task has a new owner or was deleted.",
+      "finished": "The project was finished.",
+      "invalid": "The number or memo wasn’t valid."
+    },
+    "ok": "Got it"
   }
 }

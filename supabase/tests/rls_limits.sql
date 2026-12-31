@@ -1,5 +1,6 @@
 -- =============================================================================
 -- rls_limits.sql — tests for 0070 (daily limits, 100 tasks, finished projects)
+--                  and 0071 (20 projects of a team's own)
 -- =============================================================================
 -- ONE transaction that ends in ROLLBACK, like the other files here.
 -- Success is the final row: result = 'all RLS tests passed'.
@@ -185,6 +186,52 @@ begin
   end;
 end $$;
 reset role;
+
+-- =============================================================================
+-- 0071: 20 projects of the team's own at once; the teacher's are extra
+-- =============================================================================
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-0000000070b2","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+declare
+  f constant uuid := '00000000-0000-4000-8000-0000000070f1';
+  b constant uuid := '00000000-0000-4000-8000-0000000070b2';
+begin
+  -- P and Q are there already.
+  insert into public.projects (pairing_id, title, created_by) select f, 'own ' || n, b from generate_series(3, 20) n;
+  begin
+    insert into public.projects (pairing_id, title, created_by) values (f, 'own 21', b);
+    raise exception 'FAIL: a 21st project must be refused';
+  exception when sqlstate 'SP027' then null;
+  end;
+  -- Finishing one makes room for one.
+  perform public.finish_project((select id from public.projects where pairing_id = f and title = 'own 20'));
+  insert into public.projects (pairing_id, title, created_by) values (f, 'own 21', b);
+  begin
+    insert into public.projects (pairing_id, title, created_by) values (f, 'own 22', b);
+    raise exception 'FAIL: only one place was free';
+  exception when sqlstate 'SP027' then null;
+  end;
+end $$;
+reset role;
+
+-- The teacher still gives this full team a project.
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-0000000070e5","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+begin
+  perform public.add_class_project('00000000-0000-4000-8000-00000070c1a5', 'from the teacher', null, 4, '[]'::jsonb);
+end $$;
+reset role;
+do $$
+begin
+  if not exists (select 1 from public.projects
+                 where pairing_id = '00000000-0000-4000-8000-0000000070f1' and title = 'from the teacher') then
+    raise exception 'FAIL: a full team must still get the teacher''s project';
+  end if;
+end $$;
 
 -- =============================================================================
 -- Google counting: a finished project is neither read nor written
