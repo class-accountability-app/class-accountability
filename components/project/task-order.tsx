@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { canAddDependency, type Dependency } from '@/lib/planning'
+import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { addDependency, removeDependency } from '@/app/classes/[classId]/project/planning-actions'
@@ -56,10 +57,11 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
   )
 
   return (
-    <details className="rule-card px-5 py-5">
-      <summary className="flex min-h-11 cursor-pointer items-center justify-between font-heading text-[17px] font-bold text-ink">
-        {t('orderHeading')}
+    <details className="rule-card group px-5 py-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-heading text-[17px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+        <span className="flex-1">{t('orderHeading')}</span>
         {deps.length > 0 && <span className="text-[13px] font-normal text-muted">{t('orderCount', { count: deps.length })}</span>}
+        <FoldChevron />
       </summary>
       <p className="text-[13px] leading-7 text-muted">{t('orderWhy')}</p>
       {deps.length > 0 && (

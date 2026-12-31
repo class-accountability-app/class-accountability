@@ -124,7 +124,7 @@ What to keep true:
 
 - **Never put a secret in a pg_net request**: its queue is readable. Requests carry a signature made from Vault's `push_webhook_secret`.
 - **Deploy the function before the migration** that sends it something new.
-- Lock-screen words never name a poll, a team, or a login code. Quiet hours are 23:00–07:00 JST. A push opens only paths that match `PUSH_PATH` (`_shared/push-path.ts` and `public/sw.js`, kept equal by a test).
+- Lock-screen words never name a poll, a team, or a login code (the login email's subject does carry the code, so phones can offer it: `docs/auth-email/README.md`, section 2). Quiet hours are 23:00–07:00 JST. A push opens only paths that match `PUSH_PATH` (`_shared/push-path.ts` and `public/sw.js`, kept equal by a test).
 - `_shared/` holds copies of the app's push words and character count; tests keep them equal.
 - Google scope is `drive.file` only. Refresh tokens are stored encrypted with `GOOGLE_TOKEN_KEY`. Secrets go straight into Vercel or Supabase, never into chat or the repo. Names of all settings: `.env.example` and `docs/history.md` (0018, 0026, 0058).
 
@@ -141,7 +141,7 @@ What to keep true:
 - **Kept pages:** the tabs' pages load before they are tapped. So every save calls `revalidatePath()` (or `router.refresh()` in the browser), or people see their old data, and a tab's page only reads while it renders.
 - **Pop-ups:** every `<dialog>` is a `.pop-up` or `.quick-sheet`, opened and closed with `openDialog()` / `closeDialog()` (`lib/dialog.ts`), never `close()` directly: that skips the closing animation.
 - **Public pages** are listed in `lib/public-paths.ts`, the sitemap, robots and `scripts/axe-public.mjs`: add a new one to all four.
-- **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link preview from `docs/og-image/og-image.html`, changed together with the landing hero copy.
+- **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link previews from `docs/og-image/` (`/` and `/teachers`), changed together with the title of their page.
 - **The teacher's board and the public demo** share `components/teacher/team-board-view.tsx`.
 
 ## Scope discipline

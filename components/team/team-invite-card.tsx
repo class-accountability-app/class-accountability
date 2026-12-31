@@ -2,6 +2,7 @@
 
 import { useActionState, useId, useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
+import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import type { ActionResult } from '@/lib/errors'
@@ -137,20 +138,7 @@ export function TeamInviteCard({
       <details id={TEAM_INVITE_ID} className="rule-card group scroll-mt-4 px-5 py-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-heading text-[17px] leading-7 font-bold text-ink [&::-webkit-details-marker]:hidden">
           {t('heading')}
-          <svg
-            aria-hidden
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="shrink-0 group-open:-scale-y-100"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+          <FoldChevron />
         </summary>
         {content}
       </details>

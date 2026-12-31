@@ -112,7 +112,7 @@ export default async function Home({
     ])
   )
   const invitedTo = new Set((invites ?? []).map((i) => i.class_id))
-  const classes = ((memberships as MembershipRow[] | null) ?? [])
+  const mine = ((memberships as MembershipRow[] | null) ?? [])
     .filter((m) => m.classes && !closed.has(m.class_id))
     .map((m) => ({
       id: m.class_id,
@@ -123,11 +123,20 @@ export default async function Home({
       invited: invitedTo.has(m.class_id),
       project: (homeProject?.classId === m.class_id ? 'started' : 'none') as 'started' | 'none',
     }))
+  // For a teacher's next step: which of my open classes have a team already.
+  const teachesOnly = mine.every((c) => c.organizer)
+  const classes = teachesOnly
+    ? await Promise.all(
+        mine.map(async (c) => {
+          const { data } = await supabase.rpc('class_team_summary', { p_class: c.id })
+          return { ...c, hasTeams: ((data as unknown[] | null) ?? []).length > 0 }
+        })
+      )
+    : mine
   const signedUp = tokyoToday(new Date(user.created_at))
   const step = nextStep({ classes, canCreate: profile?.can_create_classes === true })
   // No class yet: the card below already is 「クラスに参加」 or 「クラスを作る」.
   const cardAddsClass = !homeProject && (step.kind === 'join' || step.kind === 'createClass')
-  const teachesOnly = classes.every((c) => c.organizer)
   const tClasses = await getTranslations('classes')
 
   // Soft pastel (2026-11-06): the date as a small line above a big

@@ -60,6 +60,19 @@ export async function BoardTaskRow({
   const boardPath = `/classes/${classId}/project`
   const linkHref = `${boardPath}/tasks/${task.id}/link`
 
+  // On a computer the controls of a task I can act on share one line (2026-12-31);
+  // 編集 then stands among them, so it is there twice and one is hidden.
+  const oneLine = mine || unassigned
+  const editLink = (place: string) => (
+    <Link
+      href={`${boardPath}/tasks/${task.id}`}
+      className={`min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4 ${place}`}
+    >
+      {t('editTask')}
+      <span className="sr-only"> {task.title}</span>
+    </Link>
+  )
+
   return (
     <li className="flex flex-col border-b border-dashed border-border py-0 last:border-b-0">
       {mine ? (
@@ -90,7 +103,7 @@ export async function BoardTaskRow({
       )}
       {/* The due day and 編集 (0063) share a line: fixing a name, a goal or a
           wrong entry is the same place on every task. */}
-      <div className="flex min-h-11 items-center justify-between gap-3">
+      <div className={`flex min-h-11 items-center justify-between gap-3 ${oneLine ? 'lg:min-h-0' : ''}`}>
         {task.due ? (
           <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
             {overdue ? t('overdueTask') : t('dueTask', { date: formatDate(task.due, locale) })}
@@ -98,13 +111,7 @@ export async function BoardTaskRow({
         ) : (
           <span />
         )}
-        <Link
-          href={`${boardPath}/tasks/${task.id}`}
-          className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4"
-        >
-          {t('editTask')}
-          <span className="sr-only"> {task.title}</span>
-        </Link>
+        {editLink(`-mr-2 inline-flex ${oneLine ? 'lg:hidden' : ''}`)}
       </div>
 
       {/* My Google file: when it was last read, or that it can't be read. */}
@@ -142,53 +149,56 @@ export async function BoardTaskRow({
         </>
       )}
 
-      {mine && task.inputMode === 'document' && (
-        <div className="pb-3.5">
-          <Link href={`${boardPath}/tasks/${task.id}/write`} className={primaryButtonClass}>
-            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>
-            {t('keepWriting')}
-          </Link>
-        </div>
-      )}
-      {mine && task.inputMode === 'manual' && !source && task.metric !== 'status' && task.status !== 'done' && (
-        <>
-          {/* Writing in the app first: it counts itself, nothing to log by hand. */}
-          {task.metric === 'characters' && (task.shown.total ?? 0) === 0 && (
-            <div className="pt-1 pb-2">
-              <WriteInAppButton classId={classId} taskId={task.id} />
-            </div>
-          )}
-          <TaskLog classId={classId} taskId={task.id} userId={userId} title={task.title} metric={task.metric} unit={task.unit} />
-          <Link href={linkHref} className="-mt-2 inline-flex min-h-11 items-center self-start pb-1 text-[13px] font-semibold text-accent-text underline underline-offset-4">
-            {tGoogle(task.metric === 'characters' ? 'makeOrLinkDoc' : 'makeOrLinkFile')}
-          </Link>
-        </>
-      )}
-      {/* While the task is flagged, 「解決した」 stays in sight. Otherwise the
-          two rarely used controls share one fold, so a phone shows one row per
-          task instead of two (the author's ask of 2026-11-16). */}
-      {mine && task.status !== 'done' && stuckNote !== null && (
-        <StuckControl classId={classId} taskId={task.id} note={stuckNote} />
-      )}
-      {mine && task.status !== 'done' && (stuckNote === null || task.inputMode === 'manual') && (
-        <details className="group pb-1">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[13px] font-semibold text-accent-text [&::-webkit-details-marker]:hidden">
-            <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-open:rotate-90">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-            <span className="underline underline-offset-4">{t('more')}</span>
-          </summary>
-          <div className="flex flex-col border-l-2 border-border pl-3">
-            {stuckNote === null && <StuckControl classId={classId} taskId={task.id} note={null} />}
-            {task.inputMode === 'manual' && <HandOverControl classId={classId} taskId={task.id} teammates={teammates} />}
+      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-4 lg:pb-2">
+        {mine && task.inputMode === 'document' && (
+          <div className="pb-3.5 lg:pb-1">
+            <Link href={`${boardPath}/tasks/${task.id}/write`} className={primaryButtonClass}>
+              <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>
+              {t('keepWriting')}
+            </Link>
           </div>
-        </details>
-      )}
-      {unassigned && (
-        <div className="pb-3.5">
-          <ClaimButton classId={classId} taskId={task.id} />
-        </div>
-      )}
+        )}
+        {mine && task.inputMode === 'manual' && !source && task.metric !== 'status' && task.status !== 'done' && (
+          <>
+            {/* Writing in the app first: it counts itself, nothing to log by hand. */}
+            {task.metric === 'characters' && (task.shown.total ?? 0) === 0 && (
+              <div className="pt-1 pb-2 lg:py-0">
+                <WriteInAppButton classId={classId} taskId={task.id} />
+              </div>
+            )}
+            <TaskLog classId={classId} taskId={task.id} userId={userId} title={task.title} metric={task.metric} unit={task.unit} />
+            <Link href={linkHref} className="-mt-2 inline-flex min-h-11 items-center self-start pb-1 lg:mt-0 lg:min-h-12 lg:pb-0 text-[13px] font-semibold text-accent-text underline underline-offset-4">
+              {tGoogle(task.metric === 'characters' ? 'makeOrLinkDoc' : 'makeOrLinkFile')}
+            </Link>
+          </>
+        )}
+        {/* While the task is flagged, 「解決した」 stays in sight. Otherwise the
+            two rarely used controls share one fold, so a phone shows one row per
+            task instead of two (the author's ask of 2026-11-16). */}
+        {mine && task.status !== 'done' && stuckNote !== null && (
+          <StuckControl classId={classId} taskId={task.id} note={stuckNote} />
+        )}
+        {unassigned && (
+          <div className="pb-3.5 lg:pb-1">
+            <ClaimButton classId={classId} taskId={task.id} />
+          </div>
+        )}
+        {oneLine && editLink('hidden lg:-mx-2 lg:inline-flex lg:min-h-12')}
+        {mine && task.status !== 'done' && (stuckNote === null || task.inputMode === 'manual') && (
+          <details className="group pb-1 lg:flex-[1_1_15rem] lg:pb-0">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 lg:min-h-12 text-[13px] font-semibold text-accent-text [&::-webkit-details-marker]:hidden">
+              <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-open:rotate-90">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+              <span className="underline underline-offset-4">{t('more')}</span>
+            </summary>
+            <div className="flex flex-col border-l-2 border-border pl-3">
+              {stuckNote === null && <StuckControl classId={classId} taskId={task.id} note={null} />}
+              {task.inputMode === 'manual' && <HandOverControl classId={classId} taskId={task.id} teammates={teammates} />}
+            </div>
+          </details>
+        )}
+      </div>
     </li>
   )
 }

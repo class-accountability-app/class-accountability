@@ -80,7 +80,7 @@ function Drawing({ name }: { name: Illustration }) {
 // `ruled`: on the notebook rule (the class page and 声かけ, Prompt 13a). A
 // .rule-card with 14px padding and whole lines inside: the drawing in three
 // lines, title and text on 28px lines, the button in two. The other pages
-// keep the plain card until their spacing is reworked.
+// have the same card with looser spacing.
 export function EmptyState({
   illustration,
   title,
@@ -105,12 +105,12 @@ export function EmptyState({
         </div>
         {title && <Heading className="font-heading text-[17px] leading-7 font-bold text-ink">{title}</Heading>}
         <p className="text-sm leading-7 text-ink/85">{body}</p>
-        {action && <div className="flex h-14 w-full items-center">{action}</div>}
+        {action && <div className="flex h-14 w-full items-center justify-center">{action}</div>}
       </div>
     )
   }
   return (
-    <div className="flex w-full flex-col items-center gap-3 rounded-lg border border-border bg-surface px-5 py-6 text-center">
+    <div className="flex w-full flex-col items-center gap-3 rule-card px-5 py-6 text-center">
       <Drawing name={illustration} />
       {title && <Heading className="font-heading text-[17px] leading-7 font-bold text-ink">{title}</Heading>}
       <p className="text-sm text-ink/85">{body}</p>

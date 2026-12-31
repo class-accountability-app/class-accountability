@@ -508,6 +508,20 @@ export default async function ProjectPage({
         </div>
       </section>
 
+      {/* チームのいま (2026-11-15): who is here, right under the
+          overall progress (it had slid below my tasks). */}
+      {presenceRows && (
+        <TeamStatus
+          podId={pod.podId}
+          me={user.id}
+          members={members.map((m) => ({ id: m.id, name: m.name }))}
+          initial={presenceRows}
+          initialAway={awayRows}
+          sharing={board.shareOnline}
+          slim
+        />
+      )}
+
       {newsFirst && announcements}
 
       {sources.size > 0 && <GoogleSyncOnOpen />}
@@ -528,18 +542,6 @@ export default async function ProjectPage({
       </section>
       <BackgroundDoneCheck userId={user.id} done={recentFinishes} />
       {inviteOnTop && inviteCard}
-
-      {/* チームのいま (2026-11-15): who is here. */}
-      {presenceRows && (
-        <TeamStatus
-          podId={pod.podId}
-          me={user.id}
-          members={members.map((m) => ({ id: m.id, name: m.name }))}
-          initial={presenceRows}
-          initialAway={awayRows}
-          sharing={board.shareOnline}
-        />
-      )}
 
       <WhatChanged projectId={project.id} items={changes} />
       {!newsFirst && announcements}
@@ -612,13 +614,12 @@ export default async function ProjectPage({
 
       <aside aria-label={t('sideColumn')} className="flex min-w-0 flex-col gap-7">
         <div className="hidden lg:flex lg:flex-col lg:gap-7">{planCards('side')}</div>
+        {presenceRows && (
+          <TeamTable podId={pod.podId} me={user.id} members={teamRows} initial={presenceRows} initialAway={awayRows} />
+        )}
         {linkRows && <TeamLinks classId={classId} projectId={project.id} links={linkRows} />}
 
         <GoogleCard boardPath={boardPath} groupDocId={groupDocId} hasGoogle={board.hasGoogle} hasCountedTask={hasCountedTask} />
-
-      {presenceRows && (
-        <TeamTable podId={pod.podId} me={user.id} members={teamRows} initial={presenceRows} initialAway={awayRows} />
-      )}
 
       </aside>
       </div>

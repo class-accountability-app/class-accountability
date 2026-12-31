@@ -4,12 +4,13 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
+import { primaryButtonClass } from '@/components/buttons'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { checkClassDetails, type ClassField as Field } from '@/lib/class-details'
 import { createClass } from './actions'
 
 const inputClass =
-  'rounded-lg border border-border bg-surface px-3 py-3 text-ink placeholder:text-muted'
+  'h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted'
 
 export function CreateClassForm() {
   const t = useTranslations('classForm')
@@ -45,7 +46,7 @@ export function CreateClassForm() {
     const errorId = `${inputId}-error`
     return (
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={inputId} className="text-sm font-medium text-ink">
+        <label htmlFor={inputId} className="text-sm font-semibold text-ink">
           {label}
         </label>
         <input
@@ -66,15 +67,17 @@ export function CreateClassForm() {
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="flex w-full max-w-sm flex-col gap-3"
+      className="flex w-full flex-col gap-3 max-md:max-w-sm"
     >
-      {field('name', t('nameLabel'), t('namePlaceholder'))}
-      {field('university', t('universityLabel'))}
-      {field('term', t('termLabel'), t('termPlaceholder'))}
+      <div className="grid gap-3 md:grid-cols-3">
+        {field('name', t('nameLabel'), t('namePlaceholder'))}
+        {field('university', t('universityLabel'))}
+        {field('term', t('termLabel'), t('termPlaceholder'))}
+      </div>
       <button
         type="submit"
         disabled={isPending}
-        className="btn rounded-full bg-accent px-3 py-3 text-sm font-medium text-white disabled:opacity-50"
+        className={`${primaryButtonClass} w-full md:w-auto md:self-start`}
       >
         {isPending ? tCommon('creating') : t('submit')}
       </button>

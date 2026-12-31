@@ -13,26 +13,27 @@ const entry = (over: Partial<QueuedLog>): QueuedLog => ({
 })
 
 describe('sortQueue', () => {
-  it('never sends a refused entry again, and forgets it after a week too', () => {
+  it('never sends a refused entry again, and keeps it until it was read', () => {
     const now = QUEUE_MAX_AGE_MS + 5000
     const mine = entry({ clientId: 'a', queuedAt: now, refused: 'finished' })
     const old = entry({ clientId: 'b', queuedAt: 1, refused: 'notMine' })
     const other = entry({ clientId: 'c', queuedAt: now, userId: 'someone-else', refused: 'notMine' })
     const { send, refused, drop } = sortQueue([mine, old, other], 'me', now)
     expect(send).toEqual([])
-    expect(refused.map((e) => e.clientId)).toEqual(['a'])
-    expect(drop.map((e) => e.clientId).sort()).toEqual(['b', 'c'])
+    expect(refused.map((e) => e.clientId)).toEqual(['b', 'a'])
+    expect(drop.map((e) => e.clientId)).toEqual(['c'])
   })
 
-  it('sends my recent entries oldest first and drops the rest', () => {
+  it('sends my recent entries oldest first, and never drops an old one of mine silently', () => {
     const now = 10_000
     const a = entry({ clientId: 'a', queuedAt: 3000 })
     const b = entry({ clientId: 'b', queuedAt: 2000 })
     const other = entry({ clientId: 'o', userId: 'someone-else' })
     const old = entry({ clientId: 'x', queuedAt: now - QUEUE_MAX_AGE_MS - 1 })
-    const { send, drop } = sortQueue([a, b, other, old], 'me', now)
+    const { send, expired, drop } = sortQueue([a, b, other, old], 'me', now)
     expect(send.map((e) => e.clientId)).toEqual(['b', 'a'])
-    expect(drop.map((e) => e.clientId).sort()).toEqual(['o', 'x'])
+    expect(expired.map((e) => e.clientId)).toEqual(['x'])
+    expect(drop.map((e) => e.clientId)).toEqual(['o'])
   })
 })
 

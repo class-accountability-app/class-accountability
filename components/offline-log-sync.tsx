@@ -11,7 +11,7 @@ import { logTaskProgress } from '@/app/classes/[classId]/project/actions'
 // Sends ＋記録 entries saved while offline (lib/offline-log.ts): when the app
 // opens, when the connection comes back, and right after one is queued if the
 // browser thinks it is online. Root layout, signed in only. An entry that is
-// refused for good is shown above the page until the student confirms it.
+// refused for good or waited too long is shown above the page until the student confirms it.
 export function OfflineLogSync({ userId }: { userId: string }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -29,8 +29,9 @@ export function OfflineLogSync({ userId }: { userId: string }) {
       running.current = true
       let changed = 0
       try {
-        const { send, drop } = sortQueue(await readQueue(), userId, Date.now())
+        const { send, expired, drop } = sortQueue(await readQueue(), userId, Date.now())
         for (const entry of drop) await removeQueued(entry.clientId)
+        for (const entry of expired) await markRefused(entry, 'tooOld')
         for (const entry of send) {
           let result
           try {

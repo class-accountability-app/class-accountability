@@ -24,6 +24,18 @@ test('a teacher follows a team, posts news and never edits the board', async ({ 
   await expectNoSidewaysScroll(page)
 })
 
+test('a teacher’s Home asks for students first, then leads to the teams’ progress', async ({ signUp, t }) => {
+  const { teacher, classPath, joinPath } = await newClass(signUp, t)
+  const { page } = teacher
+  await page.goto('/')
+  await expect(page.getByRole('main').getByRole('link', { name: t('nextStep.share.action') })).toBeVisible()
+  await newTeam(signUp, t, joinPath, 'Yui')
+  await page.reload()
+  await page.getByRole('main').getByRole('link', { name: t('nextStep.teams.action') }).click()
+  await expect(page).toHaveURL(new RegExp(`${classPath}#team-progress$`))
+  await expect(page.getByRole('region', { name: t('teacher.title') })).toBeInViewport()
+})
+
 test('a removed student can’t come back with an old link once the code is new', async ({ signUp, t }) => {
   const { teacher, classPath, joinPath } = await newClass(signUp, t)
   const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')

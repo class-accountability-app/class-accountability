@@ -7,8 +7,12 @@ import type { Locale } from '@/i18n/config'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import { initialOf, tintOf, memberStatuses, onlineFirst, type AwayRow, type MemberStatus, type PresenceRow } from '@/lib/team-status'
 import { NudgeDialog, nudgeTarget, type NudgeTarget } from '@/components/nudges/nudge-dialog'
+import { FoldChevron } from '@/components/fold-chevron'
 import { StatusDot } from './status-dot'
 import { useTeamPresence } from './use-team-presence'
+
+// As many columns as fit; a card is never narrower than its words need.
+const cardGrid = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-2'
 
 // チームのいま (2026-11-15): who is here right now, at the top of Home and the
 // board. One card per teammate, online people first, each with a badge, a
@@ -25,6 +29,7 @@ export function TeamStatus({
   initial,
   initialAway,
   sharing,
+  slim = false,
 }: {
   podId: string
   me: string
@@ -33,6 +38,9 @@ export function TeamStatus({
   initialAway: AwayRow[]
   // Whether my own green dot is shown to the team (設定 → オンライン表示).
   sharing: boolean
+  // The board: only the row of badges until it is opened, on anything smaller
+  // than a wide computer window, so my tasks below it start early.
+  slim?: boolean
 }) {
   const t = useTranslations('teamStatus')
   const tNudges = useTranslations('nudges')
@@ -103,8 +111,20 @@ export function TeamStatus({
     )
   }
 
+  const sharingNote = (
+    <p className="text-[13px] leading-6 text-muted">
+      {sharing ? t('sharingOn') : t('sharingOff')}{' '}
+      <Link href="/settings" className="font-semibold text-ink underline underline-offset-4">
+        {t('settings')}
+      </Link>
+    </p>
+  )
+
   return (
-    <section aria-labelledby="team-status-heading" className="rule-card flex flex-col gap-2.5 px-5 py-5">
+    <section
+      aria-labelledby="team-status-heading"
+      className={`rule-card flex flex-col px-5 ${slim ? 'gap-1 py-3 xl:gap-2.5 xl:py-5' : 'gap-2.5 py-5'}`}
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 id="team-status-heading" className="font-heading text-[17px] leading-7 font-bold text-ink">
           {t('heading')}
@@ -115,9 +135,9 @@ export function TeamStatus({
         </p>
       </div>
       {/* Phones: one row of badges (a tap opens everyone's card), so the
-          team's status doesn't fill the first screen. From 640px the cards
-          are always shown. */}
-      <details className="group sm:hidden">
+          team's status doesn't fill the first screen. From 640px (slim: from
+          1280px) the cards are always shown. */}
+      <details className={`group ${slim ? 'xl:hidden' : 'sm:hidden'}`}>
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-2 [&::-webkit-details-marker]:hidden">
           {statuses.map((s) => (
             <span key={s.id} className="relative shrink-0">
@@ -130,20 +150,22 @@ export function TeamStatus({
               <StatusDot state={s.state} className="absolute -right-0.5 -bottom-0.5 ring-2 ring-surface" />
             </span>
           ))}
-          <span className="ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-ink underline underline-offset-4">
+          {/* Slim: the arrow says it opens, so a team of five fits on one line. */}
+          <span className={slim ? 'sr-only' : 'ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-ink underline underline-offset-4'}>
             <span className="group-open:hidden">{t('showAll')}</span>
             <span className="hidden group-open:inline">{t('hideAll')}</span>
           </span>
+          {slim && (
+            <span className="ml-auto">
+              <FoldChevron />
+            </span>
+          )}
         </summary>
-        <ul className="grid grid-cols-1 gap-2 pt-2.5">{statuses.map(card)}</ul>
+        <ul className={`${cardGrid} pt-2.5`}>{statuses.map(card)}</ul>
+        {slim && <div className="pt-2">{sharingNote}</div>}
       </details>
-      <ul className="hidden gap-2 sm:grid sm:grid-cols-2">{statuses.map(card)}</ul>
-      <p className="text-[13px] leading-6 text-muted">
-        {sharing ? t('sharingOn') : t('sharingOff')}{' '}
-        <Link href="/settings" className="font-semibold text-ink underline underline-offset-4">
-          {t('settings')}
-        </Link>
-      </p>
+      <ul className={`${cardGrid} ${slim ? 'max-xl:hidden' : 'max-sm:hidden'}`}>{statuses.map(card)}</ul>
+      <div className={slim ? 'max-xl:hidden' : undefined}>{sharingNote}</div>
       <NudgeDialog podId={podId} me={me} target={target} />
     </section>
   )

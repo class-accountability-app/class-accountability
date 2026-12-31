@@ -9,7 +9,6 @@ When you edit one, change the Japanese and English of a pair together, make the 
 The templates live in the Supabase dashboard; these files are their source. When one changes here, paste it there too.
 
 **Never in an email:**
-- the code in the subject or the hidden preview line. Both show on lock screens, the same rule as the app's pushes (CLAUDE.md, Edge Functions and pushes).
 - anything about the student, not even their own address (Supabase's deliverability advice; the footer used to say who it was sent to, removed 2026-12-17).
 
 ---
@@ -44,10 +43,12 @@ Authentication → Emails → Templates:
 
 | Template | Subject | Body |
 |---|---|---|
-| Magic link or OTP | `Study Pods ログインコード / Login code` | `magic-link.html` |
-| Confirm sign up | `Study Pods へようこそ / Welcome` | `confirm-signup.html` |
+| Magic link or OTP | `ログインコード / Login code: {{ .Token }}` | `magic-link.html` |
+| Confirm sign up | `ログインコード / Login code: {{ .Token }}` | `confirm-signup.html` |
 
 Paste the whole file into the body: the comment at the top is harmless.
+
+**Why the code is in the subject** (the author's choice, 2026-12-31): from iOS 26 on, an iPhone reads a code out of the notification of apps such as Gmail and offers it above the keyboard. A mail's notification shows the sender, the subject and the first line, so the code has to be there. "code" stands right before it, and both emails have the same subject because either can be the one with the code. The other side of it: on a phone that shows notifications in full while locked, someone who picks it up can read a code that works for 15 minutes. To undo it, take `: {{ .Token }}` out of both subjects.
 
 **Template variables:**
 - `{{ .Token }}`: the code
@@ -65,12 +66,13 @@ Use test accounts only (`private.allowed_test_emails`), never a student's.
 
 1. **Gmail and Outlook.** Log in with a test address in each.
    - The mail arrives within a minute and not in spam.
-   - The subject has no code, and the notification preview shows no code.
+   - The subject and the notification show the code.
 2. **Headers.** Open the message's headers ("Show original" in Gmail). Look for `spf=pass`, `dkim=pass` and `dmarc=pass`.
-3. **The code.** It works on the login screen and is refused after 15 minutes.
-4. **The button.** It logs in on a phone browser.
-5. **Home-screen app on iPhone.** The code works there; the button opens Safari instead, as the email says.
-6. **Reading on a phone.**
+3. **The code above the keyboard.** On an iPhone with iOS 26 or later, with Gmail's notifications on: ask for a code, stay on the login page and tap the field. The code is offered when the notification comes. It isn't while Gmail itself is open, because then no notification comes.
+4. **The code.** It works on the login screen and is refused after 15 minutes.
+5. **The button.** It logs in on a phone browser.
+6. **Home-screen app on iPhone.** The code works there; the button opens Safari instead, as the email says.
+7. **Reading on a phone.**
    - The code's blue box and the button are easy to read in Japanese and English.
    - No Japanese line breaks in the middle of a word; each English line sits right under its Japanese.
    - The mark shows, or with images blocked, the email still reads well without it.

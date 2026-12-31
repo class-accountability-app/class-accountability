@@ -18,6 +18,14 @@ describe('nextStep', () => {
     expect(run([cls('O', { organizer: true, podSize: null })])).toEqual({ kind: 'share', classId: 'O', className: 'Class O' })
   })
 
+  it('a teacher whose class has teams → their progress, once no class still waits for students', () => {
+    const run2 = (a: boolean, b: boolean) =>
+      run([cls('A', { organizer: true, podSize: null, hasTeams: a }), cls('B', { organizer: true, podSize: null, hasTeams: b })])
+    expect(run2(true, true)).toEqual({ kind: 'teams', classId: 'B', className: 'Class B' })
+    expect(run2(true, false)).toMatchObject({ kind: 'share', classId: 'B' })
+    expect(run2(false, true)).toMatchObject({ kind: 'share', classId: 'A' })
+  })
+
   it('a teacher without a class → create one; with any class, the usual step', () => {
     expect(nextStep({ classes: [], canCreate: true })).toEqual({ kind: 'createClass' })
     expect(nextStep({ classes: [cls('O', { organizer: true, podSize: null })], canCreate: true })).toMatchObject({ kind: 'share' })

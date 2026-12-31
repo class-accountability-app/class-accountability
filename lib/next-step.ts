@@ -4,14 +4,18 @@
 // the words and the button.
 //
 // In order, the first that applies:
-//   no class as a student    → join; share the link, for an organizer; create
-//                              a class, for a teacher who has none yet (0059)
+//   no class as a student    → join; create a class, for a teacher who has none
+//                              yet (0059); for an organizer, share the link of a
+//                              class without teams, else see the teams' progress
 //   invited to a team        → see the invitation
 //   a team without a project → start the project
 //   no team                  → start or join a team
 //   alone in a team          → invite classmates (the TEAM code and QR, on the
 //                              board and the class page; never the class link)
 //   otherwise                → open the project
+
+// Where the class page shows a teacher the teams' progress.
+export const TEAM_PROGRESS_ID = 'team-progress'
 
 export type NextStepClass = {
   id: string
@@ -21,6 +25,8 @@ export type NextStepClass = {
   podSize: number | null
   // A pending invitation to a team in this class, addressed to me.
   invited: boolean
+  // A class I run already has a team (organizers only).
+  hasTeams?: boolean
   // My team's project here.
   project: 'none' | 'started'
 }
@@ -29,6 +35,7 @@ export type NextStep =
   | { kind: 'join' }
   | { kind: 'createClass' }
   | { kind: 'share'; classId: string; className: string }
+  | { kind: 'teams'; classId: string; className: string }
   | { kind: 'invitation'; classId: string; className: string }
   | { kind: 'startProject'; classId: string; className: string }
   | { kind: 'pod'; classId: string; className: string }
@@ -46,8 +53,11 @@ export function nextStep({
 }): NextStep {
   const studying = classes.filter((c) => !c.organizer)
   if (studying.length === 0) {
-    const organized = classes.find((c) => c.organizer)
-    if (organized) return { kind: 'share', classId: organized.id, className: organized.name }
+    const toFill = classes.find((c) => c.organizer && !c.hasTeams)
+    if (toFill) return { kind: 'share', classId: toFill.id, className: toFill.name }
+    // Several classes under way: the newest one.
+    const underWay = classes.findLast((c) => c.organizer)
+    if (underWay) return { kind: 'teams', classId: underWay.id, className: underWay.name }
     return { kind: canCreate ? 'createClass' : 'join' }
   }
   const step = (kind: Exclude<NextStep['kind'], 'join' | 'createClass'>, c: NextStepClass) =>
