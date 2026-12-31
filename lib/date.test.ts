@@ -5,6 +5,7 @@ import {
   formatClock,
   formatDate,
   formatFullDate,
+  formatPastDate,
   formatDateTime,
   formatDayAgo,
   formatTimeAgo,
@@ -20,6 +21,17 @@ describe('formatFullDate', () => {
     expect(formatFullDate('2026-12-31T16:00:00Z', 'ja')).toBe('2027年1月1日')
     expect(formatFullDate('2026-12-31T16:00:00Z', 'en')).toBe('Jan 1, 2027')
     expect(formatFullDate('2026-01-20', 'ja')).toBe('2026年1月20日')
+  })
+})
+
+describe('formatPastDate', () => {
+  it('names the year only once that year is over, on Tokyo dates', () => {
+    const newYear = at('2026-12-31T15:00:00Z') // 1/1 2027 00:00 JST
+    const before = at('2026-12-31T14:59:00Z') // 12/31 2026 23:59 JST
+    expect(formatPastDate('2026-12-20', 'ja', before)).toBe('12月20日')
+    expect(formatPastDate('2026-12-20', 'ja', newYear)).toBe('2026年12月20日')
+    expect(formatPastDate('2026-12-20', 'en', newYear)).toBe('Dec 20, 2026')
+    expect(formatPastDate('2026-12-31T15:30:00Z', 'ja', newYear)).toBe('1月1日')
   })
 })
 

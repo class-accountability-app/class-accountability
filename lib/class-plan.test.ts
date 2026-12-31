@@ -5,6 +5,7 @@ import {
   isPlanKind,
   planView,
   termEndOf,
+  exampleTerm,
   termStartOf,
   type ClassPlanStatus,
 } from './class-plan'
@@ -16,6 +17,14 @@ const base: ClassPlanStatus = {
   covered_until: null,
   free_available: false,
 }
+
+describe('exampleTerm', () => {
+  it('is the semester of today, named after the year it starts in', () => {
+    expect(exampleTerm('2027-01-01')).toEqual({ year: '2026', season: 'fall' })
+    expect(exampleTerm('2027-04-01')).toEqual({ year: '2027', season: 'spring' })
+    expect(exampleTerm('2027-10-01')).toEqual({ year: '2027', season: 'fall' })
+  })
+})
 
 describe('termStartOf / termEndOf', () => {
   it('matches public.term_start() in 0057', () => {

@@ -105,7 +105,7 @@ export function rankOptions(list: readonly OptionAvailability[]): OptionAvailabi
 // leaves out, else nothing yet.
 export type PollSummary =
   | { kind: 'everyone'; optionId: string; more: number }
-  | { kind: 'best'; optionId: string; yes: number; cannot: string[]; unanswered: string[] }
+  | { kind: 'best'; optionId: string; yes: number; cannot: string[] }
   | { kind: 'none' }
 
 export function pollSummary(list: readonly OptionAvailability[]): PollSummary {
@@ -113,7 +113,7 @@ export function pollSummary(list: readonly OptionAvailability[]): PollSummary {
   if (all.length > 0) return { kind: 'everyone', optionId: all[0].optionId, more: all.length - 1 }
   const best = rankOptions(list).find((o) => o.yes.length + o.maybe.length > 0)
   if (!best) return { kind: 'none' }
-  return { kind: 'best', optionId: best.optionId, yes: best.yes.length, cannot: best.no, unanswered: best.unanswered }
+  return { kind: 'best', optionId: best.optionId, yes: best.yes.length, cannot: best.no }
 }
 
 // A time typed as a Tokyo date and clock ('2026-10-08', '16:30') as an ISO

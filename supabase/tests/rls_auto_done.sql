@@ -1,6 +1,7 @@
 -- =============================================================================
 -- rls_auto_done.sql — tests for 0054 and 0069 (done as soon as the target is
 -- reached, also when the entry that reaches it is an existing one that grew)
+-- and 0073 (started as soon as the count grows, wherever it comes from)
 -- =============================================================================
 -- ONE transaction that ends in ROLLBACK, like the other files here.
 -- Success is the final row: result = 'all RLS tests passed'.
@@ -72,8 +73,8 @@ begin
   -- Below the target: not done.
   insert into public.task_progress (task_id, user_id, progress_value, client_id, source)
   values (t1, a, 4, gen_random_uuid(), 'manual');
-  if (select status from public.project_tasks where id = t1) = 'done' then
-    raise exception 'FAIL: 4 of 10 must not be done';
+  if (select status from public.project_tasks where id = t1) <> 'doing' then
+    raise exception 'FAIL: 4 of 10 should be under way, not to do and not done (0073)';
   end if;
 
   -- Reaching it exactly: done, with done_at stamped (0044).
@@ -94,8 +95,8 @@ begin
   -- No target: never done automatically.
   insert into public.task_progress (task_id, user_id, progress_value, client_id, source)
   values (t2, a, 500, gen_random_uuid(), 'manual');
-  if (select status from public.project_tasks where id = t2) = 'done' then
-    raise exception 'FAIL: a task without a target must not become done';
+  if (select status from public.project_tasks where id = t2) <> 'doing' then
+    raise exception 'FAIL: a task without a target should be under way, and never done by itself';
   end if;
 
   -- Characters by hand, passing the target in one entry.
@@ -131,16 +132,25 @@ declare
 begin
   update public.project_tasks set input_mode = 'document' where id = t5;
   perform public.save_task_document(t5, 0, doc, 40);
-  if (select status from public.project_tasks where id = t5) = 'done' then
-    raise exception 'FAIL: 40 of 100 characters must not be done';
+  if (select status from public.project_tasks where id = t5) <> 'doing' then
+    raise exception 'FAIL: 40 of 100 written characters should be under way (0073)';
   end if;
 
-  perform public.save_task_document(t5, 1, doc, 99);
-  if (select status from public.project_tasks where id = t5) = 'done' then
-    raise exception 'FAIL: 99 of 100 characters must not be done';
+  -- Put back by hand: cutting text or saving the same count leaves it there,
+  -- writing more starts it again.
+  update public.project_tasks set status = 'todo' where id = t5;
+  perform public.save_task_document(t5, 1, doc, 30);
+  perform public.save_task_document(t5, 2, doc, 30);
+  if (select status from public.project_tasks where id = t5) <> 'todo' then
+    raise exception 'FAIL: a save that adds nothing must not start a task';
   end if;
 
-  perform public.save_task_document(t5, 2, doc, 100);
+  perform public.save_task_document(t5, 3, doc, 99);
+  if (select status from public.project_tasks where id = t5) <> 'doing' then
+    raise exception 'FAIL: 99 of 100 characters, grown in one sitting, should be under way';
+  end if;
+
+  perform public.save_task_document(t5, 4, doc, 100);
   if (select count(*) from public.task_progress where task_id = t5) <> 1 then
     raise exception 'FAIL: these saves should share one entry, or this test proves nothing';
   end if;
@@ -151,23 +161,23 @@ begin
 
   -- Reopened by hand to keep writing: the next saves leave it open.
   update public.project_tasks set status = 'doing' where id = t5;
-  perform public.save_task_document(t5, 3, doc, 130);
+  perform public.save_task_document(t5, 5, doc, 130);
   if (select status from public.project_tasks where id = t5) <> 'doing' then
     raise exception 'FAIL: a save above the target must not close a task that was reopened';
   end if;
 
   -- Cut back below the target, then over it again: that is reaching it again.
-  perform public.save_task_document(t5, 4, doc, 80);
+  perform public.save_task_document(t5, 6, doc, 80);
   if (select status from public.project_tasks where id = t5) <> 'doing' then
     raise exception 'FAIL: going below the target must change nothing';
   end if;
-  perform public.save_task_document(t5, 5, doc, 105);
+  perform public.save_task_document(t5, 7, doc, 105);
   if (select status from public.project_tasks where id = t5) <> 'done' then
     raise exception 'FAIL: crossing the target again should be done again';
   end if;
 
   -- Deleting text later never reopens it (0054).
-  perform public.save_task_document(t5, 6, doc, 20);
+  perform public.save_task_document(t5, 8, doc, 20);
   if (select status from public.project_tasks where id = t5) <> 'done' then
     raise exception 'FAIL: done must not be undone by a save';
   end if;
@@ -178,6 +188,19 @@ do $$
 begin
   if (select status from public.project_tasks where id = '00000000-0000-4000-8000-000000540104') = 'done' then
     raise exception 'FAIL: B''s task must be untouched';
+  end if;
+
+  -- 0073: a count from Google starts a task too, and a shrinking one doesn't.
+  insert into public.task_progress (task_id, user_id, progress_value, source)
+  values ('00000000-0000-4000-8000-000000540104', '00000000-0000-4000-8000-0000000054b2', 2, 'google_slides');
+  if (select status from public.project_tasks where id = '00000000-0000-4000-8000-000000540104') <> 'doing' then
+    raise exception 'FAIL: 2 of 5 slides counted in Google should be under way';
+  end if;
+  update public.project_tasks set status = 'todo' where id = '00000000-0000-4000-8000-000000540104';
+  insert into public.task_progress (task_id, user_id, progress_value, source)
+  values ('00000000-0000-4000-8000-000000540104', '00000000-0000-4000-8000-0000000054b2', -1, 'google_slides');
+  if (select status from public.project_tasks where id = '00000000-0000-4000-8000-000000540104') <> 'todo' then
+    raise exception 'FAIL: slides taken away must not start a task';
   end if;
 end $$;
 

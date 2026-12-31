@@ -5,7 +5,7 @@ import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimit } from '../team-limit'
-import { formatDate, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
+import { formatDate, formatPastDate, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
 import { deadlinePassed, groupTasksByOwner, isTaskFinished, projectPercent } from '@/lib/project-stats'
 import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-board'
 import { checkinStatus } from '@/lib/checkin'
@@ -46,7 +46,7 @@ import { TeamPresenceProvider } from '@/components/team/use-team-presence'
 import { OwnerPresence, OwnerStamp } from '@/components/team/owner-presence'
 import { OwnerCard } from '@/components/team/owner-card'
 import { TeamCodeForm } from '@/components/team/team-code-form'
-import { NudgeForm } from '@/components/nudges/nudge-form'
+import { NudgeButton } from '@/components/nudges/nudge-button'
 import { NudgeList, NudgeListProvider } from '@/components/nudges/nudge-list'
 import { BackgroundDoneCheck } from '@/components/project/background-done-check'
 import { isRecentFinish } from '@/lib/celebrate'
@@ -201,7 +201,7 @@ export default async function ProjectPage({
                     {p.title}
                   </Link>
                   <p className="font-meta text-xs leading-7 text-muted">
-                    {t('history.finished', { date: formatDate(p.finished_at, locale) })}
+                    {t('history.finished', { date: formatPastDate(p.finished_at, locale) })}
                   </p>
                 </li>
               ))}
@@ -389,7 +389,7 @@ export default async function ProjectPage({
           {group.ownerId !== null && !mine && <OwnerPresence userId={group.ownerId} memberIds={memberIds} me={user.id} />}
         </div>
         {group.ownerId !== null && !mine && (
-          <NudgeForm podId={pod.podId} fromUserId={user.id} toUserId={group.ownerId} />
+          <NudgeButton podId={pod.podId} me={user.id} to={group.ownerId} name={name} />
         )}
 
         {group.tasks.length === 0 ? (

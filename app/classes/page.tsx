@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { formatDate } from '@/lib/date'
+import { formatDate, formatPastDate } from '@/lib/date'
 import { CreateClassForm } from './create-class-form'
 import { CodeJoinForm } from '@/components/code-join-form'
 import { JoinClassButton } from '@/components/join-class-button'
@@ -113,7 +113,7 @@ export default async function ClassesPage() {
   const studyingOpen = open(studying)
   const ended = [...teaching, ...studying]
     .filter((c) => closed.has(c.id))
-    .map((c) => ({ ...c, needsTeam: false, lines: [t('closedOn', { date: formatDate(closed.get(c.id)!, locale) })] }))
+    .map((c) => ({ ...c, needsTeam: false, lines: [t('closedOn', { date: formatPastDate(closed.get(c.id)!, locale) })] }))
 
   // Each card says what tapping it does (2026-11-15), instead of a bare arrow,
   // and goes there: the team's board once I'm in a team, else the class page.

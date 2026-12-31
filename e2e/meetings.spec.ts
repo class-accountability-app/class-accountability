@@ -58,6 +58,9 @@ test('a team votes on times, fixes the one everyone can make, and keeps notes', 
     yui.page.getByRole('heading', { name: t('project.vote.summaryBest', { when: times[1], yes: 1, total: 2 }) })
   ).toBeVisible()
   await expect(chosenTime(yui.page, t)).toHaveText(times[1])
+  // Ken hasn't answered: said on top and beside the button, not under every time.
+  await expect(yui.page.getByText(t('project.vote.confirmUnanswered', { names: 'Ken' }))).toHaveCount(2)
+  await expect(yui.page.getByText(t('project.vote.whoUnanswered', { names: 'Ken' }), { exact: true })).toHaveCount(0)
   await expectNoSidewaysScroll(yui.page)
 
   // Ken is told that his answer is missing, and sees who can't come when.
@@ -69,6 +72,8 @@ test('a team votes on times, fixes the one everyone can make, and keeps notes', 
   await answer(ken.page, t, times[0], 'yes', { yes: 1, maybe: 0, no: 1 })
   await answer(ken.page, t, times[1], 'yes', { yes: 2, maybe: 0, no: 0 })
   await expect(ken.page.getByRole('heading', { name: t('project.vote.summaryEveryone', { when: times[1] }) })).toBeVisible()
+  // One time is still open for Ken, who answered the others.
+  await expect(timeRow(ken.page, times[2]).getByText(/Ken/)).toBeVisible()
 
   // Yui fixes it. Ken's page is still open and old: his answer is refused and
   // goes back to what it was.
@@ -78,6 +83,8 @@ test('a team votes on times, fixes the one everyone can make, and keeps notes', 
   await button(yui.page, t('project.vote.confirm')).click()
   await expect(yui.page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
   await expect(yui.page.getByRole('main').getByText(times[1]).first()).toBeVisible()
+  // Nobody has checked in: one line, not one for each person.
+  await expect(yui.page.getByText(t('project.noCheckin'), { exact: true })).toHaveCount(1)
   const first = timeRow(ken.page, times[0])
   await button(first, t('project.vote.answers.no')).click()
   await expect(ken.page.getByText(t('errors.pollClosed'))).toBeVisible()

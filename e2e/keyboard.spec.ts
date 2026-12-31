@@ -51,13 +51,14 @@ test('a student’s board keeps the keyboard’s place', async ({ signUp, t }) =
   await expect(button(page, t('teamName.rename'))).toBeFocused()
 
   // 声かけ
-  const nudge = button(page, t('nudges.open'))
-  const nudgeForm = page.getByRole('form', { name: t('nudges.open') })
-  await opensAndCloses(page, nudge, nudgeForm, button(nudgeForm, cancel))
+  const nudge = button(page, t('nudges.openTo', { name: 'Ken' })).filter({ hasText: t('nudges.open') })
+  const popup = page.getByRole('dialog', { name: t('nudges.dialogTitle', { name: 'Ken' }) })
+  await opensAndCloses(page, nudge, popup, button(popup, t('nudges.close')))
   await press(nudge)
-  await nudgeForm.getByLabel(t('nudges.messageLabel')).fill('Hi')
-  await press(button(nudgeForm, t('nudges.submit')))
-  await expect(page.getByText(t('nudges.sent'))).toBeVisible()
+  await popup.getByLabel(t('nudges.messageLabel'), { exact: true }).fill('Hi')
+  await press(button(popup, t('nudges.submit')))
+  await expect(popup.getByRole('status')).toHaveText(t('nudges.sent'))
+  await press(button(popup, t('nudges.close')).last())
   await expect(nudge).toBeFocused()
 
   // The entry that finishes the task takes the form away.

@@ -456,9 +456,7 @@ export async function logTaskProgress(
     }
   }
 
-  // The first entry means the work has started.
-  await supabase.from('project_tasks').update({ status: 'doing' }).eq('id', taskId).eq('status', 'todo')
-
+  // The database starts and finishes the task (0054, 0073), for every source.
   const reached = !error && before !== null && before !== 'done' && (await statusOf()) === 'done'
   const team = reached ? await loadTeamDone(supabase, taskId) : undefined
   refresh(classId)

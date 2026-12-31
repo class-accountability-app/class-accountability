@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { formatDate } from '@/lib/date'
+import { formatPastDate } from '@/lib/date'
 import { MenuSummary } from '@/components/menu-summary'
 import { loadClosedClasses } from '../closed'
 import { createClient } from '@/lib/supabase/server'
@@ -82,7 +82,7 @@ export async function ClassBar({ classId }: { classId: string }) {
     {closedAt && (
       <div className="print-hidden px-4 pt-3 sm:px-6">
         <p className="mx-auto w-full max-w-md rule-card tint-olive px-5 py-3 text-sm leading-7 text-ink md:max-w-xl lg:max-w-6xl">
-          <strong>{t('closedOn', { date: formatDate(closedAt, locale) })}</strong> {t('closedNote')}
+          <strong>{t('closedOn', { date: formatPastDate(closedAt, locale) })}</strong> {t('closedNote')}
         </p>
       </div>
     )}
