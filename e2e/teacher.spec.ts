@@ -85,13 +85,24 @@ test('a student stays a student and a teacher a teacher', async ({ signUp, t }) 
   await expectAccessible(tanaka.page, 'a new teacher’s announcements')
   await tanaka.page.goto('/settings')
   await expect(tanaka.page.getByText(t('settings.accountType.teacher'))).toBeVisible()
+  // In no team: none of what belongs to being in one.
+  await expect(tanaka.page.getByText(t('settings.push.hint.teacher'))).toBeVisible()
+  for (const key of ['settings.online.label', 'settings.away.label', 'google.settingsHeading', 'settings.calendar.heading'])
+    await expect(tanaka.page.getByText(t(key), { exact: true })).toHaveCount(0)
+  await expectAccessible(tanaka.page, 'a teacher’s settings')
+  // Before the first class, the card is the one way to create it.
+  await tanaka.page.goto('/')
+  await expect(tanaka.page.getByRole('main').getByRole('link', { name: t('nextStep.createClass.action') })).toBeVisible()
+  await expect(tanaka.page.getByRole('link', { name: t('joinClass.createNew') })).toHaveCount(0)
 
   // A student is offered no way to become one, and the address gives none.
-  const { joinPath } = await newClass(signUp, t)
+  const { teacher, classPath, joinPath } = await newClass(signUp, t)
   const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
   const { page } = yui
   await page.goto('/settings')
   await expect(page.getByText(t('settings.accountType.student'))).toBeVisible()
+  for (const key of ['settings.push.hint.student', 'settings.online.label', 'settings.away.label'])
+    await expect(page.getByText(t(key), { exact: true })).toBeVisible()
   await expect(page.getByRole('main').getByText(/先生として登録|register as a teacher/i)).toHaveCount(0)
   await page.goto('/classes')
   await expect(page.getByRole('button', { name: t('joinClass.buttonCode') })).toBeVisible()
@@ -108,6 +119,13 @@ test('a student stays a student and a teacher a teacher', async ({ signUp, t }) 
     await expect(button(tanaka.page, t('join.submit'))).toHaveCount(0)
   }
   await expectAccessible(tanaka.page, 'a student’s link opened by a teacher')
+
+  // A team that has done nothing yet is not started, not on track.
+  await teacher.page.goto(classPath)
+  await expect(teacher.page.getByText(t('teacher.pace.notStarted'), { exact: true })).toBeVisible()
+  await expect(teacher.page.getByText(t('teacher.pace.onTrack'), { exact: true })).toHaveCount(0)
+  await teacher.page.goto('/')
+  await expect(teacher.page.getByRole('heading', { name: t('home.teachingHeading') })).toBeVisible()
 })
 
 test('a teacher who came by a student’s link can still sign up as a teacher', async ({ newBrowser, signUp, t }) => {

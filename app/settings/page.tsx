@@ -43,7 +43,7 @@ function Chevron() {
   )
 }
 
-// Screen 13. Of its two notification switches only 声かけの通知 is built
+// Screen 13. Of its two notification switches only the one for pushes is built
 // (Prompt 10); there are no email nudges, so no 「メールでも受け取る」.
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ download?: string }> }) {
   const downloadFailed = (await searchParams).download === 'failed'
@@ -74,10 +74,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const today = tokyoToday()
   const awayUntil = isAway(awayRow?.away_until) ? (awayRow!.away_until as string) : null
 
-  // The feed holds a team's dates, so a teacher who is in no team has no use
-  // for it. Someone who has a feed always sees it, to turn it off.
+  // Online status, away days, Google and the calendar feed all belong to being
+  // in a team, so a teacher who is in none doesn't get them. Something that is
+  // already on always shows, to turn it off.
   const type = accountType(profile)
-  const showCalendar = !feedError && (feed !== null || myTeam !== null || type !== 'teacher')
+  const studies = myTeam !== null || type !== 'teacher'
+  const showAway = !awayError && (awayUntil !== null || studies)
+  const showGoogle = hasGoogle === true || studies
+  const showCalendar = !feedError && (feed !== null || studies)
 
   const emailNoteId = 'settings-email-note'
 
@@ -110,11 +114,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <h2 id="settings-notifications" className="mt-3 font-heading text-xl font-bold text-ink">
             {t('notificationsHeading')}
           </h2>
-          <PushRow />
-          <div className="border-t border-border">
-            <OnlineRow initialOn={presence?.share_online ?? true} />
-          </div>
-          {!awayError && (
+          <PushRow audience={studies ? 'student' : 'teacher'} />
+          {studies && (
+            <div className="border-t border-border">
+              <OnlineRow initialOn={presence?.share_online ?? true} />
+            </div>
+          )}
+          {showAway && (
             <div className="border-t border-border">
               <AwayRow
                 initialUntil={awayUntil}
@@ -129,12 +135,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
         <div className="flex min-w-0 flex-col gap-7">
 
-        <section aria-labelledby="settings-google" className={`${sectionClass} gap-2.5 px-5 py-5`}>
-          <h2 id="settings-google" className="font-heading text-xl font-bold text-ink">
-            {tGoogle('settingsHeading')}
-          </h2>
-          <GoogleRow connected={hasGoogle === true} />
-        </section>
+        {showGoogle && (
+          <section aria-labelledby="settings-google" className={`${sectionClass} gap-2.5 px-5 py-5`}>
+            <h2 id="settings-google" className="font-heading text-xl font-bold text-ink">
+              {tGoogle('settingsHeading')}
+            </h2>
+            <GoogleRow connected={hasGoogle === true} />
+          </section>
+        )}
 
         {showCalendar && (
           <section aria-labelledby="settings-calendar" className={`${sectionClass} gap-2.5 px-5 py-5`}>

@@ -145,7 +145,9 @@ test('a tab that was kept for a while is loaded again behind what it shows', asy
 
 test('pop-ups open and close with an animation', async ({ signUp, t }, info) => {
   const phone = info.project.name === 'phone-ja'
-  const { page, email } = await signUp('Yui')
+  // In a class: without one, Home has the form itself and no ＋ button.
+  const { joinPath } = await newClass(signUp, t)
+  const { page, email } = await signUp('Yui', { path: joinPath, invited: 'class' })
   await page.goto('/')
   const { started } = await watch(page)
 

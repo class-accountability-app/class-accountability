@@ -164,6 +164,8 @@ export default async function ClassPodsPage({
     const tTeacher = await getTranslations('teacher')
     const locale = (await getLocale()) as Locale
     const hasTools = !rosterError && !!rosterRows
+    // Nobody to announce anything to yet: inviting students is the main button.
+    const inviteFirst = !closed && Number(byCode?.member_count ?? 0) === 0
     // Screen D of the 2026-11-06 design: the class name big, then the team
     // summary with the class project on the left and the tools on the right
     // from 1024px. Phones get one column in the same order.
@@ -200,12 +202,12 @@ export default async function ClassPodsPage({
                 </Link>
               )}
               {!closed && (
-                <a href="#invite" className={secondaryButtonClass}>
+                <a href="#invite" className={inviteFirst ? primaryButtonClass : secondaryButtonClass}>
                   {tTeacher('inviteLink')}
                 </a>
               )}
               {hasTools && (
-                <a href="#announcements" className={primaryButtonClass}>
+                <a href="#announcements" className={inviteFirst ? secondaryButtonClass : primaryButtonClass}>
                   {tTeacher('announceLink')}
                 </a>
               )}

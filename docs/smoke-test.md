@@ -65,6 +65,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   create-class form. The third tab is お知らせ, ＋ creates a class (no 「コードで
   クラスに参加」), and Home says 「最初のクラスを作りましょう」 until the first class
   exists. Opening another class's student link says 「これは学生のためのリンクです」.
+  設定 has no オンライン表示, お休み, Google or calendar, and 「通知を受け取る」 says
+  it is about a team that has been quiet for a week.
 - [ ] 1.2d (2026-12-24) Logged out, the landing page's 「先生の方へ：見えるもの・
   料金」 and 「先生に見えるボードのデモ」. **Expect:** both pages open without
   logging in; the demo says 「デモ（架空のデータ）」 at the top and looks like the
@@ -91,6 +93,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 
 - [ ] 2.1 `O` opens the class page. **Expect:** join link + QR, student count,
   チームの管理, お知らせ, 目安, the class project list (add, edit, remove; several at once), the team summary.
+  The filled button at the top is 「学生を招くリンクとQRへ」 while the class has no
+  student, and 「お知らせを書く」 after that.
 - [ ] 2.1b (0045) `O` opens 「＋ プロジェクトを追加」, adds a second project with
   two tasks. **Expect:** it appears in the list; every existing team's board
   and Home show a switcher with both projects; the team summary has a line per
@@ -362,7 +366,7 @@ Docs' count of the body, not of the whole Doc when it has headings.
 
 ## 8. Push (phone)
 
-- [ ] 8.1 Settings → 声かけの通知 on (iPhone: from the home-screen app).
+- [ ] 8.1 Settings → 「通知を受け取る」 on (iPhone: from the home-screen app).
   **Expect:** permission prompt, then on.
 - [ ] 8.2 `B` sends `A` a 声かけ. **Expect:** a push on `A`'s phone within a
   minute (unless 23:00–07:00 JST: then at 07:00).
@@ -382,7 +386,7 @@ Docs' count of the body, not of the whole Doc when it has headings.
 
 - [ ] 9.1 `O` adds a 目安 "30% by <a date next week>". **Expect:** students see
   it under the project's %; `O` sees "n/m teams reached".
-- [ ] 9.2 `O`'s team summary: **Expect:** each team's %, on track / behind,
+- [ ] 9.2 `O`'s team summary: **Expect:** each team's %, on track / behind (未開始 until something is logged),
   last activity, check-ins this round, member names; CSV download opens in
   Excel without garbled Japanese.
 

@@ -510,6 +510,20 @@ Tests: `rls_limits.sql`, `lib/offline-log.test.ts`, `lib/nav.test.ts`, `lib/erro
 
 Tests: `rls_account_types.sql`, `rls_become_organizer.sql`, `lib/account-type.test.ts`, `lib/first-run.test.ts`, `lib/nav.test.ts`, `lib/errors.test.ts` and two in `e2e/teacher.spec.ts`. Trial run: `dry72.sql`.
 
+## Tidying up after the two account types (2026-12-31)
+
+Nine things found by looking at every main screen as a student and as a teacher after 0072, fixed on the author's go-ahead. No database change.
+
+- **設定 for a teacher in no team** leaves out オンライン表示, お休み and Google, as it already did the calendar: they all belong to being in a team. Something that is on (a Google connection, an away day, a calendar URL) still shows, to turn it off. A teacher from before 0072 who is in a team keeps everything.
+- **「声かけの通知」 is now 「通知を受け取る」.** The switch always covered every kind of push. Its hint names what the account can get: for a teacher that is only a team quiet for a week (`team_inactive`).
+- **`teamPace()`** says 未開始 at 0% with nothing logged and no check-in, with or without a deadline, unless the team is already behind. It said 順調, and counted the team in 「予定どおりのチーム」.
+- **One word for a teacher:** 先生, not 運営 or 運営者 (English: Teacher, not Organizer). 運営者 is left for the person who runs the service, as in the terms. The code and the database still say `organizer`.
+- **Home** says 「教えているクラス」 to someone who only teaches. Home and クラス have no ＋ button while there is no class, because the form or the card on the page is the same thing. The text on クラス pointed to a code field "above" that is below.
+- **The class page's filled button** is the invite link while the class has no student.
+- **65 unused texts** (goals and word counts from before project first, and others) are gone from both message files. Keys are typed (`global.d.ts`), so `tsc` fails on one that is still used.
+
+Tests: `lib/team-summary.test.ts`, `e2e/teacher.spec.ts`; `e2e/motion.spec.ts` now opens the ＋ sheet as a student who is in a class.
+
 ## Scope and roadmap, as first planned
 
 **In (MVP):** auth, create/join class, student-formed pods (start, invite, request to join; up to 6), targets + deadlines, manual progress logging, shared pod view, one "stuck on" nudge, churn detection (display-only).

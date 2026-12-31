@@ -67,7 +67,10 @@ export async function TeamSummary({ classId }: { classId: string }) {
   const separator = locale === 'ja' ? '、' : ', '
   const now = new Date()
   const paceOf = (r: SummaryRow) =>
-    teamPace({ hasProject: r.has_project, percent: r.percent, startDate: r.start_date, deadline: r.deadline }, now)
+    teamPace(
+      { hasProject: r.has_project, percent: r.percent, startDate: r.start_date, deadline: r.deadline, lastActivity: r.last_activity },
+      now,
+    )
   // One block per team; its rows are its active projects (or one empty row).
   const teams = new Map<number, SummaryRow[]>()
   for (const r of rows) teams.set(r.team_no, [...(teams.get(r.team_no) ?? []), r])

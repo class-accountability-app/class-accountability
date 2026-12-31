@@ -31,7 +31,7 @@ describe.each(['ja', 'en'] as const)('demoBoard (%s)', (locale) => {
     )
     expect(percent).toBe(54)
     expect(
-      teamPace({ hasProject: true, percent, startDate: board.project.start_date, deadline: board.project.deadline }, NOW),
+      teamPace({ hasProject: true, percent, startDate: board.project.start_date, deadline: board.project.deadline, lastActivity: NOW.toISOString() }, NOW),
     ).toBe('onTrack')
   })
 

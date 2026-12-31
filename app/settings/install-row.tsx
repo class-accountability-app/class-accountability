@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { promptInstall, useInstallHint } from '@/components/pwa'
 
-// The anchor the 声かけの通知 messages link to ("add it first").
+// The anchor the 通知を受け取る messages link to ("add it first").
 export const INSTALL_ROW_ID = 'install'
 
 // 設定's 「ホーム画面に追加」 row (lib/install-hint.ts decides which kind).
