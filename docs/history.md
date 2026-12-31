@@ -536,7 +536,7 @@ Tests: `lib/google-links.test.ts`; the rest needs Google itself (`docs/smoke-tes
 
 ## Signing out on an iPhone, and pasting the login code (2026-12-31)
 
-**Signing out** showed 「アドレスが無効です」 ("Safari can't open the page because the address is invalid") on the author's iPhone. The session did end, but the page after it never came. Since 2026-12-25 the route answered with only the path (`Location: /login`) and a 307. Safari has a known bug with a short address where a service worker is in use (WebKit 282427), and ours is. Chromium follows it, so the browser tests saw nothing. A 307 also sends the form a second time, to `/login`.
+**Signing out** showed 「アドレスが無効です」 ("Safari can't open the page because the address is invalid") on the author's iPhone. The session did end, but the page after it never came. Since 2026-12-25 the route answered with only the path (`Location: /login`) and a 307. The likely cause, not yet confirmed on an iPhone: Safari has had trouble with a short address where a service worker is in use (WebKit 282427 is a close case), and ours is. Chromium follows it, so the browser tests saw nothing. A 307 also sends the form a second time, to `/login`.
 
 - `seeOther(path)` (`lib/see-other.ts`) answers 303 with the whole address, from `appOrigin()`, so a build run on 127.0.0.1 still doesn't end on `localhost`. Sign-out and the failed 「自分のデータをダウンロード」 use it. `lib/see-other.test.ts` refuses a `Location` header written by hand in any route.
 - Safari itself isn't in the tests: `docs/smoke-test.md`, 1.3b.
