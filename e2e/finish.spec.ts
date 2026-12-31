@@ -41,3 +41,20 @@ test('finishing a task by hand is one tap, celebrated once, and can be taken bac
   await expect(status('Slides')).toHaveValue('doing')
   await expect(status('Handout')).toHaveValue('done')
 })
+
+test('a project finished early has no tick on its summary', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  await button(taskRow(page, 'Slides'), t('project.log.open')).click()
+  await taskRow(page, 'Slides').getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await button(taskRow(page, 'Slides'), t('project.log.submit')).click()
+  await expect(page.getByText(t('project.log.saved'))).toBeVisible()
+
+  await button(page, t('project.finish.button')).click()
+  await button(page, t('project.finish.confirm')).click()
+  await page.getByRole('main').getByRole('link', { name: 'Final presentation', exact: true }).click()
+  await expect(page.getByText(t('wrapUp.percent', { percent: 40 }), { exact: true })).toBeVisible()
+  await expect(page.getByText(/✓/)).toHaveCount(0)
+})

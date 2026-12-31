@@ -127,18 +127,19 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
           <h2 id="agenda-heading" className="font-heading text-[17px] leading-7 font-bold text-ink">
             {t('meeting.agenda')}
           </h2>
+          {/* Only who has checked in; the card below names the others, once. */}
+          {latest.size === 0 && <p className="text-sm leading-7 text-muted">{t('noCheckin')}</p>}
           {members.map((m) => {
             const checkin = latest.get(m.id)
-            const items = checkin ? [...checkin.items.values()] : []
+            if (!checkin) return null
+            const items = [...checkin.items.values()]
             return (
               <div key={m.id} className="flex flex-col border-b border-dashed border-ink/15 py-2 last:border-b-0">
                 <div className="flex min-h-7 items-center gap-2.5">
-                  <StatusStamp status={checkin ? 'active' : 'stale'} />
+                  <StatusStamp status="active" />
                   <h3 className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{displayName(m.id)}</h3>
                 </div>
-                {!checkin ? (
-                  <p className="text-[13px] leading-7 text-muted">{t('noCheckin')}</p>
-                ) : items.length === 0 ? (
+                {items.length === 0 ? (
                   <p className="text-[13px] leading-7 text-muted">{t('feed.noItems')}</p>
                 ) : (
                   <ul className="flex flex-col">
@@ -204,6 +205,9 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   const who = availability(poll.options, poll.votes, memberIds)
   const whoOf = new Map(who.map((w) => [w.optionId, w]))
   const names = (ids: string[]) => ids.map(displayName).join(tCommon('listSeparator'))
+  // Who hasn't answered at all is named once, in the summary. Under a time only
+  // someone who answered the others is missing.
+  const notYet = memberIds.filter((id) => !poll.votes.some((v) => v.userId === id))
   const rows = poll.options.map((o) => {
     const tally = tallies.find((x) => x.optionId === o.id)!
     const w = whoOf.get(o.id)!
@@ -216,7 +220,7 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
       yes: names(w.yes),
       maybe: names(w.maybe),
       no: names(w.no),
-      unanswered: names(w.unanswered),
+      unanswered: names(w.unanswered.filter((id) => !notYet.includes(id))),
       counts: { yes: w.yes.length, maybe: w.maybe.length, no: w.no.length, unanswered: w.unanswered.length },
     }
   })
@@ -234,7 +238,6 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   }
   const answerOf = new Map(poll.votes.map((v) => [`${v.optionId}:${v.userId}`, v.answer]))
   const MARK: Record<PollAnswer, string> = { yes: '○', maybe: '△', no: '✕' }
-  const notYet = memberIds.filter((id) => !poll.votes.some((v) => v.userId === id))
 
   return wrap(
     <>
@@ -260,10 +263,8 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
         {summary.kind === 'best' && summary.cannot.length > 0 && (
           <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{t('vote.confirmNo', { names: names(summary.cannot) })}</p>
         )}
-        {summary.kind === 'best' && summary.unanswered.length > 0 && (
-          <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">
-            {t('vote.confirmUnanswered', { names: names(summary.unanswered) })}
-          </p>
+        {notYet.length > 0 && (
+          <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{t('vote.confirmUnanswered', { names: names(notYet) })}</p>
         )}
       </section>
       <VoteGrid classId={classId} pollId={poll.id} rows={rows} rankedIds={rankOptions(who).map((w) => w.optionId)} mine={mine} />
@@ -306,11 +307,6 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
           </table>
         </div>
       </section>
-      {notYet.length > 0 && (
-        <p className="rule-card tint-hudson px-5 py-4 text-sm leading-7 text-ink">
-          {t('vote.notYet', { names: notYet.map(displayName).join(tCommon('listSeparator')) })}
-        </p>
-      )}
       <ConfirmPoll
         classId={classId}
         pollId={poll.id}

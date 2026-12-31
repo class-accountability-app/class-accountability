@@ -128,6 +128,13 @@ export function formatDate(value: DateInput, locale: Locale): string {
   }).format(toDate(value))
 }
 
+// 1月20日, or 2026年12月20日 once that year is over: for days that stay on a page
+// for months, like when a project finished or a class was closed.
+export function formatPastDate(value: DateInput, locale: Locale, now: Date = new Date()): string {
+  const yearOf = (date: Date) => tokyoToday(date).slice(0, 4)
+  return yearOf(toDate(value)) === yearOf(now) ? formatDate(value, locale) : formatFullDate(value, locale)
+}
+
 // 2026年1月20日 / Jan 20, 2026: for things read long after, like the printed
 // project report (0061).
 export function formatFullDate(value: DateInput, locale: Locale): string {

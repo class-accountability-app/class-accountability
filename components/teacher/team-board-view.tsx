@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { formatDate, formatDateTime, formatDayAgo } from '@/lib/date'
+import { formatDate, formatDateTime, formatDayAgo, formatPastDate } from '@/lib/date'
 import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
 import type { TeamBoard } from '@/lib/teacher-board'
@@ -146,7 +146,7 @@ export async function TeamBoardView({ board, action, nav }: { board: TeamBoard; 
               ))}
             </ul>
             {board.checkins_since && (
-                <p className="pt-2 text-[13px] leading-6 text-muted">{t('checkinsSince', { date: formatDate(board.checkins_since, locale) })}</p>
+                <p className="pt-2 text-[13px] leading-6 text-muted">{t('checkinsSince', { date: formatPastDate(board.checkins_since, locale) })}</p>
               )}
           </section>
 

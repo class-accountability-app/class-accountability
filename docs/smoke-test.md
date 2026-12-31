@@ -249,6 +249,9 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   card appears without moving. Writing in Study Pods past a target shows the same
   card once the save finishes, and the board then says 完了 (0069). Reopen that
   task (進行中) and write a little more: it stays 進行中.
+- [ ] 4.0c (0073) Write a few words in a script that says 未着手, and let Google
+  count a linked file with something in it. **Expect:** both tasks say 進行中 on
+  the board and on the teacher's.
 - [ ] 4.0a (2026-12-26) `A` taps the round check beside one of their tasks.
   **Expect:** the check stamps in, the card 「完了しました」 says how many of the
   team's tasks are done, and the status says 完了. A second tap: 進行中, no card.
@@ -370,9 +373,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
   Google Calendar and .ics links work; 打ち合わせのメモ saves and shows who
   updated it.
 - [ ] 7.x (2026-11-15) Open poll with `A`, `B`, `C` answering differently.
-  **Expect:** each time lists names under 行ける / なんとか / 行けない / 未回答
-  with a bar; the top card names a time everyone can make, or the best time
-  and who it leaves out; 並び順 switches between 日時順 and おすすめ順; on a
+  **Expect:** each time lists names under 行ける / なんとか / 行けない with a bar,
+  and under 未回答 whoever answered other times but not this one; the top card
+  names a time everyone can make, or the best time and who it leaves out; 並び順 switches between 日時順 and おすすめ順; on a
   laptop a table shows times down and people across; picking a time under
   打ち合わせの日時 says who can't come before 「この日時にきめる」.
 

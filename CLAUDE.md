@@ -15,7 +15,7 @@ Study Pods (https://www.study-pods.org): a group-project app for university stud
 The loop: sign up → join a class → start or join a team → the team's project (tasks with owners) → progress is logged, by hand or automatically → teammates see it live → every few days (default 4) each member shares a check-in → optional 声かけ (nudge).
 
 - **Projects:** a team can run several at once, its own or ones the teacher gave every team. Finished ones stay as read-only history. The board (`/classes/[classId]/project`) is the main screen.
-- **A task is measured** by status, by a count (slides, rows, words) or by characters. Numbers come from ＋記録, from the in-app editor, or from a linked Google file that the server re-counts about every 5 minutes in the daytime. A counted task turns done by itself when it reaches its goal.
+- **A task is measured** by status, by a count (slides, rows, words) or by characters. Numbers come from ＋記録, from the in-app editor, or from a linked Google file that the server re-counts about every 5 minutes in the daytime. A counted task turns 進行中 by itself when its count grows, and done when it reaches its goal.
 - **Teams** are formed by the students or by the teacher. The size limit is per class, 2–10, default 6.
 - **An account is a student or a teacher, for good** (0072): chosen at sign-up, or a student by joining a class. Only the owner's SQL changes it; `accountType()` reads it.
 - **Teachers** ("organizers") sign themselves up. They manage classes and teams and get a read-only view of each team's board. They are never counted as students and never in a team.

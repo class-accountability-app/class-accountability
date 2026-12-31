@@ -135,10 +135,10 @@ describe('who can make each time', () => {
   it('otherwise gives the best time and who it leaves out', () => {
     const some = votes.filter((x) => x.optionId !== 'thu1630')
     expect(pollSummary(availability(options, some, members))).toEqual({
-      kind: 'best', optionId: 'wed1800', yes: 2, cannot: [], unanswered: [],
+      kind: 'best', optionId: 'wed1800', yes: 2, cannot: [],
     })
     expect(pollSummary(availability(options, [v('wed1230', 'a', 'yes'), v('wed1230', 'b', 'no')], members))).toEqual({
-      kind: 'best', optionId: 'wed1230', yes: 1, cannot: ['b'], unanswered: ['c'],
+      kind: 'best', optionId: 'wed1230', yes: 1, cannot: ['b'],
     })
   })
 

@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { formatDate } from '@/lib/date'
+import { formatPastDate } from '@/lib/date'
 import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
 import { ProgressBar } from '@/components/progress-bar'
@@ -86,7 +86,7 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
           <p className="font-meta text-[13px] leading-7 text-muted">{t('kicker')}</p>
           <h1 className="font-heading text-[28px] leading-tight font-bold text-ink [overflow-wrap:anywhere] lg:text-[36px]">{project.title}</h1>
           <p className="pt-1 font-meta text-[13px] leading-7 text-muted">
-            {t('dates', { start: formatDate(project.start_date, locale), end: formatDate(project.finished_at, locale) })}
+            {t('dates', { start: formatPastDate(project.start_date, locale), end: formatPastDate(project.finished_at, locale) })}
           </p>
         </div>
 
@@ -99,7 +99,10 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
             <div className="flex h-7 items-center">
               <ProgressBar value={percent} max={100} valueText={t('percent', { percent })} />
             </div>
-            <p className="text-sm leading-7 font-semibold text-ink">✓ {t('percent', { percent })}</p>
+            <p className="text-sm leading-7 font-semibold text-ink">
+              {percent === 100 && '✓ '}
+              {t('percent', { percent })}
+            </p>
           </div>
         </section>
 

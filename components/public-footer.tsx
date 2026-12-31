@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { tokyoToday } from '@/lib/date'
 import {
   CONTACT_EMAIL,
   LEGAL_PATH,
@@ -72,7 +73,7 @@ export function PublicFooter({ signedIn }: { signedIn: boolean }) {
               </a>
             </span>
           </div>
-          <span className="font-meta text-xs text-muted">{t('copyright')}</span>
+          <span className="font-meta text-xs text-muted">{t('copyright', { year: tokyoToday().slice(0, 4) })}</span>
         </div>
       </div>
     </footer>

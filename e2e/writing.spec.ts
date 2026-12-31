@@ -22,6 +22,8 @@ test('writing is saved and counted, and only the writer can read it', async ({ s
   const count = t('project.valueChars', { total: '11', target: '100' })
   await yui.page.goto(`${classPath}/project`)
   await expect(taskRow(yui.page, 'Script').getByText(count).first()).toBeVisible()
+  // Writing has started the task (0073).
+  await expect(taskRow(yui.page, 'Script').getByRole('combobox')).toHaveValue('doing')
 
   // A teammate sees the count. The writing page sends them back to the board.
   const ken = await joinTeam(signUp, t, teamPath, 'Ken')
@@ -35,6 +37,7 @@ test('writing is saved and counted, and only the writer can read it', async ({ s
   await teacher.page.getByRole('link', { name: t('teacher.openBoard') }).click()
   await expect(teacher.page.getByText(t('teacherBoard.notShown'))).toBeVisible()
   await expect(teacher.page.getByText(t('teacherBoard.writtenInApp')).first()).toBeVisible()
+  await expect(teacher.page.getByText(t('project.status.doing'), { exact: true })).toBeVisible()
   expect(await teacher.page.content()).not.toContain('secret words')
 })
 

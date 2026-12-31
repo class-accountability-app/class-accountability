@@ -38,6 +38,13 @@ export function termEndOf(termStart: string): string {
   return termStart.slice(5) === '04-01' ? `${year}-09-30` : `${year + 1}-03-31`
 }
 
+// The semester the 学期 field gives as its example: 2026 秋学期 until the end of
+// March 2027, then 2027 春学期.
+export function exampleTerm(ymd: string): { year: string; season: 'spring' | 'fall' } {
+  const start = termStartOf(ymd)
+  return { year: start.slice(0, 4), season: start.slice(5) === '04-01' ? 'spring' : 'fall' }
+}
+
 // What the Plan card shows: covered (olive) or not (Hudson), and which ways
 // to cover it are offered.
 export function planView(status: ClassPlanStatus): {

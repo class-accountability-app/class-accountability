@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
-import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
+import { CLASS_PLAN_PRICE_YEN, exampleTerm } from '@/lib/class-plan'
+import { tokyoToday } from '@/lib/date'
 import { checkClassDetails, type ClassField as Field } from '@/lib/class-details'
 import { createClass } from './actions'
 
@@ -16,6 +17,7 @@ export function CreateClassForm() {
   const t = useTranslations('classForm')
   const tCommon = useTranslations('common')
   const id = useId()
+  const term = exampleTerm(tokyoToday())
   const formRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, ErrorKey>>>({})
@@ -72,7 +74,7 @@ export function CreateClassForm() {
       <div className="grid gap-3 md:grid-cols-3">
         {field('name', t('nameLabel'), t('namePlaceholder'))}
         {field('university', t('universityLabel'))}
-        {field('term', t('termLabel'), t('termPlaceholder'))}
+        {field('term', t('termLabel'), t(term.season === 'spring' ? 'termSpring' : 'termFall', { year: term.year }))}
       </div>
       <button
         type="submit"

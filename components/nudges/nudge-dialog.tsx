@@ -7,7 +7,7 @@ import { FieldError, describedField, useFocusFirstInvalid } from '@/components/f
 import { useKeyboardPlacement } from '@/components/use-keyboard-placement'
 import { closeDialog, openDialog } from '@/lib/dialog'
 import { initialOf } from '@/lib/team-status'
-import { useSendNudge } from './nudge-form'
+import { useSendNudge } from './use-send-nudge'
 
 // Who the popup is for. A new object each time a name is pressed, so pressing
 // the same name again opens it again, with an empty message.
@@ -20,9 +20,9 @@ export function nudgeTarget(id: string, name: string, before: NudgeTarget | null
 // Ready messages: one tap fills the box, so nobody has to type on a phone.
 const QUICK = ['quickHow', 'quickStuck', 'quickHelp', 'quickThanks'] as const
 
-// 声をかける from a teammate's name (2026-12-24): チームのいま on Home and the
-// board, and チームのようす. The same server action as on the board, so the
-// limit (0011) and the push (0018) are the same. On phones a card at the
+// 声をかける, everywhere (2026-12-24, the only way since 2026-12-31): チームのいま
+// on Home and the board, チームのようす, and the board's member cards
+// (nudge-button.tsx). On phones a card at the
 // bottom of the screen that opens without the keyboard; once the message box
 // is tapped it moves into the part the keyboard leaves visible, and keeps only
 // what is needed for typing.

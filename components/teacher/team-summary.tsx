@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { formatDate, formatDayAgo } from '@/lib/date'
+import { formatDayAgo, formatPastDate } from '@/lib/date'
 import Link from 'next/link'
 import { TEAM_PROGRESS_ID } from '@/lib/next-step'
 import { expectedPercent, teamPace } from '@/lib/team-summary'
@@ -197,7 +197,7 @@ export async function TeamSummary({ classId }: { classId: string }) {
                     <span className="font-meta text-xs font-normal text-muted"> · {team}</span>
                   </span>
                   {f.finished_at && (
-                    <span className="font-meta text-xs leading-6 text-muted">{t('finished.on', { date: formatDate(f.finished_at, locale) })}</span>
+                    <span className="font-meta text-xs leading-6 text-muted">{t('finished.on', { date: formatPastDate(f.finished_at, locale) })}</span>
                   )}
                   <span className="flex flex-wrap gap-x-4">
                     <Link
