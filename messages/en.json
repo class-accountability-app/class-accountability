@@ -1,6 +1,7 @@
 {
   "metadata": {
     "title": "Study Pods",
+    "titleTemplate": "{name} | Study Pods",
     "description": "Small study teams for your course: keep going, together with your classmates.",
     "landingTitle": "Study Pods | Small study groups, scoped to your class",
     "landingDescription": "Study Pods puts a few students from the same class into a team, so you can see how far along everyone is on assignments and reports.",
@@ -11,6 +12,30 @@
     "teachersTitle": "For teachers | Study Pods",
     "teachersDescription": "See each team’s progress on group projects. One class each semester is free, and students never pay.",
     "teacherDemoTitle": "Demo board (made-up data) | Study Pods"
+  },
+  "pageTitles": {
+    "login": "Log in",
+    "confirm": "Log in from the email",
+    "welcome": "Getting started",
+    "startPod": "Start or join a team",
+    "join": "Class invitation",
+    "team": "Team invitation",
+    "settings": "Settings",
+    "nudges": "Nudges and notices",
+    "classes": "All classes",
+    "class": "Class page",
+    "board": "Team project",
+    "editProject": "Edit project",
+    "newTask": "New task",
+    "editTask": "Edit task",
+    "linkTask": "Link a Google file",
+    "checkin": "Check in",
+    "checkins": "Team check-ins",
+    "meetings": "Team meetings",
+    "newMeeting": "Ask about a meeting time",
+    "meeting": "Meeting",
+    "history": "Finished project",
+    "teamBoard": "Team board (view only)"
   },
   "common": {
     "listSeparator": ", ",
@@ -1184,10 +1209,8 @@
     "feed": {
       "title": "Check-in, {date}",
       "sub": "{shared} of {total} have shared",
-      "none": "No one has shared for this check-in yet.",
       "noItems": "No tasks owned at the time.",
       "waiting": "Not shared yet: {names}",
-      "nudge": "Send a nudge",
       "previous": "See the previous check-in",
       "current": "Back to this check-in",
       "noteEdit": "Fix my note",
@@ -1734,7 +1757,7 @@
     "swapWith": "Swap with someone in {team}",
     "swapOption": "⇄ {name}",
     "unassignedHint": "Tick students to make a new team, or use the menu on the right to add one to an existing team. A menu choice applies at once.",
-    "moveHint": "Choosing from the menu next to a name moves the student at once. Their tasks go back to unassigned; the numbers they logged stay.",
+    "moveHint": "Open a team to rename it or move its students. Choosing from the menu next to a name moves the student at once. Their tasks go back to unassigned; the numbers they logged stay.",
     "teamSizeHeading": "Team size limit",
     "teamSizeLabel": "Most people in one team",
     "teamSizeOption": "{n}",

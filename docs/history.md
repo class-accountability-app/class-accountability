@@ -602,3 +602,13 @@ A look over 17 screens with a team of six, fixed on the author's go-ahead.
 - **One way to send a 声かけ.** The member cards on the board opened a plain box of their own. They open the pop-up with the ready messages now (`components/nudges/nudge-button.tsx`). `NudgeForm` is gone; its saving part is `use-send-nudge.ts`.
 - **A finished project** has the ✓ before 「達成 …%」 only at 100%.
 - **The new year.** Days that stay on a page for months (a finished project, a closed class, since when a teacher sees check-ins) name their year once it is over: `formatPastDate()`. The footer's © year is today's. The example in 学期 is the semester of today (`exampleTerm()`), so 「2026 秋学期」 until the end of March 2027 and then 「2027 春学期」.
+
+## Six repairs: 声かけ from the check-in page, larger text, page titles (2027-01-01)
+
+A look over the forms and settings, on a 320 px phone, on a computer with larger text and as a teacher with six teams. No migration.
+
+- **声かけする on the check-in page** only led to the board. Now there is a button for each teammate who hasn't shared, 「○○さんに声をかける」, with the pop-up that is used everywhere (`NudgeButton`, `full`). The card 「まだだれも共有していません」 is gone: the line with the names says it.
+- **The table of times for a meeting** started on Monday, so late in the week most of it was empty, and all of it on a Sunday night. It starts today, or tomorrow once today's last row (21:30) is over, and goes on by seven days (`weekBounds()`).
+- **Larger text set in the browser** (not the zoom, which always worked). The menus mixed rem and px: at 125% and more the side menu lay on the page, and the pill behind the wrong tab. The menus, the pill's steps and the two switches in 設定 are all in rem now. `e2e/nav.spec.ts` measures them at 100, 125, 150 and 200%.
+- **Every page has a title** (WCAG 2.4.2): 「設定｜Study Pods」. The root layout has the template, `pageTitle()` (`lib/page-title.ts`) the names, from `pageTitles` in the messages. They are plain names, not the class or the project: no extra query, and nothing of a team in the browser's history. Public pages and the two that are printed (the title becomes the PDF's file name) keep their whole title with `absolute`. `/login` keeps 「Study Pods」 and the picture in link previews, because a shared class link leads a visitor there. `lib/page-title.test.ts` fails when a page has none.
+- **チームの管理** showed every team open: with six teams the class page was nine phone screens long. A team is one folded card with its members' names; opening it shows the name field and the menus.

@@ -10,6 +10,9 @@ import { readFirstRunFacts } from '@/lib/first-run-facts'
 import { StepHead } from '@/components/first-run/step-head'
 import { RoleQuestion } from './role-question'
 import { WelcomeForm } from './welcome-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('welcome')
 
 type ClassByCode = { name: string; term: string }
 

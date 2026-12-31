@@ -8,6 +8,9 @@ import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { CreatePodButton } from '@/app/classes/[classId]/create-pod-button'
 import { TeamCodeForm } from '@/components/team/team-code-form'
 import { loadTeamLimit } from '@/app/classes/[classId]/team-limit'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('startPod')
 
 // Step 2 of 3 of the first-run flow (Prompt 15): start a team, join one with
 // its code, ask to join one from the class page, or decide later. Each choice

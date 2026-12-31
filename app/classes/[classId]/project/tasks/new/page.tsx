@@ -4,6 +4,9 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../../load'
 import { TaskForm } from './task-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('newTask')
 
 // 新しいタスク (mockup view "newtask"). Any pod member adds a task and may give
 // it to any member, or to nobody yet (0022: any member edits the task list).

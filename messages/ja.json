@@ -1,6 +1,7 @@
 {
   "metadata": {
     "title": "Study Pods",
+    "titleTemplate": "{name}｜Study Pods",
     "description": "同じ授業の仲間と、いっしょに進める小さな学習チームです。",
     "landingTitle": "Study Pods｜同じ授業の、小さな学習グループ",
     "landingDescription": "同じ授業を受けている少人数のグループで、課題やレポートの進み具合をゆるやかに見せ合うアプリです。",
@@ -11,6 +12,30 @@
     "teachersTitle": "先生の方へ｜Study Pods",
     "teachersDescription": "グループ課題の進み具合を、チームごとに見られます。学期ごとに1クラスは無料、学生はずっと無料です。",
     "teacherDemoTitle": "デモのボード（架空のデータ）｜Study Pods"
+  },
+  "pageTitles": {
+    "login": "ログイン",
+    "confirm": "メールからログイン",
+    "welcome": "はじめての設定",
+    "startPod": "チームをつくる・入る",
+    "join": "クラスへの招待",
+    "team": "チームへの招待",
+    "settings": "設定",
+    "nudges": "声かけ・お知らせ",
+    "classes": "クラス一覧",
+    "class": "クラスのページ",
+    "board": "チームのプロジェクト",
+    "editProject": "プロジェクトを編集",
+    "newTask": "新しいタスク",
+    "editTask": "タスクを編集",
+    "linkTask": "Google のファイルとつなぐ",
+    "checkin": "チェックインする",
+    "checkins": "みんなのチェックイン",
+    "meetings": "チームの打ち合わせ",
+    "newMeeting": "打ち合わせの日程を聞く",
+    "meeting": "打ち合わせ",
+    "history": "終わったプロジェクト",
+    "teamBoard": "チームのボード（見るだけ）"
   },
   "common": {
     "listSeparator": "、",
@@ -1184,10 +1209,8 @@
     "feed": {
       "title": "{date}のチェックイン",
       "sub": "{total}人中{shared}人が共有済み",
-      "none": "このチェックインでは、まだだれも共有していません。",
       "noItems": "担当しているタスクはありませんでした。",
       "waiting": "まだ共有していません：{names}",
-      "nudge": "声かけする",
       "previous": "前回のチェックインを見る",
       "current": "今回のチェックインにもどる",
       "noteEdit": "ひと言を直す",
@@ -1734,7 +1757,7 @@
     "swapWith": "{team}の人と入れ替える",
     "swapOption": "⇄ {name}さん",
     "unassignedHint": "チェックを入れて新しいチームを作るか、右のメニューで今あるチームに入れます。メニューは選ぶとすぐに反映されます。",
-    "moveHint": "名前の右のメニューで選ぶと、すぐに移動します。移った学生の担当タスクは「担当なし」に戻り、記録した数字は残ります。",
+    "moveHint": "チームを開くと、名前を変えたり、学生を移したりできます。名前の右のメニューで選ぶと、すぐに移動します。移った学生の担当タスクは「担当なし」に戻り、記録した数字は残ります。",
     "teamSizeHeading": "チームの人数の上限",
     "teamSizeLabel": "1チームの最大人数",
     "teamSizeOption": "{n}人",

@@ -4,6 +4,9 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../load'
 import { DeleteProject, EditProjectForm } from './project-forms'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('editProject')
 
 // プロジェクトを編集 (0063): the project the board is on. Anyone in the team
 // changes its name, deadline and check-in rhythm; deleting is for whoever

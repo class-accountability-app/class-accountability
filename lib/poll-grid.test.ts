@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { gridTimes, isPastSlot, mondayOf, slotKey, sortedKeys, splitSlotKey, weekBounds, weekDays } from './poll-grid'
+import { gridTimes, isPastSlot, slotKey, sortedKeys, splitSlotKey, weekBounds, weekDays } from './poll-grid'
 
 describe('poll grid', () => {
-  it('finds the Monday of a Tokyo week', () => {
-    expect(mondayOf('2026-10-30')).toBe('2026-10-26') // a Friday
-    expect(mondayOf('2026-10-26')).toBe('2026-10-26')
-    expect(mondayOf('2026-11-01')).toBe('2026-10-26') // a Sunday
-  })
-
-  it('lists the seven days from Monday', () => {
+  it('lists the seven days from the first', () => {
     expect(weekDays('2026-10-26')).toEqual([
       '2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01',
     ])
@@ -37,7 +31,15 @@ describe('poll grid', () => {
     expect(isPastSlot('2026-02-31T10:00', now)).toBe(true) // not a real day
   })
 
-  it('allows this week up to 12 weeks ahead', () => {
-    expect(weekBounds(new Date('2026-10-30T07:00:00Z'))).toEqual({ first: '2026-10-26', last: '2027-01-18' })
+  it('starts today and goes up to 12 weeks ahead', () => {
+    // A Friday: the first seven days end on Thursday, none of them over.
+    expect(weekBounds(new Date('2026-10-30T07:00:00Z'))).toEqual({ first: '2026-10-30', last: '2027-01-22' })
+  })
+
+  it('starts tomorrow once today has no time left', () => {
+    expect(weekBounds(new Date('2026-11-01T12:29:00Z')).first).toBe('2026-11-01') // 21:29 JST, 21:30 is still free
+    expect(weekBounds(new Date('2026-11-01T12:30:00Z')).first).toBe('2026-11-02')
+    expect(weekBounds(new Date('2026-11-01T14:59:00Z')).first).toBe('2026-11-02')
+    expect(weekBounds(new Date('2026-11-01T15:00:00Z')).first).toBe('2026-11-02') // midnight: that day is today now
   })
 })

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_NAME_MAX, groupRoster, splitPreview, type RosterRow, type RosterTeam } from '@/lib/organizer'
 import { TEAM_SIZE_DEFAULT, autoSplitSizes, isTeamFull } from '@/lib/team-size'
+import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { autoSplit, createTeam, moveStudent, renameTeam, swapStudents } from '@/app/classes/[classId]/organizer-actions'
@@ -225,15 +226,26 @@ function TeamCard({
   onSwap: (userId: string, otherUserId: string) => void
 }) {
   const t = useTranslations('organizer')
+  const tCommon = useTranslations('common')
   const id = useId()
   const [name, setName] = useState(team.name ?? '')
 
   return (
-    <div className="flex flex-col gap-2.5 rule-card px-5 py-5">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-ink [overflow-wrap:anywhere]">{label}</h3>
+    // Folded, with the names in sight: a class of ten teams was a very long page
+    // on a phone, and a teacher looks for a student by name. It stays as it is
+    // while the list behind it is saved and read again.
+    <details className="rule-card group px-5 py-3">
+      <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[1fr_auto_auto] content-center items-center gap-x-3 [&::-webkit-details-marker]:hidden">
+        <h3 className="min-w-0 text-[15px] font-semibold text-ink [overflow-wrap:anywhere]">{label}</h3>
         <span className="font-meta text-xs text-muted">{t('memberCount', { count: team.members.length })}</span>
-      </div>
+        <FoldChevron />
+        {team.members.length > 0 && (
+          <span className="col-span-2 min-w-0 text-[13px] leading-[1.7] text-muted [overflow-wrap:anywhere] group-open:hidden">
+            {team.members.map((m) => m.display_name).join(tCommon('listSeparator'))}
+          </span>
+        )}
+      </summary>
+      <div className="flex flex-col gap-2.5 pt-2.5 pb-2">
       <div className="flex items-end gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={`${id}-rename`} className="text-xs text-muted">
@@ -301,6 +313,7 @@ function TeamCard({
           </li>
         ))}
       </ul>
-    </div>
+      </div>
+    </details>
   )
 }

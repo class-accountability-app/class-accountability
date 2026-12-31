@@ -38,6 +38,9 @@ import { TEAM_INVITE_ID, inviteFirst } from '@/lib/team-invite'
 import { ClassSettings } from '@/components/teacher/class-settings'
 import { LeaveClass } from './leave-class'
 import { loadClosedClasses } from '../closed'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('class')
 
 
 type ClassProjectRow = { id: string; title: string; deadline: string | null; checkin_every_days: number; tasks: unknown }

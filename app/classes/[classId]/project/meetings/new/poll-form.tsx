@@ -39,7 +39,7 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
   const formRef = useRef<HTMLFormElement>(null)
   const [now] = useState(() => new Date())
   const bounds = useMemo(() => weekBounds(now), [now])
-  const [monday, setMonday] = useState(bounds.first)
+  const [firstDay, setFirstDay] = useState(bounds.first)
   const [step, setStep] = useState<30 | 60>(60)
   const [title, setTitle] = useState('')
   const [duration, setDuration] = useState<number>(POLL_DURATIONS[0])
@@ -54,7 +54,7 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
 
   const errorField = error ? FIELD_FOR_ERROR[error] : undefined
   const fieldError = (field: Field) => (errorField === field ? error : null)
-  const days = weekDays(monday)
+  const days = weekDays(firstDay)
   const times = gridTimes(step)
   const full = selected.size >= POLL_MAX_OPTIONS
 
@@ -171,8 +171,8 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              disabled={monday <= bounds.first}
-              onClick={() => setMonday(addDaysYmd(monday, -7))}
+              disabled={firstDay <= bounds.first}
+              onClick={() => setFirstDay(addDaysYmd(firstDay, -7))}
               className={`${secondaryButtonClass} px-3`}
               aria-label={t('poll.prevWeek')}
             >
@@ -183,8 +183,8 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
             </p>
             <button
               type="button"
-              disabled={monday >= bounds.last}
-              onClick={() => setMonday(addDaysYmd(monday, 7))}
+              disabled={firstDay >= bounds.last}
+              onClick={() => setFirstDay(addDaysYmd(firstDay, 7))}
               className={`${secondaryButtonClass} px-3`}
               aria-label={t('poll.nextWeek')}
             >

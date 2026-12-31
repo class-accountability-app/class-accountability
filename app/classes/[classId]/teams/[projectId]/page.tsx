@@ -5,6 +5,9 @@ import { createClient } from '@/lib/supabase/server'
 import { otherProjects, otherTeams, type TeamBoard, type TeamProjectRow } from '@/lib/teacher-board'
 import { TeamBoardView } from '@/components/teacher/team-board-view'
 import { secondaryButtonClass } from '@/components/buttons'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('teamBoard')
 
 const pill = (current: boolean) =>
   `inline-flex min-h-11 max-w-full items-center rounded-2xl px-4 py-1.5 text-sm font-semibold [overflow-wrap:anywhere] ${

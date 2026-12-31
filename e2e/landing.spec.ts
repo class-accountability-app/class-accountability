@@ -38,6 +38,15 @@ test('a shared link shows a picture and its own words, on both pages', async ({ 
   expect(new Set(pictures).size, 'each page has its own').toBe(2)
 })
 
+test('a class link shared by someone keeps the app’s name and picture, though it leads to the login', async ({ request, locale, t }) => {
+  const html = await (await request.get('/join/ABCD2345', { headers: { 'Accept-Language': locale! } })).text()
+  const meta = (name: string) => new RegExp(`<meta property="og:${name}" content="([^"]+)"`).exec(html)?.[1]
+  expect(/<title>([^<]+)</.exec(html)?.[1]).toBe(t('metadata.titleTemplate', { name: t('pageTitles.login') }))
+  expect(meta('title')).toBe(t('metadata.title'))
+  expect(meta('site_name')).toBe('Study Pods')
+  expect(meta('image')).toMatch(/opengraph-image/)
+})
+
 for (const { from, start, final, submit, end } of [
   { from: '/', start: 'landing.hero.cta', final: 'welcome.role.final.student', submit: 'welcome.submit', end: /\/$/ },
   { from: '/teachers', start: 'forTeachers.start', final: 'welcome.role.final.teacher', submit: 'welcome.teacher.submit', end: /\/classes#create-class$/ },

@@ -17,6 +17,9 @@ import { OnlineRow } from './online-row'
 import { AwayRow } from './away-row'
 import { CalendarRow } from './calendar-row'
 import { SignOutForm } from '@/components/sign-out-form'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('settings')
 
 const LANGUAGE_NAMES = { ja: '日本語', en: 'English' } as const
 

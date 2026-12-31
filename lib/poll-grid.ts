@@ -1,4 +1,4 @@
-import { addDaysYmd, tokyoToday, tokyoWeekday } from './date'
+import { addDaysYmd, tokyoToday } from './date'
 import { tokyoSlotToIso } from './meeting-poll'
 
 // The meeting poll's week grid (item D): days across, times down, tap a cell
@@ -16,13 +16,8 @@ export function splitSlotKey(key: string): { date: string; time: string } {
   return { date, time }
 }
 
-// The Monday of the Tokyo week containing `ymd`.
-export function mondayOf(ymd: string): string {
-  return addDaysYmd(ymd, -tokyoWeekday(ymd))
-}
-
-export function weekDays(monday: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => addDaysYmd(monday, i))
+export function weekDays(first: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDaysYmd(first, i))
 }
 
 // The grid's rows: every hour, or every half hour.
@@ -42,9 +37,13 @@ export function isPastSlot(key: string, now: Date): boolean {
   return iso === null || new Date(iso) <= now
 }
 
-// Weeks the grid may show: this week up to GRID_MAX_WEEKS_AHEAD ahead.
+// The first days the grid may start on: today (not Monday, or late in the week
+// most of it has passed), or tomorrow once today's last row is over, and then
+// every seven days up to GRID_MAX_WEEKS_AHEAD ahead.
 export function weekBounds(now: Date): { first: string; last: string } {
-  const first = mondayOf(tokyoToday(now))
+  const today = tokyoToday(now)
+  const over = isPastSlot(slotKey(today, gridTimes(30).at(-1)!), now)
+  const first = over ? addDaysYmd(today, 1) : today
   return { first, last: addDaysYmd(first, 7 * GRID_MAX_WEEKS_AHEAD) }
 }
 

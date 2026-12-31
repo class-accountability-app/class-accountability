@@ -9,6 +9,9 @@ import { accountType } from '@/lib/account-type'
 import { TEACHER_HOME_PATH } from '@/lib/first-run'
 import { isTeacherOnly } from '@/lib/nav'
 import { AnnouncementManager, type Announcement } from '@/components/teacher/announcement-manager'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('nudges')
 
 const NUDGES_SHOWN = 50
 

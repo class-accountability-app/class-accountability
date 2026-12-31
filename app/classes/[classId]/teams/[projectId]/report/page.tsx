@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { projectId } = await params
   const [{ board }, t] = await Promise.all([load(projectId), getTranslations('teacherBoard')])
   if (!board) return {}
-  return { title: `${board.project.title} — ${board.team.name ?? t('team', { number: board.team.team_no })}` }
+  return { title: { absolute: `${board.project.title} — ${board.team.name ?? t('team', { number: board.team.team_no })}` } }
 }
 
 const OUTCOME_PILL: Record<TaskOutcome, string> = {

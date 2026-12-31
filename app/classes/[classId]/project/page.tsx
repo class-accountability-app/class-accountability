@@ -50,6 +50,9 @@ import { NudgeButton } from '@/components/nudges/nudge-button'
 import { NudgeList, NudgeListProvider } from '@/components/nudges/nudge-list'
 import { BackgroundDoneCheck } from '@/components/project/background-done-check'
 import { isRecentFinish } from '@/lib/celebrate'
+import { pageTitle } from '@/lib/page-title'
+
+export const generateMetadata = () => pageTitle('board')
 
 const GOOGLE_RESULTS = ['connected', 'denied', 'failed', 'unavailable'] as const
 

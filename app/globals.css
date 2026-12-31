@@ -364,14 +364,14 @@ body:has(.tab-bar[data-leaving]) main {
 /*
  * The pill behind the current tab (components/app-nav.tsx): it slides to the
  * tapped tab and stretches a little on the way, like a pea moving along its
- * pod. --tab is the tab's number. The side menu's tabs are 64px with 8px
- * between them. The icon changes colour as the pill reaches it.
+ * pod. --tab is the tab's number. The side menu's tabs are 4rem with
+ * 0.5rem between them. The icon changes colour as the pill reaches it.
  */
 .tab-pill {
   transition: transform 0.36s cubic-bezier(0.3, 1.15, 0.4, 1), opacity 0.2s ease-out;
 }
 .tab-pill-x { transform: translateX(calc(var(--tab) * 100%)); }
-.tab-pill-y { transform: translateY(calc(var(--tab) * 72px)); }
+.tab-pill-y { transform: translateY(calc(var(--tab) * 4.5rem)); }
 @keyframes tab-stretch-x {
   40% { transform: scale(1.22, 0.86); }
 }
@@ -473,7 +473,7 @@ a.rule-card:active {
    and of the editor's sticky toolbar, instead of leaving it underneath. */
 html {
   scroll-padding-top: 4.5rem;
-  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 768px) {
   html {
