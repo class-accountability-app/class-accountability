@@ -150,7 +150,8 @@ export default async function ClassesPage() {
             <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('title')}</h1>
             {!canCreate && <p className="pt-1 text-sm leading-7 text-muted">{t('studentsJoin')}</p>}
           </div>
-          <JoinClassButton canCreate={canCreate} />
+          {/* Without a class, the form below is the whole page. */}
+          {rows.length > 0 && <JoinClassButton canCreate={canCreate} />}
         </header>
 
         {/* A teacher creates classes and never joins one (0072): their first

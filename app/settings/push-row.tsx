@@ -5,11 +5,12 @@ import { useTranslations } from 'next-intl'
 import { turnOffPush, turnOnPush, usePushDevice } from '@/components/push'
 import { INSTALL_ROW_ID } from './install-row'
 
-// 設定's 「声かけの通知」 switch (mockup 13) for this device. On asks for
+// 設定's 「通知を受け取る」 switch (mockup 13) for this device: every kind of
+// push, so the hint names what this account can get. On asks for
 // permission from the tap, subscribes and saves the row; off deletes the row
 // and unsubscribes. Shown off and disabled until the browser has been
 // checked, so it never flashes on.
-export function PushRow() {
+export function PushRow({ audience }: { audience: 'student' | 'teacher' }) {
   const t = useTranslations('settings.push')
   const id = useId()
   const [device, setDevice] = usePushDevice()
@@ -71,7 +72,7 @@ export function PushRow() {
             {t('label')}
           </div>
           <div id={hintId} className="mt-0.5 text-[13px] leading-[1.6] text-muted">
-            {t('hint')}
+            {t(`hint.${audience}`)}
           </div>
         </div>
         <button

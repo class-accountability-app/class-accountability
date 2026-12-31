@@ -18,10 +18,10 @@ describe('expectedPercent', () => {
 })
 
 describe('teamPace', () => {
-  const base = { hasProject: true, startDate: '2026-10-20', deadline: '2026-11-09' }
+  const base = { hasProject: true, startDate: '2026-10-20', deadline: '2026-11-09', lastActivity: '2026-10-29T01:00:00Z' }
 
   it('is notStarted without a project', () => {
-    expect(teamPace({ hasProject: false, percent: 0, startDate: null, deadline: null }, now)).toBe('notStarted')
+    expect(teamPace({ hasProject: false, percent: 0, startDate: null, deadline: null, lastActivity: null }, now)).toBe('notStarted')
   })
 
   it('allows 10 points below the expected pace', () => {
@@ -29,7 +29,15 @@ describe('teamPace', () => {
     expect(teamPace({ ...base, percent: 39 }, now)).toBe('behind')
   })
 
-  it('is onTrack with no deadline', () => {
+  it('has no pace to miss without a deadline: onTrack once anything is under way', () => {
     expect(teamPace({ ...base, deadline: null, percent: 0 }, now)).toBe('onTrack')
+    expect(teamPace({ ...base, deadline: null, percent: 20, lastActivity: null }, now)).toBe('onTrack')
+  })
+
+  it('is notStarted at 0% with nothing logged, and behind once that is late', () => {
+    const idle = { ...base, percent: 0, lastActivity: null }
+    expect(teamPace({ ...idle, deadline: null }, now)).toBe('notStarted')
+    expect(teamPace({ ...idle, startDate: '2026-10-30' }, now)).toBe('notStarted')
+    expect(teamPace(idle, now)).toBe('behind')
   })
 })

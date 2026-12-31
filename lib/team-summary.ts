@@ -15,14 +15,15 @@ export function expectedPercent(startDate: string, deadline: string | null, now:
 
 export type TeamPace = 'notStarted' | 'onTrack' | 'behind'
 
-// On track when the team is within 10 points of where it should be today. No
-// deadline: on track once anything is under way (there is no pace to miss).
+// Behind when the team is over 10 points below where it should be today.
+// Otherwise on track, but only once anything is under way: at 0% with nothing
+// logged and no check-in it is not started, with or without a deadline.
 export function teamPace(
-  team: { hasProject: boolean; percent: number; startDate: string | null; deadline: string | null },
+  team: { hasProject: boolean; percent: number; startDate: string | null; deadline: string | null; lastActivity: string | null },
   now: Date = new Date(),
 ): TeamPace {
   if (!team.hasProject || team.startDate === null) return 'notStarted'
   const expected = expectedPercent(team.startDate, team.deadline, now)
-  if (expected === null) return 'onTrack'
-  return team.percent >= expected - 10 ? 'onTrack' : 'behind'
+  if (expected !== null && team.percent < expected - 10) return 'behind'
+  return team.percent > 0 || team.lastActivity !== null ? 'onTrack' : 'notStarted'
 }

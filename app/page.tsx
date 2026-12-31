@@ -125,6 +125,9 @@ export default async function Home({
     }))
   const signedUp = tokyoToday(new Date(user.created_at))
   const step = nextStep({ classes, canCreate: profile?.can_create_classes === true })
+  // No class yet: the card below already is 「クラスに参加」 or 「クラスを作る」.
+  const cardAddsClass = !homeProject && (step.kind === 'join' || step.kind === 'createClass')
+  const teachesOnly = classes.every((c) => c.organizer)
   const tClasses = await getTranslations('classes')
 
   // Soft pastel (2026-11-06): the date as a small line above a big
@@ -141,7 +144,7 @@ export default async function Home({
               {profile?.display_name ? t('greeting', { name: profile.display_name }) : t('greetingNoName')}
             </h1>
           </div>
-          <JoinClassButton canCreate={profile?.can_create_classes === true} />
+          {!cardAddsClass && <JoinClassButton canCreate={profile?.can_create_classes === true} />}
         </div>
 
         {/* 2026-12-19: people from before the login page's consent line are told once that the 利用規約 apply from 1 January 2027. */}
@@ -164,7 +167,7 @@ export default async function Home({
         {classes.length > 0 && (
           <section aria-labelledby="classes-heading" className="flex flex-col gap-3.5">
             <h2 id="classes-heading" className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
-              {t('classesHeading')}
+              {t(teachesOnly ? 'teachingHeading' : 'classesHeading')}
             </h2>
             <ul className="grid gap-4 md:grid-cols-2">
               {classes.map((c) => (
@@ -179,7 +182,7 @@ export default async function Home({
                       <span className="text-base leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
                       <span className="font-meta text-[13px] leading-6 text-muted">
                         {c.term}
-                        {c.organizer && ` · ${t('organizerMark')}`}
+                        {c.organizer && !teachesOnly && ` · ${t('organizerMark')}`}
                       </span>
                     </span>
                     <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[13px] font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--ink)]">

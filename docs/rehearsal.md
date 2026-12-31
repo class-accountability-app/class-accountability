@@ -8,7 +8,7 @@ A checklist for trying everything on real phones before real students use Study 
   - iPhone（iOS 16.4 以上、ホーム画面に追加したアプリ）: iOS ＿＿＿
   - Android（Chrome）: Android ＿＿＿
 - **アカウント / Accounts:**
-  - 23b1808: 運営者（クラスを作る人）/ organizer
+  - 23b1808: 先生（クラスを作る人）/ organizer
   - testb, testc, testd: 手伝い役 / helpers
   - 手伝い役は研究の集計から除外済みです。/ Helpers are already left out of the research figures.
 
@@ -31,7 +31,7 @@ For any item that fails, send these:
 
 ## 1. リンク・QR から参加 ／ Join from the link or QR
 
-運営者（23b1808）のパソコンで、クラスのページ →「リンクとQRを表示」→「授業で映す」。
+先生（23b1808）のパソコンで、クラスのページ →「リンクとQRを表示」→「授業で映す」。
 On the organizer's computer (23b1808): the class page → Show link and QR → Show in class.
 
 - [ ] 1-1 ログインしていない iPhone のカメラで QR を読む：まずログイン画面が開く（クラス名はまだ出ない。これで正しい動作）
@@ -95,10 +95,10 @@ On the organizer's computer (23b1808): the class page → Show link and QR → S
 - 記録した数と時刻 ／ the amount and time logged
 - 仲間の画面で見えた数（見えなかった場合は「見えない」）／ the number seen on the podmate's phone (or "not visible")
 
-## 5. 声かけの通知 ／ Nudge notifications
+## 5. 通知 ／ Notifications
 
-- [ ] 5-1 iPhone（ホーム画面のアプリ）と Android で「設定」→「声かけの通知」をオン。許可のダイアログで「許可」
-      On the iPhone app and on Android: Settings → Nudge notifications on → Allow
+- [ ] 5-1 iPhone（ホーム画面のアプリ）と Android で「設定」→「通知を受け取る」をオン。許可のダイアログで「許可」
+      On the iPhone app and on Android: Settings → Get notifications on → Allow
 - [ ] 5-2 testc から testb に「声をかける」→ メッセージ →「送る」
       testc → Nudge testb → write a message → Send nudge
 - [ ] 5-3 testb のスマホに「○○さんから声かけが届きました」の通知が届く（iPhone と Android の両方）
@@ -110,7 +110,7 @@ On the organizer's computer (23b1808): the class page → Show link and QR → S
 
 **失敗したら / If it fails:**
 - 送った時刻（日本時間）と、届いた時刻（届かなければ「届かない」）／ the time sent (JST) and the time it arrived (or "never arrived")
-- 「設定」の「声かけの通知」に出ている文言 ／ the text under Nudge notifications in Settings
+- 「設定」の「通知を受け取る」に出ている文言 ／ the text under Get notifications in Settings
 - iPhone は iOS のバージョンと、ホーム画面のアプリから開いたかどうか ／ on iPhone, the iOS version and whether you opened the installed app
 
 ## 6. 「Study Pods で書く」／ Write in Study Pods
