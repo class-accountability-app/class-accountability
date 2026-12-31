@@ -82,6 +82,9 @@ const CLASS_NOT_DELETABLE = 'SP024'
 const DAILY_LIMIT = 'SP025'
 // Raised by limit_project_tasks (0070): a project has at most 100 tasks.
 const PROJECT_TASKS_FULL = 'SP026'
+// Raised by limit_team_projects (0071_project_limit.sql): a team runs at most
+// 20 projects of its own at once.
+const TEAM_PROJECTS_FULL = 'SP027'
 
 export const DB_CODES = {
   uniqueViolation: PG_UNIQUE_VIOLATION,
@@ -114,6 +117,7 @@ export const DB_CODES = {
   classNotDeletable: CLASS_NOT_DELETABLE,
   dailyLimit: DAILY_LIMIT,
   projectTasksFull: PROJECT_TASKS_FULL,
+  teamProjectsFull: TEAM_PROJECTS_FULL,
 } as const
 
 const EMAIL_PATTERN = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g
@@ -174,6 +178,7 @@ export function errorKeyFor(
   if (code === PROJECT_FINISHED) return 'projectFinished'
   if (code === CLASS_CLOSED) return 'classClosed'
   if (code === PROJECT_TASKS_FULL) return 'projectTasksFull'
+  if (code === TEAM_PROJECTS_FULL) return 'teamProjectsFull'
   if (isEmailDomainError(error)) return 'emailDomain'
   if (code === 'email_address_invalid') return 'emailInvalid'
   // The bot check on the login page (lib/bot-check.ts) gave no valid token.

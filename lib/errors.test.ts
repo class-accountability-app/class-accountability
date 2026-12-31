@@ -122,6 +122,7 @@ describe('errorKeyFor (client login)', () => {
 
   it('maps the limits of 0070', () => {
     expect(errorKeyFor({ code: 'SP026', message: 'x' })).toBe('projectTasksFull')
+    expect(errorKeyFor({ code: 'SP027', message: 'x' })).toBe('teamProjectsFull')
     expect(errorKeyFor({ code: 'SP025', message: 'x' }, { [DB_CODES.dailyLimit]: 'pollDailyLimit' })).toBe('pollDailyLimit')
   })
 

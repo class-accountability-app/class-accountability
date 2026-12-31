@@ -6,7 +6,8 @@
 // The server stamps the time it arrives, not the time it was typed.
 // Sign-out, /login and account deletion clear the queue, like the editor's
 // drafts (lib/local-draft.ts); entries older than 7 days or another
-// student's are dropped.
+// student's are dropped. An entry the server refuses for good stays here,
+// marked, until the student has read that it couldn't be sent.
 
 import type { ErrorKey } from './errors'
 
@@ -15,41 +16,59 @@ export type QueuedLog = {
   userId: string
   classId: string
   taskId: string
+  // The task's title, for the notice below. Entries from before it have none.
+  title?: string
   amount: string
   note: string
   queuedAt: number
+  // Set once the server refused it for good: never sent again.
+  refused?: RefusedReason
 }
+
+export type RefusedReason = 'notMine' | 'finished' | 'invalid'
 
 export const QUEUE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
-// Which entries to send now and which to throw away.
-export function sortQueue(all: QueuedLog[], userId: string, now: number): { send: QueuedLog[]; drop: QueuedLog[] } {
+// Which entries to send now, which to tell the student about, and which to
+// throw away.
+export function sortQueue(
+  all: QueuedLog[],
+  userId: string,
+  now: number
+): { send: QueuedLog[]; refused: QueuedLog[]; drop: QueuedLog[] } {
   const send: QueuedLog[] = []
+  const refused: QueuedLog[] = []
   const drop: QueuedLog[] = []
   for (const entry of all) {
     if (entry.userId !== userId || now - entry.queuedAt > QUEUE_MAX_AGE_MS) drop.push(entry)
+    else if (entry.refused) refused.push(entry)
     else send.push(entry)
   }
   send.sort((a, b) => a.queuedAt - b.queuedAt)
-  return { send, drop }
+  refused.sort((a, b) => a.queuedAt - b.queuedAt)
+  return { send, refused, drop }
 }
 
 // The refusals that no later try can change. Any other error may pass (a short
 // database problem, or one we don't know), so the entry stays.
-const REFUSED_FOR_GOOD: ReadonlySet<ErrorKey> = new Set<ErrorKey>([
-  'notOwnTask',
-  'projectFinished',
-  'logAmountInvalid',
-  'tooLong',
+// Each has the reason the student reads.
+const REFUSED_FOR_GOOD: ReadonlyMap<ErrorKey, RefusedReason> = new Map<ErrorKey, RefusedReason>([
+  ['notOwnTask', 'notMine'],
+  ['projectFinished', 'finished'],
+  ['logAmountInvalid', 'invalid'],
+  ['tooLong', 'invalid'],
 ])
 
 // These would meet every other entry too: the rest waits for the next time.
 const STOPS_ALL: ReadonlySet<ErrorKey> = new Set<ErrorKey>(['signedOut', 'progressDailyLimit', 'rateLimited'])
 
-// What to do with an entry once the server answered: 'remove' it (saved, or
-// refused for good), 'keep' it and go on with the next, or 'stop' for now.
-export function afterSending(error: ErrorKey | null): 'remove' | 'keep' | 'stop' {
-  if (error === null || REFUSED_FOR_GOOD.has(error)) return 'remove'
+// What to do with an entry once the server answered: 'remove' it (saved),
+// mark it as refused for good with the reason, 'keep' it and go on with the
+// next, or 'stop' for now.
+export function afterSending(error: ErrorKey | null): 'remove' | 'keep' | 'stop' | { refused: RefusedReason } {
+  if (error === null) return 'remove'
+  const refused = REFUSED_FOR_GOOD.get(error)
+  if (refused) return { refused }
   return STOPS_ALL.has(error) ? 'stop' : 'keep'
 }
 
@@ -107,6 +126,16 @@ export async function queueLog(entry: QueuedLog): Promise<boolean> {
   }
 }
 
+// Keeps an entry the server refused for good, so the student can be told.
+export async function markRefused(entry: QueuedLog, refused: RefusedReason): Promise<void> {
+  if (!available() || sealed) return
+  try {
+    await withStore('readwrite', (s) => s.put({ ...entry, refused }))
+  } catch {
+    // Still in the queue as it was: refused again, and marked, the next time.
+  }
+}
+
 export async function readQueue(): Promise<QueuedLog[]> {
   if (!available()) return []
   try {
@@ -125,13 +154,9 @@ export async function removeQueued(clientId: string): Promise<void> {
   }
 }
 
+// Anything that could still be sent (sign-out asks first).
 export async function hasQueuedLogs(): Promise<boolean> {
-  if (!available()) return false
-  try {
-    return (await withStore('readonly', (s) => s.count())) > 0
-  } catch {
-    return false
-  }
+  return (await readQueue()).some((entry) => !entry.refused)
 }
 
 export async function clearQueue({ seal = false }: { seal?: boolean } = {}): Promise<void> {

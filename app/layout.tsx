@@ -128,7 +128,10 @@ export default async function RootLayout({
           <div className="flex flex-1">
             {user && <SideMenu classes={classes} teacherOnly={teacherOnly} />}
             <div className="ruled relative flex min-w-0 flex-1 flex-col">
-              <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</main>
+              <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+                {user && <OfflineLogSync userId={user.id} />}
+                {children}
+              </main>
             </div>
           </div>
           <PublicFooter signedIn={!!user} />
@@ -137,7 +140,6 @@ export default async function RootLayout({
           <PwaSupport />
           {user && <PushSync />}
           {user && <PresencePing />}
-          {user && <OfflineLogSync userId={user.id} />}
           {user && <DoneCelebration />}
           </LivePresenceProvider>
         </NextIntlClientProvider>

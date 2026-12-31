@@ -1,4 +1,4 @@
-import { addTask, button, expect, newClass, newTeam, setUsedToday, taskRow, test } from './helpers'
+import { addTask, button, expect, expectAccessible, joinTeam, newClass, newTeam, setUsedToday, taskRow, test } from './helpers'
 
 test('entries made without a connection are sent once, on reconnecting or the next visit', async ({ signUp, t }) => {
   const { joinPath } = await newClass(signUp, t)
@@ -71,4 +71,46 @@ test('an entry the server fails to save stays on the phone and is sent later', a
   setUsedToday(yui, 'progress', 0)
   await page.reload()
   await expect(total('4')).toBeVisible()
+})
+
+test('an entry that can never be sent is shown until the student has read it', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const { page: ken } = await joinTeam(signUp, t, teamPath, 'Ken')
+  const { page } = yui
+  const mine = taskRow(page, 'Slides')
+  const notice = page.getByRole('status').filter({ hasText: t('refusedEntries.title') })
+
+  await page.context().setOffline(true)
+  await button(mine, t('project.log.open')).click()
+  await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await mine.getByLabel(t('project.log.noteLabel')).fill('pages 1 to 4')
+  await button(mine, t('project.log.submit')).click()
+  await expect(mine.getByText(t('project.log.queued'))).toBeVisible()
+  await expect(notice).toHaveCount(0)
+
+  // Meanwhile Ken finishes the project, so nothing can be logged in it.
+  await button(ken, t('project.finish.button')).click()
+  await button(ken, t('project.finish.confirm')).click()
+  await expect(ken.getByRole('heading', { name: t('project.nextTitle') })).toBeVisible()
+
+  await page.context().setOffline(false)
+  await expect(notice.getByText(t('refusedEntries.entry', { title: 'Slides', amount: '4' }))).toBeVisible()
+  await expect(notice.getByText(t('refusedEntries.memo', { note: 'pages 1 to 4' }))).toBeVisible()
+  await expect(notice.getByText(t('refusedEntries.reason.finished'))).toBeVisible()
+  await expect(page.getByRole('heading', { name: t('project.nextTitle') })).toBeVisible()
+  // On the screen, also for someone who is further down the board.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(button(notice, t('refusedEntries.ok'))).toBeInViewport({ ratio: 1 })
+  await expectAccessible(page, 'the note about an entry that couldn’t be sent')
+
+  // It waits for the student, also on Home, and is gone once confirmed.
+  await page.goto('/')
+  await expect(notice).toBeVisible()
+  await button(notice, t('refusedEntries.ok')).click()
+  await expect(notice).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: t('home.greeting', { name: 'Yui' }) })).toBeVisible()
+  await expect(notice).toHaveCount(0)
 })
