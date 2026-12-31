@@ -1,6 +1,29 @@
 // The organizer's end-of-project report (0061): how each task ended and the
 // counts across the project. Pure, so the rules are tested. Days are Tokyo
 // calendar days ('YYYY-MM-DD'), as everywhere else (lib/date.ts).
+import type { TaskMetric, TaskStatus } from './tasks'
+
+// organizer_project_report()'s answer (0061): the figures.
+export type ProjectReport = {
+  class_id: string
+  class_name: string
+  finished_at: string | null
+  tasks: {
+    title: string
+    owner: string | null
+    metric: TaskMetric
+    unit: string | null
+    target_amount: number | string | null
+    status: TaskStatus
+    due: string | null
+    done_on: string | null
+    total: number | string | null
+  }[]
+  members: { name: string; tasks_owned: number; tasks_done: number; checkins: number }[]
+  checkins_total: number
+  checkins_since: string
+  meetings_held: { title: string; starts_at: string }[]
+}
 
 export type ReportTask = {
   finished: boolean // isTaskFinished() in lib/project-stats.ts

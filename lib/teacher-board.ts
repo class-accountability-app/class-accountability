@@ -14,6 +14,15 @@ export type TeamProjectRow = {
   deadline: string | null
 }
 
+// organizer_finished_projects() (0061), newest first.
+export type FinishedProjectRow = {
+  team_no: number
+  team_name: string | null
+  project_id: string
+  project_title: string
+  finished_at: string | null
+}
+
 // Every team's copy of the same class project, this one included, by team
 // number. A project the team started itself has no counterpart elsewhere.
 export function otherTeams(rows: readonly TeamProjectRow[], here: TeamProjectRow): TeamProjectRow[] {
@@ -35,7 +44,7 @@ export function projectIdAt(rows: readonly TeamProjectRow[], teamNo: number, ind
 }
 
 // organizer_team_board()'s answer (0046): everything a teacher may see of one
-// team's project. The demo board (lib/demo-board.ts) has the same shape.
+// team's project. The demo (lib/demo-class.ts) has the same shape.
 export type TeamBoardTask = {
   title: string
   owner: string | null
@@ -62,7 +71,7 @@ export type TeamBoard = {
   team: { name: string | null; team_no: number; members: string[] }
   tasks: TeamBoardTask[]
   checkins: { name: string | null; round_start: string; created_at: string; note: string | null; tasks: TeamBoardSnapshotTask[] }[]
-  checkins_since: string | null // null = nothing is held back (the demo)
+  checkins_since: string | null // earlier check-ins are held back
   links: { title: string; url: string }[]
   meetings: { title: string; status: 'open' | 'confirmed'; duration_minutes: number; starts_at: string | null }[]
 }

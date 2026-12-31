@@ -2,13 +2,14 @@
 // send to teachers. Needs the internet (the live demo board, the fonts) and
 // Chrome:
 //   node scripts/make-teacher-pdf.mjs
-// The demo board holds made-up data only (lib/demo-board.ts).
+// The demo board holds made-up data only (lib/demo-class.ts).
 import { chromium } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import QRCode from 'qrcode'
 
 const DEMO = 'https://www.study-pods.org/teachers/demo'
+const BOARD = `${DEMO}/board`
 const dir = new URL('../docs/teacher-one-pager/', import.meta.url)
 const file = (name) => fileURLToPath(new URL(name, dir))
 
@@ -16,7 +17,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   // The board as a teacher sees it on a phone: big enough to read on paper.
   const phone = await browser.newPage({ locale: 'ja-JP', viewport: { width: 420, height: 900 }, deviceScaleFactor: 3 })
-  await phone.goto(DEMO, { waitUntil: 'networkidle' })
+  await phone.goto(BOARD, { waitUntil: 'networkidle' })
   const board = phone.locator('main section.rule-card')
   // Cut at a line between two tasks, so no task is half shown.
   const shot = async (name, card, bottom) => {

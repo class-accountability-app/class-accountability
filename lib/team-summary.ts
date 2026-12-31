@@ -1,7 +1,23 @@
+import { toCsv } from './csv'
 import { daysBetweenYmd, tokyoToday } from './date'
 
 // The teacher's per-team summary (0027 class_team_summary, project first).
 // Pure: how far along a team should be by today, and whether it is on track.
+
+// One row of class_team_summary(): a team and one of its active projects, or
+// the team alone (has_project false).
+export type TeamSummaryRow = {
+  team_no: number
+  members: number
+  has_project: boolean
+  start_date: string | null
+  deadline: string | null
+  task_count: number
+  percent: number
+  last_activity: string | null
+  checkins_this_round: number
+  project_title: string | null // 0045; missing before it
+}
 
 // The share of the project's days that have passed, 0..100, or null without a
 // deadline. Tokyo days: the start day counts as 0%, the deadline as 100%.
@@ -27,3 +43,24 @@ export function teamPace(
   if (expected !== null && team.percent < expected - 10) return 'behind'
   return team.percent > 0 || team.lastActivity !== null ? 'onTrack' : 'notStarted'
 }
+
+// The class's summary as a spreadsheet: one row per team and active project,
+// no names and nothing per person. `t` reads teacher.csv.
+export function teamSummaryCsv(rows: readonly TeamSummaryRow[], t: (key: CsvColumn | 'yes' | 'no') => string): string {
+  const cells = rows.map((r) => [
+    r.team_no,
+    r.members,
+    r.has_project ? t('yes') : t('no'),
+    r.project_title ?? null,
+    r.start_date,
+    r.deadline,
+    r.task_count,
+    r.percent,
+    // The Tokyo day of the last activity (CLAUDE.md rule 9).
+    r.last_activity ? tokyoToday(new Date(r.last_activity)) : null,
+    r.checkins_this_round,
+  ])
+  return toCsv([CSV_COLUMNS.map((k) => t(k)), ...cells])
+}
+const CSV_COLUMNS = ['team', 'members', 'hasProject', 'projectTitle', 'start', 'deadline', 'tasks', 'percent', 'lastActivity', 'checkins'] as const
+type CsvColumn = (typeof CSV_COLUMNS)[number]

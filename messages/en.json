@@ -11,7 +11,7 @@
     "legalTitle": "Commercial disclosure | Study Pods",
     "teachersTitle": "For teachers | Study Pods",
     "teachersDescription": "See each team’s progress on group projects. One class each semester is free, and students never pay.",
-    "teacherDemoTitle": "Demo board (made-up data) | Study Pods"
+    "teacherDemoTitle": "Demo of the teacher’s screens (made-up data) | Study Pods"
   },
   "pageTitles": {
     "login": "Log in",
@@ -35,7 +35,9 @@
     "newMeeting": "Ask about a meeting time",
     "meeting": "Meeting",
     "history": "Finished project",
-    "teamBoard": "Team board (view only)"
+    "teamBoard": "Team board (view only)",
+    "demoBoard": "Demo: team board",
+    "demoReport": "Demo: project report"
   },
   "common": {
     "listSeparator": ", ",
@@ -1735,7 +1737,7 @@
     "makeTeam": "Make a team of {count}",
     "autoSplitLabel": "Choose a team size and split automatically",
     "sizeOption": "{count} per team",
-    "autoSplit": "Split the students without a team ({count})",
+    "autoSplit": "Split {count, plural, one {# student} other {# students}} into teams",
     "autoSplitPreview": "That makes {teams, plural, one {# team} other {# teams}} ({sizes})",
     "teamNo": "Team {n}",
     "memberCount": "{count, plural, one {# member} other {# members}}",
@@ -2010,7 +2012,7 @@
     "title": "See how group projects are going <mark>between classes.</mark>",
     "lead": "Students split their team’s project into tasks. You see who is doing what, and how far along it is, team by team. No chat and no rankings.",
     "start": "Start as a teacher",
-    "demoLink": "See a demo board",
+    "demoLink": "Try the demo",
     "startHint": "All you need is an email address. One class each semester is free.",
     "sees": {
       "eyebrow": "Your students’ data",
@@ -2062,21 +2064,16 @@
     "question": "Questions? Write to <email></email>.",
     "demo": {
       "label": "Demo (made-up data)",
-      "note": "This is a sample of the screen a teacher sees. Every name, number and link is invented; no real student’s data is shown.",
+      "note": "This is a sample of a teacher’s screens. Every name, number and link is invented. Try any button or field: nothing is saved or sent, and reloading the page starts over.",
       "back": "← Back to the page for teachers",
       "closing": "Use it with your own class",
-      "closingBody": "Register as a teacher and create a class. One class each semester is free."
+      "closingBody": "Register as a teacher and create a class. One class each semester is free.",
+      "goneTitle": "This project isn’t here",
+      "goneBody": "What you make in the demo is gone once the page is reloaded."
     },
     "preview": {
       "description": "A sample of a teacher’s screen (made-up data): three teams with their progress, two on track and one behind",
-      "host": "study-pods.org",
-      "className": "Statistics 201",
-      "team1": "Team Mikan",
-      "team2": "Team Aozora",
-      "team3": "Team Kodama",
-      "project1": "Rethinking local tourism",
-      "project2": "Cafeteria survey analysis",
-      "project3": "Commuting time and sleep"
+      "host": "study-pods.org"
     },
     "classLink": {
       "eyebrow": "Inviting students",

@@ -1,26 +1,24 @@
 import type { ReactNode } from 'react'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import { formatDate, formatDateTime, formatDayAgo, formatPastDate } from '@/lib/date'
 import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
 import type { TeamBoard } from '@/lib/teacher-board'
 import { ProgressBar } from '@/components/progress-bar'
-import { STATUS_PILL_CLASS, taskValueText } from '@/app/classes/[classId]/project/load'
+import { STATUS_PILL_CLASS, taskValueText } from '@/lib/task-text'
 
 // What a teacher sees of one team's project (0046): the team, how far along
 // it is, its tasks, check-ins, meetings and links. View only. Used by the
-// teacher's page with organizer_team_board()'s answer, and by /teachers/demo
-// with made-up data, so the demo always shows the real screen. `action` sits
-// under the heading (the report link) and `nav` above the figures (the pills
-// to other teams); the demo has neither.
-export async function TeamBoardView({ board, action, nav }: { board: TeamBoard; action?: ReactNode; nav?: ReactNode }) {
-  const [t, tProject, locale] = await Promise.all([
-    getTranslations('teacherBoard'),
-    getTranslations('project'),
-    getLocale() as Promise<Locale>,
-  ])
-  const now = new Date()
+// teacher's page with organizer_team_board()'s answer, and by
+// /teachers/demo/board with made-up data, so the demo always shows the real
+// screen. It works on the server and in the browser: no awaits here. `action`
+// sits under the heading (the report link) and `nav` above the figures (the
+// pills to other teams).
+export function TeamBoardView({ board, action, nav, now = new Date() }: { board: TeamBoard; action?: ReactNode; nav?: ReactNode; now?: Date }) {
+  const t = useTranslations('teacherBoard')
+  const tProject = useTranslations('project')
+  const locale = useLocale() as Locale
   const number = new Intl.NumberFormat(locale)
   const like: TaskLike[] = board.tasks.map((x, i) => ({
     id: String(i),
@@ -146,7 +144,7 @@ export async function TeamBoardView({ board, action, nav }: { board: TeamBoard; 
               ))}
             </ul>
             {board.checkins_since && (
-                <p className="pt-2 text-[13px] leading-6 text-muted">{t('checkinsSince', { date: formatPastDate(board.checkins_since, locale) })}</p>
+                <p className="pt-2 text-[13px] leading-6 text-muted">{t('checkinsSince', { date: formatPastDate(board.checkins_since, locale, now) })}</p>
               )}
           </section>
 

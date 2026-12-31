@@ -11,7 +11,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: {
       userAgent: '*',
-      allow: ['/$', '/privacy$', '/terms$', '/pricing$', '/legal$', '/teachers$', '/teachers/demo$', '/api/calendar/', '/opengraph-image', '/_next/'],
+      allow: ['/$', '/privacy$', '/terms$', '/pricing$', '/legal$', '/teachers$', '/teachers/demo$', '/teachers/demo/board$', '/teachers/demo/report$', '/api/calendar/', '/opengraph-image', '/_next/'],
       disallow: '/',
     },
     sitemap: `${origin}/sitemap.xml`,

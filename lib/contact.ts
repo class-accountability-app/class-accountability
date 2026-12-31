@@ -14,6 +14,8 @@ export const LEGAL_PATH = '/legal'
 // 先生の方へ, and the demo of the teacher's board with made-up data (2026-12-24).
 export const TEACHERS_PATH = '/teachers'
 export const TEACHER_DEMO_PATH = '/teachers/demo'
+export const TEACHER_DEMO_BOARD_PATH = '/teachers/demo/board'
+export const TEACHER_DEMO_REPORT_PATH = '/teachers/demo/report'
 
 // 設定 → アカウントを削除.
 export const DELETE_ACCOUNT_PATH = '/settings/delete-account'

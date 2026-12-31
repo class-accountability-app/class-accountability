@@ -1,7 +1,6 @@
 'use client'
 
 import { useId, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
@@ -9,7 +8,7 @@ import { ANNOUNCEMENT_MAX } from '@/lib/organizer'
 import { formatDateTime } from '@/lib/date'
 import { FieldError, describedField } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
-import { deleteAnnouncement, postAnnouncement } from '@/app/classes/[classId]/organizer-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 export type Announcement = { id: string; body: string; created_at: string }
 
@@ -20,7 +19,7 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
   const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
   const id = useId()
-  const router = useRouter()
+  const { deleteAnnouncement, postAnnouncement, refresh } = useTeacherActions()
   const [body, setBody] = useState('')
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -34,7 +33,7 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
         return
       }
       after?.()
-      router.refresh()
+      refresh()
     })
   }
 

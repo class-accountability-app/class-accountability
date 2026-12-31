@@ -186,3 +186,13 @@ test('a teacher’s screens are accessible', async ({ signUp, t }) => {
     await expectAccessible(page, `the teacher’s ${path}`)
   }
 })
+
+test('the demo of the teacher’s screens is accessible', async ({ newBrowser }) => {
+  const page = await newBrowser()
+  for (const path of ['/teachers/demo', '/teachers/demo/board', '/teachers/demo/report', '/teachers/demo/board?project=nothing']) {
+    await page.goto(path)
+    await unfold(page)
+    await expectAccessible(page, path)
+    await expectNoSidewaysScroll(page)
+  }
+})

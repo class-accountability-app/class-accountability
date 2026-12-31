@@ -76,8 +76,9 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   **Expect:** a page for students and a separate one for teachers
   (`/teachers`), each with its own picture, questions and start button. There
   the footer says 「学生の方へ」 and leads back.
-  「デモのボードを見る」 opens
-  without logging in and says 「デモ（架空のデータ）」 at the top. With a new
+  「デモを試す」 opens a teacher's class page without logging in, with
+  「デモ（架空のデータ）」 at the top: write an announcement, move a student, open a
+  team's board and its report. Reload: everything is as it was. With a new
   account, 「学生としてはじめる」 goes login → the student's name step and 「先生と
   してはじめる」 login → the teacher's, both without the student/teacher question.
   With an account that exists, both end inside the app.

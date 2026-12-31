@@ -143,7 +143,7 @@ What to keep true:
 - **Every page has a title:** `export const generateMetadata = () => pageTitle('…')` (`lib/page-title.ts`), the name in `pageTitles` in both languages. A test fails without it.
 - **Public pages** are listed in `lib/public-paths.ts`, the sitemap, robots and `scripts/axe-public.mjs`: add a new one to all four.
 - **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link previews from `docs/og-image/` (`/` and `/teachers`), changed together with the title of their page.
-- **The teacher's board and the public demo** share `components/teacher/team-board-view.tsx`.
+- **The public demo for teachers** (`/teachers/demo`) draws the app's own screens (`components/teacher/*-view.tsx`) with an invented class (`lib/demo-class.ts`). A teacher's tool takes its actions from `useTeacherActions()`, never from a server action directly, or the demo would send something. When a teacher's SQL function changes, change its twin there.
 
 ## Scope discipline
 

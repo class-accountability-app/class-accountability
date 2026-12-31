@@ -1,13 +1,12 @@
 'use client'
 
 import { useId, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_SIZE_CHOICES } from '@/lib/team-size'
 import { FieldError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
-import { setTeamSizeLimit } from '@/app/classes/[classId]/organizer-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 // チームの人数の上限 (0053): the organizer picks the most students one team in
 // this class may have, 2–10 (6 to start). Saving applies to joining by code,
@@ -16,7 +15,7 @@ import { setTeamSizeLimit } from '@/app/classes/[classId]/organizer-actions'
 export function TeamSizeSetting({ classId, limit, overCount }: { classId: string; limit: number; overCount: number }) {
   const t = useTranslations('organizer')
   const id = useId()
-  const router = useRouter()
+  const { setTeamSizeLimit, refresh } = useTeacherActions()
   const [value, setValue] = useState(limit)
   const [error, setError] = useState<ErrorKey | null>(null)
   const [saved, setSaved] = useState(false)
@@ -32,7 +31,7 @@ export function TeamSizeSetting({ classId, limit, overCount }: { classId: string
         return
       }
       setSaved(true)
-      router.refresh()
+      refresh()
     })
   }
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { useId, useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_NAME_MAX, groupRoster, splitPreview, type RosterRow, type RosterTeam } from '@/lib/organizer'
@@ -9,7 +8,7 @@ import { TEAM_SIZE_DEFAULT, autoSplitSizes, isTeamFull } from '@/lib/team-size'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
-import { autoSplit, createTeam, moveStudent, renameTeam, swapStudents } from '@/app/classes/[classId]/organizer-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 const control = 'h-11 rounded-lg border border-outline bg-surface px-2.5 text-base text-ink'
 // A move menu value that means "swap with this student" instead of a team id.
@@ -33,7 +32,7 @@ export function TeamManager({
   const t = useTranslations('organizer')
   const tCommon = useTranslations('common')
   const id = useId()
-  const router = useRouter()
+  const { autoSplit, createTeam, moveStudent, renameTeam, swapStudents, refresh } = useTeacherActions()
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
   const [picked, setPicked] = useState<Set<string>>(() => new Set())
@@ -50,7 +49,7 @@ export function TeamManager({
         return
       }
       after?.()
-      router.refresh()
+      refresh()
     })
   }
 

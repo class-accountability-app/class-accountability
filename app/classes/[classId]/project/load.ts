@@ -1,12 +1,12 @@
-import type { getTranslations } from 'next-intl/server'
 import type { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { CURRENT_PROJECT_COOKIE, parseCurrentProjects, pickCurrentProject, sortProjects } from '@/lib/current-project'
 import { tidyTotal } from '@/lib/project-board'
 import type { TaskMetric, TaskStatus } from '@/lib/tasks'
 
+export { STATUS_PILL_CLASS, taskValueText } from '@/lib/task-text'
+
 type Supabase = Awaited<ReturnType<typeof createClient>>
-export type ProjectT = Awaited<ReturnType<typeof getTranslations<'project'>>>
 
 export type ProjectRow = {
   id: string
@@ -105,31 +105,4 @@ export async function loadMyLiveTotals(supabase: Supabase, tasks: readonly TaskR
   const { data } = await supabase.from('task_progress').select('task_id, progress_value').in('task_id', ids)
   for (const e of data ?? []) totals.set(e.task_id, tidyTotal((totals.get(e.task_id) ?? 0) + Number(e.progress_value)))
   return totals
-}
-
-// The status pill of a task the viewer can't change (a teammate's, or in a
-// check-in): the mockup's .pill.todo / .doing / .done.
-export const STATUS_PILL_CLASS: Record<TaskStatus, string> = {
-  todo: 'bg-surface text-status-stale shadow-[inset_0_0_0_1px_var(--color-border)]',
-  doing: 'bg-surface text-status-active shadow-[inset_0_0_0_1px_var(--color-status-active)]',
-  done: 'bg-status-active text-white',
-}
-
-// 「1,600 / 2,400字」「6 / 10枚」, or null for a status task or no number.
-export function taskValueText(
-  t: ProjectT,
-  number: Intl.NumberFormat,
-  task: { metric: TaskMetric; unit: string | null; targetAmount: number | null },
-  total: number | null,
-): string | null {
-  if (task.metric === 'status' || total === null) return null
-  const shown = number.format(total)
-  if (task.metric === 'characters') {
-    return task.targetAmount === null
-      ? t('valueCharsNoGoal', { total: shown })
-      : t('valueChars', { total: shown, target: number.format(task.targetAmount) })
-  }
-  return task.targetAmount === null
-    ? t('valueCountNoGoal', { total: shown, unit: task.unit ?? '' })
-    : t('valueCount', { total: shown, target: number.format(task.targetAmount), unit: task.unit ?? '' })
 }

@@ -9,7 +9,9 @@ import {
   LEGAL_PATH,
   PRICING_PATH,
   PRIVACY_POLICY_PATH,
+  TEACHER_DEMO_BOARD_PATH,
   TEACHER_DEMO_PATH,
+  TEACHER_DEMO_REPORT_PATH,
   TEACHERS_PATH,
   TERMS_PATH,
 } from '@/lib/contact'
@@ -17,7 +19,16 @@ import {
 // The footer of the public pages: the landing page (logged out), the
 // privacy policy, the terms, pricing, the 特商法 page and the teacher pages. Rendered by the root layout after <main>, so it is the
 // page's contentinfo landmark.
-const FOOTER_PAGES = new Set([PRIVACY_POLICY_PATH, TERMS_PATH, PRICING_PATH, LEGAL_PATH, TEACHERS_PATH, TEACHER_DEMO_PATH])
+const FOOTER_PAGES = new Set([
+  PRIVACY_POLICY_PATH,
+  TERMS_PATH,
+  PRICING_PATH,
+  LEGAL_PATH,
+  TEACHERS_PATH,
+  TEACHER_DEMO_PATH,
+  TEACHER_DEMO_BOARD_PATH,
+  TEACHER_DEMO_REPORT_PATH,
+])
 
 export function PublicFooter({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('publicFooter')

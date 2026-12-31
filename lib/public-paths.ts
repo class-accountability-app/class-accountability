@@ -16,6 +16,8 @@ const PUBLIC_EXACT = new Set([
   '/legal',
   '/teachers',
   '/teachers/demo',
+  '/teachers/demo/board',
+  '/teachers/demo/report',
   '/robots.txt',
   '/sitemap.xml',
   // Asked by the scheduled check, which has no login (.github/workflows/health.yml).
@@ -39,5 +41,5 @@ export function isPublicPath(pathname: string): boolean {
 // get in the way (the policy and the terms are linked from the login
 // page, the teacher pages from the landing page and the footer).
 export function skipsNameCheck(pathname: string): boolean {
-  return ['/privacy', '/terms', '/pricing', '/legal', '/teachers', '/teachers/demo'].includes(pathname)
+  return ['/privacy', '/terms', '/pricing', '/legal', '/teachers', '/teachers/demo', '/teachers/demo/board', '/teachers/demo/report'].includes(pathname)
 }

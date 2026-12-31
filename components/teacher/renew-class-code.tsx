@@ -1,16 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ConfirmDelete } from '@/components/confirm-delete'
-import { renewClassCode } from '@/app/classes/[classId]/class-settings-actions'
+import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 // 新しいコードにする (0065), in the organizer's クラスに招待する card. It asks
 // first: a QR code already on a slide or a wall stops working.
 export function RenewClassCode({ classId, code }: { classId: string; code: string }) {
   const t = useTranslations('invite.renew')
-  const router = useRouter()
+  const { renewClassCode, refresh } = useTeacherActions()
   const doneRef = useRef<HTMLParagraphElement>(null)
   const [replaced, setReplaced] = useState<string | null>(null)
   // Said only once the card above shows the new code.
@@ -31,7 +30,7 @@ export function RenewClassCode({ classId, code }: { classId: string; code: strin
         onDelete={() => renewClassCode(classId)}
         onDone={() => {
           setReplaced(code)
-          router.refresh()
+          refresh()
         }}
       />
       {done && (
