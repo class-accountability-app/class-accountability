@@ -16,6 +16,7 @@ import { ProgressBar } from '@/components/progress-bar'
 import { currentDocument, restoreVersion } from './actions'
 import { useAutosave } from './use-autosave'
 import { celebrateTaskDone } from '@/lib/celebrate'
+import { trySend } from '@/lib/try-send'
 import { Toolbar } from './toolbar'
 import { SaveStatus } from './save-status'
 import { ConflictDialog, DraftDialog } from './conflict-dialog'
@@ -203,7 +204,8 @@ export function Editor({
   const tooLong = count > MAX_DOCUMENT_CHARS
 
   async function onRestore(versionId: string): Promise<{ error: ErrorKey | null }> {
-    const result = await restoreVersion(taskId, state.version, versionId)
+    const result = await trySend(restoreVersion(taskId, state.version, versionId))
+    if ('error' in result) return result
     if (result.status === 'saved' && result.content) {
       loaded({ content: result.content, version: result.version, updatedAt: result.updatedAt, charCount: 0 })
       setNotice(t('history.restored'))

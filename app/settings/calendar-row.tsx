@@ -7,6 +7,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { webcalUrl } from '@/lib/calendar-feed'
+import { trySend } from '@/lib/try-send'
 import { newCalendarFeed, turnOffCalendarFeed } from './actions'
 
 // Google's own page for 「URL で追加」. It works on a computer only.
@@ -30,7 +31,7 @@ export function CalendarRow({ on, lastRead }: { on: boolean; lastRead: string | 
     startTransition(async () => {
       setError(null)
       setMessage(null)
-      const result = await newCalendarFeed()
+      const result = await trySend(newCalendarFeed())
       if (result.error !== null) {
         setError(result.error)
         return
@@ -44,7 +45,7 @@ export function CalendarRow({ on, lastRead }: { on: boolean; lastRead: string | 
     startTransition(async () => {
       setError(null)
       setMessage(null)
-      const result = await turnOffCalendarFeed()
+      const result = await trySend(turnOffCalendarFeed())
       if (result.error !== null) {
         setError(result.error)
         return

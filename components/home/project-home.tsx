@@ -230,7 +230,7 @@ export async function ProjectHome({
                       )}
                       {(value || task.due) && (
                         <p className={`font-meta text-xs leading-6 ${overdue ? 'font-bold text-ink' : 'text-ink'}`}>
-                          {[value, task.due ? (overdue ? tProject('overdueTask') : tProject('dueTask', { date: formatDate(task.due, locale) })) : null]
+                          {[value, task.due ? tProject(overdue ? 'overdueTask' : 'dueTask', { date: formatDate(task.due, locale) }) : null]
                             .filter(Boolean)
                             .join(' · ')}
                         </p>

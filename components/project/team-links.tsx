@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_LINKS_MAX, TEAM_LINK_TITLE_MAX, TEAM_LINK_URL_MAX, linkHost } from '@/lib/team-links'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { addTeamLink, removeTeamLink } from '@/app/classes/[classId]/project/team-link-actions'
@@ -41,7 +42,7 @@ export function TeamLinks({ classId, projectId, links }: { classId: string; proj
     e.preventDefault()
     setError(null)
     startTransition(async () => {
-      const result = await addTeamLink(classId, projectId, { title, url })
+      const result = await trySend(addTeamLink(classId, projectId, { title, url }))
       if (result.error) {
         setError(result.error)
         const field = FIELD_FOR_ERROR[result.error]
@@ -57,7 +58,7 @@ export function TeamLinks({ classId, projectId, links }: { classId: string; proj
   function remove(linkId: string) {
     setRemoveError(null)
     startTransition(async () => {
-      const result = await removeTeamLink(classId, linkId)
+      const result = await trySend(removeTeamLink(classId, linkId))
       if (result.error) setRemoveError(result.error)
       router.refresh()
     })

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { emptyActionClass } from '@/components/empty-state'
 import { createPod } from './actions'
@@ -31,7 +32,7 @@ export function CreatePodButton({
   function handleCreate() {
     setError(null)
     startTransition(async () => {
-      const result = await createPod(classId)
+      const result = await trySend(createPod(classId))
       setError(result.error)
       if (!result.error && goTo) router.push(goTo)
     })

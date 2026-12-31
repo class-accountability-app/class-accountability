@@ -188,6 +188,18 @@ describe('autosave', () => {
     expect(s).toMatchObject({ status: 'saving', blocked: null, request: 2 })
   })
 
+  it('a page from before the last release stays blocked, however much is typed', () => {
+    const s = run([
+      { type: 'EDIT' },
+      { type: 'QUIET' },
+      { type: 'SAVE_REJECTED', reason: 'documentNewVersion' },
+      { type: 'EDIT' },
+      { type: 'QUIET' },
+      { type: 'FLUSH' },
+    ])
+    expect(s).toMatchObject({ status: 'dirty', blocked: 'documentNewVersion', request: 1 })
+  })
+
   it('typing during a refused save: still blocked until the next edit', () => {
     const s = run([{ type: 'EDIT' }, { type: 'QUIET' }, { type: 'EDIT' }, { type: 'SAVE_REJECTED', reason: 'documentInvalid' }, { type: 'QUIET' }])
     expect(s).toMatchObject({ status: 'dirty', blocked: 'documentInvalid', request: 1 })

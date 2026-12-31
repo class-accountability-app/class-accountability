@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { acceptInvitation, declineInvitation } from './actions'
@@ -24,8 +25,8 @@ export function InvitationActions({ invitationId, kind }: { invitationId: string
     startTransition(async () => {
       const result =
         action === 'accept'
-          ? await acceptInvitation(invitationId)
-          : await declineInvitation(invitationId)
+          ? await trySend(acceptInvitation(invitationId))
+          : await trySend(declineInvitation(invitationId))
       setError(result.error)
       setPendingAction(null)
     })

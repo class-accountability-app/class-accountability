@@ -138,7 +138,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   is easiest). **Expect:** the team summary lists each team with its members'
   names, no numbers per person.
 - [ ] 2.7 `O` posts an お知らせ. **Expect:** students see it on their board and
-  class page; with push on (step 8), a push 「先生からお知らせが届きました」.
+  class page; with push on (step 8), a push 「先生からお知らせが届きました」. A web
+  address in it opens in a new tab; older ones are under 「前のお知らせ」.
 - [ ] 2.x (2026-11-15) As a student, open クラス. **Expect:** each class card
   ends in a worded button (チームのボードへ / 開いてチームを探す); the header
   says 「＋ コードでクラスに参加」. On the class page: one 「チームのボードを開く」
@@ -275,6 +276,11 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   the project. Airplane mode off. **Expect:** 「送れなかった記録があります」 with
   the task, the number, the memo and why; it is still there on Home, and gone
   after 「確認しました」.
+- [ ] 4.3c (2027-01-01) Airplane mode, then share a check-in with a note.
+  **Expect:** 「送信できませんでした…」 under the button and the note still there;
+  airplane mode off, the same button sends it. Also: open the board, go to
+  another app for a minute in airplane mode, come back. **Expect:** the board
+  is still there, not the offline page.
 - [ ] 4.4 「Study Pods で書く」 on a characters task with nothing logged: write
   two sentences, wait for 「保存しました」. **Expect:** the count on the board
   matches the editor's; teammates see the count, never the text.
@@ -380,7 +386,8 @@ Docs' count of the body, not of the whole Doc when it has headings.
   and under 未回答 whoever answered other times but not this one; the top card
   names a time everyone can make, or the best time and who it leaves out; 並び順 switches between 日時順 and おすすめ順; on a
   laptop a table shows times down and people across; picking a time under
-  打ち合わせの日時 says who can't come before 「この日時にきめる」.
+  打ち合わせの日時 says who can't come before 「この日時にきめる」. A time that has
+  passed is only named in a line below the list.
 
 ## 8. Push (phone)
 

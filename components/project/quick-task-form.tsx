@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { addTask } from '@/app/classes/[classId]/project/actions'
@@ -46,7 +47,7 @@ export function QuickTaskForm({
     data.set('metric', 'status')
     data.set('owner_id', owner)
     startTransition(async () => {
-      const result = await addTask(classId, projectId, data)
+      const result = await trySend(addTask(classId, projectId, data))
       if (result.error) {
         setError(result.error)
         return

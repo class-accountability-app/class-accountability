@@ -7,6 +7,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { PROJECT_TEMPLATE_KEYS } from '@/lib/project-templates'
+import { trySend } from '@/lib/try-send'
 import { createProject } from './actions'
 
 type Field = 'title' | 'deadline' | 'checkin_every'
@@ -46,7 +47,7 @@ export function CreateProjectForm({ classId }: { classId: string }) {
       return
     }
     startTransition(async () => {
-      const result = await createProject(classId, formData)
+      const result = await trySend(createProject(classId, formData))
       if (result.error) {
         setError(result.error)
         return

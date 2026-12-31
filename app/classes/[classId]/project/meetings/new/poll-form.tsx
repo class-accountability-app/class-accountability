@@ -8,6 +8,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { POLL_DURATIONS, POLL_MAX_OPTIONS, POLL_TITLE_MAX, VOTE_BY_DAYS } from '@/lib/meeting-poll'
 import { addDaysYmd, formatDateWithWeekday, formatDayColumn } from '@/lib/date'
 import { gridTimes, isPastSlot, slotKey, sortedKeys, splitSlotKey, weekBounds, weekDays } from '@/lib/poll-grid'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { controlClass } from '../../create-project-form'
@@ -96,13 +97,13 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
       return
     }
     startTransition(async () => {
-      const result = await createPoll(classId, projectId, {
+      const result = await trySend(createPoll(classId, projectId, {
         title,
         duration,
         voteBy: voteByChoice === 'custom' ? voteBy || null : null,
         voteByDays: voteByChoice === 'none' || voteByChoice === 'custom' ? null : Number(voteByChoice),
         slots: sortedKeys(selected).map(splitSlotKey),
-      })
+      }))
       if (result.error) {
         setError(result.error)
         return

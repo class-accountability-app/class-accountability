@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TASK_METRICS, type TaskMetric } from '@/lib/tasks'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { addTask } from '../../actions'
@@ -58,7 +59,7 @@ export function TaskForm({
       return
     }
     startTransition(async () => {
-      const result = await addTask(classId, projectId, formData)
+      const result = await trySend(addTask(classId, projectId, formData))
       if (result.error) {
         setError(result.error)
         return

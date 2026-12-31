@@ -210,7 +210,50 @@ export function setUsedToday(person: Person, kind: 'poll' | 'progress', used: nu
   )
 }
 
-function asDatabaseOwner(person: Person, sql: string): string {
+// Moves the next `count` times of this person's poll three weeks back, so
+// they have passed. The app only takes times still to come.
+export function letTimesPass(person: Person, count: number): void {
+  const moved = asDatabaseOwner(
+    person,
+    `set session_replication_role = replica;
+     update public.meeting_poll_options set starts_at = starts_at - interval '21 days'
+     where id in (
+       select o.id from public.meeting_poll_options o join public.meeting_polls p on p.id = o.poll_id
+       where p.created_by = (select id from auth.users where email = :'email') and o.starts_at > now()
+       order by o.starts_at limit ${count}
+     ) returning 1;`
+  )
+  expect(moved.split('\n'), 'the times were moved').toHaveLength(count)
+}
+
+// The person's own task was finished `days` days ago.
+export function finishedDaysAgo(person: Person, title: string, days: number): void {
+  const changed = asDatabaseOwner(
+    person,
+    `set session_replication_role = replica;
+     update public.project_tasks set status = 'done', done_at = now() - interval '${days} days'
+     where title = '${title}' and owner_id = (select id from auth.users where email = :'email') returning 1;`
+  )
+  expect(changed, 'one task was changed').toBe('1')
+}
+
+// This page was opened before the last release: the server doesn't know the
+// names of its actions any more. Reading the page again makes it a new one.
+export async function makePageOld(page: Page): Promise<void> {
+  const isAction = (request: { method(): string; headers(): Record<string, string> }) =>
+    request.method() === 'POST' && 'next-action' in request.headers()
+  let old = true
+  page.once('load', () => {
+    old = false
+  })
+  await page.route('**/*', (route) =>
+    old && isAction(route.request())
+      ? route.continue({ headers: { ...route.request().headers(), 'next-action': '40'.padEnd(42, 'a') } })
+      : route.fallback()
+  )
+}
+
+export function asDatabaseOwner(person: Person, sql: string): string {
   if (!process.env.E2E_DB) throw new Error('Start this with scripts/test-e2e.sh')
   const args = ['-XAtq', '-v', 'ON_ERROR_STOP=1', '-v', `email=${person.email}`, '-U', 'supabase_admin', '-d', process.env.E2E_DB]
   return execFileSync('psql', args, { encoding: 'utf8', input: sql }).trim()

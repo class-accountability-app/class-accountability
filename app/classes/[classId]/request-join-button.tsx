@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { requestToJoin } from './actions'
@@ -16,7 +17,7 @@ export function RequestJoinButton({ podId }: { podId: string }) {
   function handleRequest() {
     setError(null)
     startTransition(async () => {
-      const result = await requestToJoin(podId)
+      const result = await trySend(requestToJoin(podId))
       setError(result.error)
     })
   }

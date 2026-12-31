@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { CLASS_FIELDS, checkClassDetails, type ClassDetails, type ClassField } from '@/lib/class-details'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { ConfirmDelete } from '@/components/confirm-delete'
@@ -122,7 +123,7 @@ function DetailsForm({ classId, details }: { classId: string; details: ClassDeta
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
     startTransition(async () => {
-      const result = await updateClass(classId, formData)
+      const result = await trySend(updateClass(classId, formData))
       if (result.error) {
         setError(result.error)
         return
@@ -237,7 +238,7 @@ function ReopenClass({ classId }: { classId: string }) {
         onClick={() =>
           startTransition(async () => {
             setError(null)
-            const result = await setClassClosed(classId, false)
+            const result = await trySend(setClassClosed(classId, false))
             if (result.error) setError(result.error)
             else refresh()
           })

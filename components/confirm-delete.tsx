@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ActionResult, ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 
@@ -74,7 +75,7 @@ export function ConfirmDelete({
           onClick={() =>
             startTransition(async () => {
               setError(null)
-              const result = await onDelete()
+              const result = await trySend(onDelete())
               if (result.error) setError(result.error)
               else onDone()
             })

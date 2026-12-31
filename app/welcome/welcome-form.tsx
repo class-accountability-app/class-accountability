@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import type { WelcomeRole } from '@/lib/first-run'
 import { normalizeDisplayName } from '@/lib/display-name'
+import { trySend } from '@/lib/try-send'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { chooseNameAndJoin } from './actions'
 
@@ -45,7 +46,7 @@ export function WelcomeForm({
     startTransition(async () => {
       // On success the action redirects (to the pod step, or to `next`), so
       // only errors come back.
-      const result = await chooseNameAndJoin(formData)
+      const result = await trySend(chooseNameAndJoin(formData))
       if (result?.error) setError(result.error)
     })
   }

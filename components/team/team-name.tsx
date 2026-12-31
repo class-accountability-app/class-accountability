@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_NAME_MAX } from '@/lib/organizer'
+import { trySend } from '@/lib/try-send'
 import { FieldError, describedField } from '@/components/form-errors'
 import { useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
@@ -49,7 +50,7 @@ export function TeamName({ classId, podId, name }: { classId: string; podId: str
         e.preventDefault()
         setError(null)
         startTransition(async () => {
-          const result = await renameTeam(classId, podId, value)
+          const result = await trySend(renameTeam(classId, podId, value))
           if (result.error) {
             setError(result.error)
             return

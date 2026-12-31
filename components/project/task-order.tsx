@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { canAddDependency, type Dependency } from '@/lib/planning'
+import { trySend } from '@/lib/try-send'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
@@ -30,7 +31,7 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
   function run(action: () => Promise<{ error: ErrorKey | null }>) {
     setError(null)
     startTransition(async () => {
-      const result = await action()
+      const result = await trySend(action())
       if (result.error) setError(result.error)
       else router.refresh()
     })

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { finishProject } from '@/app/classes/[classId]/project/actions'
@@ -60,7 +61,7 @@ export function DeadlinePassedCard({
   function finish() {
     setError(null)
     startTransition(async () => {
-      const result = await finishProject(classId, projectId)
+      const result = await trySend(finishProject(classId, projectId))
       if (result.error) return setError(result.error)
       // The board says what comes next, also when this was pressed on Home.
       router.push(`/classes/${classId}/project`)
@@ -73,7 +74,7 @@ export function DeadlinePassedCard({
     setError(null)
     const day = new FormData(e.currentTarget).get('deadline')?.toString() ?? ''
     startTransition(async () => {
-      const result = await moveDeadline(classId, projectId, day)
+      const result = await trySend(moveDeadline(classId, projectId, day))
       if (result.error) {
         setError(result.error)
         dateRef.current?.focus()

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { POLL_ANSWERS, type PollAnswer } from '@/lib/meeting-poll'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { answerPoll, cancelPoll, confirmPoll } from '../actions'
@@ -73,7 +74,7 @@ export function VoteGrid({
     setAnswers({ ...answers, [optionId]: answer })
     setError(null)
     startTransition(async () => {
-      const result = await answerPoll(classId, pollId, optionId, answer)
+      const result = await trySend(answerPoll(classId, pollId, optionId, answer))
       if (result.error) {
         setAnswers((current) => {
           const next = { ...current }
@@ -190,7 +191,8 @@ export function ConfirmPoll({
   const router = useRouter()
   const id = useId()
   const [picked, setPicked] = useState<string | null>(null)
-  const choice = picked ?? defaultOptionId ?? options[0]?.id ?? ''
+  // A time I picked can pass while this page is open.
+  const choice = (options.some((o) => o.id === picked) ? picked : defaultOptionId) ?? options[0]?.id ?? ''
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
 
@@ -201,9 +203,11 @@ export function ConfirmPoll({
         e.preventDefault()
         setError(null)
         startTransition(async () => {
-          const result = await confirmPoll(classId, pollId, choice)
+          const result = await trySend(confirmPoll(classId, pollId, choice))
           if (result.error) {
             setError(result.error)
+            // Read again: that time leaves the list.
+            if (result.error === 'pollTimePassed') router.refresh()
             return
           }
           router.refresh()
@@ -260,7 +264,7 @@ export function CancelPoll({ classId, pollId, label }: { classId: string; pollId
         onClick={() =>
           startTransition(async () => {
             setError(null)
-            const result = await cancelPoll(classId, pollId)
+            const result = await trySend(cancelPoll(classId, pollId))
             if (result.error) setError(result.error)
             router.refresh()
           })

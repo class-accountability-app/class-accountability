@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
-import { setLocale } from '@/i18n/actions'
+import { LocaleForm } from '@/components/locale-form'
 import { locales, type Locale } from '@/i18n/config'
 import { addDaysYmd, formatDate, formatTimeAgo, tokyoToday } from '@/lib/date'
 import { accountType } from '@/lib/account-type'
@@ -165,8 +165,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </h2>
           {/* Two submit buttons on the existing locale action: works before
               hydration, and aria-pressed says which language is on. */}
-          <form
-            action={setLocale}
+          <LocaleForm
             role="group"
             aria-labelledby="settings-language"
             className="flex gap-1 rounded-full bg-surface-container p-1"
@@ -189,7 +188,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 </button>
               )
             })}
-          </form>
+          </LocaleForm>
         </section>
 
         <section className={`${sectionClass} px-5 py-2`}>

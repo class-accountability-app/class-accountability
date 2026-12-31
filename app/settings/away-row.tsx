@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { setAway } from './actions'
@@ -34,7 +35,7 @@ export function AwayRow({
     startTransition(async () => {
       setError(null)
       setMessage(null)
-      const result = await setAway(value)
+      const result = await trySend(setAway(value))
       if (result.error) {
         setError(result.error)
         return

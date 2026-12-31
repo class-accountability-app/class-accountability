@@ -106,7 +106,7 @@ export async function BoardTaskRow({
       <div className={`flex min-h-11 items-center justify-between gap-3 ${oneLine ? 'lg:min-h-0' : ''}`}>
         {task.due ? (
           <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
-            {overdue ? t('overdueTask') : t('dueTask', { date: formatDate(task.due, locale) })}
+            {t(overdue ? 'overdueTask' : 'dueTask', { date: formatDate(task.due, locale) })}
           </p>
         ) : (
           <span />

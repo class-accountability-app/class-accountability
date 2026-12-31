@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { CLASS_PLAN_PRICE_YEN, invoiceRequestHref, planView, type ClassPlanStatus } from '@/lib/class-plan'
 import { LEGAL_PATH, TERMS_PATH } from '@/lib/contact'
+import { trySend } from '@/lib/try-send'
 import { FieldError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
@@ -48,7 +49,7 @@ export function ClassPlanCard({
   function takeFree() {
     setError(null)
     startTransition(async () => {
-      const result = await chooseFreeClass(classId)
+      const result = await trySend(chooseFreeClass(classId))
       if (result.error) {
         setError(result.error)
         return
@@ -61,7 +62,7 @@ export function ClassPlanCard({
     setError(null)
     startTransition(async () => {
       // On success the action sends the browser to Stripe.
-      const result = await startCardPayment(classId)
+      const result = await trySend(startCardPayment(classId))
       if (result.error) setError(result.error)
     })
   }

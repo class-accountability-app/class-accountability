@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import type { TaskMetric } from '@/lib/tasks'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { pickGoogleFile } from '@/components/google-picker'
@@ -65,7 +66,7 @@ export function LinkForm({
   useEffect(() => {
     if (choice !== 'section' || !groupDocId || headings) return
     let live = true
-    googleDocHeadings(groupDocId).then((result) => {
+    trySend(googleDocHeadings(groupDocId)).then((result) => {
       if (!live) return
       if (result.error) setError(result.error)
       else {
@@ -88,16 +89,16 @@ export function LinkForm({
     setError(null)
     startTransition(async () => {
       if (choice === 'manual') {
-        const result = current ? await unlinkTaskSource(classId, taskId) : { error: null }
+        const result = current ? await trySend(unlinkTaskSource(classId, taskId)) : { error: null }
         return result.error ? setError(result.error) : done()
       }
       if (choice === 'section') {
         if (!groupDocId || !heading) return setError('googleHeadingRequired')
-        const result = await linkTaskSource(classId, taskId, { kind: 'doc_section', fileId: groupDocId, headingId: heading, label: title })
+        const result = await trySend(linkTaskSource(classId, taskId, { kind: 'doc_section', fileId: groupDocId, headingId: heading, label: title }))
         return result.error ? setError(result.error) : done()
       }
       // A Doc, Slides or Sheets file: Google's picker in this browser.
-      const token = await googlePickerToken()
+      const token = await trySend(googlePickerToken())
       if (token.error || !token.token) return setError(token.error ?? 'googleFailed')
       let file: { id: string; name: string } | null = null
       try {
@@ -106,7 +107,7 @@ export function LinkForm({
         return setError('googleFailed')
       }
       if (!file) return
-      const result = await linkTaskSource(classId, taskId, { kind: KIND_OF[choice], fileId: file.id, label: file.name || title })
+      const result = await trySend(linkTaskSource(classId, taskId, { kind: KIND_OF[choice], fileId: file.id, label: file.name || title }))
       return result.error ? setError(result.error) : done()
     })
   }

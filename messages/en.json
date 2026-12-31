@@ -47,7 +47,8 @@
     "creating": "Creating…",
     "sending": "Sending…",
     "classMeta": "{university} · {term}",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "reloadPage": "Reload the page"
   },
   "nav": {
     "brand": "Study Pods",
@@ -244,6 +245,7 @@
   "nudges": {
     "heading": "Nudges",
     "empty": "No nudges yet.",
+    "older": "{count, plural, one {# earlier nudge} other {# earlier nudges}}",
     "line": "<sender>{from}</sender> → <recipient>{to}</recipient>: {content}",
     "open": "Nudge",
     "sent": "Nudge sent.",
@@ -325,6 +327,7 @@
     "pollTimePast": "Please suggest times in the future.",
     "pollTimeDuplicate": "The same time is in the list twice.",
     "voteByPast": "Please choose an answer-by time in the future.",
+    "pollTimePassed": "This time has already passed. Please choose another one.",
     "pollClosed": "This poll has already closed. Please reload the page.",
     "googleUnavailable": "Google can’t be connected right now. Please try again later.",
     "googleNotConnected": "Please connect Google first.",
@@ -348,6 +351,9 @@
     "meetingNoteTooLong": "Notes can be up to 2,000 characters.",
     "milestoneInvalid": "Enter a name (up to 60 characters), a date and a percentage from 1 to 100.",
     "milestoneLimit": "A class can have up to 20 milestones.",
+    "sendFailed": "This wasn’t sent. Check your connection and try again.",
+    "newVersion": "Study Pods was updated, so this wasn’t sent. Reload the page and try again. If you wrote something, copy it first.",
+    "documentNewVersion": "Study Pods was updated. Please reload the page. What you wrote is still on this device.",
     "offlineNotSaved": "You're offline and this couldn't be kept on this device. Try again where you have a signal.",
     "linkTitleRequired": "Please enter a name for the link.",
     "linkTitleTooLong": "Please keep the link's name to 60 characters or fewer.",
@@ -461,8 +467,7 @@
     },
     "online": {
       "label": "Show when I’m online",
-      "hint": "While on, teammates see a green dot when you have the app open. The day you last opened it is shown either way.",
-      "failed": "Couldn’t change this. Please try again."
+      "hint": "While on, teammates see a green dot when you have the app open. The day you last opened it is shown either way."
     },
     "feedback": "Give feedback",
     "feedbackHint": "Tell us how it went (a Google Form, a few minutes)",
@@ -1141,7 +1146,8 @@
     "asOf": "As of the {date} check-in",
     "noCheckin": "No check-in yet",
     "dueTask": "Due {date}",
-    "overdueTask": "Past its due date",
+    "overdueTask": "Due {date} (past due)",
+    "finishedTasks": "{count, plural, one {# finished task} other {# finished tasks}}",
     "log": {
       "open": "+ Log",
       "heading": "Log “{title}”",
@@ -1152,7 +1158,8 @@
       "submit": "Save",
       "saved": "Saved",
       "fine": "Only you see the memos on your entries. Each task’s total is visible to your team and your teacher.",
-      "queued": "You're offline. Saved on this device; it will be sent automatically when you're back online."
+      "queued": "You're offline. Saved on this device; it will be sent automatically when you're back online.",
+      "queuedNewVersion": "Saved on this device. Study Pods was updated: reload the page to send it."
     },
     "newTask": {
       "pageTitle": "New task",
@@ -1293,7 +1300,11 @@
       "confirmEveryone": "Everyone can make this time.",
       "confirmNo": "Can't come: {names}.",
       "confirmMaybe": "Maybe: {names}.",
-      "confirmUnanswered": "No answer yet: {names}."
+      "confirmUnanswered": "No answer yet: {names}.",
+      "passed": "Already passed (can’t be chosen): {times}",
+      "allPassed": "All the suggested times have passed",
+      "allPassedBody": "This poll can’t set a time any more. Suggest new times and ask everyone again.",
+      "askAgain": "Suggest new times"
     },
     "meeting": {
       "agenda": "To talk about (from check-ins)",
@@ -1753,6 +1764,7 @@
     "announceSend": "Post announcement",
     "announceDelete": "Delete this announcement",
     "fromTeacher": "From your teacher",
+    "olderAnnouncements": "{count, plural, one {# earlier announcement} other {# earlier announcements}}",
     "placeIn": "Add to a team…",
     "placeLabel": "Team to add {name} to",
     "teamFull": "{team} (full)",

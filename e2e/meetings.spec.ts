@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { button, expect, expectNoSidewaysScroll, joinTeam, newClass, newTeam, test, type Words } from './helpers'
+import { button, expect, expectAccessible, expectNoSidewaysScroll, joinTeam, letTimesPass, newClass, newTeam, test, type Words } from './helpers'
 
 // A poll with three times next week (none of them has passed yet), opened
 // fresh. `times` is how the page writes them, earliest first.
@@ -145,4 +145,43 @@ test('a poll and a fixed meeting can be called off', async ({ signUp, t }) => {
   await expect(ken.page.getByText(t('project.meetings.noUpcoming'))).toBeVisible()
   await expect(ken.page.getByText(t('project.meetings.noOpen'))).toBeVisible()
   expect((await ken.page.request.get(`${poll}/calendar`)).status(), 'no calendar file for a meeting that is off').toBe(404)
+})
+
+test('a time that has passed is neither suggested nor chosen, and a poll without any left ends', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  const meetings = `${classPath}/project/meetings`
+  const { poll, times } = await newPoll(page, t, meetings, 'Rehearsal')
+  await answer(page, t, times[0], 'yes', { yes: 1, maybe: 0, no: 0 })
+  await answer(page, t, times[1], 'maybe', { yes: 0, maybe: 1, no: 0 })
+  await expect(chosenTime(page, t)).toHaveText(times[0])
+
+  // The best time passes while this page is open: it is refused, and leaves.
+  letTimesPass(yui, 1)
+  await button(page, t('project.vote.confirm')).click()
+  await expect(page.getByText(t('errors.pollTimePassed'))).toBeVisible()
+  await expect(timeRow(page, times[0])).toHaveCount(0)
+  await expect(chosenTime(page, t)).toHaveText(times[1])
+  await expect(page.getByLabel(t('project.vote.chooseLabel'), { exact: true }).locator('option')).toHaveCount(2)
+  await expect(page.getByText(t('project.vote.passed', { times: '|' }).split('|')[0])).toBeVisible()
+  await expect(page.getByRole('heading', { name: t('project.vote.summaryBest', { when: times[1], yes: 0, total: 1 }) })).toBeVisible()
+  await page.goto(`${classPath}/project`)
+  await expect(page.getByRole('link', { name: t('project.meetingCard.vote') })).toBeVisible()
+
+  // Then the others: nothing is left to answer or to fix.
+  letTimesPass(yui, 2)
+  await page.goto(poll)
+  await expect(page.getByRole('heading', { name: t('project.vote.allPassed') })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('group')).toHaveCount(0)
+  await expect(button(page, t('project.vote.confirm'))).toHaveCount(0)
+  await expectAccessible(page, 'a poll whose times have all passed')
+  await expectNoSidewaysScroll(page)
+  await page.goto(meetings)
+  await expect(page.getByRole('main').getByRole('link', { name: /Rehearsal/ })).toContainText(t('project.vote.allPassed'))
+  await page.goto(`${classPath}/project`)
+  await expect(page.getByRole('link', { name: t('project.meetingCard.pick') })).toBeVisible()
+  await page.goto(poll)
+  await page.getByRole('link', { name: t('project.vote.askAgain') }).click()
+  await expect(page.getByLabel(t('project.poll.titleLabel'))).toBeVisible()
 })

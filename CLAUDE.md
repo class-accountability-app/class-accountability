@@ -131,6 +131,7 @@ What to keep true:
 ## Patterns that are easy to break
 
 - **Supabase queries run only when awaited.** `void supabase.rpc(…)` sends nothing (a test refuses it).
+- **Call a server action through `trySend()`** (`lib/try-send.ts`), or a lost connection replaces the page and what was typed is gone. A test fails without it.
 - **Rules live in pure, tested functions in `lib/`**; pages and actions call them.
 - **Documents:** never render one as HTML (`components/doc-view.tsx`; no `dangerouslySetInnerHTML`); the server recounts and re-checks every save (`lib/doc-schema.ts`); saving never calls `revalidatePath` (leaving the editor refreshes instead). All `@tiptap/*` packages stay on one exact version.
 - **A button that is replaced by a form or a question** keeps the keyboard's place with `useStepFocus` (`components/use-step-focus.ts`).

@@ -12,6 +12,7 @@ import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
+import { trySend } from '@/lib/try-send'
 
 // The first line of one of my tasks: a round check that finishes it with one
 // tap, its title, and its status. The select stays for 未着手 and 進行中 (native:
@@ -53,7 +54,7 @@ export function MyTaskHead({
     setStamp(next === 'done')
     setError(null)
     startTransition(async () => {
-      const result = await setTaskStatus(classId, taskId, next)
+      const result = await trySend(setTaskStatus(classId, taskId, next))
       if (result.error) {
         setValue(previous)
         setStamp(false)
@@ -135,7 +136,7 @@ export function WriteInAppButton({ classId, taskId }: { classId: string; taskId:
         onClick={() =>
           startTransition(async () => {
             setError(null)
-            const result = await writeInApp(classId, taskId)
+            const result = await trySend(writeInApp(classId, taskId))
             if (result.error) {
               setError(result.error)
               return
@@ -168,7 +169,7 @@ export function ClaimButton({ classId, taskId }: { classId: string; taskId: stri
         onClick={() =>
           startTransition(async () => {
             setError(null)
-            const result = await claimTask(classId, taskId)
+            const result = await trySend(claimTask(classId, taskId))
             if (result.error) setError(result.error)
             router.refresh()
           })
@@ -219,7 +220,7 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
           onClick={() =>
             startTransition(async () => {
               setError(null)
-              const result = await finishProject(classId, projectId)
+              const result = await trySend(finishProject(classId, projectId))
               if (result.error) {
                 setError(result.error)
                 return
@@ -278,7 +279,7 @@ export function TemplateTasksForm({ classId, projectId }: { classId: string; pro
           onClick={() =>
             startTransition(async () => {
               setError(null)
-              const result = await addTemplateTasks(classId, projectId, template)
+              const result = await trySend(addTemplateTasks(classId, projectId, template))
               if (result.error) {
                 setError(result.error)
                 return
@@ -344,7 +345,7 @@ export function HandOverControl({
             onClick={() =>
               startTransition(async () => {
                 setError(null)
-                const result = await handOverTask(classId, taskId, to || null)
+                const result = await trySend(handOverTask(classId, taskId, to || null))
                 if (result.error) setError(result.error)
                 router.refresh()
               })
@@ -393,7 +394,7 @@ export function ShareOutButton({ classId, projectId, count }: { classId: string;
           onClick={() =>
             startTransition(async () => {
               setError(null)
-              const result = await shareOutTasks(classId, projectId)
+              const result = await trySend(shareOutTasks(classId, projectId))
               if (result.error) setError(result.error)
               else {
                 // Nothing is left to hand out, so this card goes away.
@@ -428,7 +429,7 @@ export function StuckControl({ classId, taskId, note }: { classId: string; taskI
   const send = (value: string | null) =>
     startTransition(async () => {
       setError(null)
-      const result = await setTaskStuck(classId, taskId, value)
+      const result = await trySend(setTaskStuck(classId, taskId, value))
       if (result.error) setError(result.error)
       else setText('')
       router.refresh()

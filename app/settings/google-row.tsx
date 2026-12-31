@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { disconnectGoogle } from '@/app/classes/[classId]/project/google-actions'
@@ -31,7 +32,7 @@ export function GoogleRow({ connected }: { connected: boolean }) {
           onClick={() =>
             startTransition(async () => {
               setError(null)
-              const result = await disconnectGoogle()
+              const result = await trySend(disconnectGoogle())
               if (result.error) setError(result.error)
               router.refresh()
             })

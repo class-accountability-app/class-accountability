@@ -1,11 +1,11 @@
 'use client'
 
-import { useActionState, useId, useState, useSyncExternalStore } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
+import { useSentForm } from '@/components/use-sent-form'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
-import type { ActionResult } from '@/lib/errors'
 import { TEAM_INVITE_ID, lineShareUrl } from '@/lib/team-invite'
 import { renewTeamCode } from '@/app/team/actions'
 
@@ -42,7 +42,7 @@ export function TeamInviteCard({
   const t = useTranslations('teamInvite')
   const id = useId()
   const [announcement, setAnnouncement] = useState('')
-  const [state, renew, renewing] = useActionState<ActionResult, FormData>(renewTeamCode, { error: null })
+  const renew = useSentForm(renewTeamCode)
 
   const message = projectTitle
     ? t('messageProject', { className, project: projectTitle, url })
@@ -118,17 +118,17 @@ export function TeamInviteCard({
       <p aria-live="polite" className="min-h-7 text-xs leading-7 text-muted">
         {announcement}
       </p>
-      <form action={renew}>
+      <form {...renew.form}>
         <input type="hidden" name="podId" value={podId} />
         <input type="hidden" name="classId" value={classId} />
         <button
           type="submit"
-          disabled={renewing}
+          disabled={renew.isPending}
           className="inline-flex min-h-11 items-center text-[13px] text-muted underline underline-offset-4 disabled:opacity-50"
         >
           {t('renew')}
         </button>
-        <FormError error={state.error} />
+        <FormError error={renew.error} />
       </form>
     </>
   )

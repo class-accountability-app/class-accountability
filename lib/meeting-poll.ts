@@ -16,6 +16,12 @@ export function isPollAnswer(value: unknown): value is PollAnswer {
 }
 
 export type PollOption = { id: string; startsAt: string } // ISO timestamp
+// The times that are still to come (2027-01-01). One that has started can't
+// be answered, suggested or chosen any more.
+export function stillAhead<T extends { startsAt: string }>(options: readonly T[], now: Date): T[] {
+  return options.filter((o) => new Date(o.startsAt).getTime() > now.getTime())
+}
+
 export type PollVote = { optionId: string; userId: string; answer: PollAnswer }
 export type OptionTally = { optionId: string; yes: number; maybe: number; no: number; unanswered: number }
 
