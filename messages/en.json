@@ -584,11 +584,6 @@
     "teachers": "For teachers"
   },
   "landing": {
-    "audience": {
-      "label": "Students or teachers",
-      "student": "Students",
-      "teacher": "Teachers"
-    },
     "hero": {
       "eyebrow": "A progress board for group assignments",
       "titleLine1": "Split your group project,",

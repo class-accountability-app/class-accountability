@@ -3,25 +3,18 @@ import { button, expect, expectNoSidewaysScroll, logIn, test } from './helpers'
 // The two landing pages: / for students and /teachers for teachers. Each
 // start button leads to that kind of account without asking again.
 
-test('the students’ page and the teachers’ page lead to each other', async ({ newBrowser, t }) => {
+test('students and teachers have separate pages, and the footer leads to the teachers’', async ({ newBrowser, t }) => {
   const page = await newBrowser()
   await page.goto('/')
-  const pages = page.getByRole('navigation', { name: t('landing.audience.label') })
-  const student = pages.getByRole('link', { name: t('landing.audience.student') })
-  const teacher = pages.getByRole('link', { name: t('landing.audience.teacher') })
-  await expect(student).toHaveAttribute('aria-current', 'page')
-  await expectNoSidewaysScroll(page)
-
-  await teacher.click()
-  await expect(page).toHaveURL(/\/teachers$/)
-  await expect(teacher).toHaveAttribute('aria-current', 'page')
-  await expect(student).not.toHaveAttribute('aria-current')
-  await expect(page.getByRole('heading', { name: t('forTeachers.classLink.heading') })).toBeVisible()
-  await expectNoSidewaysScroll(page)
-
-  await student.click()
-  await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('heading', { name: t('landing.steps.heading') })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: t('forTeachers.start') })).toHaveCount(0)
+  await expectNoSidewaysScroll(page)
+
+  await page.getByRole('contentinfo').getByRole('link', { name: t('publicFooter.teachers') }).click()
+  await expect(page).toHaveURL(/\/teachers$/)
+  await expect(page.getByRole('heading', { name: t('forTeachers.classLink.heading') })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: t('landing.hero.cta') })).toHaveCount(0)
+  await expectNoSidewaysScroll(page)
 })
 
 for (const { from, start, final, submit, end } of [

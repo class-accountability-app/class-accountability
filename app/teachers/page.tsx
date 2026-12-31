@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ClassLinkCard } from '@/components/landing/class-link-card'
 import {
-  AudienceSwitch,
   body,
   card,
   Closing,
@@ -23,7 +22,7 @@ import { CONTACT_EMAIL, PRICING_PATH, PRIVACY_POLICY_PATH, TEACHER_DEMO_PATH, TE
 import { TEACHER_START_PATH } from '@/lib/first-run'
 
 // The teachers' landing page (先生の方へ 2026-12-24; a landing page of its own,
-// next to the students' at /, since 2026-12-31): what a teacher sees and never
+// apart from the students' at /, since 2026-12-31): what a teacher sees and never
 // sees, setting up, the class link, what happens during the course, the price
 // and questions. Public, in both languages. The two lists must say the same as
 // the privacy policy's organizerText, and the price the same as the class
@@ -48,12 +47,10 @@ export default async function TeachersPage() {
 
   return (
     <div className="landing flex flex-col overflow-x-clip text-ink">
-      <AudienceSwitch current="teacher" />
-
       {/* Hero */}
       <section
         aria-labelledby="teachers-title"
-        className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-9 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-[72px] lg:px-[120px] lg:pt-16 lg:pb-28"
+        className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-12 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-[72px] lg:px-[120px] lg:pt-[104px] lg:pb-28"
       >
         <div>
           <p className="mb-4 font-meta text-[13px] tracking-[0.04em] text-muted lg:mb-5 lg:text-sm" style={rise(0.1)}>

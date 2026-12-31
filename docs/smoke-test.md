@@ -73,9 +73,10 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   exists. Opening another class's student link says 「これは学生のためのリンクです」.
   設定 has no オンライン表示, お休み, Google or calendar, and 「通知を受け取る」 says
   it is about a team that has been quiet for a week.
-- [ ] 1.2d (2026-12-31) Logged out, open `/` and press 「先生の方」 at the top,
-  then 「学生の方」. **Expect:** the students' page and the teachers' page, each
-  with its own picture, questions and start button. 「デモのボードを見る」 opens
+- [ ] 1.2d (2026-12-31) Logged out, open `/`, then 「先生の方へ」 in the footer.
+  **Expect:** a page for students and a separate one for teachers
+  (`/teachers`), each with its own picture, questions and start button.
+  「デモのボードを見る」 opens
   without logging in and says 「デモ（架空のデータ）」 at the top. With a new
   account, 「学生としてはじめる」 goes login → the student's name step and 「先生と
   してはじめる」 login → the teacher's, both without the student/teacher question.

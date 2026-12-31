@@ -1,7 +1,5 @@
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
-import { getTranslations } from 'next-intl/server'
-import { TEACHERS_PATH } from '@/lib/contact'
 
 // What the two landing pages share (2026-12-31): / for students
 // (landing.tsx) and /teachers (app/teachers/page.tsx). Both sit in a
@@ -39,34 +37,6 @@ export function StepNumber({ n }: { n: string }) {
     <span className="inline-flex size-[42px] items-center justify-center rounded-full border-[1.5px] border-accent-text font-meta text-[15px] text-accent-text">
       {n}
     </span>
-  )
-}
-
-// 「学生の方 / 先生の方」 at the top of both pages.
-export async function AudienceSwitch({ current }: { current: 'student' | 'teacher' }) {
-  const t = await getTranslations('landing.audience')
-  const options = [
-    ['student', '/'],
-    ['teacher', TEACHERS_PATH],
-  ] as const
-  return (
-    <nav aria-label={t('label')} className="mx-auto w-full max-w-[1440px] px-5 pt-6 lg:px-[120px] lg:pt-10">
-      <ul className="flex rounded-full border border-border bg-surface p-1 sm:inline-flex">
-        {options.map(([who, href]) => (
-          <li key={who} className="flex-1 sm:flex-none">
-            <Link
-              href={href}
-              aria-current={who === current ? 'page' : undefined}
-              className={`flex min-h-11 items-center justify-center rounded-full px-6 text-[15px] whitespace-nowrap ${
-                who === current ? 'bg-ink font-bold text-page-bg' : 'font-medium text-ink hover:bg-surface-container'
-              }`}
-            >
-              {t(who)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }
 

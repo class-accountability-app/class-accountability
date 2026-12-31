@@ -5,7 +5,7 @@ import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { PRICING_PATH, PRIVACY_POLICY_PATH, TEACHERS_PATH } from '@/lib/contact'
 import { STUDENT_START_PATH } from '@/lib/first-run'
 import { Demo } from './demo'
-import { AudienceSwitch, body, card, Closing, DataCard, Eyebrow, Faq, inlineLink, primaryCta, rise, section, SectionHeading, StepNumber } from './parts'
+import { body, card, Closing, DataCard, Eyebrow, Faq, inlineLink, primaryCta, rise, section, SectionHeading, StepNumber } from './parts'
 
 // The public landing page at / for logged-out visitors: the students' page
 // (the teachers' is /teachers; ./parts holds what both use), from
@@ -37,12 +37,10 @@ export async function Landing({ accountDeleted = false }: { accountDeleted?: boo
           </p>
         </div>
       )}
-      <AudienceSwitch current="student" />
-
       {/* Hero */}
       <section
         aria-labelledby="landing-title"
-        className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-9 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-[72px] lg:px-[120px] lg:pt-16 lg:pb-28"
+        className="relative mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-12 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-[72px] lg:px-[120px] lg:pt-[104px] lg:pb-28"
       >
         <div>
           <p className="mb-4 font-meta text-[13px] tracking-[0.04em] text-muted lg:mb-5 lg:text-sm" style={rise(0.1)}>

@@ -584,11 +584,6 @@
     "teachers": "先生の方へ"
   },
   "landing": {
-    "audience": {
-      "label": "学生の方・先生の方",
-      "student": "学生の方",
-      "teacher": "先生の方"
-    },
     "hero": {
       "eyebrow": "グループ課題のための、チームの進捗ボード",
       "titleLine1": "グループ課題を、",
