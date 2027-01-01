@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { availability, bestOption, checkSlots, pollSummary, rankOptions, isPollAnswer, tallyOptions, tokyoSlotToIso, type PollOption, type PollVote } from './meeting-poll'
+import { availability, bestOption, checkSlots, pollSummary, rankOptions, isPollAnswer, stillAhead, tallyOptions, tokyoSlotToIso, type PollOption, type PollVote } from './meeting-poll'
 
 const options: PollOption[] = [
   { id: 'wed1230', startsAt: '2026-10-07T03:30:00.000Z' },
@@ -53,6 +53,24 @@ describe('bestOption', () => {
   it('is null while nobody can make any time', () => {
     expect(bestOption(options, tally([]))).toBeNull()
     expect(bestOption(options, tally([{ optionId: 'wed1230', userId: 'aki', answer: 'no' }]))).toBeNull()
+  })
+})
+
+describe('stillAhead', () => {
+  const now = new Date('2026-10-08T07:30:00Z')
+  const early = { id: 'a', startsAt: '2026-10-08T07:29:00.000Z' }
+  const starting = { id: 'b', startsAt: '2026-10-08T07:30:00.000Z' }
+  const later = { id: 'c', startsAt: '2026-10-08T07:31:00.000Z' }
+
+  it('leaves out a time once it has started', () => {
+    expect(stillAhead([early, starting, later], now)).toEqual([later])
+    expect(stillAhead([early, starting], now)).toEqual([])
+  })
+
+  it('so a time that has passed is never the best one', () => {
+    const votes = [{ optionId: 'a', userId: 'u', answer: 'yes' as const }]
+    expect(pollSummary(availability([early, later], votes, ['u']))).toMatchObject({ kind: 'everyone', optionId: 'a' })
+    expect(pollSummary(availability(stillAhead([early, later], now), votes, ['u']))).toEqual({ kind: 'none' })
   })
 })
 

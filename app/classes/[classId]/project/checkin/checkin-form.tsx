@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { submitCheckin } from '../actions'
@@ -23,7 +24,7 @@ export function CheckinForm({ classId, projectId }: { classId: string; projectId
     e.preventDefault()
     setError(null)
     startTransition(async () => {
-      const result = await submitCheckin(classId, projectId, note)
+      const result = await trySend(submitCheckin(classId, projectId, note))
       if (result.error) {
         setError(result.error)
         return

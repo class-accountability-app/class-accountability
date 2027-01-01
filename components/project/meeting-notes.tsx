@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { MEETING_NOTE_MAX } from '@/lib/planning'
+import { trySend } from '@/lib/try-send'
 import { FieldError, describedField } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { saveMeetingNote } from '@/app/classes/[classId]/project/planning-actions'
@@ -60,7 +61,7 @@ export function MeetingNotes({
           onClick={() => {
             setError(null)
             startTransition(async () => {
-              const result = await saveMeetingNote(classId, pollId, body)
+              const result = await trySend(saveMeetingNote(classId, pollId, body))
               if (result.error) {
                 setError(result.error)
                 return

@@ -7,6 +7,7 @@ import type { ErrorKey } from '@/lib/errors'
 import type { Theirs } from '@/lib/autosave'
 import { formatDateTime } from '@/lib/date'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { ReloadButton } from '@/components/reload-button'
 import { ChoiceDialog } from '@/components/choice-dialog'
 
 // 別の画面で保存された内容があります: the student picks which text to keep;
@@ -49,6 +50,7 @@ export function ConflictDialog({
           {error && (
             <p role="alert" className="text-sm font-semibold text-accent-text">
               {tErrors(error)}
+              {error === 'newVersion' && <ReloadButton />}
             </p>
           )}
           <div className="flex flex-col gap-2.5 pt-1">

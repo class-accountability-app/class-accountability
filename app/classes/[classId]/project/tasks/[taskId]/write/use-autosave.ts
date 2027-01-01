@@ -13,6 +13,7 @@ import {
   type Theirs,
 } from '@/lib/autosave'
 import { deleteDraft, draftsSealed, writeDraft, type LocalDraft } from '@/lib/local-draft'
+import { isOldPage, trySend } from '@/lib/try-send'
 import { keepMine, saveDocument, type SaveResult } from './actions'
 
 // The editor's autosave: lib/autosave.ts decides, this hook does. It owns the
@@ -119,9 +120,10 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
           dispatch({ type: 'SAVE_FAIL' })
       }
     }
-    const promise = saveDocument(taskId, state.version, content, state.keepCurrent).then(apply, () =>
-      // The request never reached the server (offline) or its answer never came.
-      apply({ status: 'failed' })
+    const promise = saveDocument(taskId, state.version, content, state.keepCurrent).then(apply, (error) =>
+      // The request never reached the server (offline) or its answer never
+      // came; or the server is a release ahead of this page.
+      apply(isOldPage(error) ? { status: 'rejected', reason: 'documentNewVersion' } : { status: 'failed' })
     )
     inflight.current = promise
     void promise.finally(() => {
@@ -154,6 +156,8 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
     const beforeunload = (e: BeforeUnloadEvent) => {
       if (!hasUnsaved(stateRef.current.status) || draftsSealed()) return
       saveDraftNow()
+      // We asked for this reload ourselves, and the draft comes back after it.
+      if (stateRef.current.blocked === 'documentNewVersion') return
       e.preventDefault()
       e.returnValue = ''
     }
@@ -213,8 +217,9 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
   const chooseTheirs = useCallback(async () => {
     const ed = editorRef.current
     if (!ed) return { error: 'generic' as const }
-    const result = await keepMine(taskId, JSON.stringify(ed.getJSON()))
-    if (result.error || !result.theirs) return { error: result.error ?? ('generic' as const) }
+    const result = await trySend(keepMine(taskId, JSON.stringify(ed.getJSON())))
+    if (result.error) return { error: result.error }
+    if (!result.theirs) return { error: 'generic' as const }
     load(result.theirs)
     dispatch({ type: 'THEIRS_LOADED', version: result.theirs.version, savedAt: result.theirs.updatedAt })
     return { error: null }

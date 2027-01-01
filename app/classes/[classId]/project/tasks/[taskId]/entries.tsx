@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import type { TaskMetric } from '@/lib/tasks'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { controlClass } from '../../create-project-form'
@@ -146,7 +147,7 @@ function EditEntry({
         e.preventDefault()
         setError(null)
         startTransition(async () => {
-          const result = await updateProgress(classId, entry.id, { amount, note })
+          const result = await trySend(updateProgress(classId, entry.id, { amount, note }))
           if (!result.error) {
             onSaved(result)
             return
@@ -237,7 +238,7 @@ function DeleteEntry({
           onClick={() =>
             startTransition(async () => {
               setError(null)
-              const result = await deleteProgress(classId, entry.id)
+              const result = await trySend(deleteProgress(classId, entry.id))
               if (result.error) setError(result.error)
               else onDeleted(result)
             })

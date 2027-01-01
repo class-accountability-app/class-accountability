@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_NAME_MAX, groupRoster, splitPreview, type RosterRow, type RosterTeam } from '@/lib/organizer'
 import { TEAM_SIZE_DEFAULT, autoSplitSizes, isTeamFull } from '@/lib/team-size'
+import { trySend } from '@/lib/try-send'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
@@ -43,7 +44,7 @@ export function TeamManager({
   function run(action: () => Promise<{ error: ErrorKey | null }>, after?: () => void) {
     setError(null)
     startTransition(async () => {
-      const result = await action()
+      const result = await trySend(action())
       if (result.error) {
         setError(result.error)
         return

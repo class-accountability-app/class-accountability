@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { ReloadButton } from '@/components/reload-button'
 
 // Error under a field. The field points at it with aria-describedby, and
 // role="alert" announces it when it appears, also when focus doesn't move
@@ -15,6 +16,7 @@ export function FieldError({ id, error }: { id: string; error: ErrorKey | undefi
   return (
     <p id={id} role="alert" className="text-sm text-error">
       {t(error)}
+      {error === 'newVersion' && <ReloadButton />}
     </p>
   )
 }
@@ -26,6 +28,7 @@ export function FormError({ error }: { error: ErrorKey | null }) {
   return (
     <p role="alert" className="text-sm text-error">
       {t(error)}
+      {error === 'newVersion' && <ReloadButton />}
     </p>
   )
 }

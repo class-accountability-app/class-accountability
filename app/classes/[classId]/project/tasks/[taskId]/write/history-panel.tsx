@@ -7,9 +7,11 @@ import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
 import { formatDateTime } from '@/lib/date'
 import { closeDialog, openDialog } from '@/lib/dialog'
+import { trySend } from '@/lib/try-send'
 import { DocView } from '@/components/doc-view'
 import { useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { ReloadButton } from '@/components/reload-button'
 import { getVersion, listVersions, type VersionItem } from './actions'
 
 type Preview = { item: VersionItem; content: JSONContent }
@@ -59,16 +61,17 @@ export function HistoryPanel({
     setPreview(null)
     setConfirming(false)
     setError(null)
-    const result = await listVersions(taskId).catch(() => ({ error: 'generic' as const, versions: [] }))
+    const result = await trySend(listVersions(taskId))
     setError(result.error)
-    setVersions(result.versions)
+    setVersions('versions' in result ? result.versions : [])
   }
 
   async function view(item: VersionItem) {
     setError(null)
     setConfirming(false)
-    const result = await getVersion(taskId, item.id).catch(() => ({ error: 'generic' as const, content: undefined }))
-    if (result.error || !result.content) setError(result.error ?? 'generic')
+    const result = await trySend(getVersion(taskId, item.id))
+    if (result.error) setError(result.error)
+    else if (!result.content) setError('generic')
     else setPreview({ item, content: result.content })
   }
 
@@ -126,6 +129,7 @@ export function HistoryPanel({
           {error && (
             <p role="alert" className="mb-2 text-sm font-semibold text-accent-text">
               {tErrors(error)}
+              {error === 'newVersion' && <ReloadButton />}
             </p>
           )}
           {preview ? (

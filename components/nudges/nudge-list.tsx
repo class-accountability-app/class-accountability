@@ -4,6 +4,10 @@ import { createContext, useContext, useOptimistic, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { formatTimeAgo } from '@/lib/date'
 import type { Locale } from '@/i18n/config'
+import { Fold } from '@/components/fold'
+
+// The newest ones on the board; the rest under one line.
+const SHOWN = 3
 
 export type NudgeItem = {
   id: string
@@ -54,27 +58,29 @@ export function NudgeList({ names, unknownName }: { names: Record<string, string
     return <p className="text-sm text-muted">{t('empty')}</p>
   }
 
+  const row = (n: NudgeItem) => (
+    <li key={n.id} className="rule-card flex flex-col gap-1 px-5 py-4">
+      <span className="text-sm leading-6 text-ink">
+        {t.rich('line', {
+          from: nameOf(n.from_user_id),
+          to: nameOf(n.to_user_id),
+          content: n.content ?? '',
+          sender: (chunks) => <span className="font-medium text-accent-text">{chunks}</span>,
+          recipient: (chunks) => <span className="font-medium">{chunks}</span>,
+        })}
+      </span>
+      <span className="font-meta text-xs text-muted">{formatTimeAgo(n.created_at, locale, now)}</span>
+    </li>
+  )
+
   return (
-    <ul className="flex flex-col gap-3">
-      {nudges.map((n) => (
-        <li
-          key={n.id}
-          className="rule-card flex flex-col gap-1 px-5 py-4"
-        >
-          <span className="text-sm leading-6 text-ink">
-            {t.rich('line', {
-              from: nameOf(n.from_user_id),
-              to: nameOf(n.to_user_id),
-              content: n.content ?? '',
-              sender: (chunks) => <span className="font-medium text-accent-text">{chunks}</span>,
-              recipient: (chunks) => <span className="font-medium">{chunks}</span>,
-            })}
-          </span>
-          <span className="font-meta text-xs text-muted">
-            {formatTimeAgo(n.created_at, locale, now)}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3">{nudges.slice(0, SHOWN).map(row)}</ul>
+      {nudges.length > SHOWN && (
+        <Fold label={t('older', { count: nudges.length - SHOWN })}>
+          <ul className="flex flex-col gap-3 pt-1.5">{nudges.slice(SHOWN).map(row)}</ul>
+        </Fold>
+      )}
+    </div>
   )
 }

@@ -109,6 +109,10 @@ export async function confirmPoll(classId: string, pollId: string, optionId: str
   } = await supabase.auth.getUser()
   if (!user) return { error: 'signedOut' }
 
+  // The page may have been open since before this time passed.
+  const { data: option } = await supabase.from('meeting_poll_options').select('starts_at').eq('id', optionId).maybeSingle()
+  if (option && new Date(option.starts_at).getTime() <= Date.now()) return { error: 'pollTimePassed' }
+
   const { error } = await supabase.rpc('confirm_meeting_poll', { p_poll: pollId, p_option: optionId })
   if (error) return { error: toErrorKey('confirmPoll', error, { [DB_CODES.pollClosed]: 'pollClosed' }) }
 

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { CLASS_PROJECTS_MAX, type ClassProjectTaskRow } from '@/lib/class-project'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { secondaryButtonClass } from '@/components/buttons'
@@ -102,7 +103,7 @@ function RemoveProject({ classId, projectId }: { classId: string; projectId: str
           className={secondaryButtonClass}
           onClick={() =>
             startTransition(async () => {
-              const result = await deleteClassProject(classId, projectId)
+              const result = await trySend(deleteClassProject(classId, projectId))
               setError(result.error)
               // Its row leaves the list, this question with it.
               if (!result.error) focusHeading('class-projects-heading')

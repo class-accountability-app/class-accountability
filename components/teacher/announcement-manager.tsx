@@ -6,11 +6,17 @@ import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
 import { ANNOUNCEMENT_MAX } from '@/lib/organizer'
 import { formatDateTime } from '@/lib/date'
+import { trySend } from '@/lib/try-send'
 import { FieldError, describedField } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
+import { Fold } from '@/components/fold'
+import { LinkedText } from '@/components/linked-text'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 export type Announcement = { id: string; body: string; created_at: string }
+
+// The rest go under one line.
+const SHOWN = 3
 
 // クラスへのお知らせ (0036): the organizer posts short messages that every
 // student in the class sees on their board and the class page.
@@ -27,7 +33,7 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
   function run(action: () => Promise<{ error: ErrorKey | null }>, after?: () => void) {
     setError(null)
     startTransition(async () => {
-      const result = await action()
+      const result = await trySend(action())
       if (result.error) {
         setError(result.error)
         return
@@ -36,6 +42,23 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
       refresh()
     })
   }
+
+  const row = (a: Announcement) => (
+    <li key={a.id} className="flex flex-col gap-1 border-t border-dashed border-border py-2">
+      <p className="font-meta text-xs text-muted">{formatDateTime(a.created_at, locale)}</p>
+      <p className="text-[15px] leading-[1.7] whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">
+        <LinkedText>{a.body}</LinkedText>
+      </p>
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() => run(() => deleteAnnouncement(classId, a.id))}
+        className="inline-flex min-h-11 items-center self-start text-[13px] text-muted underline underline-offset-4"
+      >
+        {t('announceDelete')}
+      </button>
+    </li>
+  )
 
   return (
     <section aria-labelledby={`${id}-heading`} className="rule-card tint-rubble flex w-full flex-col gap-3 px-5 py-5">
@@ -66,23 +89,11 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
       >
         {isPending ? tCommon('working') : t('announceSend')}
       </button>
-      {announcements.length > 0 && (
-        <ul className="flex flex-col">
-          {announcements.map((a) => (
-            <li key={a.id} className="flex flex-col gap-1 border-t border-dashed border-border py-2">
-              <p className="font-meta text-xs text-muted">{formatDateTime(a.created_at, locale)}</p>
-              <p className="text-[15px] leading-[1.7] whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{a.body}</p>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => run(() => deleteAnnouncement(classId, a.id))}
-                className="inline-flex min-h-11 items-center self-start text-[13px] text-muted underline underline-offset-4"
-              >
-                {t('announceDelete')}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {announcements.length > 0 && <ul className="flex flex-col">{announcements.slice(0, SHOWN).map(row)}</ul>}
+      {announcements.length > SHOWN && (
+        <Fold label={t('olderAnnouncements', { count: announcements.length - SHOWN })}>
+          <ul className="flex flex-col">{announcements.slice(SHOWN).map(row)}</ul>
+        </Fold>
       )}
     </section>
   )

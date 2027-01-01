@@ -1,20 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
 import { useTranslations } from 'next-intl'
 import { FormError } from '@/components/form-errors'
-import type { ActionResult } from '@/lib/errors'
+import { useSentForm } from '@/components/use-sent-form'
 import { joinTeamByCode } from '@/app/team/actions'
 
 // A form, not a click handler, so the button works before hydration (opened
 // from a QR code on a phone, often on a slow network). Like JoinForm.
 export function TeamJoinForm({ code }: { code: string }) {
   const t = useTranslations('teamJoin')
-  const [state, action, isPending] = useActionState<ActionResult, FormData>(joinTeamByCode, { error: null })
+  const { form, error, isPending } = useSentForm(joinTeamByCode)
 
   return (
-    <form action={action} className="mt-2 flex flex-col gap-3">
+    <form {...form} className="mt-2 flex flex-col gap-3">
       <input type="hidden" name="code" value={code} />
       <button
         type="submit"
@@ -29,7 +28,7 @@ export function TeamJoinForm({ code }: { code: string }) {
       >
         {t('cancel')}
       </Link>
-      <FormError error={state.error} />
+      <FormError error={error} />
     </form>
   )
 }

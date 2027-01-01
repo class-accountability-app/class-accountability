@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { copyProject } from '../../actions'
@@ -26,7 +27,7 @@ export function CopyProjectButton({ classId, projectId }: { classId: string; pro
         onClick={() =>
           startTransition(async () => {
             setError(null)
-            const result = await copyProject(classId, projectId)
+            const result = await trySend(copyProject(classId, projectId))
             if (result.error) {
               setError(result.error)
               return

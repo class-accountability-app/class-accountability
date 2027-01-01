@@ -1,22 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
 import { useTranslations } from 'next-intl'
 import { FormError } from '@/components/form-errors'
-import type { ActionResult } from '@/lib/errors'
+import { useSentForm } from '@/components/use-sent-form'
 import { joinClassByCode } from './actions'
 
 // A form, not a click handler, so the button works before hydration too
 // (students open this from a QR code on a phone, often on a slow network).
 export function JoinForm({ code }: { code: string }) {
   const t = useTranslations('join')
-  const [state, action, isPending] = useActionState<ActionResult, FormData>(joinClassByCode, {
-    error: null,
-  })
+  const { form, error, isPending } = useSentForm(joinClassByCode)
 
   return (
-    <form action={action} className="mt-2 flex flex-col gap-3">
+    <form {...form} className="mt-2 flex flex-col gap-3">
       <input type="hidden" name="code" value={code} />
       <button
         type="submit"
@@ -31,7 +28,7 @@ export function JoinForm({ code }: { code: string }) {
       >
         {t('cancel')}
       </Link>
-      <FormError error={state.error} />
+      <FormError error={error} />
     </form>
   )
 }

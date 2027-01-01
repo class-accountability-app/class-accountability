@@ -7,7 +7,8 @@ import { isConfirmWord } from '@/lib/delete-account'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { releaseThisDevice } from '@/components/push'
 import { clearAll } from '@/lib/local-draft'
-import { clearQueue } from '@/lib/offline-log'
+import { clearQueue, isOffline } from '@/lib/offline-log'
+import { trySend } from '@/lib/try-send'
 import { deleteAccount } from './actions'
 
 // Type 「削除」 / "delete" to enable the button. On success the action signs
@@ -32,6 +33,11 @@ export function DeleteAccountForm() {
       setError('confirmWordMismatch')
       return
     }
+    // Before anything on this device goes: the account can't be reached now.
+    if (isOffline(navigator)) {
+      setError('sendFailed')
+      return
+    }
     const formData = new FormData(e.currentTarget)
     startTransition(async () => {
       // The push rows cascade with the account (0018); this drops the
@@ -41,7 +47,7 @@ export function DeleteAccountForm() {
       // with the account (0019's cascades).
       await clearAll({ seal: true })
       await clearQueue({ seal: true })
-      const result = await deleteAccount(formData)
+      const result = await trySend(deleteAccount(formData))
       if (result?.error) setError(result.error)
     })
   }

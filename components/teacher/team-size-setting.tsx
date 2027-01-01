@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { TEAM_SIZE_CHOICES } from '@/lib/team-size'
+import { trySend } from '@/lib/try-send'
 import { FieldError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
@@ -25,7 +26,7 @@ export function TeamSizeSetting({ classId, limit, overCount }: { classId: string
     setError(null)
     setSaved(false)
     startTransition(async () => {
-      const result = await setTeamSizeLimit(classId, value)
+      const result = await trySend(setTeamSizeLimit(classId, value))
       if (result.error) {
         setError(result.error)
         return

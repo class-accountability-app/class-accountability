@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { ConfirmDelete } from '@/components/confirm-delete'
@@ -44,7 +45,7 @@ export function EditProjectForm({
     setError(null)
     const formData = new FormData(e.currentTarget)
     startTransition(async () => {
-      const result = await updateProject(classId, project.id, formData)
+      const result = await trySend(updateProject(classId, project.id, formData))
       if (result.error) {
         setError(result.error)
         return

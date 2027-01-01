@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { leavePod } from './actions'
 
@@ -27,7 +28,7 @@ export function LeavePodButton({ classId, podId }: { classId: string; podId: str
   function handleLeave() {
     setError(null)
     startTransition(async () => {
-      const result = await leavePod(classId, podId)
+      const result = await trySend(leavePod(classId, podId))
       if (result.error) setError(result.error)
       // On success the page re-renders without this pod, and this unmounts.
     })

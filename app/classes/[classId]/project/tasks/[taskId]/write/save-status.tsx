@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { AutosaveState } from '@/lib/autosave'
 import { formatClock } from '@/lib/date'
+import { ReloadButton } from '@/components/reload-button'
 
 // 保存しました（14:05）, 保存中…, or 保存できていません（再試行します）
 // with 今すぐ保存. Only a failure is announced to screen readers (role
@@ -18,6 +19,7 @@ export function SaveStatus({ state, onSaveNow }: { state: AutosaveState; onSaveN
     return (
       <p role="alert" className="text-sm leading-7 font-semibold text-accent-text">
         {tErrors(state.blocked)}
+        {state.blocked === 'documentNewVersion' && <ReloadButton />}
       </p>
     )
   }

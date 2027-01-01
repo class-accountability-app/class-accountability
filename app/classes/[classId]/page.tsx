@@ -293,6 +293,10 @@ export default async function ClassPodsPage({
     ],
   })
 
+  // 次にやること already has the button to my team's board: one is enough. A
+  // closed class shows no such card.
+  const stepOpensBoard = !closed && (step.kind === 'openProject' || step.kind === 'startProject')
+
   const sectionHead = (id: string, heading: string, why: string, action?: React.ReactNode) => (
     <div className="-mb-7 flex items-start justify-between gap-3 px-0.5">
       <div className="min-w-0">
@@ -321,7 +325,7 @@ export default async function ClassPodsPage({
                 <span className="font-bold">{cls.name}</span>
               </h1>
             </div>
-            {myPods.length > 0 && (
+            {myPods.length > 0 && !stepOpensBoard && (
               <Link href={`/classes/${classId}/project`} className={primaryButtonClass}>
                 {t('openTeamBoard')}
               </Link>

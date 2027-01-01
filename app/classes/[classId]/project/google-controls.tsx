@@ -7,9 +7,11 @@ import type { ErrorKey } from '@/lib/errors'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { DOC_TEMPLATE_KEYS } from '@/lib/doc-templates'
+import { refreshIfReachable } from '@/lib/quiet-refresh'
 import { mayAskForCount } from '@/lib/google-links'
 import { SLIDE_TEMPLATE_KEYS } from '@/lib/slide-templates'
 import { SHEET_TEMPLATE_KEYS } from '@/lib/sheet-templates'
+import { trySend } from '@/lib/try-send'
 import { createTaskDoc, createTaskSheet, createTaskSlides, requestGoogleSync } from './google-actions'
 
 // Opening the board, or coming back to it from the Google file, asks for a
@@ -30,7 +32,7 @@ export function GoogleSyncOnOpen() {
         .then((queued) => {
           if (!queued) return
           clearTimeout(timer)
-          timer = setTimeout(() => router.refresh(), REFRESH_AFTER_MS)
+          timer = setTimeout(() => void refreshIfReachable(() => router.refresh()), REFRESH_AFTER_MS)
         })
         // No connection: the next return, or the 5-minute count, catches up.
         .catch(() => undefined)
@@ -139,10 +141,10 @@ export function CreateTaskDocForm({
               setError(null)
               const [kind, key] = template.split(':')
               const result = !files
-                ? await createTaskDoc(classId, taskId, template)
+                ? await trySend(createTaskDoc(classId, taskId, template))
                 : kind === 'sheet'
-                  ? await createTaskSheet(classId, taskId, key)
-                  : await createTaskSlides(classId, taskId, key)
+                  ? await trySend(createTaskSheet(classId, taskId, key))
+                  : await trySend(createTaskSlides(classId, taskId, key))
               if (result.error) {
                 setError(result.error)
                 return

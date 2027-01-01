@@ -6,6 +6,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { TASK_METRICS } from '@/lib/tasks'
 import { CLASS_PROJECT_MAX_TASKS, type ClassProjectTaskRow } from '@/lib/class-project'
 import { PROJECT_TEMPLATES, PROJECT_TEMPLATE_KEYS } from '@/lib/project-templates'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
@@ -59,9 +60,9 @@ export function ClassProjectForm({
     formData.set('every', every)
     formData.set('tasks', JSON.stringify(rows))
     startTransition(async () => {
-      const result = await saveClassProject(classId, projectId, formData)
+      const result = await trySend(saveClassProject(classId, projectId, formData))
       setError(result.error)
-      setTaskIndex(result.taskIndex)
+      setTaskIndex('taskIndex' in result ? result.taskIndex : null)
       if (result.error) return
       setSaved(true)
       if (projectId === null) {

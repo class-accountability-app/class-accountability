@@ -45,7 +45,9 @@ export type AutosaveState = {
   blocked: RejectReason | null
 }
 
-export type RejectReason = 'documentTooLong' | 'documentInvalid' | 'signedOut' | 'notOwnTarget'
+// 'documentNewVersion': this page is from before the last release, and only
+// reading it again helps. Typing on does not start a new try.
+export type RejectReason = 'documentTooLong' | 'documentInvalid' | 'signedOut' | 'notOwnTarget' | 'documentNewVersion'
 
 export type AutosaveEvent =
   | { type: 'EDIT' }
@@ -98,7 +100,7 @@ function send(state: AutosaveState, keepCurrent = state.keepCurrent): AutosaveSt
 export function autosave(state: AutosaveState, event: AutosaveEvent): AutosaveState {
   switch (event.type) {
     case 'EDIT': {
-      const next = state.blocked ? { ...state, blocked: null } : state
+      const next = state.blocked && state.blocked !== 'documentNewVersion' ? { ...state, blocked: null } : state
       if (state.status === 'saved') return { ...next, status: 'dirty' }
       if (state.status === 'saving') return { ...next, status: 'savingDirty' }
       return next

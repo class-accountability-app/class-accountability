@@ -10,6 +10,8 @@ import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { isOffline, queueLog } from '@/lib/offline-log'
 import { celebrateTaskDone } from '@/lib/celebrate'
+import { isOldPage } from '@/lib/try-send'
+import { ReloadButton } from '@/components/reload-button'
 import { logTaskProgress } from './actions'
 import { controlClass } from './create-project-form'
 
@@ -41,7 +43,7 @@ export function TaskLog({
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [clientId, setClientId] = useState(() => crypto.randomUUID())
-  const [saved, setSaved] = useState<'saved' | 'queued' | null>(null)
+  const [saved, setSaved] = useState<'saved' | 'queued' | 'queuedNewVersion' | null>(null)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
 
@@ -61,17 +63,18 @@ export function TaskLog({
       amountRef.current?.focus()
       return
     }
-    const done = (how: 'saved' | 'queued') => {
+    const done = (how: NonNullable<typeof saved>) => {
       setAmount('')
       setNote('')
       setClientId(crypto.randomUUID())
       setOpen(false)
       setSaved(how)
     }
-    // No connection (feature batch 3): keep it on this phone and send later.
-    const queue = async () => {
+    // No connection (feature batch 3), or a page from before the last release:
+    // keep it on this phone and send later.
+    const queue = async (how: 'queued' | 'queuedNewVersion' = 'queued') => {
       const ok = await queueLog({ clientId, userId, classId, taskId, title, amount, note, queuedAt: Date.now() })
-      if (ok) done('queued')
+      if (ok) done(how)
       else setError('offlineNotSaved')
     }
     startTransition(async () => {
@@ -82,8 +85,8 @@ export function TaskLog({
       let result
       try {
         result = await logTaskProgress(classId, taskId, { amount, note, clientId })
-      } catch {
-        await queue()
+      } catch (error) {
+        await queue(isOldPage(error) ? 'queuedNewVersion' : 'queued')
         return
       }
       if (result.error) {
@@ -117,7 +120,8 @@ export function TaskLog({
         </button>
         {saved && (
           <span role="status" className={`text-[13px] leading-7 ${saved === 'saved' ? 'text-status-active' : 'text-muted'}`}>
-            {saved === 'saved' ? t('log.saved') : t('log.queued')}
+            {t(`log.${saved}`)}
+            {saved === 'queuedNewVersion' && <ReloadButton />}
           </span>
         )}
       </div>

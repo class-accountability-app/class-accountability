@@ -8,6 +8,7 @@ import { primaryButtonClass } from '@/components/buttons'
 import { CLASS_PLAN_PRICE_YEN, exampleTerm } from '@/lib/class-plan'
 import { tokyoToday } from '@/lib/date'
 import { checkClassDetails, type ClassField as Field } from '@/lib/class-details'
+import { trySend } from '@/lib/try-send'
 import { createClass } from './actions'
 
 const inputClass =
@@ -34,7 +35,7 @@ export function CreateClassForm() {
     if (Object.keys(errors).length > 0) return
 
     startTransition(async () => {
-      const { error } = await createClass(formData)
+      const { error } = await trySend(createClass(formData))
       if (error) {
         setFormError(error)
         return

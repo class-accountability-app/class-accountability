@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { normalizeDisplayName } from '@/lib/display-name'
+import { trySend } from '@/lib/try-send'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { updateDisplayName } from './actions'
 
@@ -31,7 +32,7 @@ export function DisplayNameForm({ currentName, emailNoteId }: { currentName: str
     }
 
     startTransition(async () => {
-      const result = await updateDisplayName(formData)
+      const result = await trySend(updateDisplayName(formData))
       if (result.error) {
         setError(result.error)
         return

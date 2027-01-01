@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { updateCheckinNote } from '../edit-actions'
@@ -66,7 +67,7 @@ export function MyNote({ classId, checkinId, note }: { classId: string; checkinI
         e.preventDefault()
         setError(null)
         startTransition(async () => {
-          const result = await updateCheckinNote(classId, checkinId, draft)
+          const result = await trySend(updateCheckinNote(classId, checkinId, draft))
           if (result.error) {
             setError(result.error)
             return

@@ -3,6 +3,7 @@
 import { useId, useRef, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FieldError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { sendInvite } from './actions'
 import { primaryButtonClass } from '@/components/buttons'
@@ -33,7 +34,7 @@ export function InviteForm({
     if (!selectedId) return
     setError(null)
     startTransition(async () => {
-      const result = await sendInvite(podId, selectedId)
+      const result = await trySend(sendInvite(podId, selectedId))
       setError(result.error)
     })
   }

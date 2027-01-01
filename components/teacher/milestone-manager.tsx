@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
 import { formatDate } from '@/lib/date'
 import { MILESTONE_TITLE_MAX, isMilestoneInput } from '@/lib/planning'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
@@ -38,7 +39,7 @@ export function MilestoneManager({ classId, milestones }: { classId: string; mil
   function run(action: () => Promise<{ error: ErrorKey | null }>, after?: () => void) {
     setError(null)
     startTransition(async () => {
-      const result = await action()
+      const result = await trySend(action())
       if (result.error) {
         setError(result.error)
         return

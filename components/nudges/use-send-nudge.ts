@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { sendNudge } from '@/app/classes/[classId]/project/nudge-actions'
 import { useAddNudge } from './nudge-list'
 
@@ -46,7 +47,7 @@ export function useSendNudge({
         content,
         created_at: new Date().toISOString(),
       })
-      const result = await sendNudge(podId, toUserId, formData)
+      const result = await trySend(sendNudge(podId, toUserId, formData))
       if (result.error) {
         setError(result.error)
         return

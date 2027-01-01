@@ -3,6 +3,9 @@
 import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
+import { FormError } from '@/components/form-errors'
 import { setOnlineSharing } from './actions'
 
 // 設定's 「オンライン表示」 (0035): whether teammates see the live dot. The day
@@ -12,7 +15,7 @@ export function OnlineRow({ initialOn }: { initialOn: boolean }) {
   const id = useId()
   const router = useRouter()
   const [on, setOn] = useState(initialOn)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
   const labelId = `${id}-label`
   const hintId = `${id}-hint`
@@ -20,12 +23,12 @@ export function OnlineRow({ initialOn }: { initialOn: boolean }) {
   function toggle() {
     const next = !on
     setOn(next)
-    setFailed(false)
+    setError(null)
     startTransition(async () => {
-      const result = await setOnlineSharing(next)
+      const result = await trySend(setOnlineSharing(next))
       if (result.error) {
         setOn(!next)
-        setFailed(true)
+        setError(result.error)
         return
       }
       // The layout passes the setting to the live channels (0051), which
@@ -66,9 +69,7 @@ export function OnlineRow({ initialOn }: { initialOn: boolean }) {
           />
         </button>
       </div>
-      <p role="status" className="text-[13px] leading-[1.7] text-muted empty:hidden [&:not(:empty)]:mt-2">
-        {failed ? t('failed') : null}
-      </p>
+      <FormError error={error} />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { chooseProject } from '@/app/classes/[classId]/project/switch-actions'
 
@@ -41,7 +42,7 @@ export function ProjectSwitcher({
                 onClick={() =>
                   startTransition(async () => {
                     setError(null)
-                    const result = await chooseProject(classId, p.id)
+                    const result = await trySend(chooseProject(classId, p.id))
                     if (result.error) setError(result.error)
                     router.refresh()
                   })

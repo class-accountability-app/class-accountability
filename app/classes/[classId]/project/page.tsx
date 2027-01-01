@@ -11,10 +11,12 @@ import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-boa
 import { checkinStatus } from '@/lib/checkin'
 import { EmptyState } from '@/components/empty-state'
 import { ProgressBar } from '@/components/progress-bar'
+import { Fold } from '@/components/fold'
 import { secondaryButtonClass } from '@/components/buttons'
 import { CreateProjectForm } from './create-project-form'
 import { loadMyPodProject, taskValueText } from './load'
 import { loadBoard } from './board/load'
+import { stillAhead } from '@/lib/meeting-poll'
 import { chosenStart, formatMeeting, isUpcoming } from './meetings/load'
 import { FinishProjectButton, ShareOutButton, TemplateTasksForm } from './task-controls'
 import { GoogleSyncOnOpen } from './google-controls'
@@ -39,7 +41,7 @@ import { appOrigin } from '@/lib/app-origin'
 import { tokyoToday } from '@/lib/date'
 import { TeamName } from '@/components/team/team-name'
 import { inviteFirst, inviteFolded } from '@/lib/team-invite'
-import { announcementsFirst } from '@/lib/board-order'
+import { announcementsFirst, splitFinished } from '@/lib/board-order'
 import { TeamTable } from '@/components/team/team-table'
 import { TeamStatus } from '@/components/team/team-status'
 import { TeamPresenceProvider } from '@/components/team/use-team-presence'
@@ -273,7 +275,8 @@ export default async function ProjectPage({
   const nextMeeting = polls
     .filter((p) => isUpcoming(p, now))
     .sort((a, b) => (chosenStart(a) ?? '').localeCompare(chosenStart(b) ?? ''))[0]
-  const openPoll = polls.find((p) => p.status === 'open')
+  // One whose times have all passed asks for nothing any more.
+  const openPoll = polls.find((p) => p.status === 'open' && stillAhead(p.options, now).length > 0)
   const boardPath = `/classes/${classId}/project`
 
   const milestone = nextMilestone(board.milestones, percent, tokyoToday())
@@ -378,6 +381,25 @@ export default async function ProjectPage({
           ? t('you', { name: nameOf.get(user.id) ?? '' })
           : (nameOf.get(group.ownerId) ?? tCommon('unknownPerson'))
     const checkin = group.ownerId && !mine ? latest.get(group.ownerId) : undefined
+    const { current, finished } = splitFinished(group.tasks, doneAt, now)
+    const taskRow = (task: BoardTask) => (
+      <BoardTaskRow
+        key={task.id}
+        classId={classId}
+        userId={user.id}
+        task={task}
+        value={valueText(task)}
+        mine={mine}
+        unassigned={group.ownerId === null}
+        source={sources.get(task.id)}
+        lastChecked={mine ? lastChecked.get(task.id) : undefined}
+        waitingTitles={deps && task.status !== 'done' ? waitingOn(task.id, deps, tasks).map((w) => w.title) : []}
+        teammates={teammates}
+        stuckNote={stuckNotes.get(task.id) ?? null}
+        locale={locale}
+        now={now}
+      />
+    )
     // The card's colour says who is here (2026-11-15): Penna for my own
     // card, a teammate's tint while they are online, white while they
     // are not (OwnerCard). A late task says so in words on its row.
@@ -398,26 +420,14 @@ export default async function ProjectPage({
         {group.tasks.length === 0 ? (
           <p className="text-[13px] leading-7 text-muted">{t('noTasksYet')}</p>
         ) : (
-          <ul className="flex flex-col">
-            {group.tasks.map((task) => (
-              <BoardTaskRow
-                key={task.id}
-                classId={classId}
-                userId={user.id}
-                task={task}
-                value={valueText(task)}
-                mine={mine}
-                unassigned={group.ownerId === null}
-                source={sources.get(task.id)}
-                lastChecked={mine ? lastChecked.get(task.id) : undefined}
-                waitingTitles={deps && task.status !== 'done' ? waitingOn(task.id, deps, tasks).map((w) => w.title) : []}
-                teammates={teammates}
-                stuckNote={stuckNotes.get(task.id) ?? null}
-                locale={locale}
-                now={now}
-              />
-            ))}
-          </ul>
+          <>
+            {current.length > 0 && <ul className="flex flex-col">{current.map(taskRow)}</ul>}
+            {finished.length > 0 && (
+              <Fold label={t('finishedTasks', { count: finished.length })}>
+                <ul className="flex flex-col">{finished.map(taskRow)}</ul>
+              </Fold>
+            )}
+          </>
         )}
 
         {group.ownerId === null && members.length > 1 && group.tasks.length > 0 && (

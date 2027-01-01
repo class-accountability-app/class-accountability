@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createKeptPages } from '@/lib/kept-pages'
+import { isTyping, refreshIfReachable } from '@/lib/quiet-refresh'
 
 const kept = createKeptPages()
 
@@ -16,7 +17,8 @@ export function KeptPages() {
   useEffect(() => {
     const check = () => {
       // Without a connection the kept page is better than none.
-      if (document.visibilityState === 'visible' && navigator.onLine && kept.opened(path, Date.now())) router.refresh()
+      if (document.visibilityState !== 'visible' || !navigator.onLine || isTyping(document.activeElement)) return
+      if (kept.opened(path, Date.now())) void refreshIfReachable(() => router.refresh())
     }
     check()
     document.addEventListener('visibilitychange', check)

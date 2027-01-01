@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { formatDateTime, tokyoToday } from '@/lib/date'
-import { availability, bestOption, pollSummary, rankOptions, tallyOptions, type PollAnswer } from '@/lib/meeting-poll'
+import { availability, bestOption, pollSummary, rankOptions, stillAhead, tallyOptions, type PollAnswer } from '@/lib/meeting-poll'
 import { latestCheckins, type CheckinRow } from '@/lib/project-board'
 import { missingCheckins, roundStartFor } from '@/lib/checkin'
 import { StatusStamp } from '@/components/status-stamp'
@@ -198,20 +198,40 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
     )
   }
 
-  // Open: answer, see the counts, pick a time.
-  const tallies = tallyOptions(poll.options, poll.votes, memberIds)
-  const best = bestOption(poll.options, tallies)
+  // Open: answer, see the counts, pick a time. Only the times still to come:
+  // one that has passed is named at the end, and can't be chosen.
+  const ahead = stillAhead(poll.options, new Date())
+  const passed = poll.options.filter((o) => !ahead.includes(o))
+  if (ahead.length === 0) {
+    return wrap(
+      <>
+        {header(t('poll.minutes', { count: poll.durationMinutes }))}
+        <section aria-labelledby="poll-over" className="rule-card tint-hudson flex flex-col gap-1 px-5 py-5">
+          <h2 id="poll-over" className="font-heading text-[17px] leading-7 font-bold text-ink">
+            {t('vote.allPassed')}
+          </h2>
+          <p className="text-sm leading-7 text-ink">{t('vote.allPassedBody')}</p>
+          <Link href={`/classes/${classId}/project/meetings/new`} className={`${primaryButtonClass} mt-2.5 self-start`}>
+            {t('vote.askAgain')}
+          </Link>
+        </section>
+        <CancelPoll classId={classId} pollId={poll.id} label={t('vote.cancel')} />
+      </>
+    )
+  }
+  const tallies = tallyOptions(ahead, poll.votes, memberIds)
+  const best = bestOption(ahead, tallies)
   const mine: Record<string, PollAnswer> = {}
   for (const v of poll.votes) if (v.userId === user.id) mine[v.optionId] = v.answer
   // Who can make each time (2026-11-15): names, a summary on top, a table on
   // wide screens. The team already reads every answer (0024).
-  const who = availability(poll.options, poll.votes, memberIds)
+  const who = availability(ahead, poll.votes, memberIds)
   const whoOf = new Map(who.map((w) => [w.optionId, w]))
   const names = (ids: string[]) => ids.map(displayName).join(tCommon('listSeparator'))
   // Who hasn't answered at all is named once, in the summary. Under a time only
   // someone who answered the others is missing.
   const notYet = memberIds.filter((id) => !poll.votes.some((v) => v.userId === id))
-  const rows = poll.options.map((o) => {
+  const rows = ahead.map((o) => {
     const tally = tallies.find((x) => x.optionId === o.id)!
     const w = whoOf.get(o.id)!
     return {
@@ -271,6 +291,11 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
         )}
       </section>
       <VoteGrid classId={classId} pollId={poll.id} rows={rows} rankedIds={rankOptions(who).map((w) => w.optionId)} mine={mine} />
+      {passed.length > 0 && (
+        <p className="-mt-3.5 px-0.5 text-[13px] leading-7 text-muted">
+          {t('vote.passed', { times: passed.map((o) => formatSlot(o.startsAt, locale)).join(tCommon('listSeparator')) })}
+        </p>
+      )}
       {/* Wide screens: the whole picture, times down and people across. */}
       <section aria-labelledby="poll-table" className="rule-card hidden flex-col gap-2 px-5 py-5 md:flex">
         <h2 id="poll-table" className="font-heading text-[17px] leading-7 font-bold text-ink">

@@ -7,6 +7,7 @@ import { primaryButtonClass } from '@/components/buttons'
 import { PodProgressLink } from '@/components/pod-progress-link'
 import { loadMyPodProject } from '../load'
 import { chosenStart, formatMeeting, isUpcoming, loadPolls } from './load'
+import { stillAhead } from '@/lib/meeting-poll'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('meetings')
@@ -86,17 +87,20 @@ export default async function MeetingsPage({ params }: { params: Promise<{ class
             open.map((p) => {
               const answered = new Set(p.votes.map((v) => v.userId)).size
               const mine = p.votes.some((v) => v.userId === user.id)
+              const over = stillAhead(p.options, now).length === 0
               return (
                 <PodProgressLink
                   key={p.id}
                   href={`${base}/${p.id}`}
                   title={p.title}
                   sub={
-                    mine
-                      ? t('meetings.answered', { answered, total: pod.members.length })
-                      : `${t('meetings.notAnswered')} · ${t('meetings.answered', { answered, total: pod.members.length })}`
+                    over
+                      ? t('vote.allPassed')
+                      : mine
+                        ? t('meetings.answered', { answered, total: pod.members.length })
+                        : `${t('meetings.notAnswered')} · ${t('meetings.answered', { answered, total: pod.members.length })}`
                   }
-                  tone={mine ? undefined : 'attention'}
+                  tone={mine || over ? undefined : 'attention'}
                 />
               )
             })
