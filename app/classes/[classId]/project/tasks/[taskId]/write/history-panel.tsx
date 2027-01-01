@@ -11,7 +11,7 @@ import { trySend } from '@/lib/try-send'
 import { DocView } from '@/components/doc-view'
 import { useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
-import { ReloadButton } from '@/components/reload-button'
+import { ErrorText } from '@/components/error-text'
 import { getVersion, listVersions, type VersionItem } from './actions'
 
 type Preview = { item: VersionItem; content: JSONContent }
@@ -31,7 +31,6 @@ export function HistoryPanel({
 }) {
   const t = useTranslations('editor.history')
   const tUnits = useTranslations('units')
-  const tErrors = useTranslations('errors')
   const locale = useLocale() as Locale
   const dialogRef = useRef<HTMLDialogElement>(null)
   const openerRef = useRef<HTMLButtonElement>(null)
@@ -128,8 +127,7 @@ export function HistoryPanel({
         <div role="region" aria-labelledby="history-title" tabIndex={0} className="flex-1 overflow-y-auto px-5 py-3">
           {error && (
             <p role="alert" className="mb-2 text-sm font-semibold text-accent-text">
-              {tErrors(error)}
-              {error === 'newVersion' && <ReloadButton />}
+              <ErrorText error={error} />
             </p>
           )}
           {preview ? (

@@ -1,4 +1,4 @@
-import { addTask, button, expect, expectAccessible, expectNoSidewaysScroll, joinPathOn, joinTeam, logIn, newClass, newTeam, taskRow, test } from './helpers'
+import { addTask, asDatabaseOwner, button, expect, expectAccessible, expectNoSidewaysScroll, joinPathOn, joinTeam, logIn, newClass, newTeam, taskRow, test } from './helpers'
 
 test('a teacher follows a team, posts news and never edits the board', async ({ signUp, t }) => {
   const { teacher, joinPath } = await newClass(signUp, t)
@@ -94,6 +94,7 @@ test('a finished class takes no new students and keeps its boards', async ({ sig
   const { teacher, joinPath } = await newClass(signUp, t)
   const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
   const late = await signUp('Sora')
+  await late.page.goto(joinPath)
 
   const { page } = teacher
   await page.reload()
@@ -101,9 +102,11 @@ test('a finished class takes no new students and keeps its boards', async ({ sig
   await button(page, t('classSettings.close.confirm')).click()
   await expect(button(page, t('classSettings.reopen.button'))).toBeVisible()
 
-  await late.page.goto(joinPath)
   await button(late.page, t('join.submit')).click()
   await expect(late.page.getByText(t('errors.classClosed'))).toBeVisible()
+  await late.page.reload()
+  await expect(late.page.getByText(t('errors.classNeedsPlan'))).toBeVisible()
+  await expect(button(late.page, t('join.submit'))).toHaveCount(0)
   await yui.page.reload()
   await addTask(yui, t, { title: 'Last touches', count: { unit: 'p', goal: 1 } })
 })
@@ -177,4 +180,79 @@ test('a teacher who came by a student’s link can still sign up as a teacher', 
   await button(page, t('welcome.teacher.submit')).click()
   await expect(page).toHaveURL(/\/classes#create-class$/)
   await expect(page.getByLabel(t('classForm.nameLabel'))).toBeVisible()
+})
+
+test('a class without a plan says so before anyone presses join', async ({ newBrowser, signUp, t }) => {
+  const { teacher, classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const mei = await signUp('Mei')
+  // The semester of its plan is over.
+  asDatabaseOwner(
+    teacher,
+    `update public.class_plans set term_start = '2025-04-01'
+     where class_id in (select id from public.classes where created_by = (select id from auth.users where email = :'email'));`
+  )
+
+  // The teacher: next to the link and the QR code, with the way to the plan.
+  await teacher.page.reload()
+  const invite = teacher.page.locator('#invite')
+  await expect(invite.getByText(t('invite.noNewStudents.teacher'))).toBeVisible()
+  await expect(invite.getByRole('link', { name: t('invite.noNewStudents.toPlan') })).toHaveAttribute('href', '#class-plan')
+  await expect(teacher.page.locator('#class-plan')).toBeVisible()
+  await expectAccessible(teacher.page, 'a class page without a plan')
+  // A student who would pass the link on.
+  await yui.page.goto(classPath)
+  await yui.page.getByText(t('pods.showLinkQr'), { exact: true }).click()
+  await expect(yui.page.locator('#invite').getByText(t('invite.noNewStudents.student'))).toBeVisible()
+
+  // Someone with the link or a team's code: no button that would be refused.
+  const notNow = t('errors.classNeedsPlan')
+  for (const [path, submit] of [[joinPath, 'join.submit'], [teamPath, 'teamJoin.submit']]) {
+    await mei.page.goto(path)
+    await expect(mei.page.getByText(notNow)).toBeVisible()
+    await expect(button(mei.page, t(submit))).toHaveCount(0)
+    await expectAccessible(mei.page, `${path.split('/')[1]}: a class that takes no new students`)
+  }
+  // A new account on the way there gives a name first, and isn't told it joined.
+  const page = await newBrowser()
+  await page.goto(`/login?next=${encodeURIComponent(joinPath)}`)
+  await logIn(page, t, `${crypto.randomUUID()}@example.com`)
+  await page.getByLabel(t('welcome.label'), { exact: true }).fill('Sora')
+  await expect(button(page, t('welcome.join'))).toHaveCount(0)
+  await button(page, t('welcome.submit')).click()
+  await expect(page.getByText(notNow)).toBeVisible()
+  // Someone in the class already still joins a team.
+  await yui.page.goto(joinPath)
+  await expect(yui.page).toHaveURL(new RegExp(`${classPath}`))
+})
+
+test('a big new class is split into teams without scrolling past every name', async ({ signUp, t }) => {
+  const { teacher } = await newClass(signUp, t)
+  const { page } = teacher
+  asDatabaseOwner(
+    teacher,
+    `with new as (
+       insert into auth.users (id, email, aud, role)
+       select gen_random_uuid(), 'many-' || g || '-' || gen_random_uuid() || '@example.com', 'authenticated', 'authenticated' from generate_series(1, 24) g
+       returning id
+     )
+     insert into public.class_memberships (class_id, user_id, role, status)
+     select c.id, new.id, 'student', 'active' from new, public.classes c
+     where c.created_by = (select id from auth.users where email = :'email');`
+  )
+  await page.reload()
+  const split = button(page, t('organizer.autoSplit', { count: 24 }))
+  const names = page.getByText(t('organizer.byHand', { count: 24 }), { exact: true })
+  await expect(split).toBeVisible()
+  await expect(page.getByRole('checkbox').first()).toBeHidden()
+  const [button24, fold] = [await split.boundingBox(), await names.boundingBox()]
+  expect(button24!.y, 'the split comes first').toBeLessThan(fold!.y)
+  await names.click()
+  await expect(page.getByRole('checkbox').filter({ visible: true })).toHaveCount(24)
+  await expectAccessible(page, 'a big class whose names are open')
+  // Two by hand, the rest at once.
+  for (const n of [0, 1]) await page.getByRole('checkbox').nth(n).check()
+  await button(page, t('organizer.makeTeam', { count: 2 })).click()
+  await button(page, t('organizer.autoSplit', { count: 22 })).click()
+  await expect(page.getByText(t('organizer.unassignedNone'))).toBeVisible()
 })

@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, type RefObject } from 'react'
-import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
-import { ReloadButton } from '@/components/reload-button'
+import { ErrorText } from '@/components/error-text'
 
 // Error under a field. The field points at it with aria-describedby, and
 // role="alert" announces it when it appears, also when focus doesn't move
@@ -11,24 +10,20 @@ import { ReloadButton } from '@/components/reload-button'
 // Where useFocusFirstInvalid also moves focus to the field, some screen
 // readers read it twice; heard twice beats not heard at all.
 export function FieldError({ id, error }: { id: string; error: ErrorKey | undefined | null }) {
-  const t = useTranslations('errors')
   if (!error) return null
   return (
     <p id={id} role="alert" className="text-sm text-error">
-      {t(error)}
-      {error === 'newVersion' && <ReloadButton />}
+      <ErrorText error={error} reveal />
     </p>
   )
 }
 
 // Error not tied to one field (e.g. "Something went wrong").
 export function FormError({ error }: { error: ErrorKey | null }) {
-  const t = useTranslations('errors')
   if (!error) return null
   return (
     <p role="alert" className="text-sm text-error">
-      {t(error)}
-      {error === 'newVersion' && <ReloadButton />}
+      <ErrorText error={error} reveal />
     </p>
   )
 }

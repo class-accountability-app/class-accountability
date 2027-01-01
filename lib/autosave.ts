@@ -15,6 +15,7 @@ import type { JSONContent } from '@tiptap/core'
 //   conflict ──CHOOSE_MINE──▶ saving (theirs kept as a version first)
 //   conflict ──THEIRS_LOADED──▶ saved (mine was kept as a version first)
 //   saving / savingDirty ──SAVE_REJECTED──▶ dirty, blocked until the next EDIT
+//                       (or LOGGED_IN; some reasons are for good)
 //   saved ──OPEN_CONFLICT──▶ conflict (a draft from an older version, on load)
 //
 // While an IME composition is open (Japanese input), a save trigger is held
@@ -45,9 +46,25 @@ export type AutosaveState = {
   blocked: RejectReason | null
 }
 
-// 'documentNewVersion': this page is from before the last release, and only
-// reading it again helps. Typing on does not start a new try.
-export type RejectReason = 'documentTooLong' | 'documentInvalid' | 'signedOut' | 'notOwnTarget' | 'documentNewVersion'
+export type RejectReason =
+  | 'documentTooLong'
+  | 'documentInvalid'
+  // The login has ended. Logging in again on top of the page goes on saving.
+  | 'signedOut'
+  // Typing on can't help with these, so it starts no new try: the page is from
+  // before the last release, the task was deleted (or the team is no longer
+  // mine), it was given to someone else, or the project was finished.
+  | 'documentNewVersion'
+  | 'documentTaskGone'
+  | 'documentNotMine'
+  | 'documentFinished'
+
+const FOR_GOOD: ReadonlySet<RejectReason> = new Set<RejectReason>([
+  'documentNewVersion',
+  'documentTaskGone',
+  'documentNotMine',
+  'documentFinished',
+])
 
 export type AutosaveEvent =
   | { type: 'EDIT' }
@@ -62,6 +79,7 @@ export type AutosaveEvent =
   | { type: 'OPEN_CONFLICT'; theirs: Theirs }
   | { type: 'RETRY' }
   | { type: 'ONLINE' }
+  | { type: 'LOGGED_IN' } // again, on top of this page (lib/login-ended.ts)
   | { type: 'SAVE_CONFLICT'; theirs: Theirs }
   | { type: 'CHOOSE_MINE' }
   | { type: 'THEIRS_LOADED'; version: number; savedAt: string }
@@ -100,7 +118,7 @@ function send(state: AutosaveState, keepCurrent = state.keepCurrent): AutosaveSt
 export function autosave(state: AutosaveState, event: AutosaveEvent): AutosaveState {
   switch (event.type) {
     case 'EDIT': {
-      const next = state.blocked && state.blocked !== 'documentNewVersion' ? { ...state, blocked: null } : state
+      const next = state.blocked && !FOR_GOOD.has(state.blocked) ? { ...state, blocked: null } : state
       if (state.status === 'saved') return { ...next, status: 'dirty' }
       if (state.status === 'saving') return { ...next, status: 'savingDirty' }
       return next
@@ -155,6 +173,13 @@ export function autosave(state: AutosaveState, event: AutosaveEvent): AutosaveSt
     case 'ONLINE':
       if (state.status !== 'retrying') return state
       return state.composing ? { ...state, held: true } : send(state)
+
+    case 'LOGGED_IN': {
+      if (state.blocked !== 'signedOut') return state
+      const next = { ...state, blocked: null }
+      if (state.status !== 'dirty') return next
+      return state.composing ? { ...next, held: true } : send(next)
+    }
 
     case 'SAVE_CONFLICT':
       if (state.status === 'saving' || state.status === 'savingDirty') {

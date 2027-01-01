@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import type { TaskMetric } from '@/lib/tasks'
 import { trySend } from '@/lib/try-send'
+import { Fold } from '@/components/fold'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { controlClass } from '../../create-project-form'
@@ -14,6 +15,9 @@ import { deleteProgress, updateProgress, type CorrectionResult } from '../../edi
 // `value` is the plain number for the field, `amount` and `when` are ready to
 // read ("+10枚", "今日 21:40").
 export type Entry = { id: string; value: string; amount: string; when: string; note: string | null }
+
+// A mistake is mostly noticed right away, so the newest few; the rest are folded.
+const NEWEST = 5
 
 // My own ＋記録 entries on one task, newest first, each with 直す and 削除 (0063).
 export function Entries({
@@ -44,6 +48,58 @@ export function Entries({
     router.refresh()
   }
 
+  const row = (entry: Entry) => (
+    <li key={entry.id} className="flex flex-col border-b border-dashed border-border py-2 last:border-b-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <p className="min-w-0 text-[15px] leading-7 text-ink [overflow-wrap:anywhere]">
+          <span className="font-semibold">{entry.amount}</span>{' '}
+          <span className="font-meta text-xs text-muted">{entry.when}</span>
+        </p>
+        {open?.id !== entry.id && (
+          <div className="-mr-2 flex">
+            {(['edit', 'delete'] as const).map((what) => (
+              <button
+                key={what}
+                type="button"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4"
+                onClick={() => {
+                  setMessage(null)
+                  setOpen({ id: entry.id, what })
+                }}
+              >
+                {t(what)}
+                <span className="sr-only">
+                  {' '}
+                  {entry.amount} {entry.when}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {entry.note && open?.id !== entry.id && (
+        <p className="text-[13px] leading-6 text-muted [overflow-wrap:anywhere]">{entry.note}</p>
+      )}
+      {open?.id === entry.id && open.what === 'edit' && (
+        <EditEntry
+          classId={classId}
+          entry={entry}
+          label={metric === 'characters' ? t('amountCharacters') : t('amountCount', { unit: unit ?? '' })}
+          onCancel={() => setOpen(null)}
+          onSaved={(result) => finished(result, t('saved'))}
+        />
+      )}
+      {open?.id === entry.id && open.what === 'delete' && (
+        <DeleteEntry
+          classId={classId}
+          entry={entry}
+          onCancel={() => setOpen(null)}
+          onDeleted={(result) => finished(result, t('deleted'))}
+        />
+      )}
+    </li>
+  )
+
   return (
     <>
       <p ref={messageRef} role="status" tabIndex={-1} className="text-sm leading-7 text-status-active outline-none empty:hidden">
@@ -52,59 +108,14 @@ export function Entries({
       {entries.length === 0 ? (
         <p className="text-sm leading-7 text-muted">{t('none')}</p>
       ) : (
-        <ul className="flex flex-col">
-          {entries.map((entry) => (
-            <li key={entry.id} className="flex flex-col border-b border-dashed border-border py-2 last:border-b-0">
-              <div className="flex flex-wrap items-center justify-between gap-x-3">
-                <p className="min-w-0 text-[15px] leading-7 text-ink [overflow-wrap:anywhere]">
-                  <span className="font-semibold">{entry.amount}</span>{' '}
-                  <span className="font-meta text-xs text-muted">{entry.when}</span>
-                </p>
-                {open?.id !== entry.id && (
-                  <div className="-mr-2 flex">
-                    {(['edit', 'delete'] as const).map((what) => (
-                      <button
-                        key={what}
-                        type="button"
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4"
-                        onClick={() => {
-                          setMessage(null)
-                          setOpen({ id: entry.id, what })
-                        }}
-                      >
-                        {t(what)}
-                        <span className="sr-only">
-                          {' '}
-                          {entry.amount} {entry.when}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {entry.note && open?.id !== entry.id && (
-                <p className="text-[13px] leading-6 text-muted [overflow-wrap:anywhere]">{entry.note}</p>
-              )}
-              {open?.id === entry.id && open.what === 'edit' && (
-                <EditEntry
-                  classId={classId}
-                  entry={entry}
-                  label={metric === 'characters' ? t('amountCharacters') : t('amountCount', { unit: unit ?? '' })}
-                  onCancel={() => setOpen(null)}
-                  onSaved={(result) => finished(result, t('saved'))}
-                />
-              )}
-              {open?.id === entry.id && open.what === 'delete' && (
-                <DeleteEntry
-                  classId={classId}
-                  entry={entry}
-                  onCancel={() => setOpen(null)}
-                  onDeleted={(result) => finished(result, t('deleted'))}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col">{entries.slice(0, NEWEST).map(row)}</ul>
+          {entries.length > NEWEST && (
+            <Fold label={t('older', { count: entries.length - NEWEST })}>
+              <ul className="flex flex-col">{entries.slice(NEWEST).map(row)}</ul>
+            </Fold>
+          )}
+        </>
       )}
     </>
   )

@@ -20,6 +20,8 @@ type PodByCode = {
   in_class: boolean
   // 0053; missing before that migration (then the old cap of 6).
   team_limit?: number
+  // 0074; missing before that migration (then the button, as before).
+  takes_students?: boolean
 }
 
 // /team/{code}, from a teammate's QR or code (0028). Logged out, the proxy
@@ -34,10 +36,11 @@ export default async function TeamJoinPage({ params }: { params: Promise<{ code:
   } = await supabase.auth.getUser()
   if (!user) redirect(`/login?next=${encodeURIComponent(`/team/${code}`)}`)
 
-  const [{ data: team }, { data: profile }, t] = await Promise.all([
+  const [{ data: team }, { data: profile }, t, tErrors] = await Promise.all([
     supabase.rpc('pod_by_join_code', { code }).maybeSingle<PodByCode>(),
     supabase.from('profiles').select('can_create_classes, is_student').eq('id', user.id).maybeSingle(),
     getTranslations('teamJoin'),
+    getTranslations('errors'),
   ])
 
   if (!team) {
@@ -68,6 +71,9 @@ export default async function TeamJoinPage({ params }: { params: Promise<{ code:
 
   const limit = teamLimitOf(team.team_limit)
   const full = isTeamFull(Number(team.member_count), limit)
+  // Someone new to the class can't come in by its teams either, while the class
+  // has no plan or is closed.
+  const noNewStudents = !team.in_class && team.takes_students === false
   return (
     <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">
       <div className="mx-auto mt-7 flex w-full max-w-md flex-col gap-3.5 rule-card px-[22px] py-7">
@@ -76,9 +82,11 @@ export default async function TeamJoinPage({ params }: { params: Promise<{ code:
           {t('title', { className: team.class_name })}
         </h1>
         <p className="-mt-1.5 font-meta text-[13px] text-muted">{t('meta', { count: Number(team.member_count) })}</p>
-        <p className="text-[15px] leading-7 text-ink/85">{full ? t('full', { max: limit }) : t('body')}</p>
-        {!team.in_class && !full && <p className="text-[13px] leading-7 text-muted">{t('alsoJoinsClass')}</p>}
-        {full ? (
+        <p className="text-[15px] leading-7 text-ink/85">
+          {noNewStudents ? tErrors('classNeedsPlan') : full ? t('full', { max: limit }) : t('body')}
+        </p>
+        {!team.in_class && !full && !noNewStudents && <p className="text-[13px] leading-7 text-muted">{t('alsoJoinsClass')}</p>}
+        {full || noNewStudents ? (
           <Link href="/" className={emptyActionClass}>
             {t('home')}
           </Link>

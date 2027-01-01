@@ -6,13 +6,18 @@ import { createClient } from '@/lib/supabase/server'
 import { primaryButtonClass } from '@/components/buttons'
 import { PodProgressLink } from '@/components/pod-progress-link'
 import { loadMyPodProject } from '../load'
-import { chosenStart, formatMeeting, isUpcoming, loadPolls } from './load'
+import { Fold } from '@/components/fold'
+import { chosenStart, formatMeeting, isUpcoming, loadMeetingNotes, loadPolls, pastMeetings, type Poll } from './load'
 import { stillAhead } from '@/lib/meeting-poll'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('meetings')
 
-// 打ち合わせ: upcoming meetings, polls still being answered, and 日程をきめる.
+// The past ones shown before the rest are folded.
+const NEWEST_PAST = 5
+
+// 打ち合わせ: upcoming meetings, polls still being answered, 日程をきめる, and the
+// meetings that are over, whose notes the team comes back for.
 export default async function MeetingsPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params
   const supabase = await createClient()
@@ -35,7 +40,13 @@ export default async function MeetingsPage({ params }: { params: Promise<{ class
     .filter((p) => isUpcoming(p, now))
     .sort((a, b) => (chosenStart(a) ?? '').localeCompare(chosenStart(b) ?? ''))
   const open = polls.filter((p) => p.status === 'open')
+  const past = pastMeetings(polls, now)
+  const notes = await loadMeetingNotes(supabase, past)
   const base = `/classes/${classId}/project/meetings`
+  const pastRow = (p: Poll) => {
+    const when = formatMeeting(chosenStart(p)!, p.durationMinutes, locale)
+    return <PodProgressLink key={p.id} href={`${base}/${p.id}`} title={p.title} sub={notes.has(p.id) ? `${when} · ${t('meetings.hasNote')}` : when} />
+  }
 
   return (
     // Soft pastel (2026-11-06): a light kicker over a bold title, the new
@@ -106,6 +117,20 @@ export default async function MeetingsPage({ params }: { params: Promise<{ class
             })
           )}
         </section>
+
+        {past.length > 0 && (
+          <section aria-labelledby="past-heading" className="flex flex-col gap-3.5">
+            <h2 id="past-heading" className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
+              {t('meetings.past')}
+            </h2>
+            {past.slice(0, NEWEST_PAST).map(pastRow)}
+            {past.length > NEWEST_PAST && (
+              <Fold label={t('meetings.older', { count: past.length - NEWEST_PAST })}>
+                <div className="flex flex-col gap-3.5 pt-1.5">{past.slice(NEWEST_PAST).map(pastRow)}</div>
+              </Fold>
+            )}
+          </section>
+        )}
       </div>
     </div>
   )

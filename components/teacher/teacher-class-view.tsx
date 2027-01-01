@@ -115,15 +115,17 @@ export function TeacherClassView({
           </div>
           <aside aria-label={tTeacher('manageLabel')} className="flex min-w-0 flex-col gap-7">
             {plan && !closed && (
-              <ClassPlanCard
-                classId={classId}
-                className={details.name}
-                status={plan}
-                termLabel={`${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`}
-                coveredUntilLabel={plan.covered_until ? formatDate(plan.covered_until, locale) : null}
-                cardEnabled={cardEnabled}
-                paidReturn={paidReturn}
-              />
+              <div id="class-plan" className="scroll-mt-4">
+                <ClassPlanCard
+                  classId={classId}
+                  className={details.name}
+                  status={plan}
+                  termLabel={`${formatDate(plan.term_start, locale)} – ${formatDate(plan.term_end, locale)}`}
+                  coveredUntilLabel={plan.covered_until ? formatDate(plan.covered_until, locale) : null}
+                  cardEnabled={cardEnabled}
+                  paidReturn={paidReturn}
+                />
+              </div>
             )}
             {roster && (
               <>

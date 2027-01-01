@@ -6,6 +6,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { TEAM_NAME_MAX, groupRoster, splitPreview, type RosterRow, type RosterTeam } from '@/lib/organizer'
 import { TEAM_SIZE_DEFAULT, autoSplitSizes, isTeamFull } from '@/lib/team-size'
 import { trySend } from '@/lib/try-send'
+import { Fold } from '@/components/fold'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
@@ -14,6 +15,11 @@ import { useTeacherActions } from '@/components/teacher/teacher-actions'
 const control = 'h-11 rounded-lg border border-outline bg-surface px-2.5 text-base text-ink'
 // A move menu value that means "swap with this student" instead of a team id.
 const SWAP = 'swap:'
+// More students without a team than this (a class that has just joined): the
+// automatic split comes first and the names are folded. Forty names were pages
+// of scrolling on a phone, with that button below them. With only a few, they
+// are mostly put into a team by hand, so that comes first.
+const MANY = 8
 
 // チームの管理 (0036, item G): the organizer sees every student by name and
 // team, makes a team from students without one, puts one straight into an
@@ -56,6 +62,122 @@ export function TeamManager({
 
   const teamLabel = (team: RosterTeam) => team.name ?? t('teamNo', { n: team.teamNo })
   const preview = splitPreview(unassigned.length, size)
+  const many = unassigned.length > MANY
+
+  // By hand: pick students for a new team, or put one straight into a team.
+  const byHand = (
+    <div className="flex flex-col gap-3">
+      <p className="text-[13px] leading-[1.7] text-muted">{t('unassignedHint')}</p>
+      <fieldset className="flex flex-col gap-1">
+        <legend className="sr-only">{t('pickLegend')}</legend>
+        {unassigned.map((s) => (
+          <div key={s.user_id} className="flex min-h-11 items-center justify-between gap-2">
+            <label className="flex min-h-11 min-w-0 items-center gap-2.5 text-[15px] text-ink [overflow-wrap:anywhere]">
+              <input
+                type="checkbox"
+                className="h-5 w-5 shrink-0"
+                checked={picked.has(s.user_id)}
+                onChange={(e) =>
+                  setPicked((cur) => {
+                    const next = new Set(cur)
+                    if (e.target.checked) next.add(s.user_id)
+                    else next.delete(s.user_id)
+                    return next
+                  })
+                }
+              />
+              {s.display_name}
+            </label>
+            {/* Straight into an existing team (place_student keeps the cap of 6). */}
+            {teams.length > 0 && (
+              <>
+                <label className="sr-only" htmlFor={`${id}-place-${s.user_id}`}>
+                  {t('placeLabel', { name: s.display_name })}
+                </label>
+                <select
+                  id={`${id}-place-${s.user_id}`}
+                  value=""
+                  disabled={isPending}
+                  onChange={(e) => {
+                    const to = e.target.value
+                    if (!to) return
+                    run(() => moveStudent(classId, s.user_id, to), () =>
+                      setPicked((cur) => {
+                        const next = new Set(cur)
+                        next.delete(s.user_id)
+                        return next
+                      })
+                    )
+                  }}
+                  className={`${control} max-w-[11rem]`}
+                >
+                  <option value="">{t('placeIn')}</option>
+                  {teams.map((team) => (
+                    <option key={team.podId} value={team.podId} disabled={isTeamFull(team.members.length, limit)}>
+                      {isTeamFull(team.members.length, limit) ? t('teamFull', { team: teamLabel(team) }) : teamLabel(team)}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+          </div>
+        ))}
+      </fieldset>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-name`} className="text-sm font-semibold text-ink">
+          {t('newTeamName')}
+        </label>
+        <input
+          id={`${id}-name`}
+          value={newName}
+          maxLength={TEAM_NAME_MAX}
+          onChange={(e) => setNewName(e.target.value)}
+          className={control}
+        />
+      </div>
+      <button
+        type="button"
+        disabled={isPending || picked.size === 0}
+        className={`${primaryButtonClass} self-start`}
+        onClick={() =>
+          run(
+            () => createTeam(classId, newName, [...picked]),
+            () => {
+              setPicked(new Set())
+              setNewName('')
+            }
+          )
+        }
+      >
+        {isPending ? tCommon('working') : t('makeTeam', { count: picked.size })}
+      </button>
+    </div>
+  )
+  const auto = (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={`${id}-size`} className="text-sm font-semibold text-ink">
+        {t('autoSplitLabel')}
+      </label>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <select id={`${id}-size`} value={size} onChange={(e) => setSize(Number(e.target.value))} className={control}>
+          {autoSplitSizes(limit).map((n) => (
+            <option key={n} value={n}>
+              {t('sizeOption', { count: n })}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={isPending}
+          className={secondaryButtonClass}
+          onClick={() => run(() => autoSplit(classId, size))}
+        >
+          {t('autoSplit', { count: unassigned.length })}
+        </button>
+      </div>
+      <p className="text-[13px] text-muted">{t('autoSplitPreview', { teams: preview.length, sizes: preview.join('・') })}</p>
+    </div>
+  )
 
   return (
     <section aria-labelledby={`${id}-heading`} className="flex w-full flex-col gap-4">
@@ -73,113 +195,9 @@ export function TeamManager({
           <p className="text-[13px] text-muted">{t('unassignedNone')}</p>
         ) : (
           <>
-            <p className="text-[13px] leading-[1.7] text-muted">{t('unassignedHint')}</p>
-            <fieldset className="flex flex-col gap-1">
-              <legend className="sr-only">{t('pickLegend')}</legend>
-              {unassigned.map((s) => (
-                <div key={s.user_id} className="flex min-h-11 items-center justify-between gap-2">
-                  <label className="flex min-h-11 min-w-0 items-center gap-2.5 text-[15px] text-ink [overflow-wrap:anywhere]">
-                    <input
-                      type="checkbox"
-                      className="h-5 w-5 shrink-0"
-                      checked={picked.has(s.user_id)}
-                      onChange={(e) =>
-                        setPicked((cur) => {
-                          const next = new Set(cur)
-                          if (e.target.checked) next.add(s.user_id)
-                          else next.delete(s.user_id)
-                          return next
-                        })
-                      }
-                    />
-                    {s.display_name}
-                  </label>
-                  {/* Straight into an existing team (place_student keeps the cap of 6). */}
-                  {teams.length > 0 && (
-                    <>
-                      <label className="sr-only" htmlFor={`${id}-place-${s.user_id}`}>
-                        {t('placeLabel', { name: s.display_name })}
-                      </label>
-                      <select
-                        id={`${id}-place-${s.user_id}`}
-                        value=""
-                        disabled={isPending}
-                        onChange={(e) => {
-                          const to = e.target.value
-                          if (!to) return
-                          run(() => moveStudent(classId, s.user_id, to), () =>
-                            setPicked((cur) => {
-                              const next = new Set(cur)
-                              next.delete(s.user_id)
-                              return next
-                            })
-                          )
-                        }}
-                        className={`${control} max-w-[11rem]`}
-                      >
-                        <option value="">{t('placeIn')}</option>
-                        {teams.map((team) => (
-                          <option key={team.podId} value={team.podId} disabled={isTeamFull(team.members.length, limit)}>
-                            {isTeamFull(team.members.length, limit) ? t('teamFull', { team: teamLabel(team) }) : teamLabel(team)}
-                          </option>
-                        ))}
-                      </select>
-                    </>
-                  )}
-                </div>
-              ))}
-            </fieldset>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${id}-name`} className="text-sm font-semibold text-ink">
-                {t('newTeamName')}
-              </label>
-              <input
-                id={`${id}-name`}
-                value={newName}
-                maxLength={TEAM_NAME_MAX}
-                onChange={(e) => setNewName(e.target.value)}
-                className={control}
-              />
-            </div>
-            <button
-              type="button"
-              disabled={isPending || picked.size === 0}
-              className={`${primaryButtonClass} self-start`}
-              onClick={() =>
-                run(
-                  () => createTeam(classId, newName, [...picked]),
-                  () => {
-                    setPicked(new Set())
-                    setNewName('')
-                  }
-                )
-              }
-            >
-              {isPending ? tCommon('working') : t('makeTeam', { count: picked.size })}
-            </button>
-
-            <div className="mt-2 flex flex-col gap-1.5 border-t border-dashed border-border pt-3">
-              <label htmlFor={`${id}-size`} className="text-sm font-semibold text-ink">
-                {t('autoSplitLabel')}
-              </label>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <select id={`${id}-size`} value={size} onChange={(e) => setSize(Number(e.target.value))} className={control}>
-                  {autoSplitSizes(limit).map((n) => (
-                    <option key={n} value={n}>
-                      {t('sizeOption', { count: n })}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={isPending}
-                  className={secondaryButtonClass}
-                  onClick={() => run(() => autoSplit(classId, size))}
-                >
-                  {t('autoSplit', { count: unassigned.length })}
-                </button>
-              </div>
-              <p className="text-[13px] text-muted">{t('autoSplitPreview', { teams: preview.length, sizes: preview.join('・') })}</p>
+            {many ? auto : byHand}
+            <div className="border-t border-dashed border-border pt-2">
+              {many ? <Fold label={t('byHand', { count: unassigned.length })}>{byHand}</Fold> : auto}
             </div>
           </>
         )}

@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { addDaysYmd, formatDate, tokyoToday } from '@/lib/date'
-import { missingCheckins, previousRoundStart, roundStartFor } from '@/lib/checkin'
+import { formatDate } from '@/lib/date'
+import { feedRounds, missingCheckins, previousRoundStart, roundLastDay } from '@/lib/checkin'
 import { snapshotItems } from '@/lib/project-board'
 import { NudgeButton } from '@/components/nudges/nudge-button'
 import { StatusStamp } from '@/components/status-stamp'
@@ -17,9 +17,10 @@ import { pageTitle } from '@/lib/page-title'
 export const generateMetadata = () => pageTitle('checkins')
 
 // The check-in feed (mockup view "feed"): one round's shares, who hasn't
-// shared yet, and a link to the round before. Check-ins are the pod's to read
-// (0022); each card shows only what its member shared. I can fix the note on
-// my own (0066).
+// shared yet, and links to the rounds before and after (?round= its first
+// day), back to the project's first. Check-ins are the pod's to read (0022);
+// each card shows only what its member shared. I can fix the note on my own in
+// this round and the one before (0066).
 export default async function CheckinFeedPage({
   params,
   searchParams,
@@ -45,10 +46,20 @@ export default async function CheckinFeedPage({
 
   const now = new Date()
   const every = project.checkin_every_days
-  const current = roundStartFor(project.start_date, every, tokyoToday(now))
+  const { data: stored } = await supabase
+    .from('project_checkins')
+    .select('round_start')
+    .eq('project_id', project.id)
+    .order('round_start', { ascending: false })
+  const rounds = feedRounds(project.start_date, every, (stored ?? []).map((r) => r.round_start), now)
+  const at = Math.max(which ? rounds.indexOf(which) : 0, 0)
+  const roundStart = rounds[at]
+  const older = rounds[at + 1]
+  const newer = rounds[at - 1]
+  // Nobody is asked any more for a round before the last one, and its notes
+  // stay as the team read them (0066).
   const previous = previousRoundStart(project.start_date, every, now)
-  const showPrevious = which === 'previous' && previous !== null
-  const roundStart = showPrevious ? previous : current
+  const recent = previous === null || roundStart >= previous
 
   const { data: rows } = await supabase
     .from('project_checkins')
@@ -70,6 +81,8 @@ export default async function CheckinFeedPage({
   )
   const number = new Intl.NumberFormat(locale)
   const base = `/classes/${classId}/project/checkins`
+  const dayOf = (round: string) => formatDate(roundLastDay(rounds, round, every), locale)
+  const hrefOf = (round: string) => (round === rounds[0] ? base : `${base}?round=${round}`)
 
   return (
     // Soft pastel (2026-11-08): one card per share (mine on Penna, my own
@@ -85,7 +98,7 @@ export default async function CheckinFeedPage({
         </Link>
         <div className="px-0.5">
           <h1 className="font-heading text-[28px] leading-tight font-bold text-ink [overflow-wrap:anywhere] lg:text-[36px]">
-            {t('feed.title', { date: formatDate(addDaysYmd(roundStart, every - 1), locale) })}
+            {t('feed.title', { date: dayOf(roundStart) })}
           </h1>
           <p className="font-meta text-[13px] leading-7 text-muted">
             {t('feed.sub', { shared: shared.length, total: members.length })}
@@ -104,7 +117,7 @@ export default async function CheckinFeedPage({
                 <h2 className="flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h2>
                 <StatusStamp status="active" />
               </div>
-              {c.user_id === user.id ? (
+              {c.user_id === user.id && recent ? (
                 <MyNote classId={classId} checkinId={c.id} note={c.note} />
               ) : (
                 c.note && <p className={NOTE_CLASS}>{c.note}</p>
@@ -132,14 +145,14 @@ export default async function CheckinFeedPage({
           )
         })}
 
-        {waiting.length > 0 && (
+        {recent && waiting.length > 0 && (
           <div className="rule-card tint-hudson flex flex-col gap-3.5 px-5 py-5">
             <p className="text-sm leading-7 text-ink">
               {t('feed.waiting', {
                 names: waiting.map((id) => (id === user.id ? t('you', { name: nameOf.get(id) ?? '' }) : nameOf.get(id))).join(tCommon('listSeparator')),
               })}
             </p>
-            {!showPrevious && waiting.includes(user.id) && (
+            {at === 0 && waiting.includes(user.id) && (
               <Link href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} self-start`}>
                 {t('checkin.submit')}
               </Link>
@@ -156,12 +169,26 @@ export default async function CheckinFeedPage({
           </div>
         )}
 
-        {previous !== null && (
-          <div>
-            <Link href={showPrevious ? base : `${base}?round=previous`} className={`${secondaryButtonClass} w-full`}>
-              {showPrevious ? t('feed.current') : t('feed.previous')}
-            </Link>
-          </div>
+        {(older || newer) && (
+          <nav aria-label={t('feed.rounds')} className="flex flex-col gap-1">
+            <div className="flex flex-wrap gap-2.5">
+              {older && (
+                <Link href={hrefOf(older)} className={`${secondaryButtonClass} flex-1`}>
+                  {at === 0 ? t('feed.previous') : t('feed.older', { date: dayOf(older) })}
+                </Link>
+              )}
+              {newer && (
+                <Link href={hrefOf(newer)} className={`${secondaryButtonClass} flex-1`}>
+                  {at === 1 ? t('feed.current') : t('feed.newer', { date: dayOf(newer) })}
+                </Link>
+              )}
+            </div>
+            {at > 1 && (
+              <Link href={base} className="inline-flex min-h-11 items-center self-center px-2 text-sm font-semibold text-accent-text underline underline-offset-4">
+                {t('feed.current')}
+              </Link>
+            )}
+          </nav>
         )}
       </div>
     </div>

@@ -188,16 +188,29 @@ describe('autosave', () => {
     expect(s).toMatchObject({ status: 'saving', blocked: null, request: 2 })
   })
 
-  it('a page from before the last release stays blocked, however much is typed', () => {
+  it.each(['documentNewVersion', 'documentTaskGone', 'documentNotMine', 'documentFinished'] as const)('%s stays blocked, however much is typed', (reason) => {
     const s = run([
       { type: 'EDIT' },
       { type: 'QUIET' },
-      { type: 'SAVE_REJECTED', reason: 'documentNewVersion' },
+      { type: 'SAVE_REJECTED', reason },
       { type: 'EDIT' },
       { type: 'QUIET' },
       { type: 'FLUSH' },
     ])
-    expect(s).toMatchObject({ status: 'dirty', blocked: 'documentNewVersion', request: 1 })
+    expect(s).toMatchObject({ status: 'dirty', blocked: reason, request: 1 })
+  })
+
+  it('goes on saving once the person has logged in again', () => {
+    const ended = run([{ type: 'EDIT' }, { type: 'QUIET' }, { type: 'SAVE_REJECTED', reason: 'signedOut' }])
+    expect(ended).toMatchObject({ status: 'dirty', blocked: 'signedOut', request: 1 })
+    expect(run([{ type: 'LOGGED_IN' }], ended)).toMatchObject({ status: 'saving', blocked: null, request: 2 })
+    // In the middle of a word: once it is finished.
+    const typing = run([{ type: 'COMPOSITION_START' }, { type: 'LOGGED_IN' }], ended)
+    expect(typing).toMatchObject({ status: 'dirty', blocked: null, request: 1 })
+    expect(run([{ type: 'COMPOSITION_END' }], typing)).toMatchObject({ status: 'saving', request: 2 })
+    // It solves nothing else.
+    const tooLong = run([{ type: 'EDIT' }, { type: 'QUIET' }, { type: 'SAVE_REJECTED', reason: 'documentTooLong' }])
+    expect(run([{ type: 'LOGGED_IN' }], tooLong)).toBe(tooLong)
   })
 
   it('typing during a refused save: still blocked until the next edit', () => {

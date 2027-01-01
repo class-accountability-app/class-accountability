@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { button, expect, expectAccessible, expectNoSidewaysScroll, joinTeam, letTimesPass, newClass, newTeam, test, type Words } from './helpers'
+import { asDatabaseOwner, button, expect, expectAccessible, expectNoSidewaysScroll, joinTeam, letTimesPass, newClass, newTeam, test, type Words } from './helpers'
 
 // A poll with three times next week (none of them has passed yet), opened
 // fresh. `times` is how the page writes them, earliest first.
@@ -184,4 +184,68 @@ test('a time that has passed is neither suggested nor chosen, and a poll without
   await page.goto(poll)
   await page.getByRole('link', { name: t('project.vote.askAgain') }).click()
   await expect(page.getByLabel(t('project.poll.titleLabel'))).toBeVisible()
+})
+
+test('a meeting that is over stays in the list, with its notes', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  const meetings = `${classPath}/project/meetings`
+  const { poll } = await newPoll(page, t, meetings, 'Kick-off')
+  await button(page, t('project.vote.confirm')).click()
+  await page.getByLabel(t('planning.notesLabel')).fill('Yui writes the survey.\nKen books the room.')
+  await button(page, t('planning.notesSave')).click()
+  await expect(page.getByText(t('planning.notesSaved'), { exact: true })).toBeVisible()
+  letTimesPass(yui, 3)
+
+  // From the board to the list and the meeting: what was written down, and
+  // nothing that only makes sense before it.
+  await page.goto(`${classPath}/project`)
+  await page.getByRole('link', { name: t('project.meetingCard.all') }).click()
+  await page.waitForURL(/\/meetings$/)
+  const past = page.getByRole('region', { name: t('project.meetings.past') }).getByRole('link', { name: /Kick-off/ })
+  await expect(past).toContainText(t('project.meetings.hasNote'))
+  await expectAccessible(page, 'the meetings with a past one')
+  await past.click()
+  await page.waitForURL(poll)
+  await expect(page.getByLabel(t('planning.notesLabel'))).toHaveValue('Yui writes the survey.\nKen books the room.')
+  await expect(page.getByLabel(t('planning.quickTaskTitle'))).toBeVisible()
+  await expect(page.getByRole('link', { name: t('project.meeting.icsFile') })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toHaveCount(0)
+  await expect(button(page, t('project.meeting.cancel'))).toHaveCount(0)
+  await expectAccessible(page, 'a past meeting')
+
+  // More than five: the older ones are folded.
+  asDatabaseOwner(
+    yui,
+    `set session_replication_role = replica;
+     with old as (
+       insert into public.meeting_polls (project_id, title, duration_minutes, status, created_by, chosen_option_id)
+       select p.id, 'Week ' || g, 30, 'confirmed', p.created_by, gen_random_uuid()
+       from public.projects p, generate_series(1, 6) g where p.created_by = (select id from auth.users where email = :'email')
+       returning id, title, chosen_option_id
+     )
+     insert into public.meeting_poll_options (id, poll_id, starts_at)
+     select chosen_option_id, id, now() - interval '40 days' - right(title, 1)::integer * interval '7 days' from old;`
+  )
+  await page.goto(meetings)
+  await expect(page.getByRole('link', { name: /Week 4/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Week 5/ })).toBeHidden()
+  await page.getByText(t('project.meetings.older', { count: 2 }), { exact: true }).click()
+  await expect(page.getByRole('link', { name: /Week 6/ })).toBeVisible()
+  await expectNoSidewaysScroll(page)
+
+  // Once the project is finished, its page has them, to read.
+  const project = asDatabaseOwner(
+    yui,
+    `set session_replication_role = replica;
+     update public.projects set status = 'done', finished_at = now()
+     where created_by = (select id from auth.users where email = :'email') returning id;`
+  )
+  await page.goto(`${classPath}/project/history/${project}`)
+  const list = page.getByRole('region', { name: t('wrapUp.meetings') })
+  await expect(list.getByRole('listitem')).toHaveCount(7)
+  await list.getByText(t('wrapUp.meetingNote')).click()
+  await expect(list.getByText('Ken books the room.')).toBeVisible()
+  await expectAccessible(page, 'a finished project with its meetings')
 })

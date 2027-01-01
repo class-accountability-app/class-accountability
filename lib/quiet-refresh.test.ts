@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { markLoginEnded } from './login-ended'
 import { isTyping, refreshIfReachable } from './quiet-refresh'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -18,6 +19,13 @@ describe('refreshIfReachable', () => {
   it('keeps the page when nothing answers, or not properly', async () => {
     expect(await run(() => Promise.reject(new TypeError('Failed to fetch')))).not.toHaveBeenCalled()
     expect(await run(async () => ({ ok: false }))).not.toHaveBeenCalled()
+  })
+
+  it('keeps the page while the login has ended: loading again would lead to /login', async () => {
+    markLoginEnded(true)
+    expect(await run(async () => ({ ok: true }))).not.toHaveBeenCalled()
+    markLoginEnded(false)
+    expect(await run(async () => ({ ok: true }))).toHaveBeenCalledOnce()
   })
 })
 

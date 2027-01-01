@@ -351,6 +351,7 @@ export default async function ProjectPage({
           : null
       }
       openPoll={openPoll ? { id: openPoll.id, title: openPoll.title } : null}
+      hasMeetings={polls.some((p) => p.status !== 'cancelled')}
       locale={locale}
     />
   )

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { redirect } from 'next/navigation'
 import { UnrecognizedActionError } from 'next/dist/client/components/unrecognized-action-error'
 import { describe, expect, it } from 'vitest'
+import { SIGNED_OUT } from './login-ended'
 import { trySend } from './try-send'
 
 describe('trySend', () => {
@@ -16,6 +17,10 @@ describe('trySend', () => {
 
   it('knows a page from before the last release', async () => {
     expect(await trySend(Promise.reject(new UnrecognizedActionError('not found')))).toEqual({ error: 'newVersion' })
+  })
+
+  it('knows when the login has ended', async () => {
+    expect(await trySend(Promise.reject(new Error(SIGNED_OUT)))).toEqual({ error: 'signedOut' })
   })
 
   it('leaves a redirect to Next', async () => {

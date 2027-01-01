@@ -124,6 +124,12 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 do $$
 begin
+  -- 0074: the codes say so before anyone presses 参加する.
+  if (select takes_students from public.class_by_join_code(current_setting('rls.k_code'))) is not true
+     or (select takes_students from public.class_by_join_code(current_setting('rls.l_code'))) is not false
+     or (select takes_students from public.pod_by_join_code(current_setting('rls.tl_code'))) is not false then
+    raise exception 'FAIL: K should say it takes new students, L (by class or team code) that it does not';
+  end if;
   if public.join_class_by_code(current_setting('rls.k_code')) is distinct from '00000000-0000-4000-8000-00000057c1a1'::uuid then
     raise exception 'FAIL: S1 should join K (free plan)';
   end if;
@@ -154,6 +160,12 @@ end $$;
 -- As S4 (already in L): joining a team in L still works without a plan
 -- =============================================================================
 reset role;
+do $$
+begin
+  if has_function_privilege('authenticated', 'private.class_takes_students(uuid)', 'execute') then
+    raise exception 'FAIL: anyone logged in could ask about any class by its id';
+  end if;
+end $$;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-8000-000000005707","role":"authenticated"}', true);
 set local role authenticated;
@@ -243,6 +255,9 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 do $$
 begin
+  if (select takes_students from public.class_by_join_code(current_setting('rls.m_code'))) is not false then
+    raise exception 'FAIL: M says it takes new students under an expired license';
+  end if;
   begin
     perform public.join_class_by_code(current_setting('rls.m_code'));
     raise exception 'FAIL: an expired license let S1 into M';
@@ -259,6 +274,9 @@ select set_config('request.jwt.claims',
 set local role authenticated;
 do $$
 begin
+  if (select takes_students from public.class_by_join_code(current_setting('rls.m_code'))) is not true then
+    raise exception 'FAIL: M should say it takes new students under P''s license';
+  end if;
   if public.join_class_by_code(current_setting('rls.m_code')) is distinct from '00000000-0000-4000-8000-00000057c1a4'::uuid then
     raise exception 'FAIL: S1 should join M under P''s license';
   end if;

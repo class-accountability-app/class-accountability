@@ -14,6 +14,7 @@ import { PushSync } from '@/components/push'
 import { PresencePing } from '@/components/presence'
 import { OfflineLogSync } from '@/components/offline-log-sync'
 import { KeptPages } from '@/components/kept-pages'
+import { LoginAgain } from '@/components/login-again'
 import { DoneCelebration } from '@/components/project/done-celebration'
 import { LivePresenceProvider } from '@/components/team/live-presence'
 import './globals.css'
@@ -144,6 +145,7 @@ export default async function RootLayout({
           {user && <PushSync />}
           {user && <PresencePing />}
           {user && <DoneCelebration />}
+          {user?.email && <LoginAgain userId={user.id} email={user.email} />}
           </LivePresenceProvider>
         </NextIntlClientProvider>
       </body>

@@ -228,6 +228,9 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 set local role authenticated;
 do $$
 begin
+  if (select takes_students from public.class_by_join_code(current_setting('test.code'))) is not false then
+    raise exception 'FAIL: a closed class says it takes new students';
+  end if;
   perform public.join_class_by_code(current_setting('test.code'));
   raise exception 'FAIL: X joined a closed class';
 exception when sqlstate 'SP023' then null;

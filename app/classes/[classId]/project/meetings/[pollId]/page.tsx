@@ -10,7 +10,7 @@ import { latestCheckins, type CheckinRow } from '@/lib/project-board'
 import { missingCheckins, roundStartFor } from '@/lib/checkin'
 import { StatusStamp } from '@/components/status-stamp'
 import { STATUS_PILL_CLASS, loadMyPodProject, taskValueText } from '../../load'
-import { chosenStart, formatMeeting, formatSlot, loadPolls } from '../load'
+import { chosenStart, formatMeeting, formatSlot, isUpcoming, loadPolls } from '../load'
 import { googleCalendarUrl } from '@/lib/calendar'
 import { appOrigin } from '@/lib/app-origin'
 import { CancelPoll, ConfirmPoll, VoteGrid } from './poll-controls'
@@ -22,6 +22,7 @@ export const generateMetadata = () => pageTitle('meeting')
 
 // One poll. Open: the vote grid (mockup "vote") and 〜にきめる. Confirmed: the
 // meeting (mockup "meeting") with each member's latest check-in as the agenda.
+// Over: what was written down, and still a task from it.
 export default async function PollPage({ params }: { params: Promise<{ classId: string; pollId: string }> }) {
   const { classId, pollId } = await params
   const supabase = await createClient()
@@ -100,6 +101,34 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
     const round = roundStartFor(project.start_date, project.checkin_every_days, tokyoToday())
     const waiting = missingCheckins(memberIds, rows.map((r) => ({ userId: r.user_id, roundStart: r.round_start })), round)
     const number = new Intl.NumberFormat(locale)
+    const notes = noteError ? null : (
+      <MeetingNotes
+        classId={classId}
+        pollId={poll.id}
+        initial={note?.body ?? ''}
+        updatedLine={
+          note
+            ? tPlanning('notesUpdated', {
+                name: note.updated_by ? displayName(note.updated_by) : tCommon('unknownPerson'),
+                when: formatDateTime(note.updated_at, locale),
+              })
+            : null
+        }
+      />
+    )
+    const quickTask = (
+      <QuickTaskForm classId={classId} projectId={project.id} members={members.map((m) => ({ id: m.id, name: displayName(m.id) }))} />
+    )
+
+    if (!isUpcoming(poll, new Date())) {
+      return wrap(
+        <>
+          {header(formatMeeting(start, poll.durationMinutes, locale))}
+          {notes}
+          {quickTask}
+        </>
+      )
+    }
 
     return wrap(
       <>
@@ -177,22 +206,8 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
             )}
           </div>
         )}
-        {!noteError && (
-          <MeetingNotes
-            classId={classId}
-            pollId={poll.id}
-            initial={note?.body ?? ''}
-            updatedLine={
-              note
-                ? tPlanning('notesUpdated', {
-                    name: note.updated_by ? displayName(note.updated_by) : tCommon('unknownPerson'),
-                    when: formatDateTime(note.updated_at, locale),
-                  })
-                : null
-            }
-          />
-        )}
-        <QuickTaskForm classId={classId} projectId={project.id} members={members.map((m) => ({ id: m.id, name: displayName(m.id) }))} />
+        {notes}
+        {quickTask}
         <CancelPoll classId={classId} pollId={poll.id} label={t('meeting.cancel')} />
       </>
     )

@@ -5,8 +5,13 @@ import { formatDate, formatDateTime, formatDayAgo, formatPastDate } from '@/lib/
 import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
 import type { TeamBoard } from '@/lib/teacher-board'
+import { Fold } from '@/components/fold'
 import { ProgressBar } from '@/components/progress-bar'
 import { STATUS_PILL_CLASS, taskValueText } from '@/lib/task-text'
+
+// A semester of check-ins from a team is a very long list: the newest, and the
+// rest folded.
+const NEWEST_CHECKINS = 6
 
 // What a teacher sees of one team's project (0046): the team, how far along
 // it is, its tasks, check-ins, meetings and links. View only. Used by the
@@ -31,6 +36,37 @@ export function TeamBoardView({ board, action, nav, now = new Date() }: { board:
   }))
   const percent = projectPercent(like)
   const separator = locale === 'ja' ? '、' : ', '
+
+  const checkin = (c: TeamBoard['checkins'][number], i: number) => (
+    <li key={i} className="flex flex-col border-b border-dashed border-ink/15 py-2 last:border-b-0">
+      <span className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">
+        {c.name ?? t('formerMember')}
+        <span className="font-meta text-xs font-normal text-muted"> · {formatDate(c.created_at, locale)}</span>
+      </span>
+      {c.note && <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{c.note}</p>}
+      {c.tasks.map((s, j) => {
+        const value =
+          s.metric && s.total !== null && s.total !== undefined
+            ? taskValueText(
+                tProject,
+                number,
+                {
+                  metric: s.metric,
+                  unit: s.unit ?? null,
+                  targetAmount: s.target_amount === null || s.target_amount === undefined ? null : Number(s.target_amount),
+                },
+                tidyTotal(Number(s.total)),
+              )
+            : null
+        return (
+          <span key={j} className="font-meta text-[13px] leading-6 text-muted [overflow-wrap:anywhere]">
+            {s.title}
+            {value ? ` · ${value}` : s.status ? ` · ${tProject(`status.${s.status}`)}` : ''}
+          </span>
+        )
+      })}
+    </li>
+  )
 
   return (
     <>
@@ -111,38 +147,12 @@ export function TeamBoardView({ board, action, nav, now = new Date() }: { board:
               {t('checkins')}
             </h2>
             {board.checkins.length === 0 && <p className="text-sm leading-7 text-muted">{t('noCheckins')}</p>}
-            <ul className="flex flex-col">
-              {board.checkins.map((c, i) => (
-                <li key={i} className="flex flex-col border-b border-dashed border-ink/15 py-2 last:border-b-0">
-                  <span className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">
-                    {c.name ?? t('formerMember')}
-                    <span className="font-meta text-xs font-normal text-muted"> · {formatDate(c.created_at, locale)}</span>
-                  </span>
-                  {c.note && <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{c.note}</p>}
-                  {c.tasks.map((s, j) => {
-                    const value =
-                      s.metric && s.total !== null && s.total !== undefined
-                        ? taskValueText(
-                            tProject,
-                            number,
-                            {
-                              metric: s.metric,
-                              unit: s.unit ?? null,
-                              targetAmount: s.target_amount === null || s.target_amount === undefined ? null : Number(s.target_amount),
-                            },
-                            tidyTotal(Number(s.total)),
-                          )
-                        : null
-                    return (
-                      <span key={j} className="font-meta text-[13px] leading-6 text-muted [overflow-wrap:anywhere]">
-                        {s.title}
-                        {value ? ` · ${value}` : s.status ? ` · ${tProject(`status.${s.status}`)}` : ''}
-                      </span>
-                    )
-                  })}
-                </li>
-              ))}
-            </ul>
+            <ul className="flex flex-col">{board.checkins.slice(0, NEWEST_CHECKINS).map(checkin)}</ul>
+            {board.checkins.length > NEWEST_CHECKINS && (
+              <Fold label={t('olderCheckins', { count: board.checkins.length - NEWEST_CHECKINS })}>
+                <ul className="flex flex-col">{board.checkins.slice(NEWEST_CHECKINS).map(checkin)}</ul>
+              </Fold>
+            )}
             {board.checkins_since && (
                 <p className="pt-2 text-[13px] leading-6 text-muted">{t('checkinsSince', { date: formatPastDate(board.checkins_since, locale, now) })}</p>
               )}

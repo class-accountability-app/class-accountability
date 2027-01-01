@@ -71,6 +71,23 @@ export function isUpcoming(poll: Poll, now: Date): boolean {
   return poll.status === 'confirmed' && start !== null && new Date(start).getTime() + poll.durationMinutes * 60_000 > now.getTime()
 }
 
+// Held: fixed, and over by now. Newest first.
+export function pastMeetings(polls: readonly Poll[], now: Date): Poll[] {
+  return polls
+    .filter((p) => p.status === 'confirmed' && chosenStart(p) !== null && !isUpcoming(p, now))
+    .sort((a, b) => chosenStart(b)!.localeCompare(chosenStart(a)!))
+}
+
+// What the team wrote down at these meetings (0038), by meeting.
+export async function loadMeetingNotes(supabase: Supabase, polls: readonly Poll[]): Promise<Map<string, string>> {
+  if (polls.length === 0) return new Map()
+  const { data } = await supabase
+    .from('meeting_notes')
+    .select('poll_id, body')
+    .in('poll_id', polls.map((p) => p.id))
+  return new Map((data ?? []).filter((n) => n.body.trim() !== '').map((n) => [n.poll_id, n.body]))
+}
+
 // 10月8日（木）16:30 / Thu, Oct 8 4:30 PM
 export function formatSlot(iso: string, locale: Locale): string {
   return `${formatDateWithWeekday(iso, locale)} ${formatClock(iso, locale)}`

@@ -61,3 +61,22 @@ export function previousRoundStart(start: string, everyDays: number, now: Date):
   const current = roundStartFor(start, everyDays, tokyoToday(now))
   return daysBetweenYmd(start, current) > 0 ? addDaysYmd(current, -everyDays) : null
 }
+
+// The rounds the feed can show, newest first: every one somebody shared in,
+// with the running one and the one before always there. From the stored dates,
+// not counted back from today: the team can change how often it checks in.
+export function feedRounds(start: string, everyDays: number, stored: readonly string[], now: Date): string[] {
+  const current = roundStartFor(start, everyDays, tokyoToday(now))
+  const previous = previousRoundStart(start, everyDays, now)
+  return [...new Set([current, ...(previous ? [previous] : []), ...stored])].filter((r) => r <= current).sort().reverse()
+}
+
+// The last day of one of those rounds. An older one may have been shorter than
+// `everyDays` is now: it ended, at the latest, the day before the next began.
+export function roundLastDay(rounds: readonly string[], round: string, everyDays: number): string {
+  const last = addDaysYmd(round, everyDays - 1)
+  const next = rounds[rounds.indexOf(round) - 1]
+  if (!next) return last
+  const before = addDaysYmd(next, -1)
+  return before < last ? before : last
+}

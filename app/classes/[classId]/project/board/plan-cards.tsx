@@ -14,6 +14,7 @@ export async function PlanCards({
   round,
   nextMeeting,
   openPoll,
+  hasMeetings,
   locale,
 }: {
   classId: string
@@ -25,6 +26,9 @@ export async function PlanCards({
   nextMeeting: { id: string; title: string; when: string } | null
   // A poll still being answered, shown when no meeting is set.
   openPoll: { id: string; title: string } | null
+  // There are meetings or polls to look at: the way to the list, which has the
+  // notes of the past ones.
+  hasMeetings: boolean
   locale: Locale
 }) {
   const t = await getTranslations('project')
@@ -70,6 +74,14 @@ export async function PlanCards({
           >
             {nextMeeting ? t('meetingCard.open') : openPoll ? t('meetingCard.vote') : t('meetingCard.pick')}
           </Link>
+          {hasMeetings && (
+            <Link
+              href={meetingsHref}
+              className="mt-1 inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold text-accent-text underline underline-offset-4"
+            >
+              {t('meetingCard.all')}
+            </Link>
+          )}
         </div>
       </section>
     </>

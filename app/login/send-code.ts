@@ -11,13 +11,19 @@ import { createClient } from '@/lib/supabase/client'
 // old template still send the student through /auth/callback, so the old
 // link keeps working.
 // `captchaToken` comes from the bot check (lib/bot-check.ts), undefined while
-// that is off.
-export function sendLoginCode(email: string, next: string, captchaToken: string | undefined) {
+// that is off. `onlyExisting`: the address belongs to an account already
+// (components/login-again.tsx), so this never makes one.
+export function sendLoginCode(
+  email: string,
+  next: string,
+  captchaToken: string | undefined,
+  { onlyExisting = false }: { onlyExisting?: boolean } = {}
+) {
   const redirectTo = new URL('/auth/callback', window.location.origin)
   if (next !== '/') redirectTo.searchParams.set('next', next)
 
   return createClient().auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: redirectTo.toString(), captchaToken },
+    options: { emailRedirectTo: redirectTo.toString(), captchaToken, shouldCreateUser: !onlyExisting },
   })
 }
