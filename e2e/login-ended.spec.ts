@@ -79,6 +79,43 @@ test('a form keeps what was typed when the login has ended, and is sent after lo
   await expect(button(teacher.page, t('organizer.announceDelete'))).toBeVisible()
 })
 
+test('coming back after the login ended in another tab keeps what was typed', async ({ signUp, t }) => {
+  const { teacher, classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  // Away for so long that the page is loaded again behind the one on the
+  // screen (lib/kept-pages.ts), which starts with asking whether anyone answers.
+  const comeBack = async (page: Page) => {
+    await page.clock.setFixedTime(Date.now() + 60_000)
+    const asked = page.waitForResponse((r) => new URL(r.url()).pathname === '/offline.html')
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await asked
+  }
+
+  const { page } = yui
+  await page.goto(`${classPath}/project`)
+  const mine = taskRow(page, 'Slides')
+  await button(mine, t('project.log.open')).click()
+  const amount = mine.getByLabel(t('project.log.amountCount', { unit: 'p' }))
+  await amount.fill('4')
+  // The cursor is no longer in the field.
+  await amount.blur()
+  await endLogin(page)
+  await comeBack(page)
+  await page.waitForTimeout(1000)
+  await expect(amount).toHaveValue('4')
+  await button(mine, t('project.log.submit')).click()
+  await expect(page.getByText(t('errors.signedOut'))).toBeVisible()
+  await expect(amount).toHaveValue('4')
+
+  // Nothing typed: the page is left, for the next person at a shared computer.
+  await teacher.page.goto(classPath)
+  await expect(teacher.page.getByLabel(t('organizer.announceLabel'))).toBeVisible()
+  await endLogin(teacher.page)
+  await comeBack(teacher.page)
+  await teacher.page.waitForURL(/\/login/)
+})
+
 // The writing page of a new task, opened fresh.
 async function startWriting(page: Page, t: Words) {
   await taskRow(page, 'Script').getByRole('link', { name: t('project.keepWriting') }).click()
