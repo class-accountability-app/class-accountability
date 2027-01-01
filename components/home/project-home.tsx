@@ -8,8 +8,8 @@ import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-boa
 import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
 import { ClassAnnouncements } from '@/components/class-announcements'
-import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
-import { STATUS_PILL_CLASS, loadLiveTotals, loadMyPodProject, taskValueText, type TaskRow } from '@/app/classes/[classId]/project/load'
+import { primaryButtonClass, projectPillClass, projectPillOpenClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
+import { STATUS_PILL_CLASS, loadLiveTotals, loadMyPodProject, pillDue, taskValueText, type TaskRow } from '@/app/classes/[classId]/project/load'
 import { chosenStart, formatMeeting, isUpcoming, loadPolls } from '@/app/classes/[classId]/project/meetings/load'
 import { WriteInAppButton } from '@/app/classes/[classId]/project/task-controls'
 import { OpenSourceButton } from '@/components/project/open-source-button'
@@ -30,11 +30,14 @@ export async function ProjectHome({
   classId,
   className,
   userId,
+  others,
   locale,
 }: {
   classId: string
   className: string
   userId: string
+  // My other classes with a project, one each: the one its board opens.
+  others: { classId: string; className: string; title: string; deadline: string | null }[]
   locale: Locale
 }) {
   const supabase = await createClient()
@@ -149,9 +152,27 @@ export async function ProjectHome({
         projects={pod.projects.map((p) => ({
           id: p.id,
           title: p.title,
-          due: p.deadline ? tProject('due', { date: formatDate(p.deadline, locale) }) : null,
+          due: pillDue(tProject, p.deadline, locale, now),
         }))}
       />
+
+      {others.length > 0 && (
+        <nav aria-label={t('otherProjects')} className="flex flex-col gap-1.5">
+          <p className="px-0.5 font-meta text-xs leading-6 font-bold tracking-[0.04em] text-accent-text">{t('otherProjects')}</p>
+          <ul className="flex flex-wrap gap-2">
+            {others.map((p) => (
+              <li key={p.classId} className="min-w-0">
+                <Link href={`/classes/${p.classId}/project`} className={`${projectPillClass} ${projectPillOpenClass}`}>
+                  <span>{p.title}</span>
+                  <span className="font-meta text-xs font-normal text-muted">
+                    {[p.className, pillDue(tProject, p.deadline, locale, now)].filter(Boolean).join(' · ')}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {late && project.deadline && (
         <DeadlinePassedCard

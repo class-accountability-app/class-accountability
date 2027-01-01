@@ -20,6 +20,7 @@ function refresh(classId: string, pollId?: string) {
   revalidatePath(`/classes/${classId}/project`)
   revalidatePath(`/classes/${classId}/project/meetings`)
   if (pollId) revalidatePath(`/classes/${classId}/project/meetings/${pollId}`)
+  revalidatePath('/') // the next meeting, and the polls that wait for me
 }
 
 export async function createPoll(

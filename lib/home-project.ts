@@ -1,30 +1,22 @@
+import { pickCurrentProject, sortProjects, type Sortable } from './current-project'
+
 // Project first (2026-10-30, docs/plans/project-first-plan.md); since
-// 2026-11-06 Home shows a summary of that project instead of redirecting. With projects in several
-// classes, the one due soonest wins (no deadline goes last, then the oldest
-// project). Pure; Home reads the rows (RLS returns only my pods' projects).
+// 2026-11-06 Home shows a summary of that project instead of redirecting. With
+// projects in several classes it is the class whose project comes first
+// (sortProjects), and every other class gets a link (2027-01-01), with the
+// project its board opens: the one chosen there, else the first. Pure; Home
+// reads the rows (RLS returns only my pods' projects).
 
-export type HomeProjectRow = {
-  classId: string
-  deadline: string | null // 'YYYY-MM-DD'
-  createdAt: string
-}
+export type HomeProjectRow = Sortable & { classId: string }
 
-// The project Home shows (and the board the first-run step opens): the one
-// due soonest.
-export function pickHomeProject<T extends HomeProjectRow>(projects: readonly T[]): T | null {
-  if (projects.length === 0) return null
-  const [first] = [...projects].sort((a, b) => {
-    if (a.deadline !== b.deadline) {
-      if (a.deadline === null) return 1
-      if (b.deadline === null) return -1
-      return a.deadline < b.deadline ? -1 : 1
-    }
-    return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0
-  })
-  return first
-}
-
-export function homeProjectHref(projects: readonly HomeProjectRow[]): string | null {
-  const first = pickHomeProject(projects)
-  return first ? `/classes/${first.classId}/project` : null
+export function homeProjects<T extends HomeProjectRow>(
+  projects: readonly T[],
+  chosen: ReadonlyMap<string, string>, // class → project, from the cookie
+  today: string
+): { classId: string | null; others: T[] } {
+  const sorted = sortProjects(projects, today)
+  const classId = sorted[0]?.classId ?? null
+  const otherClasses = new Set(sorted.map((p) => p.classId).filter((id) => id !== classId))
+  const others = [...otherClasses].map((id) => pickCurrentProject(sorted.filter((p) => p.classId === id), chosen.get(id), today)!)
+  return { classId, others: sortProjects(others, today) }
 }

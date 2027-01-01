@@ -228,6 +228,7 @@ export async function acceptInvitation(invitationId: string): Promise<ActionResu
   }
 
   revalidatePath(`/classes/${invitation.class_id}`)
+  revalidatePath(`/classes/${invitation.class_id}/project`)
   revalidatePath('/')
   return { error: null }
 }
@@ -263,5 +264,7 @@ export async function declineInvitation(invitationId: string): Promise<ActionRes
   }
 
   revalidatePath(`/classes/${invitation.class_id}`)
+  revalidatePath(`/classes/${invitation.class_id}/project`)
+  revalidatePath('/')
   return { error: null }
 }

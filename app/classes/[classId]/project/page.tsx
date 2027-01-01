@@ -14,9 +14,10 @@ import { ProgressBar } from '@/components/progress-bar'
 import { Fold } from '@/components/fold'
 import { secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { CreateProjectForm } from './create-project-form'
-import { loadMyPodProject, taskValueText } from './load'
+import { loadAsks } from '../asks'
+import { loadMyPodProject, pillDue, taskValueText } from './load'
 import { loadBoard } from './board/load'
-import { stillAhead } from '@/lib/meeting-poll'
+import { stillAhead, timesToAnswer } from '@/lib/meeting-poll'
 import { chosenStart, formatMeeting, isUpcoming } from './meetings/load'
 import { FinishProjectButton, ShareOutButton, TemplateTasksForm } from './task-controls'
 import { GoogleSyncOnOpen } from './google-controls'
@@ -28,6 +29,7 @@ import { WhatChanged, type ChangeItem } from '@/components/project/what-changed'
 import { boardActivity } from '@/lib/board-activity'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
 import { DeadlinePassedCard } from '@/components/project/deadline-passed-card'
+import { JoinRequests } from '@/components/team/join-requests'
 import type { BoardTask } from './board/types'
 import { loadTeamInvite } from '@/app/team/load'
 import { loadClosedClasses } from '../../closed'
@@ -144,7 +146,7 @@ export default async function ProjectPage({
   }
 
   const { project, members } = pod
-  const [{ data: teamRow, error: teamNameError }, invite, board, past] = await Promise.all([
+  const [{ data: teamRow, error: teamNameError }, invite, board, past, { requests }] = await Promise.all([
     // 0036: the team's name (errors before that migration: then not shown).
     supabase.from('pairings').select('name').eq('id', pod.podId).maybeSingle<{ name: string | null }>(),
     // チームに招待する (0028): the code and QR while there is room (the
@@ -154,6 +156,7 @@ export default async function ProjectPage({
     project ? loadBoard(supabase, { classId, podId: pod.podId, projectId: project.id, userId: user.id }) : null,
     // 0033: finished projects stay as history; the team starts the next one.
     project ? [] : loadPastProjects(supabase, pod.podId),
+    loadAsks(supabase, user.id, pod.podId),
   ])
   const teamName = !teamNameError && teamRow ? (
     <TeamName classId={classId} podId={pod.podId} name={teamRow.name} />
@@ -182,11 +185,12 @@ export default async function ProjectPage({
         {header}
         {teamName && <div className="-mt-7 px-0.5">{teamName}</div>}
         <div className="px-0.5">
-          <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">
+          <h1 id="start-title" tabIndex={-1} className="font-heading text-[28px] leading-tight font-bold text-ink outline-none lg:text-[36px]">
             {past.length > 0 ? t('nextTitle') : t('startTitle')}
           </h1>
           <p className="text-[13px] leading-7 text-muted">{past.length > 0 ? t('nextWhy') : t('startWhy')}</p>
         </div>
+        <JoinRequests requests={requests} focusAfter="start-title" />
         {inviteOnTop && inviteCard}
         <CreateProjectForm classId={classId} />
         {!inviteOnTop && inviteCard}
@@ -271,12 +275,16 @@ export default async function ProjectPage({
   const round = checkinStatus(project.start_date, project.checkin_every_days, myRounds, now)
 
   // 次の打ち合わせ (automation mockup, board): the nearest confirmed meeting,
-  // else a poll still being answered.
+  // and every poll still open, the ones that wait for my answer first
+  // (2027-01-01; a fixed meeting used to hide them).
   const nextMeeting = polls
     .filter((p) => isUpcoming(p, now))
     .sort((a, b) => (chosenStart(a) ?? '').localeCompare(chosenStart(b) ?? ''))[0]
   // One whose times have all passed asks for nothing any more.
-  const openPoll = polls.find((p) => p.status === 'open' && stillAhead(p.options, now).length > 0)
+  const openPolls = polls
+    .filter((p) => p.status === 'open' && stillAhead(p.options, now).length > 0)
+    .map((p) => ({ id: p.id, title: p.title, toAnswer: timesToAnswer(p.options, p.votes, user.id, now) }))
+    .sort((a, b) => Number(a.toAnswer === 0) - Number(b.toAnswer === 0))
   const boardPath = `/classes/${classId}/project`
 
   const milestone = nextMilestone(board.milestones, percent, tokyoToday())
@@ -350,7 +358,7 @@ export default async function ProjectPage({
             }
           : null
       }
-      openPoll={openPoll ? { id: openPoll.id, title: openPoll.title } : null}
+      openPolls={openPolls}
       hasMeetings={polls.some((p) => p.status !== 'cancelled')}
       locale={locale}
     />
@@ -481,8 +489,10 @@ export default async function ProjectPage({
       <ProjectSwitcher
         classId={classId}
         currentId={project.id}
-        projects={pod.projects.map((p) => ({ id: p.id, title: p.title, due: p.deadline ? t('due', { date: formatDate(p.deadline, locale) }) : null }))}
+        projects={pod.projects.map((p) => ({ id: p.id, title: p.title, due: pillDue(t, p.deadline, locale, now) }))}
       />
+
+      <JoinRequests requests={requests} focusAfter="my-tasks-heading" />
 
       {late && project.deadline && (
         <DeadlinePassedCard
@@ -575,7 +585,7 @@ export default async function ProjectPage({
       <div className="flex flex-col gap-7">
         {others.length > 0 && (
           <section aria-labelledby="members-heading" className="flex flex-col gap-7">
-          <div className="-mb-7 flex items-start justify-between gap-3 px-0.5">
+          <div className="-mb-3.5 flex items-start justify-between gap-3 px-0.5">
             <div className="min-w-0">
               <h2 id="members-heading" tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
                 {t('members')}

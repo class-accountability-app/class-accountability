@@ -6,13 +6,15 @@ import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { focusHeading } from '@/components/use-step-focus'
 import { acceptInvitation, declineInvitation } from './actions'
 
 // Two uses, two sets of words (2026-11-15): an invitation to me ('invite':
 // 「このチームに入る」) or someone asking to join my team ('request':
 // 「チームに入れる」). Both buttons say what happens, and a line under them
-// says it again.
-export function InvitationActions({ invitationId, kind }: { invitationId: string; kind: 'invite' | 'request' }) {
+// says it again. The answer takes its own row off the page: `focusAfter` is the
+// id of a heading that stays, for the keyboard.
+export function InvitationActions({ invitationId, kind, focusAfter }: { invitationId: string; kind: 'invite' | 'request'; focusAfter?: string }) {
   const t = useTranslations('pods')
   const tCommon = useTranslations('common')
   const [isPending, startTransition] = useTransition()
@@ -27,6 +29,7 @@ export function InvitationActions({ invitationId, kind }: { invitationId: string
         action === 'accept'
           ? await trySend(acceptInvitation(invitationId))
           : await trySend(declineInvitation(invitationId))
+      if (!result.error && focusAfter) focusHeading(focusAfter)
       setError(result.error)
       setPendingAction(null)
     })

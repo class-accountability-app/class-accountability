@@ -1,30 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { homeProjectHref } from './home-project'
+import { homeProjects } from './home-project'
 
-describe('homeProjectHref', () => {
-  it('is null without a project, so Home stays as it is', () => {
-    expect(homeProjectHref([])).toBeNull()
+const today = '2027-01-02'
+const none = new Map<string, string>()
+const row = (classId: string, id: string, deadline: string | null, created_at = '2026-10-01T00:00:00Z') => ({ classId, id, deadline, created_at })
+
+describe('homeProjects', () => {
+  it('has nothing to show without a project, so Home stays as it is', () => {
+    expect(homeProjects([], none, today)).toEqual({ classId: null, others: [] })
   })
 
-  it('opens the only project', () => {
-    expect(homeProjectHref([{ classId: 'k', deadline: null, createdAt: '2026-10-01T00:00:00Z' }])).toBe(
-      '/classes/k/project'
-    )
+  it('shows the only project, with no others', () => {
+    expect(homeProjects([row('k', 'p', null)], none, today)).toEqual({ classId: 'k', others: [] })
   })
 
-  it('picks the project due soonest, then one with no deadline, then the oldest', () => {
-    const rows = [
-      { classId: 'none', deadline: null, createdAt: '2026-09-01T00:00:00Z' },
-      { classId: 'late', deadline: '2026-12-01', createdAt: '2026-10-01T00:00:00Z' },
-      { classId: 'soon', deadline: '2026-11-20', createdAt: '2026-10-02T00:00:00Z' },
-    ]
-    expect(homeProjectHref(rows)).toBe('/classes/soon/project')
-    expect(homeProjectHref(rows.filter((r) => r.deadline === null))).toBe('/classes/none/project')
-    expect(
-      homeProjectHref([
-        { classId: 'b', deadline: null, createdAt: '2026-10-02T00:00:00Z' },
-        { classId: 'a', deadline: null, createdAt: '2026-10-01T00:00:00Z' },
-      ])
-    ).toBe('/classes/a/project')
+  it('puts last semester’s unfinished project behind the current ones', () => {
+    const rows = [row('old', 'o', '2026-12-20'), row('open', 'n', null), row('soon', 's', '2027-01-05'), row('later', 'l', '2027-02-01')]
+    const { classId, others } = homeProjects(rows, none, today)
+    expect(classId).toBe('soon')
+    expect(others.map((p) => p.classId)).toEqual(['later', 'open', 'old'])
+    // It is still shown when it is all there is.
+    expect(homeProjects(rows.slice(0, 1), none, today).classId).toBe('old')
+  })
+
+  it('links each other class once, to the project its board opens', () => {
+    const rows = [row('home', 'h', '2027-01-03'), row('b', 'first', '2027-01-10'), row('b', 'second', '2027-01-20')]
+    expect(homeProjects(rows, none, today).others.map((p) => p.id)).toEqual(['first'])
+    expect(homeProjects(rows, new Map([['b', 'second']]), today).others.map((p) => p.id)).toEqual(['second'])
+    // Chosen once and finished since: back to the first.
+    expect(homeProjects(rows, new Map([['b', 'gone']]), today).others.map((p) => p.id)).toEqual(['first'])
+  })
+
+  it('stays with a class when a past project is chosen there', () => {
+    const rows = [row('a', 'past', '2026-12-20'), row('a', 'now', '2027-01-05'), row('b', 'next', '2027-01-09')]
+    expect(homeProjects(rows, new Map([['a', 'past']]), today).classId).toBe('a')
   })
 })

@@ -110,7 +110,7 @@ describe('loadMyPodProject', () => {
     const member = (user_id: string, name: string | null) => ({ user_id, profiles: name && { display_name: name } })
     const { db, run } = fakeDb({
       pairing_members: [
-        { pairing_id: 'p', pairings: { projects: [project('later', null), project('soon', '2026-12-31')], pairing_members: [member('me', 'Yui'), member('x', null)] } },
+        { pairing_id: 'p', pairings: { projects: [project('later', null), project('soon', '2999-12-31')], pairing_members: [member('me', 'Yui'), member('x', null)] } },
       ],
     })
     const { result, rounds } = await run(loadMyPodProject(db, 'c', 'me', '?'))

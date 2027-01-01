@@ -86,7 +86,14 @@
     "nudgesHeading": "Nudges for you",
     "noNudges": "None yet.",
     "nudgeFrom": "From {name}",
-    "seeNudges": "See nudges"
+    "seeNudges": "See nudges",
+    "otherProjects": "Projects in your other classes",
+    "waiting": {
+      "heading": "Waiting for your answer",
+      "invitation": "You’re invited to a team in {className}.",
+      "seeInvitation": "See the invitation",
+      "poll": "Say when you can make the meeting “{title}”."
+    }
   },
   "login": {
     "eyebrow": "Log in",
@@ -208,6 +215,7 @@
     "notInPod": "Start a team, join with a team code, or ask to join one of the teams below. An invitation to you will show up here. Teams in this class have up to {max} people.",
     "memberCount": "{count} / {max} members",
     "requestsHeading": "Requests to join",
+    "requestLine": "{name} wants to join your team.",
     "podFull": "This team is full.",
     "otherPods": "Other teams in this class",
     "noOtherPods": "No other teams yet.",
@@ -1342,6 +1350,9 @@
       "voting": "Picking a time: {title}",
       "pick": "Pick a time",
       "vote": "Give your times",
+      "toAnswer": "{count, plural, one {# time still needs} other {# times still need}} your answer.",
+      "answered": "You’ve answered. No time is set yet.",
+      "change": "See or change your answers",
       "open": "See the meeting",
       "all": "All meetings and notes"
     },
@@ -1586,9 +1597,9 @@
     "taskFileTitle": "Start a new file from a template",
     "taskFileWhy": "Makes a Slides deck or a Sheet for this task in your Google Drive and links it. It isn't shared with anyone.",
     "fileName": "“{name}”",
-    "makeOrLinkDoc": "Create or link a Google Doc",
-    "makeOrLinkFile": "Create or link a Google file",
-    "perTaskWhy": "Each task gets its own file, made by the person who owns it. Start from “Create or link a Google Doc” on your task. Each task shows which file it’s counted from.",
+    "makeOrLinkDoc": "Use a Google Doc",
+    "makeOrLinkFile": "Use a Google file",
+    "perTaskWhy": "Each task gets its own file, made by the person who owns it. Start from “Use a Google Doc” on your task. Each task shows which file it’s counted from.",
     "currentTitle": "The file in use",
     "pathNew": "Make a new one",
     "pathExisting": "Or",

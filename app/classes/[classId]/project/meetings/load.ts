@@ -1,7 +1,7 @@
 import type { createClient } from '@/lib/supabase/server'
 import { formatClock, formatDateWithWeekday } from '@/lib/date'
 import type { Locale } from '@/i18n/config'
-import type { PollAnswer, PollOption, PollVote } from '@/lib/meeting-poll'
+import { timesToAnswer, type PollAnswer, type PollOption, type PollVote } from '@/lib/meeting-poll'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -59,6 +59,46 @@ export async function loadPolls(supabase: Supabase, projectId: string, pollId?: 
         .map((v) => ({ optionId: v.option_id, userId: v.user_id, answer: v.answer as PollAnswer })),
     }
   })
+}
+
+// A poll that waits for my answer, for Home: in any of my teams' projects that
+// are going on, with at least one time still to come that I haven't answered.
+export type PollAsk = { id: string; classId: string; title: string; voteBy: string | null; toAnswer: number }
+
+// One trip, with the poll's times and my own answers in it, so Home doesn't
+// wait for three. RLS: only polls of teams I am in.
+export async function loadPollAsks(supabase: Supabase, userId: string, now: Date): Promise<PollAsk[]> {
+  const { data } = await supabase
+    .from('meeting_polls')
+    .select(
+      'id, title, vote_by, projects!inner(status, pairings!inner(class_id, status)), meeting_poll_options!meeting_poll_options_poll_id_fkey(id, starts_at, meeting_poll_votes(user_id))'
+    )
+    .eq('status', 'open')
+    .eq('projects.status', 'active')
+    .eq('projects.pairings.status', 'active')
+    .eq('meeting_poll_options.meeting_poll_votes.user_id', userId)
+    .order('created_at')
+  const rows = (data ?? []) as unknown as {
+    id: string
+    title: string
+    vote_by: string | null
+    projects: { pairings: { class_id: string } }
+    meeting_poll_options: { id: string; starts_at: string; meeting_poll_votes: { user_id: string }[] }[]
+  }[]
+  return rows
+    .map((p) => ({
+      id: p.id,
+      classId: p.projects.pairings.class_id,
+      title: p.title,
+      voteBy: p.vote_by,
+      toAnswer: timesToAnswer(
+        p.meeting_poll_options.map((o) => ({ id: o.id, startsAt: o.starts_at })),
+        p.meeting_poll_options.flatMap((o) => o.meeting_poll_votes.map((v) => ({ optionId: o.id, userId: v.user_id }))),
+        userId,
+        now
+      ),
+    }))
+    .filter((p) => p.toAnswer > 0)
 }
 
 export function chosenStart(poll: Poll): string | null {

@@ -1,7 +1,10 @@
 import type { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { CURRENT_PROJECT_COOKIE, parseCurrentProjects, pickCurrentProject, sortProjects } from '@/lib/current-project'
+import { formatDate, tokyoToday } from '@/lib/date'
 import { tidyTotal } from '@/lib/project-board'
+import { deadlinePassed } from '@/lib/project-stats'
+import type { Locale } from '@/i18n/config'
 import type { TaskMetric, TaskStatus } from '@/lib/tasks'
 
 export { STATUS_PILL_CLASS, taskValueText } from '@/lib/task-text'
@@ -67,15 +70,29 @@ export async function loadMyPodProject(
     }
   } | null
   if (!myPod) return null
-  const projects = sortProjects(myPod.pairings.projects)
+  const today = tokyoToday()
+  const projects = sortProjects(myPod.pairings.projects, today)
   const chosen = wantProjectId ?? parseCurrentProjects(jar.get(CURRENT_PROJECT_COOKIE)?.value).get(classId)
-  const project: ProjectRow | null = pickCurrentProject(projects, chosen)
+  const project: ProjectRow | null = pickCurrentProject(projects, chosen, today)
 
   const members = myPod.pairings.pairing_members.map((m) => ({
     id: m.user_id,
     name: m.profiles?.display_name ?? unknownName,
   }))
   return { podId: myPod.pairing_id, project, projects: projects as ProjectRow[], members }
+}
+
+// A project's day on its pill (the switcher, Home's other projects):
+// 「1月20日まで」, and that it has passed. Null without a deadline.
+export function pillDue(
+  t: (key: 'due' | 'overdue', values?: { date: string }) => string,
+  deadline: string | null,
+  locale: Locale,
+  now: Date
+): string | null {
+  if (!deadline) return null
+  const due = t('due', { date: formatDate(deadline, locale) })
+  return deadlinePassed(deadline, now) ? `${due} · ${t('overdue')}` : due
 }
 
 // Live totals for the whole pod (0027, project first): project_task_totals()

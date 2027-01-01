@@ -113,7 +113,7 @@ export function TaskLog({
 
   if (!open) {
     return (
-      <div className="flex items-center gap-3 pb-3.5 lg:pb-1">
+      <div className="flex items-center gap-3">
         <button
           ref={openerRef}
           type="button"
@@ -141,7 +141,7 @@ export function TaskLog({
   }
 
   return (
-    <form ref={stepRef} tabIndex={-1} onSubmit={submit} noValidate className="flex flex-col gap-3.5 pb-3.5 outline-none lg:basis-full" aria-label={t('log.heading', { title })}>
+    <form ref={stepRef} tabIndex={-1} onSubmit={submit} noValidate className="flex basis-full flex-col gap-3.5 pb-3.5 outline-none" aria-label={t('log.heading', { title })}>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-amount`} className="text-sm font-semibold text-ink">
           {metric === 'characters' ? t('log.amountCharacters') : t('log.amountCount', { unit: unit ?? '' })}

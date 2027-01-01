@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
+import { projectPillClass, projectPillOpenClass } from '@/components/buttons'
 import { FormError } from '@/components/form-errors'
 import { chooseProject } from '@/app/classes/[classId]/project/switch-actions'
 
 // プロジェクトを切りかえる (2026-11-13): shown only when the team has more than
-// one active project. One pill per project, due soonest first; the current
+// one active project. One pill per project, due soonest first, past ones last; the current
 // one is filled and says so to screen readers. The choice is remembered in
 // this browser, so every project page (check-in, meetings, new task) follows.
 export function ProjectSwitcher({
@@ -47,11 +48,7 @@ export function ProjectSwitcher({
                     router.refresh()
                   })
                 }
-                className={`inline-flex min-h-11 max-w-full flex-col items-start justify-center rounded-2xl px-4 py-1.5 text-left text-sm font-semibold [overflow-wrap:anywhere] ${
-                  current
-                    ? 'bg-ink text-surface'
-                    : 'bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--ink)] hover:bg-surface-container disabled:opacity-60'
-                }`}
+                className={`${projectPillClass} ${current ? 'bg-ink text-surface' : projectPillOpenClass}`}
               >
                 <span>
                   {p.title}

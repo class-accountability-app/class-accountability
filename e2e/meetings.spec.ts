@@ -147,6 +147,54 @@ test('a poll and a fixed meeting can be called off', async ({ signUp, t }) => {
   expect((await ken.page.request.get(`${poll}/calendar`)).status(), 'no calendar file for a meeting that is off').toBe(404)
 })
 
+test('a poll asks on Home and on the board until every time is answered', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const meetings = `${classPath}/project/meetings`
+  const fixed = await newPoll(yui.page, t, meetings, 'Kick-off')
+  await button(yui.page, t('project.vote.confirm')).click()
+  await expect(yui.page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  const { poll, times } = await newPoll(yui.page, t, meetings, 'Rehearsal')
+
+  // Ken's Home says it, and the board too, beside the meeting that is fixed.
+  const { page } = ken
+  const asks = page.getByRole('region', { name: t('home.waiting.heading') })
+  await page.goto('/')
+  await expect(asks.getByText(t('home.waiting.poll', { title: 'Rehearsal' }))).toBeVisible()
+  await expect(asks.getByText(t('project.meetingCard.toAnswer', { count: 3 }))).toBeVisible()
+  await expectAccessible(page, 'Home with a poll to answer')
+  await expectNoSidewaysScroll(page)
+  await page.goto(`${classPath}/project`)
+  const card = page.getByRole('region', { name: 'Kick-off' })
+  await expect(card.getByRole('link', { name: t('project.meetingCard.open') })).toHaveAttribute('href', fixed.poll)
+  await expect(card.getByRole('heading', { name: t('project.meetingCard.voting', { title: 'Rehearsal' }) })).toBeVisible()
+  await expectAccessible(page, 'the board with a meeting and a poll')
+  await card.getByRole('link', { name: t('project.meetingCard.vote') }).click()
+  await page.waitForURL(poll)
+
+  // Two of three answered: still asking for the last one.
+  await answer(page, t, times[0], 'yes', { yes: 1, maybe: 0, no: 0 })
+  await answer(page, t, times[1], 'no', { yes: 0, maybe: 0, no: 1 })
+  await page.goto('/')
+  await expect(asks.getByText(t('project.meetingCard.toAnswer', { count: 1 }))).toBeVisible()
+  await asks.getByRole('link', { name: t('project.meetingCard.vote') }).click()
+  await page.waitForURL(poll)
+  await answer(page, t, times[2], 'maybe', { yes: 0, maybe: 1, no: 0 })
+
+  // All answered: Home is quiet, and the board says so, with the way back.
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Final presentation' })).toBeVisible()
+  await expect(asks).toHaveCount(0)
+  await page.goto(`${classPath}/project`)
+  await expect(card.getByText(t('project.meetingCard.answered'))).toBeVisible()
+  await expect(card.getByRole('link', { name: t('project.meetingCard.vote') })).toHaveCount(0)
+  await expect(card.getByRole('link', { name: t('project.meetingCard.change') })).toHaveAttribute('href', poll)
+  // Yui hasn't answered the poll they made.
+  await yui.page.goto('/')
+  await expect(yui.page.getByText(t('home.waiting.poll', { title: 'Rehearsal' }))).toBeVisible()
+})
+
 test('a time that has passed is neither suggested nor chosen, and a poll without any left ends', async ({ signUp, t }) => {
   const { classPath, joinPath } = await newClass(signUp, t)
   const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')

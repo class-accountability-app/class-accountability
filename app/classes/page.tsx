@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { formatDate, formatPastDate } from '@/lib/date'
+import { sortProjects } from '@/lib/current-project'
+import { formatDate, formatPastDate, tokyoToday } from '@/lib/date'
 import { CreateClassForm } from './create-class-form'
 import { CodeJoinForm } from '@/components/code-join-form'
 import { JoinClassButton } from '@/components/join-class-button'
@@ -19,7 +20,7 @@ type MembershipRow = {
   classes: { id: string; name: string; term: string; join_code: string } | null
 }
 type PodRow = { pairings: { class_id: string; name: string | null; pairing_members: unknown[] } }
-type ProjectRow = { title: string; deadline: string | null; pairings: { class_id: string } }
+type ProjectRow = { id: string; title: string; deadline: string | null; created_at: string; pairings: { class_id: string } }
 
 // クラス (2026-11-06: easier to organize several classes). The classes I teach
 // and the classes I'm in, as two groups of cards; each card says in words
@@ -54,7 +55,7 @@ export default async function ClassesPage() {
     // My teams' active projects (RLS: only pods I am in).
     supabase
       .from('projects')
-      .select('title, deadline, pairings!inner(class_id, status)')
+      .select('id, title, deadline, created_at, pairings!inner(class_id, status)')
       .eq('status', 'active')
       .eq('pairings.status', 'active'),
     loadClosedClasses(supabase),
@@ -65,7 +66,12 @@ export default async function ClassesPage() {
   const canCreate = profile?.can_create_classes === true
   const rows = ((memberships as MembershipRow[] | null) ?? []).filter((m) => m.classes !== null)
   const podOf = new Map(((podRows as unknown as PodRow[] | null) ?? []).map((p) => [p.pairings.class_id, p.pairings]))
-  const projectOf = new Map(((projectRows as unknown as ProjectRow[] | null) ?? []).map((p) => [p.pairings.class_id, p]))
+  // A team with several: the one that comes first, as on its board.
+  const projectOf = new Map(
+    sortProjects((projectRows as unknown as ProjectRow[] | null) ?? [], tokyoToday())
+      .reverse()
+      .map((p) => [p.pairings.class_id, p])
+  )
 
   // Classes I run: students (the join page's count) and teams (the summary has a row per team and active project, 0045).
   const teaching = await Promise.all(

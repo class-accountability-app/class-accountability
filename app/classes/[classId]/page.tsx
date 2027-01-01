@@ -302,7 +302,7 @@ export default async function ClassPodsPage({
   const stepOpensBoard = !closed && (step.kind === 'openProject' || step.kind === 'startProject')
 
   const sectionHead = (id: string, heading: string, why: string, action?: React.ReactNode) => (
-    <div className="-mb-7 flex items-start justify-between gap-3 px-0.5">
+    <div className="-mb-3.5 flex items-start justify-between gap-3 px-0.5">
       <div className="min-w-0">
         <h2 id={id} className="font-heading text-[17px] leading-7 font-bold text-ink">
           {heading}
@@ -351,7 +351,7 @@ export default async function ClassPodsPage({
               aria-labelledby="invitations-heading"
               className="flex scroll-mt-4 flex-col gap-7 lg:col-span-2"
             >
-              <h2 id="invitations-heading" className="-mb-7 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
+              <h2 id="invitations-heading" className="-mb-3.5 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
                 {t('invitationsHeading')}
               </h2>
               <ul className="flex flex-col gap-7">
@@ -391,7 +391,8 @@ export default async function ClassPodsPage({
                         !myPendingInvitePairs.has(`${podId}:${id}`)
                     )
                     .map(([id, displayName]) => ({ id, displayName }))
-                  const incomingRequests = invitationList.filter((i) => i.kind === 'request' && i.pod_id === podId)
+                  // Someone who has started or joined another team since can't be let in.
+                  const incomingRequests = invitationList.filter((i) => i.kind === 'request' && i.pod_id === podId && !inAPod.has(i.invitee_id))
 
                   return (
                     <div key={podId} className="flex flex-col gap-7">
@@ -462,7 +463,7 @@ export default async function ClassPodsPage({
             {/* Asking to join another pod only makes sense while you have none. */}
             {myPods.length === 0 && (
               <section id="other-pods" aria-labelledby="other-pods-heading" className="flex scroll-mt-4 flex-col gap-7">
-                <h2 id="other-pods-heading" className="-mb-7 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
+                <h2 id="other-pods-heading" className="-mb-3.5 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
                   {t('otherPods')}
                 </h2>
                 {otherPods.length === 0 ? (

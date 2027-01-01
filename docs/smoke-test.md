@@ -154,7 +154,8 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   and a line under it, 「このチームを抜ける」 with what happens; 「このクラスに人を
   招く」 says it is the class link, not the team invite. As someone with no
   team, other teams show 「このチームに入れてもらう」 and, once asked, 「お願い済み
-  （返事待ち）」.
+  （返事待ち）」. Every member of that team then sees the name with 「チームに入れる」
+  and 「断る」 at the top of the board and on Home (2027-01-01).
 - [ ] 2.y (2026-11-15, クラス tab) `A` is in exactly one class and in a team:
   tap the クラス tab. **Expect:** the team's board opens directly, not the
   class page. Under the project's due line, the small button 「クラス・メンバー」
@@ -317,7 +318,7 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 5.1 `A`: board → 「Google とつなぐ」 → consent (drive.file only).
   **Expect:** back on the board, 「Google とつなぎました。」; the Google card says
   each owner makes their own file (no 「グループのドキュメントをつくる」).
-- [ ] 5.2 On `A`'s unlinked characters task: 「Google ドキュメントをつくる・つなぐ」
+- [ ] 5.2 On `A`'s unlinked characters task: 「Google ドキュメントを使う」
   → 「すでにあるファイルとつなぐ」 → 自分のドキュメント → pick `A`'s Doc. **Expect:**
   within ~5 min (or on reopening the board) the count appears and matches
   Google Docs' character count without spaces, less any heading lines.
@@ -333,14 +334,14 @@ Docs' count of the body, not of the whole Doc when it has headings.
   完了 by itself (auto-done).
 - [ ] 5.7 Link a count task to Slides. **Expect:** the slide count.
 - [ ] 5.8 **Doc from a template.** A new characters task (ほかで書く) of `A`'s →
-  「Google ドキュメントをつくる・つなぐ」 → 「テンプレートから新しいドキュメントを作る」 →
+  「Google ドキュメントを使う」 → 「テンプレートから新しいドキュメントを作る」 →
   レポート → 「つくってつなぐ」. **Expect:** back on the board; the task shows
   Google ドキュメント「<task>（<A's name>）」 and 0 字; 「ドキュメントを開く」 opens a
   Doc with that name in `A`'s Drive, the task as its title and はじめに … おわりに
   as headings; it is shared with nobody. Type 10 characters under a heading
   and 5 into a heading line: the task shows 10.
 - [ ] 5.9 **Slides from a template.** A count task of `A`'s (unit 枚) → 「Google
-  のファイルをつくる・つなぐ」 → テンプレート: 研究発表 → 「つくってつなぐ」. **Expect:**
+  のファイルを使う」 → テンプレート: 研究発表 → 「つくってつなぐ」. **Expect:**
   0 枚; the deck has a cover with the task's title and 背景 / 目的 / 方法 / 結果 /
   考察 / まとめ / 参考文献, and no blank first slide. After the first count the
   task says that a template slide counts once something besides its title is
@@ -393,6 +394,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
   until 7:00); tapping it opens the poll. `A` gets nothing. Someone who already
   answered before the push went out gets nothing either.
 - [ ] 7.2 `B` and `C` vote. **Expect:** tallies update; the best time is marked.
+- [ ] 7.2b (2027-01-01) Before `B` has answered every time. **Expect:** `B`'s
+  Home says 「あなたの返事を待っています」 with the poll and how many times are
+  left; after the last answer it is gone, and the board's card says
+  「回答済みです」, also while another meeting is fixed.
 - [ ] 7.3 Confirm a time. **Expect:** the board's 次の打ち合わせ card shows it;
   Google Calendar and .ics links work; 打ち合わせのメモ saves and shows who
   updated it.
