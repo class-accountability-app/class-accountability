@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { availability, bestOption, checkSlots, pollSummary, rankOptions, isPollAnswer, stillAhead, tallyOptions, tokyoSlotToIso, type PollOption, type PollVote } from './meeting-poll'
+import { availability, bestOption, checkSlots, pollSummary, rankOptions, isPollAnswer, stillAhead, tallyOptions, timesToAnswer, tokyoSlotToIso, type PollOption, type PollVote } from './meeting-poll'
 
 const options: PollOption[] = [
   { id: 'wed1230', startsAt: '2026-10-07T03:30:00.000Z' },
@@ -21,6 +21,24 @@ describe('tallyOptions', () => {
       { optionId: 'wed1800', yes: 0, maybe: 0, no: 1, unanswered: 2 },
       { optionId: 'thu1630', yes: 0, maybe: 0, no: 0, unanswered: 3 },
     ])
+  })
+})
+
+describe('timesToAnswer', () => {
+  const before = new Date('2026-10-06T00:00:00.000Z')
+  const mine = (...ids: string[]) => ids.map((optionId) => ({ optionId, userId: 'aki' }))
+
+  it('counts my unanswered times, whatever the others said', () => {
+    expect(timesToAnswer(options, [{ optionId: 'wed1230', userId: 'sato' }], 'aki', before)).toBe(3)
+    expect(timesToAnswer(options, mine('wed1230', 'thu1630'), 'aki', before)).toBe(1)
+    expect(timesToAnswer(options, mine('wed1230', 'wed1800', 'thu1630'), 'aki', before)).toBe(0)
+  })
+
+  it('asks for nothing about a time that has passed', () => {
+    const between = new Date('2026-10-07T10:00:00.000Z')
+    expect(timesToAnswer(options, [], 'aki', between)).toBe(1)
+    expect(timesToAnswer(options, mine('thu1630'), 'aki', between)).toBe(0)
+    expect(timesToAnswer(options, [], 'aki', new Date('2026-10-09T00:00:00.000Z'))).toBe(0)
   })
 })
 

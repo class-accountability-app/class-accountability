@@ -61,11 +61,26 @@ export async function BoardTaskRow({
   const boardPath = `/classes/${classId}/project`
   const linkHref = `${boardPath}/tasks/${task.id}/link`
 
-  // On a computer the controls of a task I can act on share one line (2026-12-31);
-  // 編集 then stands among them, so it is there twice and one is hidden.
-  const oneLine = mine || unassigned
-  const editLink = (place: string) => (
-    <Link href={`${boardPath}/tasks/${task.id}`} className={`${smallButtonClass} shrink-0 ${place}`}>
+  const open = task.status !== 'done'
+  const canWrite = mine && task.inputMode === 'document'
+  const canLog = mine && open && task.inputMode === 'manual' && !source && task.metric !== 'status'
+  const canResolve = mine && open && stuckNote !== null
+  const hasMore = mine && open && (stuckNote === null || task.inputMode === 'manual')
+  // With controls of its own, a task has them on one line on a computer
+  // (2026-12-31) and on two on a phone (2027-01-01): what I do most with the
+  // Google file, then the fold with 編集. The due day then stands beside the
+  // number. Without any, 編集 stands beside the due day.
+  const controls = canWrite || canLog || canResolve || hasMore || unassigned
+  const due = task.due && (
+    <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
+      {t(overdue ? 'overdueTask' : 'dueTask', { date: formatDate(task.due, locale) })}
+    </p>
+  )
+  const editLink = (
+    <Link
+      href={`${boardPath}/tasks/${task.id}`}
+      className={`${smallButtonClass} ml-auto shrink-0 ${controls ? 'lg:my-1.5' : ''} ${hasMore ? 'max-lg:absolute max-lg:top-0 max-lg:right-0' : ''}`}
+    >
       {t('editTask')}
       <span className="sr-only"> {task.title}</span>
     </Link>
@@ -88,7 +103,12 @@ export async function BoardTaskRow({
           <span className="font-bold">{t('stuck.flag')}</span> {stuckNote}
         </p>
       )}
-      {value && <p className="text-[13px] leading-7 text-muted">{value}</p>}
+      {(value || (controls && due)) && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          {value && <p className="text-[13px] leading-7 text-muted">{value}</p>}
+          {controls && due}
+        </div>
+      )}
       {waitingTitles.length > 0 && (
         <p className="text-[13px] leading-7 text-muted [overflow-wrap:anywhere]">
           {tPlanning('waitingOn', { titles: waitingTitles.join(tCommon('listSeparator')) })}
@@ -99,18 +119,14 @@ export async function BoardTaskRow({
           <ProgressBar value={task.shown.total ?? 0} max={task.targetAmount} valueText={value} />
         </div>
       )}
-      {/* The due day and 編集 (0063) share a line: fixing a name, a goal or a
-          wrong entry is the same place on every task. */}
-      <div className={`flex min-h-11 items-center justify-between gap-3 ${oneLine ? 'lg:min-h-0' : ''}`}>
-        {task.due ? (
-          <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
-            {t(overdue ? 'overdueTask' : 'dueTask', { date: formatDate(task.due, locale) })}
-          </p>
-        ) : (
-          <span />
-        )}
-        {editLink(oneLine ? 'lg:hidden' : '')}
-      </div>
+      {/* 編集 (0063) is at the right end on every task: fixing a name, a goal or
+          a wrong entry is the same place. */}
+      {!controls && (
+        <div className="flex min-h-11 items-center gap-3">
+          {due}
+          {editLink}
+        </div>
+      )}
 
       {/* My Google file: when it was last read, or that it can't be read. */}
       {mine && source && (
@@ -147,54 +163,49 @@ export async function BoardTaskRow({
         </>
       )}
 
-      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-2.5 lg:pb-2">
-        {mine && task.inputMode === 'document' && (
-          <div className="pb-3.5 lg:pb-1">
+      {controls && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pb-2.5 lg:items-start lg:gap-x-2.5 lg:gap-y-0">
+          {canWrite && (
             <Link href={`${boardPath}/tasks/${task.id}/write`} className={primaryButtonClass}>
               <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>
               {t('keepWriting')}
             </Link>
-          </div>
-        )}
-        {mine && task.inputMode === 'manual' && !source && task.metric !== 'status' && task.status !== 'done' && (
-          <>
-            {/* Writing in the app first: it counts itself, nothing to log by hand. */}
-            {task.metric === 'characters' && (task.shown.total ?? 0) === 0 && (
-              <div className="pt-1 pb-2 lg:py-0">
-                <WriteInAppButton classId={classId} taskId={task.id} />
-              </div>
-            )}
-            <TaskLog classId={classId} taskId={task.id} userId={userId} title={task.title} metric={task.metric} unit={task.unit} />
-            <Link href={linkHref} className={`${smallButtonClass} self-start lg:my-1.5`}>
-              {tGoogle(task.metric === 'characters' ? 'makeOrLinkDoc' : 'makeOrLinkFile')}
-            </Link>
-          </>
-        )}
-        {/* While the task is flagged, 「解決した」 stays in sight. Otherwise the
-            two rarely used controls share one fold, so a phone shows one row per
-            task instead of two (the author's ask of 2026-11-16). */}
-        {mine && task.status !== 'done' && stuckNote !== null && (
-          <StuckControl classId={classId} taskId={task.id} note={stuckNote} />
-        )}
-        {unassigned && (
-          <div className="pb-3.5 lg:pb-1">
-            <ClaimButton classId={classId} taskId={task.id} />
-          </div>
-        )}
-        {oneLine && editLink('max-lg:hidden lg:my-1.5')}
-        {mine && task.status !== 'done' && (stuckNote === null || task.inputMode === 'manual') && (
-          <details className="pb-1 lg:flex-[1_1_15rem] lg:pb-0">
-            <summary className={`${smallButtonClass} cursor-pointer list-none lg:my-1.5 [&::-webkit-details-marker]:hidden`}>
-              <SmallArrow />
-              {t('more')}
-            </summary>
-            <div className="flex flex-col border-l-2 border-border pl-3">
-              {stuckNote === null && <StuckControl classId={classId} taskId={task.id} note={null} />}
-              {task.inputMode === 'manual' && <HandOverControl classId={classId} taskId={task.id} teammates={teammates} />}
+          )}
+          {canLog && task.metric !== 'status' && (
+            <>
+              {/* Writing in the app first: it counts itself, nothing to log by hand. */}
+              {task.metric === 'characters' && (task.shown.total ?? 0) === 0 && <WriteInAppButton classId={classId} taskId={task.id} />}
+              <TaskLog classId={classId} taskId={task.id} userId={userId} title={task.title} metric={task.metric} unit={task.unit} />
+              <Link href={linkHref} className={`${smallButtonClass} lg:my-1.5`}>
+                {tGoogle(task.metric === 'characters' ? 'makeOrLinkDoc' : 'makeOrLinkFile')}
+              </Link>
+            </>
+          )}
+          {/* While the task is flagged, 「解決した」 stays in sight. Otherwise the
+              two rarely used controls share one fold (2026-11-16). */}
+          {canResolve && <StuckControl classId={classId} taskId={task.id} note={stuckNote} />}
+          {unassigned && <ClaimButton classId={classId} taskId={task.id} />}
+          {hasMore ? (
+            // On a phone 編集 lies over the right end of the fold's line, so what
+            // opens below has the whole width.
+            <div className="relative w-full lg:contents">
+              <details className="lg:min-w-0 lg:flex-[1_1_15rem]">
+                <summary className={`${smallButtonClass} cursor-pointer list-none lg:my-1.5 [&::-webkit-details-marker]:hidden`}>
+                  <SmallArrow />
+                  {t('more')}
+                </summary>
+                <div className="flex flex-col border-l-2 border-border pl-3">
+                  {stuckNote === null && <StuckControl classId={classId} taskId={task.id} note={null} />}
+                  {task.inputMode === 'manual' && <HandOverControl classId={classId} taskId={task.id} teammates={teammates} />}
+                </div>
+              </details>
+              {editLink}
             </div>
-          </details>
-        )}
-      </div>
+          ) : (
+            editLink
+          )}
+        </div>
+      )}
     </li>
   )
 }

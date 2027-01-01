@@ -13,7 +13,7 @@ export async function PlanCards({
   where,
   round,
   nextMeeting,
-  openPoll,
+  openPolls,
   hasMeetings,
   locale,
 }: {
@@ -24,8 +24,9 @@ export async function PlanCards({
   round: ReturnType<typeof checkinStatus> | null
   // The nearest confirmed meeting, with its time already as text.
   nextMeeting: { id: string; title: string; when: string } | null
-  // A poll still being answered, shown when no meeting is set.
-  openPoll: { id: string; title: string } | null
+  // Polls still being answered, the ones that wait for me first. `toAnswer`:
+  // how many of the times still to come I haven't answered.
+  openPolls: { id: string; title: string; toAnswer: number }[]
   // There are meetings or polls to look at: the way to the list, which has the
   // notes of the past ones.
   hasMeetings: boolean
@@ -33,6 +34,37 @@ export async function PlanCards({
 }) {
   const t = await getTranslations('project')
   const meetingsHref = `/classes/${classId}/project/meetings`
+  // The card's title is the meeting, else the first poll.
+  const headingId = `meeting-heading-${where}`
+  const headingClass = 'font-heading text-[17px] leading-7 font-bold text-ink [overflow-wrap:anywhere]'
+  const pollRow = (poll: (typeof openPolls)[number], first: boolean) => {
+    const title = t('meetingCard.voting', { title: poll.title })
+    return (
+      <div key={poll.id} className={first ? '' : 'mt-3.5 border-t border-dashed border-border pt-3.5'}>
+        {first ? (
+          <h2 id={headingId} className={headingClass}>
+            {title}
+          </h2>
+        ) : (
+          <h3 className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{title}</h3>
+        )}
+        <p className="text-[13px] leading-7 text-muted">
+          {poll.toAnswer > 0 ? t('meetingCard.toAnswer', { count: poll.toAnswer }) : t('meetingCard.answered')}
+        </p>
+        {poll.toAnswer > 0 ? (
+          <div className="pt-1.5">
+            <Link href={`${meetingsHref}/${poll.id}`} className={`${secondaryButtonClass} w-full`}>
+              {t('meetingCard.vote')}
+            </Link>
+          </div>
+        ) : (
+          <Link href={`${meetingsHref}/${poll.id}`} className={smallButtonClass}>
+            {t('meetingCard.change')}
+          </Link>
+        )}
+      </div>
+    )
+  }
   return (
     <>
       <section aria-labelledby={`checkin-heading-${where}`} className="rule-card flex flex-col px-5 py-5">
@@ -61,27 +93,29 @@ export async function PlanCards({
         </div>
       </section>
 
-      <section aria-labelledby={`meeting-heading-${where}`} className="rule-card flex flex-col px-5 py-5">
+      <section aria-labelledby={headingId} className="rule-card flex flex-col px-5 py-5">
         <p className="font-meta text-xs leading-7 font-bold tracking-[0.04em] text-accent-text">{t('meetingCard.kicker')}</p>
-        <h2 id={`meeting-heading-${where}`} className="font-heading text-[17px] leading-7 font-bold text-ink [overflow-wrap:anywhere]">
-          {nextMeeting ? nextMeeting.title : openPoll ? t('meetingCard.voting', { title: openPoll.title }) : t('meetingCard.none')}
-        </h2>
-        {nextMeeting && <p className="text-[13px] leading-7 text-muted">{nextMeeting.when}</p>}
-        <div className="pt-3.5">
-          <Link
-            href={nextMeeting ? `${meetingsHref}/${nextMeeting.id}` : openPoll ? `${meetingsHref}/${openPoll.id}` : `${meetingsHref}/new`}
-            className={`${secondaryButtonClass} w-full`}
-          >
-            {nextMeeting ? t('meetingCard.open') : openPoll ? t('meetingCard.vote') : t('meetingCard.pick')}
-          </Link>
-          {hasMeetings && (
-            <div className="flex justify-center pt-1.5">
-              <Link href={meetingsHref} className={smallButtonClass}>
-                {t('meetingCard.all')}
+        {(nextMeeting || openPolls.length === 0) && (
+          <>
+            <h2 id={headingId} className={headingClass}>
+              {nextMeeting ? nextMeeting.title : t('meetingCard.none')}
+            </h2>
+            {nextMeeting && <p className="text-[13px] leading-7 text-muted">{nextMeeting.when}</p>}
+            <div className="pt-3.5">
+              <Link href={nextMeeting ? `${meetingsHref}/${nextMeeting.id}` : `${meetingsHref}/new`} className={`${secondaryButtonClass} w-full`}>
+                {nextMeeting ? t('meetingCard.open') : t('meetingCard.pick')}
               </Link>
             </div>
-          )}
-        </div>
+          </>
+        )}
+        {openPolls.map((poll, i) => pollRow(poll, !nextMeeting && i === 0))}
+        {hasMeetings && (
+          <div className="flex justify-center pt-1.5">
+            <Link href={meetingsHref} className={smallButtonClass}>
+              {t('meetingCard.all')}
+            </Link>
+          </div>
+        )}
       </section>
     </>
   )

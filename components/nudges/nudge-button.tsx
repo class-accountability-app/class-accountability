@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { secondaryButtonClass } from '@/components/buttons'
+import { secondaryButtonClass, wrappingButtonClass } from '@/components/buttons'
 import { NudgeDialog, nudgeTarget, type NudgeTarget } from './nudge-dialog'
 import { NudgeIcon } from './nudge-icon'
 
@@ -22,14 +22,14 @@ export function NudgeButton({ podId, me, to, name, full = false }: { podId: stri
         title={full ? undefined : t('openTo', { name })}
         className={
           full
-            ? `${secondaryButtonClass} max-w-full`
+            ? `${secondaryButtonClass} ${wrappingButtonClass}`
             : // 44px to tap, without making the line with the name taller.
               '-my-2 -mr-2.5 flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-surface-container'
         }
         onClick={() => setTarget((before) => nudgeTarget(to, name, before))}
       >
         {full ? (
-          <span className="truncate">{t('openTo', { name })}</span>
+          t('openTo', { name })
         ) : (
           <span className="tap-icon">
             <NudgeIcon />

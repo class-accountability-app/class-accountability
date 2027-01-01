@@ -86,7 +86,14 @@
     "nudgesHeading": "届いた声かけ",
     "noNudges": "まだ届いていません。",
     "nudgeFrom": "{name}さんから",
-    "seeNudges": "声かけを見る"
+    "seeNudges": "声かけを見る",
+    "otherProjects": "ほかのクラスのプロジェクト",
+    "waiting": {
+      "heading": "あなたの返事を待っています",
+      "invitation": "{className} のチームに招待されています。",
+      "seeInvitation": "招待を見る",
+      "poll": "打ち合わせ「{title}」に出られる日時を答えてください。"
+    }
   },
   "login": {
     "eyebrow": "ログイン",
@@ -208,6 +215,7 @@
     "notInPod": "チームを作るか、チームコードで入るか、下のチームに入れてもらいましょう。招待が届いたら、ここに表示されます。このクラスのチームは最大{max}人です。",
     "memberCount": "メンバー {count} / {max}人",
     "requestsHeading": "参加リクエスト",
+    "requestLine": "{name}さんがチームに入りたいと言っています。",
     "podFull": "このチームは満員です。",
     "otherPods": "このクラスのほかのチーム",
     "noOtherPods": "ほかのチームはまだありません。",
@@ -1342,6 +1350,9 @@
       "voting": "日程を決めています：{title}",
       "pick": "日程をきめる",
       "vote": "都合を答える",
+      "toAnswer": "まだ答えていない日時が{count}件あります。",
+      "answered": "回答済みです。日時はまだ決まっていません。",
+      "change": "回答を見る・変える",
       "open": "打ち合わせを見る",
       "all": "打ち合わせの一覧とメモ"
     },
@@ -1586,9 +1597,9 @@
     "taskFileTitle": "テンプレートから新しいファイルを作る",
     "taskFileWhy": "あなたの Google ドライブに、このタスク用のスライドかスプレッドシートをつくり、そのままつなぎます。だれとも共有されません。",
     "fileName": "「{name}」",
-    "makeOrLinkDoc": "Google ドキュメントをつくる・つなぐ",
-    "makeOrLinkFile": "Google のファイルをつくる・つなぐ",
-    "perTaskWhy": "ファイルはタスクごとに、担当の人が自分でつくります。自分のタスクの「Google ドキュメントをつくる・つなぐ」から始めてください。どのファイルで記録しているかは、各タスクに表示されます。",
+    "makeOrLinkDoc": "Google ドキュメントを使う",
+    "makeOrLinkFile": "Google のファイルを使う",
+    "perTaskWhy": "ファイルはタスクごとに、担当の人が自分でつくります。自分のタスクの「Google ドキュメントを使う」から始めてください。どのファイルで記録しているかは、各タスクに表示されます。",
     "currentTitle": "いま使っているファイル",
     "pathNew": "新しくつくる",
     "pathExisting": "または",

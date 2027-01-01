@@ -9,7 +9,7 @@ import { STUCK_NOTE_MAX } from '@/lib/stuck'
 import { celebrateTaskDone } from '@/lib/celebrate'
 import { FormError } from '@/components/form-errors'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
-import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass, wrappingButtonClass } from '@/components/buttons'
 import { SmallArrow } from '@/components/small-arrow'
 import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
@@ -133,7 +133,7 @@ export function WriteInAppButton({ classId, taskId }: { classId: string; taskId:
       <button
         type="button"
         disabled={isPending}
-        className={secondaryButtonClass}
+        className={`${secondaryButtonClass} ${wrappingButtonClass}`}
         onClick={() =>
           startTransition(async () => {
             setError(null)
@@ -146,7 +146,7 @@ export function WriteInAppButton({ classId, taskId }: { classId: string; taskId:
           })
         }
       >
-        <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>
+        <svg aria-hidden className="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M14 6l4 4" /></svg>
         {isPending ? tCommon('working') : t('writeInApp')}
       </button>
       <FormError error={error} />
@@ -331,7 +331,7 @@ export function HandOverControl({
             id={id}
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="h-11 min-w-0 flex-1 rounded-lg border border-outline bg-surface px-3 text-base text-ink"
+            className="h-11 min-w-0 flex-1 truncate rounded-lg border border-outline bg-surface px-3 text-base text-ink"
           >
             {teammates.map((m) => (
               <option key={m.id} value={m.id}>
@@ -439,7 +439,7 @@ export function StuckControl({ classId, taskId, note }: { classId: string; taskI
 
   if (note !== null) {
     return (
-      <div className="flex flex-col gap-1 pb-2">
+      <div className="flex flex-col gap-1 py-0.5">
         <button type="button" disabled={isPending} className={`${secondaryButtonClass} h-11 self-start px-4 text-sm`} onClick={() => send(null)}>
           {t('resolve')}
         </button>

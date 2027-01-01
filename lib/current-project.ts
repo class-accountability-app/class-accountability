@@ -31,24 +31,24 @@ export function withCurrentProject(value: string | undefined | null, classId: st
     .join(',')
 }
 
-type Sortable = { id: string; deadline: string | null; created_at: string }
+export type Sortable = { id: string; deadline: string | null; created_at: string }
 
-// A team's active projects in the order they are shown: due soonest first,
-// no deadline last, then oldest first.
-export function sortProjects<T extends Sortable>(projects: readonly T[]): T[] {
+// Active projects in the order they are shown: due soonest first, then the
+// ones without a deadline, then the ones past theirs, the latest first
+// (2027-01-01: one that nobody finished used to come before this semester's).
+// On the same day the oldest first. `today` is the Tokyo day, 'YYYY-MM-DD'.
+export function sortProjects<T extends Sortable>(projects: readonly T[], today: string): T[] {
+  const group = (p: T) => (p.deadline === null ? 1 : p.deadline < today ? 2 : 0)
   return [...projects].sort((a, b) => {
-    if (a.deadline !== b.deadline) {
-      if (a.deadline === null) return 1
-      if (b.deadline === null) return -1
-      return a.deadline < b.deadline ? -1 : 1
-    }
+    if (group(a) !== group(b)) return group(a) - group(b)
+    if (a.deadline !== b.deadline) return (a.deadline! < b.deadline! ? -1 : 1) * (group(a) === 2 ? -1 : 1)
     return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id.localeCompare(b.id)
   })
 }
 
 // The project a page shows: the chosen one if it is still one of the team's
-// active projects, otherwise the first (due soonest). Null with no projects.
-export function pickCurrentProject<T extends Sortable>(projects: readonly T[], wantedId: string | null | undefined): T | null {
-  const sorted = sortProjects(projects)
+// active projects, otherwise the first. Null with no projects.
+export function pickCurrentProject<T extends Sortable>(projects: readonly T[], wantedId: string | null | undefined, today: string): T | null {
+  const sorted = sortProjects(projects, today)
   return sorted.find((p) => p.id === wantedId) ?? sorted[0] ?? null
 }

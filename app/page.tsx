@@ -3,10 +3,13 @@ import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
-import { pickHomeProject } from '@/lib/home-project'
+import { cookies } from 'next/headers'
+import { CURRENT_PROJECT_COOKIE, parseCurrentProjects } from '@/lib/current-project'
+import { homeProjects } from '@/lib/home-project'
 import { ProjectHome } from '@/components/home/project-home'
 import { TeacherViewNotice } from '@/components/home/teacher-view-notice'
 import { TermsNotice } from '@/components/home/terms-notice'
+import { WaitingCard } from '@/components/home/waiting-card'
 import { TERMS_EFFECTIVE, showTeacherViewNotice, showTermsNotice } from '@/lib/terms-notice'
 import { nextStep } from '@/lib/next-step'
 import { classHref } from '@/lib/nav'
@@ -15,6 +18,8 @@ import { NextStepCard } from '@/components/next-step-card'
 import { JoinClassButton } from '@/components/join-class-button'
 import { Landing } from '@/components/landing/landing'
 import { loadClosedClasses } from './classes/closed'
+import { loadAsks } from './classes/[classId]/asks'
+import { loadPollAsks } from './classes/[classId]/project/meetings/load'
 
 // / is the page crawlers and link previews see (always logged out), so it is
 // indexed and carries the landing title and description.
@@ -42,7 +47,8 @@ type MembershipRow = {
 
 // Home (project first, 2026-10-30; a real Home again since 2026-11-06). A
 // student whose team has a project sees what is theirs to do in it (tasks,
-// check-in, meeting, 声かけ, announcements) with the board one tap away.
+// check-in, meeting, 声かけ, announcements) with the board one tap away. What
+// others wait for me to answer comes first, from all my classes (2027-01-01).
 // Everyone else gets the greeting,
 // the one next step (lib/next-step.ts: join a class, answer an invitation,
 // start or join a team, start the project) and their classes. On the notebook
@@ -66,13 +72,13 @@ export default async function Home({
   }
 
   // Project first: a student whose team has a project sees its summary here
-  // (components/home/project-home.tsx), the one due soonest. RLS returns only
-  // the projects of pods I am in.
+  // (components/home/project-home.tsx), the one due soonest, with a link to
+  // the others. RLS returns only the projects of pods I am in.
   const now = new Date()
-  const [{ data: projectRows }, { closed }, { data: profile }, { data: memberships }, { data: pods }, { data: invites }, t, locale] = await Promise.all([
+  const [{ data: projectRows }, { closed }, { data: profile }, { data: memberships }, { data: pods }, asks, pollAsks, jar, t, locale] = await Promise.all([
     supabase
       .from('projects')
-      .select('deadline, created_at, pairings!inner(class_id, status)')
+      .select('id, title, deadline, created_at, pairings!inner(class_id, status)')
       .eq('pairings.status', 'active')
       .eq('status', 'active'),
     // 0064: a closed class is left out of Home; クラス still lists it.
@@ -89,20 +95,18 @@ export default async function Home({
       .select('pairing_id, pairings!inner(class_id, status, pairing_members(user_id))')
       .eq('user_id', user.id)
       .eq('pairings.status', 'active'),
-    supabase
-      .from('pod_invitations')
-      .select('class_id')
-      .eq('invitee_id', user.id)
-      .eq('kind', 'invite')
-      .eq('status', 'pending'),
+    loadAsks(supabase, user.id),
+    loadPollAsks(supabase, user.id, now),
+    cookies(),
     getTranslations('home'),
     getLocale() as Promise<Locale>,
   ])
-  const homeProject = pickHomeProject(
-    ((projectRows ?? []) as unknown as { deadline: string | null; created_at: string; pairings: { class_id: string } }[])
+  const { classId: homeClassId, others } = homeProjects(
+    ((projectRows ?? []) as unknown as { id: string; title: string; deadline: string | null; created_at: string; pairings: { class_id: string } }[])
       .filter((r) => !closed.has(r.pairings.class_id))
-      .map((r) => ({ classId: r.pairings.class_id, deadline: r.deadline, createdAt: r.created_at })
-    )
+      .map((r) => ({ classId: r.pairings.class_id, id: r.id, title: r.title, deadline: r.deadline, created_at: r.created_at })),
+    parseCurrentProjects(jar.get(CURRENT_PROJECT_COOKIE)?.value),
+    tokyoToday(now)
   )
 
   const teamSize = new Map(
@@ -111,7 +115,6 @@ export default async function Home({
       p.pairings.pairing_members.length,
     ])
   )
-  const invitedTo = new Set((invites ?? []).map((i) => i.class_id))
   const mine = ((memberships as MembershipRow[] | null) ?? [])
     .filter((m) => m.classes && !closed.has(m.class_id))
     .map((m) => ({
@@ -120,8 +123,8 @@ export default async function Home({
       term: m.classes!.term,
       organizer: m.role === 'organizer',
       podSize: teamSize.get(m.class_id) ?? null,
-      invited: invitedTo.has(m.class_id),
-      project: (homeProject?.classId === m.class_id ? 'started' : 'none') as 'started' | 'none',
+      invited: asks.invitedTo.has(m.class_id),
+      project: (homeClassId === m.class_id || others.some((p) => p.classId === m.class_id) ? 'started' : 'none') as 'started' | 'none',
     }))
   // For a teacher's next step: which of my open classes have a team already.
   const teachesOnly = mine.every((c) => c.organizer)
@@ -136,8 +139,11 @@ export default async function Home({
   const signedUp = tokyoToday(new Date(user.created_at))
   const step = nextStep({ classes, canCreate: profile?.can_create_classes === true })
   // No class yet: the card below already is 「クラスに参加」 or 「クラスを作る」.
-  const cardAddsClass = !homeProject && (step.kind === 'join' || step.kind === 'createClass')
+  const cardAddsClass = !homeClassId && (step.kind === 'join' || step.kind === 'createClass')
   const tClasses = await getTranslations('classes')
+  const className = new Map(classes.filter((c) => !c.organizer).map((c) => [c.id, c.name]))
+  // 次にやること already has the first invitation, when it is on the page.
+  const stepInvites = !homeClassId && step.kind === 'invitation' ? step.classId : null
 
   // Soft pastel (2026-11-06): the date as a small line above a big
   // greeting, the next step on Penna, then my classes as cards.
@@ -149,12 +155,21 @@ export default async function Home({
             <time dateTime={now.toISOString()} className="font-meta text-[13px] leading-7 text-muted">
               {formatDateWithWeekday(now, locale)}
             </time>
-            <h1 className="font-heading text-[28px] leading-tight font-bold text-ink [overflow-wrap:anywhere] lg:text-[36px]">
+            <h1 id="home-title" tabIndex={-1} className="font-heading text-[28px] leading-tight font-bold text-ink outline-none [overflow-wrap:anywhere] lg:text-[36px]">
               {profile?.display_name ? t('greeting', { name: profile.display_name }) : t('greetingNoName')}
             </h1>
           </div>
           {!cardAddsClass && <JoinClassButton canCreate={profile?.can_create_classes === true} />}
         </div>
+
+        <WaitingCard
+          requests={asks.requests.filter((r) => className.has(r.classId))}
+          invitedTo={classes.filter((c) => c.invited && c.podSize === null && c.id !== stepInvites).map((c) => c.id)}
+          polls={pollAsks.filter((p) => className.has(p.classId))}
+          classNames={className}
+          locale={locale}
+          focusAfter="home-title"
+        />
 
         {/* 2026-12-19: people from before the login page's consent line are told once that the 利用規約 apply from 1 January 2027. */}
         {showTermsNotice(tokyoToday(now), signedUp) && <TermsNotice effectiveLabel={formatFullDate(TERMS_EFFECTIVE, locale)} />}
@@ -162,11 +177,12 @@ export default async function Home({
         {/* 0046: students from before that are told once that the teacher can now see team boards. */}
         {showTeacherViewNotice(signedUp) && classes.some((c) => !c.organizer) && <TeacherViewNotice />}
 
-        {homeProject ? (
+        {homeClassId ? (
           <ProjectHome
-            classId={homeProject.classId}
-            className={classes.find((c) => c.id === homeProject.classId)?.name ?? ''}
+            classId={homeClassId}
+            className={className.get(homeClassId) ?? ''}
             userId={user.id}
+            others={others.map((p) => ({ classId: p.classId, className: className.get(p.classId) ?? '', title: p.title, deadline: p.deadline }))}
             locale={locale}
           />
         ) : (

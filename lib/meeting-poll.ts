@@ -22,6 +22,18 @@ export function stillAhead<T extends { startsAt: string }>(options: readonly T[]
   return options.filter((o) => new Date(o.startsAt).getTime() > now.getTime())
 }
 
+// How many of the times still to come this person hasn't answered: 0 when the
+// poll waits for nothing from them (2027-01-01).
+export function timesToAnswer(
+  options: readonly PollOption[],
+  votes: readonly { optionId: string; userId: string }[],
+  userId: string,
+  now: Date,
+): number {
+  const answered = new Set(votes.filter((v) => v.userId === userId).map((v) => v.optionId))
+  return stillAhead(options, now).filter((o) => !answered.has(o.id)).length
+}
+
 export type PollVote = { optionId: string; userId: string; answer: PollAnswer }
 export type OptionTally = { optionId: string; yes: number; maybe: number; no: number; unanswered: number }
 

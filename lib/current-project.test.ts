@@ -39,13 +39,20 @@ describe('sortProjects / pickCurrentProject', () => {
     { id: 'late', deadline: '2026-12-18', created_at: '2026-11-01T00:00:00Z' },
     { id: 'soon', deadline: '2026-11-30', created_at: '2026-11-05T00:00:00Z' },
   ]
-  it('orders by deadline, none last', () => {
-    expect(sortProjects(projects).map((p) => p.id)).toEqual(['soon', 'late', 'none'])
+  it('orders by deadline, then the ones without one', () => {
+    expect(sortProjects(projects, '2026-11-20').map((p) => p.id)).toEqual(['soon', 'late', 'none'])
+  })
+  it('puts a project past its deadline last, the latest first', () => {
+    expect(sortProjects(projects, '2026-11-30').map((p) => p.id)).toEqual(['soon', 'late', 'none'])
+    expect(sortProjects(projects, '2026-12-01').map((p) => p.id)).toEqual(['late', 'none', 'soon'])
+    expect(sortProjects(projects, '2027-01-02').map((p) => p.id)).toEqual(['none', 'late', 'soon'])
   })
   it('shows the chosen project while it is still active, else the soonest', () => {
-    expect(pickCurrentProject(projects, 'late')?.id).toBe('late')
-    expect(pickCurrentProject(projects, 'finished-or-unknown')?.id).toBe('soon')
-    expect(pickCurrentProject(projects, null)?.id).toBe('soon')
-    expect(pickCurrentProject([], 'late')).toBeNull()
+    expect(pickCurrentProject(projects, 'late', '2026-11-20')?.id).toBe('late')
+    expect(pickCurrentProject(projects, 'finished-or-unknown', '2026-11-20')?.id).toBe('soon')
+    expect(pickCurrentProject(projects, null, '2026-11-20')?.id).toBe('soon')
+    // Chosen on purpose, past its deadline: still shown.
+    expect(pickCurrentProject(projects, 'soon', '2026-12-10')?.id).toBe('soon')
+    expect(pickCurrentProject([], 'late', '2026-11-20')).toBeNull()
   })
 })
