@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
 import { googleCalendarUrl } from '@/lib/calendar'
 import { timelineRows, type TimelineTask } from '@/lib/timeline'
+import { smallButtonClass } from '@/components/buttons'
 import { FoldChevron } from '@/components/fold-chevron'
 
 // タイムライン (feature batch 1): every task with a due date as a bar from the
@@ -53,7 +54,7 @@ export async function TaskTimeline({
               href={googleCalendarUrl({ kind: 'due', title: r.title, date: r.due, url: boardUrl })}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center self-start text-[13px] text-accent-text underline underline-offset-4"
+              className={`${smallButtonClass} self-start`}
             >
               {t('addToCalendar')}
             </a>
@@ -63,10 +64,7 @@ export async function TaskTimeline({
       {todayPct !== null && <p className="pt-1 text-xs text-muted">{t('todayLine')}</p>}
       {/* The calendar feed (0062) keeps every date up to date by itself. */}
       <p className="pt-3 text-[13px] leading-6 text-muted">{t('feedNote')}</p>
-      <Link
-        href="/settings#settings-calendar"
-        className="inline-flex min-h-11 items-center text-[13px] font-semibold text-accent-text underline underline-offset-4"
-      >
+      <Link href="/settings#settings-calendar" className={smallButtonClass}>
         {t('feedLink')}
       </Link>
     </details>

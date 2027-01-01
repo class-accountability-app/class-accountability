@@ -8,7 +8,7 @@ import { TEAM_NAME_MAX } from '@/lib/organizer'
 import { trySend } from '@/lib/try-send'
 import { FieldError, describedField } from '@/components/form-errors'
 import { useStepFocus } from '@/components/use-step-focus'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { renameTeam } from '@/app/classes/[classId]/organizer-actions'
 
 // The team's name on the board (0036): the organizer may have set it; any
@@ -32,7 +32,7 @@ export function TeamName({ classId, podId, name }: { classId: string; podId: str
           ref={openerRef}
           type="button"
           onClick={() => setEditing(true)}
-          className="inline-flex min-h-11 items-center text-[13px] text-accent-text underline underline-offset-4"
+          className={smallButtonClass}
         >
           {name ? t('rename') : t('giveName')}
         </button>

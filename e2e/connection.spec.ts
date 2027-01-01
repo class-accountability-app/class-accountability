@@ -83,7 +83,9 @@ test('a page from before the last release says so, and nothing is lost', async (
   // A form: the text is still there to copy, and the page can be read again.
   await page.goto(`${board}/checkin`)
   await makePageOld(page)
-  const note = page.getByLabel(t('project.checkin.noteLabel'))
+  // By its role: right after a reload the server's copy of the form is there
+  // too, hidden, until React has taken over.
+  const note = page.getByRole('textbox', { name: t('project.checkin.noteLabel') })
   await note.fill('The charts come next week.')
   await button(page, t('project.checkin.send')).click()
   await expect(page.getByText(t('errors.newVersion'))).toBeVisible()

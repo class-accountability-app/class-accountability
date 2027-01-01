@@ -240,3 +240,26 @@ test('the lists under a button open softly and close again', async ({ signUp, t 
   await expect(list).toBeHidden()
   expect(await started()).toContain('menu-out')
 })
+
+test('a small button gives a little while it is pressed, and its arrow turns', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const { page } = yui
+  const more = taskRow(page, 'Slides').locator('summary').filter({ hasText: t('project.more') })
+  await expect(more).toHaveCSS('scale', 'none')
+  await expect(more.locator('svg')).toHaveCSS('rotate', 'none')
+  await more.hover()
+  await page.mouse.down()
+  await expect(more).toHaveCSS('scale', '0.94')
+  await page.mouse.up()
+  await expect(more).toHaveCSS('scale', 'none')
+  await expect(more.locator('svg')).toHaveCSS('rotate', '90deg')
+
+  // With reduced motion it stays as it is.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await more.hover()
+  await page.mouse.down()
+  await expect(more).toHaveCSS('scale', 'none')
+  await page.mouse.up()
+})

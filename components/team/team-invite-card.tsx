@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
 import { useSentForm } from '@/components/use-sent-form'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { TEAM_INVITE_ID, lineShareUrl } from '@/lib/team-invite'
 import { renewTeamCode } from '@/app/team/actions'
 
@@ -109,7 +109,7 @@ export function TeamInviteCard({
           <button
             type="button"
             onClick={() => copy(url, t('copied'))}
-            className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
+            className={`${smallButtonClass} self-start`}
           >
             {t('copy')}
           </button>
@@ -121,13 +121,14 @@ export function TeamInviteCard({
       <form {...renew.form}>
         <input type="hidden" name="podId" value={podId} />
         <input type="hidden" name="classId" value={classId} />
-        <button
-          type="submit"
-          disabled={renew.isPending}
-          className="inline-flex min-h-11 items-center text-[13px] text-muted underline underline-offset-4 disabled:opacity-50"
-        >
-          {t('renew')}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <button type="submit" disabled={renew.isPending} aria-describedby={`${id}-renew`} className={smallButtonClass}>
+            {t('renew')}
+          </button>
+          <p id={`${id}-renew`} className="text-[13px] leading-6 text-muted">
+            {t('renewWarn')}
+          </p>
+        </div>
         <FormError error={renew.error} />
       </form>
     </>

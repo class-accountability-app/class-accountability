@@ -46,7 +46,7 @@ export async function ClassAnnouncements({ classId, rows }: { classId: string; r
       </h2>
       {item(newest)}
       {older.length > 0 && (
-        <Fold label={t('olderAnnouncements', { count: older.length })}>
+        <Fold small label={t('olderAnnouncements', { count: older.length })}>
           <ul className="flex flex-col">
             {older.map((a) => (
               <li key={a.id} className="border-t border-dashed border-ink/15 py-1.5">

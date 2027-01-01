@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { docUrl } from '@/lib/google-links'
-import { secondaryButtonClass } from '@/components/buttons'
+import { secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 
 // 自動で記録: shows on every started project. A team that still has a group
 // Doc (made before 2026-11-08) gets its open button; a student who connected
@@ -20,7 +20,7 @@ export async function GoogleCard({
 }) {
   const t = await getTranslations('google')
   const addCountedTask = (
-    <Link href={`${boardPath}/tasks/new`} className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4">
+    <Link href={`${boardPath}/tasks/new`} className={`${smallButtonClass} self-start`}>
       ＋ {t('addCountedTask')}
     </Link>
   )

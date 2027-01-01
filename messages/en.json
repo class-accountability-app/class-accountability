@@ -1407,7 +1407,7 @@
       "resolve": "Solved",
       "hint": "Your teammates see this. Your teacher doesn't. Up to 80 characters."
     },
-    "toClassPage": "Class page (members, invites, leave the team)",
+    "toClassPage": "Class and members",
     "more": "Stuck, or handing it over",
     "done": {
       "title": "Target reached",
@@ -1678,7 +1678,8 @@
     "copied": "Link copied.",
     "copyFailed": "Couldn’t copy. Link: {url}",
     "qrLabel": "QR code to join the team ({url})",
-    "renew": "Make a new code (the current code and QR stop working)",
+    "renew": "Make a new code",
+    "renewWarn": "The current code and QR stop working.",
     "message": "Join my team for {className}! Use this link: {url}",
     "messageProject": "Join my team for “{project}” in {className}! Use this link: {url}",
     "share": "Share",

@@ -12,7 +12,7 @@ import { checkinStatus } from '@/lib/checkin'
 import { EmptyState } from '@/components/empty-state'
 import { ProgressBar } from '@/components/progress-bar'
 import { Fold } from '@/components/fold'
-import { secondaryButtonClass } from '@/components/buttons'
+import { secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { CreateProjectForm } from './create-project-form'
 import { loadMyPodProject, taskValueText } from './load'
 import { loadBoard } from './board/load'
@@ -109,7 +109,7 @@ export default async function ProjectPage({
   const toClassPage = (
     <Link
       href={`/classes/${classId}`}
-      className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-accent-text underline underline-offset-4"
+      className={`${smallButtonClass} self-start`}
     >
       {t('toClassPage')}
     </Link>
@@ -424,7 +424,7 @@ export default async function ProjectPage({
           <>
             {current.length > 0 && <ul className="flex flex-col">{current.map(taskRow)}</ul>}
             {finished.length > 0 && (
-              <Fold label={t('finishedTasks', { count: finished.length })}>
+              <Fold small label={t('finishedTasks', { count: finished.length })}>
                 <ul className="flex flex-col">{finished.map(taskRow)}</ul>
               </Fold>
             )}
@@ -464,11 +464,8 @@ export default async function ProjectPage({
           <span className="font-bold">{project.title}</span>
         </h1>
         <p className="pt-1 font-meta text-[13px] leading-7 text-muted">{dueLine}</p>
-        <div className="flex flex-wrap gap-x-5">
-          <Link
-            href={`/classes/${classId}/project/edit`}
-            className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-accent-text underline underline-offset-4"
-          >
+        <div className="flex flex-wrap gap-x-2">
+          <Link href={`/classes/${classId}/project/edit`} className={smallButtonClass}>
             {t('editProject')}
           </Link>
           {toClassPage}
@@ -592,10 +589,7 @@ export default async function ProjectPage({
         )}
 
         <div className="px-0.5">
-          <Link
-            href={`/classes/${classId}/project/tasks/new`}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline underline-offset-4"
-          >
+          <Link href={`/classes/${classId}/project/tasks/new`} className={smallButtonClass}>
             ＋ {t('addTask')}
           </Link>
         </div>

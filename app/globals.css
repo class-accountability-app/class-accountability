@@ -455,6 +455,18 @@ body:has(.tab-bar[data-leaving]) main {
   box-shadow: none;
 }
 
+/* The small button (components/buttons.ts): it takes taps 4px above and below
+   what you see, and gives a little while pressed. Inside a card that is one
+   big button, it answers for the card. */
+.btn-small { transition: scale 0.16s ease-out, background-color 0.15s ease; }
+.btn-small::after { content: ''; position: absolute; inset: -4px 0; }
+.btn-small:active:not(:disabled),
+button:active > .btn-small { scale: 0.94; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-small:active:not(:disabled),
+  button:active > .btn-small { scale: none; }
+}
+
 /* A card that is a link answers the tap: it dips a little while pressed. */
 a.rule-card {
   transition: transform 0.1s ease, background-color 0.15s ease;

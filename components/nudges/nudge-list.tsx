@@ -77,7 +77,7 @@ export function NudgeList({ names, unknownName }: { names: Record<string, string
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col gap-3">{nudges.slice(0, SHOWN).map(row)}</ul>
       {nudges.length > SHOWN && (
-        <Fold label={t('older', { count: nudges.length - SHOWN })}>
+        <Fold small label={t('older', { count: nudges.length - SHOWN })}>
           <ul className="flex flex-col gap-3 pt-1.5">{nudges.slice(SHOWN).map(row)}</ul>
         </Fold>
       )}

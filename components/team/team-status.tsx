@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/config'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import { initialOf, tintOf, memberStatuses, onlineFirst, type AwayRow, type MemberStatus, type PresenceRow } from '@/lib/team-status'
 import { NudgeDialog, nudgeTarget, type NudgeTarget } from '@/components/nudges/nudge-dialog'
+import { smallButtonClass } from '@/components/buttons'
 import { FoldChevron } from '@/components/fold-chevron'
 import { StatusDot } from './status-dot'
 import { useTeamPresence } from './use-team-presence'
@@ -104,7 +105,7 @@ export function TeamStatus({
             onClick={() => setTarget((before) => nudgeTarget(s.id, name, before))}
           >
             {content}
-            <span className="shrink-0 text-[13px] font-semibold text-ink underline underline-offset-4">{tNudges('open')}</span>
+            <span className={`${smallButtonClass} shrink-0`}>{tNudges('open')}</span>
           </button>
         )}
       </li>

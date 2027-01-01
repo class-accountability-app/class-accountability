@@ -108,8 +108,13 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
           dispatch({ type: 'SAVE_OK', version: result.version, savedAt: result.updatedAt })
           // The server has this edit: the draft can go, unless newer typing
           // is in it (then it is rewritten on the new version).
-          if (rev.current === sentRev) void deleteDraft(userId, taskId, sentRev)
-          else saveDraftNow(result.version)
+          if (rev.current === sentRev) {
+            // Saved within the 300 ms after which a draft is written: write it
+            // now, so it is the one deleted. Otherwise it came after the save,
+            // and a draft of a stored text stayed behind.
+            if (draftTimer.current) saveDraftNow()
+            void deleteDraft(userId, taskId, sentRev)
+          } else saveDraftNow(result.version)
           break
         case 'conflict':
           dispatch({ type: 'SAVE_CONFLICT', theirs: result.theirs })

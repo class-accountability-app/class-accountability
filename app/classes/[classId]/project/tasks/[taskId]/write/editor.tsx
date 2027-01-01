@@ -135,6 +135,9 @@ export function Editor({
   useEffect(() => {
     if (!editor) return
     let cancelled = false
+    // Before anything is typed: a draft is compared with the saved text, not
+    // with what someone writes while the server is still answering.
+    const opened = editor.getJSON()
     void (async () => {
       const now = Date.now()
       await dropStaleDrafts(userId, now)
@@ -144,7 +147,7 @@ export function Editor({
       ])
       if (cancelled || editor.isDestroyed) return
 
-      let server: { version: number; content: JSONContent } = { version: initial.version, content: editor.getJSON() }
+      let server: { version: number; content: JSONContent } = { version: initial.version, content: opened }
       if (theirs && theirs.version > initial.version && untouched()) {
         loaded(theirs)
         server = { version: theirs.version, content: theirs.content }
