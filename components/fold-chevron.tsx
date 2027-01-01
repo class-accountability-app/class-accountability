@@ -1,13 +1,14 @@
 // The arrow at the end of a card that folds: it points down while closed and
 // up while open. It follows the <details> whose <summary> it sits in, also
 // inside another fold. That <summary> needs `list-none`, or iPhones draw their
-// own triangle as well.
-export function FoldChevron() {
+// own triangle as well. `small`: inside a small button.
+export function FoldChevron({ small = false }: { small?: boolean }) {
+  const size = small ? 14 : 20
   return (
     <svg
       aria-hidden
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
