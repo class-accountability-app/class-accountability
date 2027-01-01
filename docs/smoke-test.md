@@ -429,7 +429,7 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.
 - [ ] 8.x (0048) Give `A` a task due tomorrow, with push on. **Expect:** at
-  09:25 JST the next morning `A`'s phone shows 「「…」の締切は明日です」 once;
+  09:25 JST the next morning `A`'s phone shows 「「…」の期限は明日です」 once;
   `B` gets nothing; a done task or a task with no owner sends nothing.
 
 ## 9. Teacher milestones and team view
@@ -458,12 +458,16 @@ Docs' count of the body, not of the whole Doc when it has headings.
 
 - [ ] 11.1 `C` leaves the team. **Expect:** C's tasks move to 「担当が決まっていません」 with their
   numbers kept.
+  (2027-01-02) A task `C` had finished has no 「担当する」, 「みんなに割りふる」 leaves it
+  alone, and `O`'s team board says 「担当なし」.
 - [ ] 11.2 `C` deletes the account (Settings → アカウントを削除, type 「削除」).
   **Expect:** signed out, landing page; `O`'s student count drops by one.
 - [ ] 11.2b (0067) `A`: 設定 → 「自分のデータをダウンロード」, on a phone too.
   **Expect:** one text file with `A`'s name, email, tasks, entries with memos,
   check-ins and writing; no teammate's name or data. On an iPhone, also from
   the installed app: the file opens or can be saved to Files.
+- [ ] 11.2c (2027-01-02) Logged in as `A`, open `/login` by hand. **Expect:** Home, not
+  the login form, and an entry still waiting to be sent goes out.
 - [ ] 11.3 Sign out of `A` with something queued offline or an unsaved draft.
   **Expect:** a warning first.
 

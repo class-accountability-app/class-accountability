@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { announcementsFirst, splitFinished } from './board-order'
+import { announcementsFirst, byDue, openFirst, splitFinished } from './board-order'
 
 describe('announcementsFirst', () => {
   const now = new Date('2026-12-31T03:00:00Z')
@@ -40,5 +40,32 @@ describe('splitFinished', () => {
   it('folds nothing when the days could not be read', () => {
     const tasks = [task('late', 'done')]
     expect(splitFinished(tasks, new Map(), now)).toEqual({ current: tasks, finished: [] })
+  })
+})
+
+describe('byDue and openFirst', () => {
+  const task = (id: string, due: string | null, status = 'todo') => ({ id, due, status })
+  const tasks = [
+    task('none1', null),
+    task('later', '2027-02-10'),
+    task('old', '2026-12-01', 'done'),
+    task('soon1', '2027-01-09'),
+    task('soon2', '2027-01-09', 'doing'),
+    task('none2', null),
+    task('late', '2026-12-31'),
+  ]
+  const ids = (list: { id: string }[]) => list.map((x) => x.id)
+
+  it('puts the nearest day first, no day last, and keeps the order of equals', () => {
+    expect(ids(byDue(tasks))).toEqual(['old', 'late', 'soon1', 'soon2', 'later', 'none1', 'none2'])
+  })
+
+  it('puts finished tasks after everything still to do', () => {
+    expect(ids(openFirst(tasks))).toEqual(['late', 'soon1', 'soon2', 'later', 'none1', 'none2', 'old'])
+  })
+
+  it('leaves the list it was given alone', () => {
+    byDue(tasks)
+    expect(tasks[0].id).toBe('none1')
   })
 })

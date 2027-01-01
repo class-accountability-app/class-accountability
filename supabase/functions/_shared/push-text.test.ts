@@ -74,7 +74,7 @@ describe('pushText', () => {
   })
 
   it('names a task due tomorrow literally', () => {
-    expect(dueSoonText('ja', 'スライド').body).toBe('「スライド」の締切は明日です')
+    expect(dueSoonText('ja', 'スライド').body).toBe('「スライド」の期限は明日です')
     expect(dueSoonText('en', '$& deck').body).toBe('“$& deck” is due tomorrow')
   })
 

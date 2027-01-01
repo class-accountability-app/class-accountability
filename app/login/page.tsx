@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import type { Metadata, ResolvingMetadata } from 'next'
+import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { safeNextPath } from '@/lib/auth/next-path'
 import { pageTitle } from '@/lib/page-title'
 import { createClient } from '@/lib/supabase/server'
 import { LoginFlow } from './login-flow'
@@ -27,7 +29,14 @@ async function loadUniversityOnly(): Promise<boolean> {
   }
 }
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  // Still logged in (a bookmark, the browser's own suggestion, a login in
+  // another tab): on to the app. The login screen clears what this device
+  // still has to send, for whoever uses it next.
+  const supabase = await createClient()
+  const [{ data }, { next }] = await Promise.all([supabase.auth.getUser(), searchParams])
+  if (data.user) redirect(safeNextPath(Array.isArray(next) ? next[0] : next))
+
   const universityOnly = await loadUniversityOnly()
   return (
     <Suspense fallback={null}>

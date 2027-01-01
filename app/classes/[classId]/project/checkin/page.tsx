@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { formatDate } from '@/lib/date'
+import { openFirst } from '@/lib/board-order'
 import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
 import { secondaryButtonClass } from '@/components/buttons'
@@ -43,7 +44,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ classI
       .order('created_at'),
     supabase.from('project_checkins').select('round_start').eq('project_id', project.id).eq('user_id', user.id),
   ])
-  const tasks = (taskRows as TaskRow[] | null) ?? []
+  const tasks = openFirst((taskRows as TaskRow[] | null) ?? [])
   const totals = await loadMyLiveTotals(supabase, tasks, user.id)
   const round = checkinStatus(
     project.start_date,

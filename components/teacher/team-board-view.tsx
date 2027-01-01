@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import { formatDate, formatDateTime, formatDayAgo, formatPastDate } from '@/lib/date'
-import { projectPercent, type TaskLike } from '@/lib/project-stats'
+import { isOverdue, projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
 import type { TeamBoard } from '@/lib/teacher-board'
 import { Fold } from '@/components/fold'
@@ -109,6 +109,8 @@ export function TeamBoardView({ board, action, nav, now = new Date() }: { board:
           <ul className="flex flex-col">
             {board.tasks.map((x, i) => {
               const value = taskValueText(tProject, number, { metric: x.metric, unit: x.unit, targetAmount: like[i].targetAmount }, x.total === null ? null : like[i].total)
+              // As the students read it. In a finished project nothing is late any more.
+              const late = board.project.status === 'active' && isOverdue(like[i], now)
               return (
                 <li key={i} className="flex flex-col border-b border-dashed border-ink/15 py-2 last:border-b-0">
                   <div className="flex min-h-7 items-center justify-between gap-2.5">
@@ -120,7 +122,12 @@ export function TeamBoardView({ board, action, nav, now = new Date() }: { board:
                   <span className="font-meta text-[13px] leading-6 text-muted">
                     {x.owner ?? t('noOwner')}
                     {value && ` · ${value}`}
-                    {x.due && ` · ${t('due', { date: formatDate(x.due, locale) })}`}
+                    {x.due && ' · '}
+                    {x.due && (
+                      <span className={late ? 'font-bold text-ink' : undefined}>
+                        {tProject(late ? 'overdueTask' : 'dueTask', { date: formatDate(x.due, locale) })}
+                      </span>
+                    )}
                   </span>
                   {value && like[i].targetAmount !== null && (
                     <div className="flex h-7 items-center">

@@ -16,7 +16,8 @@ import type { BoardTask, SourceRow } from './types'
 // One task on the board, inside its owner's card. What shows depends on whose
 // it is: mine gets the status control, my Google file (open, change, relink),
 // 書く or ＋記録; a teammate's shows its status and number only (plus the group
-// Doc's open button, which the team shares); a task nobody has gets 担当する.
+// Doc's open button, which the team shares); a task nobody has gets 担当する
+// until it is finished.
 export async function BoardTaskRow({
   classId,
   userId,
@@ -70,7 +71,8 @@ export async function BoardTaskRow({
   // (2026-12-31) and on two on a phone (2027-01-01): what I do most with the
   // Google file, then the fold with 編集. The due day then stands beside the
   // number. Without any, 編集 stands beside the due day.
-  const controls = canWrite || canLog || canResolve || hasMore || unassigned
+  const canClaim = unassigned && open
+  const controls = canWrite || canLog || canResolve || hasMore || canClaim
   const due = task.due && (
     <p className={`font-meta text-xs leading-7 ${overdue ? 'font-bold text-ink' : 'text-muted'}`}>
       {t(overdue ? 'overdueTask' : 'dueTask', { date: formatDate(task.due, locale) })}
@@ -184,7 +186,7 @@ export async function BoardTaskRow({
           {/* While the task is flagged, 「解決した」 stays in sight. Otherwise the
               two rarely used controls share one fold (2026-11-16). */}
           {canResolve && <StuckControl classId={classId} taskId={task.id} note={stuckNote} />}
-          {unassigned && <ClaimButton classId={classId} taskId={task.id} />}
+          {canClaim && <ClaimButton classId={classId} taskId={task.id} />}
           {hasMore ? (
             // On a phone 編集 lies over the right end of the fold's line, so what
             // opens below has the whole width.

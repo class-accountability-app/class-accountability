@@ -373,7 +373,7 @@ delays a tap.
 | 招待を送る | 送信 | Names the action and its object |
 | 記録に書いたメモは、あなたにだけ見えます。 | データは安全に管理されています。 | Privacy in plain words, by the thing it's about |
 | ○○さんが打ち合わせの日程調整を始めました | (the poll's title on a lock screen) | Names who, not the private detail |
-| 「発表原稿」の締切は明日です | 締切が迫っています！急いで！ | Calm and specific, to the owner only |
+| 「発表原稿」の期限は明日です | 期限が迫っています！急いで！ | Calm and specific, to the owner only |
 | (nothing) | あなたはチームで最下位です！ | No ranking, no guilt |
 
 ### Glossary
