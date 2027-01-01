@@ -238,19 +238,18 @@ export function finishedDaysAgo(person: Person, title: string, days: number): vo
 }
 
 // This page was opened before the last release: the server doesn't know the
-// names of its actions any more. Reading the page again makes it a new one.
+// names of its actions any more. The change is made inside the page, so reading
+// it again makes it a new one from its very first request.
 export async function makePageOld(page: Page): Promise<void> {
-  const isAction = (request: { method(): string; headers(): Record<string, string> }) =>
-    request.method() === 'POST' && 'next-action' in request.headers()
-  let old = true
-  page.once('load', () => {
-    old = false
-  })
-  await page.route('**/*', (route) =>
-    old && isAction(route.request())
-      ? route.continue({ headers: { ...route.request().headers(), 'next-action': '40'.padEnd(42, 'a') } })
-      : route.fallback()
-  )
+  await page.evaluate((unknown) => {
+    const real = window.fetch
+    window.fetch = (input, init) => {
+      const headers = new Headers(init?.headers)
+      if (!headers.has('next-action')) return real(input, init)
+      headers.set('next-action', unknown)
+      return real(input, { ...init, headers })
+    }
+  }, '40'.padEnd(42, 'a'))
 }
 
 export function asDatabaseOwner(person: Person, sql: string): string {
