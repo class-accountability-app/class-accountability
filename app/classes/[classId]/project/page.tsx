@@ -43,7 +43,7 @@ import { appOrigin } from '@/lib/app-origin'
 import { tokyoToday } from '@/lib/date'
 import { TeamName } from '@/components/team/team-name'
 import { inviteFirst, inviteFolded } from '@/lib/team-invite'
-import { announcementsFirst, splitFinished } from '@/lib/board-order'
+import { announcementsFirst, byDue, splitFinished } from '@/lib/board-order'
 import { TeamTable } from '@/components/team/team-table'
 import { TeamStatus } from '@/components/team/team-status'
 import { TeamPresenceProvider } from '@/components/team/use-team-presence'
@@ -252,7 +252,7 @@ export default async function ProjectPage({
 
   const nameOf = new Map(members.map((m) => [m.id, m.name]))
   const teammates = members.filter((m) => m.id !== user.id)
-  const groups = groupTasksByOwner(boardTasks, members.map((m) => m.id), user.id)
+  const groups = groupTasksByOwner(byDue(boardTasks), members.map((m) => m.id), user.id)
   const now = new Date()
   const percent = projectPercent(boardTasks)
   const number = new Intl.NumberFormat(locale)
@@ -383,9 +383,10 @@ export default async function ProjectPage({
   const ownerCard = (group: (typeof groups)[number]) => {
     const memberIds = members.map((m) => m.id)
     const mine = group.ownerId === user.id
+    const toTake = group.ownerId === null ? group.tasks.filter((x) => x.status !== 'done').length : 0
     const name =
       group.ownerId === null
-        ? t('unassigned')
+        ? t(toTake > 0 ? 'unassigned' : 'unassignedDone')
         : mine
           ? t('you', { name: nameOf.get(user.id) ?? '' })
           : (nameOf.get(group.ownerId) ?? tCommon('unknownPerson'))
@@ -441,8 +442,8 @@ export default async function ProjectPage({
           </>
         )}
 
-        {group.ownerId === null && members.length > 1 && group.tasks.length > 0 && (
-          <ShareOutButton classId={classId} projectId={project.id} count={group.tasks.length} />
+        {toTake > 0 && members.length > 1 && (
+          <ShareOutButton classId={classId} projectId={project.id} count={toTake} />
         )}
         {group.ownerId !== null && !mine && !teamLive && (
           <p className="font-meta text-xs leading-7 text-muted">
@@ -453,8 +454,11 @@ export default async function ProjectPage({
       </OwnerCard>
     )
   }
-  // Mine and the ones nobody has yet are what I can do something about.
-  const upFirst = groups.filter((group) => group.ownerId === user.id || group.ownerId === null)
+  // Mine and the ones nobody has yet are what I can do something about. Only
+  // finished work of someone who left is not: that goes to the end.
+  const upFirst = groups.filter(
+    (group) => group.ownerId === user.id || (group.ownerId === null && group.tasks.some((x) => x.status !== 'done'))
+  )
   const others = groups.filter((group) => !upFirst.includes(group))
   const announcements = <ClassAnnouncements classId={classId} rows={board.announcements} />
   const newsFirst = announcementsFirst(board.announcements, now)

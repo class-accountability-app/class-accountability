@@ -6,7 +6,7 @@ const TOKEN = '0123456789abcdef'.repeat(4)
 const NOW = new Date('2026-12-24T00:00:00Z')
 const labels = {
   name: 'Study Pods',
-  due: (title: string) => `締切：${title}`,
+  due: (title: string) => `期限：${title}`,
   checkin: (project: string) => `チェックイン：${project}`,
 }
 const feed: Feed = {
@@ -70,7 +70,7 @@ describe('feedIcs', () => {
       'DTSTART;VALUE=DATE': '20261231',
       'DTEND;VALUE=DATE': '20270101',
       TRANSP: 'TRANSPARENT',
-      SUMMARY: '締切：スライド\\; 前半',
+      SUMMARY: '期限：スライド\\; 前半',
       DESCRIPTION: '最終発表',
       URL: 'https://www.study-pods.org/classes/c1/project',
     })

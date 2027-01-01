@@ -1154,6 +1154,7 @@
     "you": "{name} (you)",
     "noTasksYet": "No tasks yet",
     "unassigned": "No one has taken these yet",
+    "unassignedDone": "Tasks whose owner has left",
     "claim": "Take it",
     "addTask": "Add a task",
     "statusLabel": "Status",

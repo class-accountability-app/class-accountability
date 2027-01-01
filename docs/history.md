@@ -715,3 +715,16 @@ Found by checking the changes of two days against each other (the author's quest
 - The smoke test still named a button of チームの管理 by its longer words from before the demo.
 
 Tests: `lib/quiet-refresh.test.ts` and a new one in `e2e/login-ended.spec.ts`.
+
+## Finished work stays with nobody, late first, and one word each (2027-01-02)
+
+From a look over the app: a student's first day, a project with 45 tasks, someone leaving, wrong links, a phone held sideways, a tablet, a very small phone. Everything was checked with made-up people first. No migration.
+
+- **Finished work could go to the wrong person.** When someone leaves a team, all their tasks lose their owner (`unassign_tasks_of_leaver()`, 0022), the finished ones too. 「みんなに割りふる」 shared those out with the rest, and 「担当する」 was offered on them, so the teacher read them as the work of whoever got them. Now `shareOutTasks()` takes only unfinished ones, a finished task has no 「担当する」, and Home and the confirm step count only what is still to take. When nothing else is left without an owner, that card goes to the end of the members and is called 「担当だった人が抜けたタスク」. Who did it isn't kept: that would need a column.
+- **`/login` opened while still logged in** (a bookmark, the browser's own suggestion) showed the login form and cleared this device's drafts and queued entries, also one that had just said it would be sent. The page now sends somebody who is logged in on to `next` or Home (`getUser()` in `app/login/page.tsx`). Logged out it clears them as before, for the next person at a shared computer.
+- **Tasks are in the order of their due days** on the board, Home and the check-in page (`byDue()` and `openFirst()` in `lib/board-order.ts`, tested): nearest first, without a day last. Before, a task a student added (position 0) always came before the ones of a template or the teacher. On Home and the check-in page, where finished tasks aren't folded, those come last. The teacher's page keeps its order.
+- **The teacher's page of a team says 「過ぎています」** on a late task, as the students' board does, as long as the project is active.
+- **「やめる」 is 「キャンセル」** in all eight questions that had it, as in ＋記録. Next to 「抜ける」 it could be read as leaving.
+- **Two words for deadlines instead of four:** a project has a 締め切り, a task has a 期限. 「締切」 and 「期日」 are gone from the app's own screens, the calendar feed, the data download and the push the day before (`push.dueSoon` and its copy in `_shared/push-text.ts`). The privacy policy keeps its wording, and 「期日」 on `/legal` is the day on an invoice. The push changes on phones only once `send-nudge-push` is deployed again, and the teachers' PDF once `node scripts/make-teacher-pdf.mjs` has been run (it needs the live demo); its source is changed.
+
+Tests: `e2e/tasks.spec.ts` (someone leaves; the order and the late task), a new one in `e2e/offline.spec.ts`, `lib/board-order.test.ts`.

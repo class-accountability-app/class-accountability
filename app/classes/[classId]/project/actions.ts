@@ -319,7 +319,9 @@ export async function setTaskStuck(classId: string, taskId: string, note: string
 
 // みんなに割りふる (2026-11-12): give every task nobody has taken to the team,
 // evenly (shareOut in lib/team-balance.ts). A task someone claims in the
-// meantime is left with them (the update only touches unowned tasks).
+// meantime is left with them (the update only touches unowned tasks). Finished
+// ones stay as they are: they are the work of someone who left the team, and
+// the teacher would read them as the new owner's (2027-01-02).
 export async function shareOutTasks(classId: string, projectId: string): Promise<ActionResult> {
   const supabase = await createClient()
   const {
@@ -338,7 +340,7 @@ export async function shareOutTasks(classId: string, projectId: string): Promise
 
   const all = tasks ?? []
   const plan = shareOut(
-    all.filter((x) => x.owner_id === null).map((x) => x.id),
+    all.filter((x) => x.owner_id === null && x.status !== 'done').map((x) => x.id),
     openLoads(memberIds, all)
   )
   for (const { taskId, ownerId } of plan) {

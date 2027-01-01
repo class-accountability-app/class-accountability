@@ -9,7 +9,7 @@ import { smallButtonClass } from '@/components/buttons'
 import { leavePod } from './actions'
 
 // ポッドを抜ける, with the same in-place confirm as 削除 in あなたの最近の記録:
-// focus goes to やめる (the safe choice), Escape backs out, and backing out
+// focus goes to キャンセル (the safe choice), Escape backs out, and backing out
 // returns focus to ポッドを抜ける.
 export function LeavePodButton({ classId, podId }: { classId: string; podId: string }) {
   const t = useTranslations('pods')

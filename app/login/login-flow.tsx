@@ -26,9 +26,10 @@ export function LoginFlow({ universityOnly }: { universityOnly: boolean }) {
   // screen instead of starting over.
   const [attempt, setAttempt] = useState<LoginAttempt | null>(null)
 
-  // Nobody is signed in here: unsaved writing left in this browser (Prompt
-  // 12) belongs to whoever used it last, so it goes. Sign-out clears it too;
-  // this covers signing out without JavaScript and expired sessions.
+  // Nobody is signed in here (page.tsx sends them on): unsaved writing left in
+  // this browser (Prompt 12) belongs to whoever used it last, so it goes.
+  // Sign-out clears it too; this covers signing out without JavaScript and
+  // expired sessions.
   useEffect(() => {
     void clearAll()
     void clearQueue()

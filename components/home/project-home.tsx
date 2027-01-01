@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { formatDate, formatDateWithWeekday, formatTimeAgo, tokyoDaysUntil, tokyoToday } from '@/lib/date'
 import { deadlinePassed, isOverdue, isTaskFinished, projectPercent } from '@/lib/project-stats'
 import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-board'
+import { openFirst } from '@/lib/board-order'
 import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
 import { ClassAnnouncements } from '@/components/class-announcements'
@@ -113,8 +114,9 @@ export async function ProjectHome({
   const now = new Date()
   const number = new Intl.NumberFormat(locale)
   const percent = projectPercent(boardTasks)
-  const mine = boardTasks.filter((x) => x.ownerId === userId)
-  const unassigned = boardTasks.filter((x) => x.ownerId === null).length
+  const mine = openFirst(boardTasks.filter((x) => x.ownerId === userId))
+  // To take: not the finished work of someone who left.
+  const unassigned = boardTasks.filter((x) => x.ownerId === null && x.status !== 'done').length
   const myRounds = (checkinRows ?? []).filter((r) => r.user_id === userId).map((r) => r.round_start)
   const round = checkinStatus(project.start_date, project.checkin_every_days, myRounds, now)
   const nextMeeting = polls

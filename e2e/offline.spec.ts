@@ -46,6 +46,35 @@ test('entries made without a connection are sent once, on reconnecting or the ne
   }))).toBe(0)
 })
 
+// A bookmark or the browser's own suggestion. The login page clears what waits
+// on the device, for the next person at a shared computer.
+test('the login page, opened while still logged in, leads on and loses nothing', async ({ signUp, t }) => {
+  const { joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const { page } = yui
+  const board = new URL(page.url()).pathname
+  const mine = taskRow(page, 'Slides')
+  await page.context().setOffline(true)
+  await button(mine, t('project.log.open')).click()
+  await mine.getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await button(mine, t('project.log.submit')).click()
+  await expect(mine.getByText(t('project.log.queued'))).toBeVisible()
+  await page.goto('about:blank')
+  await page.context().setOffline(false)
+
+  await page.goto('/login')
+  await expect(page).toHaveURL((url) => url.pathname === '/')
+  await expect(page.getByText(t('project.valueCount', { total: '4', target: '10', unit: 'p' })).first()).toBeVisible()
+
+  // To the page somebody was heading for, and never to another site.
+  await page.goto(`/login?next=${encodeURIComponent(board)}`)
+  await expect(page).toHaveURL((url) => url.pathname === board)
+  await expect(mine).toBeVisible()
+  await page.goto(`/login?next=${encodeURIComponent('//evil.example')}`)
+  await expect(page).toHaveURL((url) => url.pathname === '/')
+})
+
 test('an entry the server fails to save stays on the phone and is sent later', async ({ signUp, t }) => {
   const { joinPath } = await newClass(signUp, t)
   const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
