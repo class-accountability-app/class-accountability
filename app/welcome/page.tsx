@@ -14,7 +14,8 @@ import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('welcome')
 
-type ClassByCode = { name: string; term: string }
+// takes_students: 0074; missing before that migration.
+type ClassByCode = { name: string; term: string; takes_students?: boolean }
 
 // Screen 03, step 1 of the first-run flow. The proxy sends every student who
 // hasn't chosen a display name here first (lib/supabase/middleware.ts), with
@@ -72,7 +73,9 @@ export default async function WelcomePage({
     )
   }
 
-  const joining = cls !== null && role === 'student'
+  // A class that takes nobody new right now (no plan, or closed): the button
+  // only saves the name, and the invitation then says why (/join/{code}).
+  const joining = cls !== null && role === 'student' && cls.takes_students !== false
   return (
     <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-col gap-7">

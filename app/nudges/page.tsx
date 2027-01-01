@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { formatTimeAgo } from '@/lib/date'
+import { Fold } from '@/components/fold'
 import { EmptyState, emptyActionClass } from '@/components/empty-state'
 import { PushCard } from './push-card'
 import { accountType } from '@/lib/account-type'
@@ -14,6 +15,8 @@ import { pageTitle } from '@/lib/page-title'
 export const generateMetadata = () => pageTitle('nudges')
 
 const NUDGES_SHOWN = 50
+// The rest of them are folded: a semester of 声かけ was five screens on a phone.
+const NEWEST = 10
 
 // Screen 12: nudges this student has received, newest first. There is no
 // read/unread state in the database yet, so there is no unread dot.
@@ -121,6 +124,25 @@ export default async function NudgesPage() {
   // daily limit right under it, each 声かけ as a card with the sender's
   // initial, and from 1024px the notification card beside the list.
   const list = nudges ?? []
+  const card = (n: (typeof list)[number]) => {
+    const name = senderNames.get(n.from_user_id) ?? tCommon('unknownPerson')
+    return (
+      <li key={n.id} className="rule-card flex items-start gap-4 px-5 py-4">
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint-penna text-base font-bold text-ink">
+          {[...name][0]}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-[15px] leading-7 font-bold text-ink [overflow-wrap:anywhere]">
+              {t('from', { name })}
+            </span>
+            <span className="shrink-0 font-meta text-xs text-muted">{formatTimeAgo(n.created_at, locale, now)}</span>
+          </div>
+          {n.content && <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{n.content}</p>}
+        </div>
+      </li>
+    )
+  }
   return (
     <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-col gap-7 md:max-w-xl lg:max-w-5xl">
@@ -154,26 +176,13 @@ export default async function NudgesPage() {
               {t('receivedHeading', { count: list.length })}
             </h2>
             <ul className="flex flex-col gap-4">
-              {list.map((n) => {
-                const name = senderNames.get(n.from_user_id) ?? tCommon('unknownPerson')
-                return (
-                  <li key={n.id} className="rule-card flex items-start gap-4 px-5 py-4">
-                    <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint-penna text-base font-bold text-ink">
-                      {[...name][0]}
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-[15px] leading-7 font-bold text-ink [overflow-wrap:anywhere]">
-                          {t('from', { name })}
-                        </span>
-                        <span className="shrink-0 font-meta text-xs text-muted">{formatTimeAgo(n.created_at, locale, now)}</span>
-                      </div>
-                      {n.content && <p className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{n.content}</p>}
-                    </div>
-                  </li>
-                )
-              })}
+              {list.slice(0, NEWEST).map(card)}
             </ul>
+            {list.length > NEWEST && (
+              <Fold label={t('older', { count: list.length - NEWEST })}>
+                <ul className="flex flex-col gap-4 pt-1.5">{list.slice(NEWEST).map(card)}</ul>
+              </Fold>
+            )}
           </section>
         )}
         </div>

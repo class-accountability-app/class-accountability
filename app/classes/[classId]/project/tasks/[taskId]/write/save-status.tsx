@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { AutosaveState } from '@/lib/autosave'
 import { formatClock } from '@/lib/date'
-import { ReloadButton } from '@/components/reload-button'
+import { ErrorText } from '@/components/error-text'
 
 // 保存しました（14:05）, 保存中…, or 保存できていません（再試行します）
 // with 今すぐ保存. Only a failure is announced to screen readers (role
@@ -12,14 +12,12 @@ import { ReloadButton } from '@/components/reload-button'
 // while typing and would be noise.
 export function SaveStatus({ state, onSaveNow }: { state: AutosaveState; onSaveNow: () => void }) {
   const t = useTranslations('editor.status')
-  const tErrors = useTranslations('errors')
   const locale = useLocale() as Locale
 
   if (state.blocked) {
     return (
       <p role="alert" className="text-sm leading-7 font-semibold text-accent-text">
-        {tErrors(state.blocked)}
-        {state.blocked === 'documentNewVersion' && <ReloadButton />}
+        <ErrorText error={state.blocked} />
       </p>
     )
   }

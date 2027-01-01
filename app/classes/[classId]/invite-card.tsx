@@ -20,6 +20,7 @@ export function InviteCard({
   classTitle,
   qrSvg,
   renewClassId,
+  notice,
 }: {
   url: string
   shortUrl: string
@@ -29,6 +30,8 @@ export function InviteCard({
   qrSvg: string
   /** The organizer only: offers 新しいコードにする (0065). */
   renewClassId?: string
+  /** Nobody new can join right now: said before the link and the QR code. */
+  notice?: 'teacher' | 'student'
 }) {
   const t = useTranslations('invite')
   const id = useId()
@@ -71,7 +74,18 @@ export function InviteCard({
           <h2 id={`${id}-heading`} className="font-heading text-xl leading-7 font-bold text-ink">
             {t('heading')}
           </h2>
-          <p className="text-sm leading-7 text-ink/85">{t('body')}</p>
+          {notice ? (
+            <p className="rounded-lg bg-tint-hudson px-3.5 py-2 text-sm leading-7 font-semibold text-ink">
+              {t(`noNewStudents.${notice}`)}{' '}
+              {notice === 'teacher' && (
+                <a href="#class-plan" className="inline-flex min-h-11 items-center underline underline-offset-4">
+                  {t('noNewStudents.toPlan')}
+                </a>
+              )}
+            </p>
+          ) : (
+            <p className="text-sm leading-7 text-ink/85">{t('body')}</p>
+          )}
 
           <label htmlFor={inputId} className="text-sm leading-7 font-semibold text-ink">
             {t('linkLabel')}

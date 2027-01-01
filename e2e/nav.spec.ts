@@ -35,6 +35,10 @@ test('with larger text set in the browser, the menu and the switches stay whole'
   const inside = (small: Box, big: Box) =>
     small.x >= big.x - 1 && small.y >= big.y - 1 && small.x + small.width <= big.x + big.width + 1 && small.y + small.height <= big.y + big.height + 1
 
+  // Under reduced motion every change is a transition of 0.01 ms, the size of
+  // the text too, and that takes a few frames to reach the menu. A browser with
+  // larger text has it from the start.
+  await page.addStyleTag({ content: '* { transition-property: none !important }' })
   for (const size of ['100%', '125%', '150%', '200%']) {
     await page.evaluate((size) => (document.documentElement.style.fontSize = size), size)
     const bar = await box(menu)

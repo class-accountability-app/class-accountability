@@ -28,9 +28,18 @@ export type SaveResult =
 
 type SaveRow = { status: 'saved' | 'conflict'; version: number; char_count: number; updated_at: string }
 
-const REJECT_CODES: Partial<Record<string, ErrorKey>> = {
-  [DB_CODES.documentTooLong]: 'documentTooLong',
-  [DB_CODES.insufficientPrivilege]: 'notOwnTarget',
+const REJECT_CODES: Partial<Record<string, ErrorKey>> = { [DB_CODES.documentTooLong]: 'documentTooLong' }
+
+// Why the database didn't take the text, when trying again can't help.
+async function rejection(supabase: Supabase, taskId: string, key: ErrorKey): Promise<RejectReason | null> {
+  if (key === 'documentTooLong') return key
+  if (key === 'projectFinished') return 'documentFinished'
+  if (key !== 'notAllowed') return null
+  // Deleted, or its team isn't mine any more: I can't see it. Otherwise it has
+  // another owner, or none.
+  const { data, error } = await supabase.from('project_tasks').select('id').eq('id', taskId).maybeSingle()
+  if (error) return null
+  return data ? 'documentNotMine' : 'documentTaskGone'
 }
 
 async function signedIn() {
@@ -74,8 +83,8 @@ async function save(
 
   if (error || !data) {
     const key = toErrorKey(context, error, REJECT_CODES)
-    if (key === 'documentTooLong' || key === 'notOwnTarget') return { status: 'rejected', reason: key }
-    return { status: 'failed' }
+    const reason = await rejection(supabase, taskId, key)
+    return reason ? { status: 'rejected', reason } : { status: 'failed' }
   }
   if (data.status === 'conflict') {
     const theirs = await readTheirs(supabase, taskId)

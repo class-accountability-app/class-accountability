@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkinStatus, missingCheckins, previousRoundStart, roundStartFor } from './checkin'
+import { checkinStatus, feedRounds, missingCheckins, previousRoundStart, roundLastDay, roundStartFor } from './checkin'
 
 // Instants are UTC; comments give Tokyo (UTC+9) wall time.
 const at = (iso: string) => new Date(iso)
@@ -77,5 +77,23 @@ describe('previousRoundStart', () => {
   it('is the round before the current one', () => {
     expect(previousRoundStart('2026-10-01', 4, at('2026-10-05T03:00:00Z'))).toBe('2026-10-01')
     expect(previousRoundStart('2026-10-01', 4, at('2026-10-12T03:00:00Z'))).toBe('2026-10-05')
+  })
+})
+
+describe('feedRounds and roundLastDay', () => {
+  const now = at('2026-10-14T03:00:00Z') // in the round from 10/13
+
+  it('lists every round somebody shared in, and always the last two, newest first', () => {
+    expect(feedRounds('2026-10-01', 4, [], now)).toEqual(['2026-10-13', '2026-10-09'])
+    expect(feedRounds('2026-10-01', 4, ['2026-10-01', '2026-10-13', '2026-10-01'], now)).toEqual(['2026-10-13', '2026-10-09', '2026-10-01'])
+    expect(feedRounds('2026-10-13', 4, [], now)).toEqual(['2026-10-13'])
+  })
+
+  it('gives the last day of a round, also from before the team changed how often', () => {
+    const rounds = ['2026-10-13', '2026-10-09', '2026-10-01']
+    expect(roundLastDay(rounds, '2026-10-13', 4)).toBe('2026-10-16')
+    expect(roundLastDay(rounds, '2026-10-01', 4)).toBe('2026-10-04')
+    // Every 2 days until 10/5, every 7 since: 10/3 ended on 10/4.
+    expect(roundLastDay(['2026-10-08', '2026-10-05', '2026-10-03'], '2026-10-03', 7)).toBe('2026-10-04')
   })
 })

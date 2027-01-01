@@ -8,10 +8,11 @@ import { TASK_CHIPS, parseWholeAmount, type TaskMetric } from '@/lib/tasks'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
+import { isSignedOut } from '@/lib/login-ended'
 import { isOffline, queueLog } from '@/lib/offline-log'
 import { celebrateTaskDone } from '@/lib/celebrate'
 import { isOldPage } from '@/lib/try-send'
-import { ReloadButton } from '@/components/reload-button'
+import { ReloadButton } from '@/components/error-text'
 import { logTaskProgress } from './actions'
 import { controlClass } from './create-project-form'
 
@@ -86,6 +87,12 @@ export function TaskLog({
       try {
         result = await logTaskProgress(classId, taskId, { amount, note, clientId })
       } catch (error) {
+        // Not kept for later: logging in on /login would throw it away. The form
+        // stays as it is, and the login opens on top of it.
+        if (isSignedOut(error)) {
+          setError('signedOut')
+          return
+        }
         await queue(isOldPage(error) ? 'queuedNewVersion' : 'queued')
         return
       }
@@ -121,7 +128,12 @@ export function TaskLog({
         {saved && (
           <span role="status" className={`text-[13px] leading-7 ${saved === 'saved' ? 'text-status-active' : 'text-muted'}`}>
             {t(`log.${saved}`)}
-            {saved === 'queuedNewVersion' && <ReloadButton />}
+            {saved === 'queuedNewVersion' && (
+              <>
+                {' '}
+                <ReloadButton />
+              </>
+            )}
           </span>
         )}
       </div>

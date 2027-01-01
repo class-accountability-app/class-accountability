@@ -119,6 +119,13 @@
     "changeEmail": "Use a different address",
     "appUseCode": "In the app, enter the 6-digit code instead of using the button in the email."
   },
+  "loginAgain": {
+    "open": "Log in",
+    "title": "Log in again",
+    "body": "This page stays as it is. We’ll send a 6-digit login code to <strong>{email}</strong>.",
+    "sent": "We sent a 6-digit code to <strong>{email}</strong>. Enter the code from the email.",
+    "later": "Later"
+  },
   "confirm": {
     "eyebrow": "From the email button",
     "title": "Log in to Study Pods",
@@ -264,7 +271,8 @@
   },
   "errors": {
     "generic": "Something went wrong. Please try again in a moment.",
-    "signedOut": "You need to be signed in. Please log in again.",
+    "signedOut": "Your login has ended. You can log in again without leaving this page.",
+    "loggedInAgain": "You’re logged in. Please try again.",
     "notAllowed": "You don't have permission to do that.",
     "authFailed": "We couldn't sign you in. Please try again.",
     "emailDomain": "Only @andrew.ac.jp email addresses can be used. Please enter your university email.",
@@ -280,7 +288,6 @@
     "titleRequired": "Please add a title.",
     "targetAmountPositive": "The target amount needs to be a number above 0.",
     "tooLong": "Please keep it to 280 characters or fewer.",
-    "notOwnTarget": "You can only log progress on your own targets.",
     "nudgeEmpty": "Please write a message first.",
     "nudgeLimit": "You can nudge the same person up to 3 times in 24 hours. Please give it a little while.",
     "nudgeFailed": "Couldn't send that nudge. Check that you're still in the same team.",
@@ -354,6 +361,9 @@
     "sendFailed": "This wasn’t sent. Check your connection and try again.",
     "newVersion": "Study Pods was updated, so this wasn’t sent. Reload the page and try again. If you wrote something, copy it first.",
     "documentNewVersion": "Study Pods was updated. Please reload the page. What you wrote is still on this device.",
+    "documentTaskGone": "This task was deleted or is no longer your team’s, so this can’t be saved. To keep the text, copy it or save it as a Word file with “Export”.",
+    "documentNotMine": "This task is no longer yours, so this can’t be saved. To keep the text, copy it or save it as a Word file with “Export”.",
+    "documentFinished": "This project is finished, so this can’t be saved. To keep the text, copy it or save it as a Word file with “Export”.",
     "offlineNotSaved": "You're offline and this couldn't be kept on this device. Try again where you have a signal.",
     "linkTitleRequired": "Please enter a name for the link.",
     "linkTitleTooLong": "Please keep the link's name to 60 characters or fewer.",
@@ -535,7 +545,8 @@
     },
     "kicker": "From your team",
     "receivedHeading": "Nudges for you ({count})",
-    "from": "From {name}"
+    "from": "From {name}",
+    "older": "{count, plural, one {# earlier nudge} other {# earlier nudges}}"
   },
   "push": {
     "title": "Study Pods",
@@ -594,6 +605,11 @@
       "body": "The current link, QR code and code stop working right away. Replace the QR code on any slides or posters. Team codes also let people into the class, so every team in this class gets a new code too. Students already in the class stay.",
       "confirm": "Make a new code",
       "done": "The class has a new code. Use the link and QR code above."
+    },
+    "noNewStudents": {
+      "teacher": "This class has no plan this semester, so new students can’t join with this link or QR code.",
+      "student": "This class isn’t taking new students right now. Please ask your teacher.",
+      "toPlan": "See the plan"
     }
   },
   "codeJoin": {
@@ -1226,7 +1242,10 @@
       "noteAdd": "Add a note",
       "noteSave": "Save note",
       "noteSaved": "Note saved.",
-      "noteFine": "Only the note can change. Your task numbers and statuses stay as they were when you shared."
+      "noteFine": "Only the note can change. Your task numbers and statuses stay as they were when you shared.",
+      "rounds": "Other check-in rounds",
+      "older": "Earlier: {date}",
+      "newer": "Later: {date}"
     },
     "meetings": {
       "title": "Meetings",
@@ -1238,7 +1257,10 @@
       "noOpen": "No poll is collecting answers right now.",
       "answered": "{answered} of {total} have answered",
       "titleKicker": "Team",
-      "notAnswered": "You haven't answered yet"
+      "notAnswered": "You haven't answered yet",
+      "past": "Past meetings",
+      "older": "{count, plural, one {# earlier meeting} other {# earlier meetings}}",
+      "hasNote": "has a note"
     },
     "poll": {
       "pageTitle": "Meeting time",
@@ -1320,7 +1342,8 @@
       "voting": "Picking a time: {title}",
       "pick": "Pick a time",
       "vote": "Give your times",
-      "open": "See the meeting"
+      "open": "See the meeting",
+      "all": "All meetings and notes"
     },
     "membersWhyLive": "Who is doing what. Teammates’ numbers are live. The text itself and the memos on your logs stay yours.",
     "teacherSees": "Your teacher sees who is in the team (display names) and this project's tasks, owners, progress numbers, finish days and check-ins, view only. Never your writing, memos on progress entries, or nudges.",
@@ -1421,7 +1444,8 @@
       "reopened": "The total is below the goal now, so the task is back to doing.",
       "finished": "The total reached the goal, so the task is done.",
       "fromGoogle": "This task is counted from its linked Google file. To fix the number, fix the file.",
-      "fromText": "This task’s characters are counted from the text written in Study Pods."
+      "fromText": "This task’s characters are counted from the text written in Study Pods.",
+      "older": "{count, plural, one {# earlier entry} other {# earlier entries}}"
     },
     "delete": {
       "open": "Delete this task",
@@ -1778,7 +1802,8 @@
     "teamSizeSave": "Save limit",
     "teamSizeSaved": "Saved.",
     "teamSizeHint": "Applies to every team in this class (joining by code, invitations and your own team tools). Lowering it never removes anyone; a team at the limit just can’t take anyone new.",
-    "teamSizeOver": "Teams over the limit: {count}. Their members stay; nobody new can join."
+    "teamSizeOver": "Teams over the limit: {count}. Their members stay; nobody new can join.",
+    "byHand": "Choose the students for a team ({count})"
   },
   "teamName": {
     "unnamed": "No team name yet",
@@ -1799,7 +1824,9 @@
     "noOwner": "No owner",
     "formerMember": "Former member",
     "copyHint": "Start your next project with the same tasks (owners, due dates and progress are reset).",
-    "copy": "Start a new project with these tasks"
+    "copy": "Start a new project with these tasks",
+    "meetings": "Meetings",
+    "meetingNote": "Meeting note"
   },
   "timeline": {
     "heading": "Timeline",
@@ -1937,7 +1964,8 @@
     "meetingOpen": "Time not decided yet",
     "links": "Team links",
     "notShown": "Not shown: text written in Study Pods, the contents of Google files, memos on progress entries, nudges and email addresses.",
-    "report": "Print a report"
+    "report": "Print a report",
+    "olderCheckins": "{count, plural, one {# earlier check-in} other {# earlier check-ins}}"
   },
   "teacherViewNotice": {
     "title": "What your teacher can see has changed",

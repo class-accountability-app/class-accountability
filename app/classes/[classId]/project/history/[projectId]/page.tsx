@@ -6,7 +6,9 @@ import { createClient } from '@/lib/supabase/server'
 import { formatPastDate } from '@/lib/date'
 import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
+import { Fold } from '@/components/fold'
 import { ProgressBar } from '@/components/progress-bar'
+import { chosenStart, formatMeeting, loadMeetingNotes, loadPolls, pastMeetings } from '../../meetings/load'
 import { STATUS_PILL_CLASS, taskValueText, type TaskRow } from '../../load'
 import { CopyProjectButton } from './copy-button'
 import { pageTitle } from '@/lib/page-title'
@@ -31,7 +33,7 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
     .maybeSingle()
   if (!project || project.status !== 'done') notFound()
 
-  const [{ data: taskRows }, { data: totalRows }, { data: memberRows }, { data: checkinRows }, t, tCommon, locale] =
+  const [{ data: taskRows }, { data: totalRows }, { data: memberRows }, { data: checkinRows }, polls, t, tCommon, locale] =
     await Promise.all([
       supabase
         .from('project_tasks')
@@ -45,11 +47,13 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
         .select('user_id, profiles(display_name)')
         .eq('pairing_id', project.pairing_id),
       supabase.from('project_checkins').select('user_id').eq('project_id', projectId),
+      loadPolls(supabase, projectId),
       getTranslations('wrapUp'),
       getTranslations('common'),
       getLocale() as Promise<Locale>,
     ])
-  const tProject = await getTranslations('project')
+  const meetings = pastMeetings(polls, new Date())
+  const [tProject, meetingNotes] = await Promise.all([getTranslations('project'), loadMeetingNotes(supabase, meetings)])
   const tasks = (taskRows as TaskRow[] | null) ?? []
   const totals = new Map(
     ((totalRows ?? []) as { task_id: string; total: number | string }[]).map((r) => [r.task_id, tidyTotal(Number(r.total))])
@@ -167,6 +171,31 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
           </ul>
         </section>
         </div>
+
+        {/* What was decided stays readable here; a finished project is read-only. */}
+        {meetings.length > 0 && (
+          <section aria-labelledby="wrap-meetings" className="rule-card flex flex-col px-5 py-5">
+            <h2 id="wrap-meetings" className="font-heading text-[17px] leading-7 font-bold text-ink">
+              {t('meetings')}
+            </h2>
+            <ul className="flex flex-col">
+              {meetings.map((m) => {
+                const note = meetingNotes.get(m.id)
+                return (
+                  <li key={m.id} className="flex flex-col border-b border-dashed border-ink/15 py-2 last:border-b-0">
+                    <span className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{m.title}</span>
+                    <span className="font-meta text-[13px] leading-6 text-muted">{formatMeeting(chosenStart(m)!, m.durationMinutes, locale)}</span>
+                    {note && (
+                      <Fold label={t('meetingNote')}>
+                        <p className="pb-2 text-sm leading-7 whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{note}</p>
+                      </Fold>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
 
         <div className="rule-card px-5 py-5">
           <CopyProjectButton classId={classId} projectId={project.id} />

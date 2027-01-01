@@ -93,6 +93,13 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   whole UI changes, no untranslated keys (`project.xyz`-style text).
 - [ ] 1.3b (2026-12-31) On an iPhone, in Safari and in the installed app: 設定 →
   ログアウト. **Expect:** the login page, not 「アドレスが無効です」.
+- [ ] 1.3c (2027-01-01) `A` opens the board in two tabs, types a check-in in the
+  first and signs out in the second, then presses 仲間に共有する in the first.
+  **Expect:** 「ログインが切れました」 with 「ログインする」, which opens a pop-up; the
+  code from the email logs in, the note is still there, and sharing works. The
+  same again, with the email's button instead of the code: coming back to the
+  first tab closes the pop-up. Once more on an iPhone, in the installed app,
+  with the code: the keyboard doesn't cover the field or the button.
 - [ ] 1.4 (2026-11-15) A brand-new student joins their first class with the
   code. **Expect:** 「チームに入りましょう」 (step 2 of 3) with three cards, each
   with a line of explanation: 「新しいチームを作る」 (→ the project page),
@@ -207,6 +214,10 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   `/pricing` and `/legal` links all four pages; the landing FAQ's 「無料ですか？」 links to `/pricing`;
   設定 has 「料金・特定商取引法に基づく表記」. The terms' section 3 and the privacy policy's
   payment lines (集める情報, Stripe under 外部サービス, the 7-year records) are there.
+- [ ] 2.12 (2027-01-01, needs 0074) A second class of `O`'s without a plan: open
+  its join link as a new student. **Expect:** 「このクラスは今、新しい学生を
+  受け付けていません」 and no 参加する; on `O`'s class page the card with the QR
+  code says that the class has no plan, and 「プランを見る」 leads to it.
 
 ## 3. Project and tasks
 
@@ -367,6 +378,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 6.4 Give one person 3+ more open tasks than another. **Expect:** the
   re-balance hint appears.
 
+- [ ] 6.5 (2027-01-01) After three rounds or more: 「みんなのチェックイン」 → the
+  button to the round before, twice. **Expect:** each round with its date and
+  the way on and back; only this round and the last can be asked for or edited.
+
 ## 7. Meetings
 
 - [ ] 7.1 `A` creates a poll: pick 3 times in the table, deadline 1 day.
@@ -388,6 +403,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
   laptop a table shows times down and people across; picking a time under
   打ち合わせの日時 says who can't come before 「この日時にきめる」. A time that has
   passed is only named in a line below the list.
+- [ ] 7.4 (2027-01-01) The day after a fixed meeting: board → 打ち合わせ.
+  **Expect:** it is under 「これまでの打ち合わせ」, 「メモあり」 if it has notes, and
+  opens to the notes and the quick task, without the vote.
 
 ## 8. Push (phone)
 

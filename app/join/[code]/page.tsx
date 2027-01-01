@@ -20,6 +20,8 @@ type ClassByCode = {
   term: string
   member_count: number
   is_member: boolean
+  // 0074; missing before that migration (then the button, as before).
+  takes_students?: boolean
 }
 
 // Screen 04: /join/{code}, from the class link or its QR code.
@@ -41,11 +43,12 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   // class_by_join_code (0012) shows a class and its member count to someone
   // who isn't in it yet; it never returns names.
-  const [{ data: cls }, facts, { data: profile }, t] = await Promise.all([
+  const [{ data: cls }, facts, { data: profile }, t, tErrors] = await Promise.all([
     supabase.rpc('class_by_join_code', { code }).maybeSingle<ClassByCode>(),
     readFirstRunFacts(supabase, user.id),
     supabase.from('profiles').select('can_create_classes, is_student').eq('id', user.id).maybeSingle(),
     getTranslations('join'),
+    getTranslations('errors'),
   ])
 
   if (!cls) {
@@ -77,7 +80,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   return (
     <div className="flex flex-1 flex-col px-4 pt-7 pb-8 sm:px-6">
-      {startsFirstRun(facts) && (
+      {startsFirstRun(facts) && cls.takes_students !== false && (
         <div className="mx-auto w-full max-w-md">
           <StepHead step={1} />
         </div>
@@ -93,8 +96,21 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
         <p className="-mt-1.5 font-meta text-[13px] text-muted">
           {t('meta', { term: cls.term, count: Number(cls.member_count) })}
         </p>
-        <p className="mt-1.5 text-[15px] leading-[1.85] text-ink/85">{t('body')}</p>
-        <JoinForm code={code} />
+        {/* No plan this semester, or closed: said before a button that would
+            only be refused. */}
+        {cls.takes_students === false ? (
+          <>
+            <p className="mt-1.5 text-[15px] leading-[1.85] text-ink">{tErrors('classNeedsPlan')}</p>
+            <Link href="/" className={emptyActionClass}>
+              {t('home')}
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="mt-1.5 text-[15px] leading-[1.85] text-ink/85">{t('body')}</p>
+            <JoinForm code={code} />
+          </>
+        )}
       </div>
     </div>
   )

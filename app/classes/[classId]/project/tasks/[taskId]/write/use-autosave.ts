@@ -13,6 +13,7 @@ import {
   type Theirs,
 } from '@/lib/autosave'
 import { deleteDraft, draftsSealed, writeDraft, type LocalDraft } from '@/lib/local-draft'
+import { LOGGED_IN_AGAIN, isSignedOut } from '@/lib/login-ended'
 import { isOldPage, trySend } from '@/lib/try-send'
 import { keepMine, saveDocument, type SaveResult } from './actions'
 
@@ -122,8 +123,14 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
     }
     const promise = saveDocument(taskId, state.version, content, state.keepCurrent).then(apply, (error) =>
       // The request never reached the server (offline) or its answer never
-      // came; or the server is a release ahead of this page.
-      apply(isOldPage(error) ? { status: 'rejected', reason: 'documentNewVersion' } : { status: 'failed' })
+      // came; or the server is a release ahead of this page, or the login ended.
+      apply(
+        isOldPage(error)
+          ? { status: 'rejected', reason: 'documentNewVersion' }
+          : isSignedOut(error)
+            ? { status: 'rejected', reason: 'signedOut' }
+            : { status: 'failed' }
+      )
     )
     inflight.current = promise
     void promise.finally(() => {
@@ -138,9 +145,10 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
     return () => clearTimeout(timer)
   }, [state.status, state.attempt])
 
-  // Online again, the tab hidden, the page going away.
+  // Online again, logged in again, the tab hidden, the page going away.
   useEffect(() => {
     const online = () => dispatch({ type: 'ONLINE' })
+    const loggedIn = () => dispatch({ type: 'LOGGED_IN' })
     const hidden = () => {
       if (document.visibilityState !== 'hidden') return
       saveDraftNow()
@@ -162,11 +170,13 @@ export function useAutosave({ editor, userId, taskId, initialVersion, initialSav
       e.returnValue = ''
     }
     window.addEventListener('online', online)
+    window.addEventListener(LOGGED_IN_AGAIN, loggedIn)
     document.addEventListener('visibilitychange', hidden)
     window.addEventListener('pagehide', pagehide)
     window.addEventListener('beforeunload', beforeunload)
     return () => {
       window.removeEventListener('online', online)
+      window.removeEventListener(LOGGED_IN_AGAIN, loggedIn)
       document.removeEventListener('visibilitychange', hidden)
       window.removeEventListener('pagehide', pagehide)
       window.removeEventListener('beforeunload', beforeunload)

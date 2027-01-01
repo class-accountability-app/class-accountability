@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { accountType } from '@/lib/account-type'
+import { SIGNED_OUT } from '@/lib/login-ended'
 import { isOutsideApp } from '@/lib/nav'
 import { isPublicPath, skipsNameCheck } from '@/lib/public-paths'
 
@@ -36,6 +37,12 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   if (!user && !isPublicPath(request.nextUrl.pathname)) {
+    // Sent by a page that was opened while logged in, which keeps what was
+    // typed and asks for the login itself (lib/login-ended.ts). The type is
+    // exactly this, or Next.js doesn't read the text.
+    if (request.method === 'POST' && request.headers.has('next-action')) {
+      return new NextResponse(SIGNED_OUT, { status: 401, headers: { 'content-type': 'text/plain' } })
+    }
     // Remember where they were heading, so login can bring them back (e.g. a
     // class join link). safeNextPath checks it wherever it's read.
     const redirectUrl = request.nextUrl.clone()

@@ -4,6 +4,7 @@ import { TeamSummary } from '@/components/teacher/team-summary'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimitInfo } from './team-limit'
 import { loadClassPlan } from './class-plan'
+import { planView } from '@/lib/class-plan'
 import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
 import type { Announcement } from '@/components/teacher/announcement-manager'
 import type { MilestoneStatus } from '@/components/teacher/milestone-manager'
@@ -112,7 +113,7 @@ export default async function ClassPodsPage({
   const url = joinUrl(await appOrigin(), cls.join_code)
   const shortUrl = shortJoinUrl(url)
   const svg = await qrSvg(url)
-  const inviteCard = (
+  const inviteCard = (notice?: 'teacher' | 'student') => (
     <InviteCard
       url={url}
       shortUrl={shortUrl}
@@ -121,6 +122,7 @@ export default async function ClassPodsPage({
       classTitle={cls.name}
       qrSvg={svg}
       renewClassId={membership.role === 'organizer' ? classId : undefined}
+      notice={notice}
     />
   )
 
@@ -185,7 +187,7 @@ export default async function ClassPodsPage({
         teamLimit={teamLimit}
         announcements={(announcementRows as Announcement[] | null) ?? []}
         milestones={milestoneError ? null : (milestoneRows as MilestoneStatus[] | null)}
-        invite={inviteCard}
+        invite={inviteCard(plan && !planView(plan).covered ? 'teacher' : undefined)}
       />
     )
   }
@@ -199,7 +201,7 @@ export default async function ClassPodsPage({
 
   const podIds = pods?.map((p) => p.id) ?? []
 
-  const [{ data: members }, { data: classmates }, { data: invitations }] = await Promise.all([
+  const [{ data: members }, { data: classmates }, { data: invitations }, { data: byCode }] = await Promise.all([
     podIds.length > 0
       ? supabase
           .from('pairing_members')
@@ -217,6 +219,8 @@ export default async function ClassPodsPage({
       .select('id, pod_id, inviter_id, invitee_id, kind')
       .eq('class_id', classId)
       .eq('status', 'pending'),
+    // 0074: whether the link I can share still lets anyone in.
+    supabase.rpc('class_by_join_code', { code: cls.join_code }).maybeSingle<{ takes_students?: boolean }>(),
   ])
 
   const membersByPod = new Map<string, PodMember[]>()
@@ -451,7 +455,7 @@ export default async function ClassPodsPage({
                 <p className="text-[13px] leading-7 text-muted">{t('inviteWhy')}</p>
                 {myPods.length > 0 && <p className="text-[13px] leading-7 text-muted">{t('inviteNotTeam')}</p>}
               </div>
-              <InviteDisclosure label={t('showLinkQr')}>{inviteCard}</InviteDisclosure>
+              <InviteDisclosure label={t('showLinkQr')}>{inviteCard(byCode?.takes_students === false ? 'student' : undefined)}</InviteDisclosure>
             </section>
             )}
 
