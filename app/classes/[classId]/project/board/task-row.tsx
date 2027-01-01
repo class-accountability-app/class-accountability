@@ -5,7 +5,8 @@ import { formatDate, formatTimeAgo } from '@/lib/date'
 import { showsSlideRule } from '@/lib/google-links'
 import { isOverdue } from '@/lib/project-stats'
 import { ProgressBar } from '@/components/progress-bar'
-import { primaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, smallButtonClass } from '@/components/buttons'
+import { SmallArrow } from '@/components/small-arrow'
 import { OpenSourceButton } from '@/components/project/open-source-button'
 import { STATUS_PILL_CLASS } from '../load'
 import { ClaimButton, HandOverControl, MyTaskHead, StuckControl, WriteInAppButton } from '../task-controls'
@@ -64,10 +65,7 @@ export async function BoardTaskRow({
   // 編集 then stands among them, so it is there twice and one is hidden.
   const oneLine = mine || unassigned
   const editLink = (place: string) => (
-    <Link
-      href={`${boardPath}/tasks/${task.id}`}
-      className={`min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4 ${place}`}
-    >
+    <Link href={`${boardPath}/tasks/${task.id}`} className={`${smallButtonClass} shrink-0 ${place}`}>
       {t('editTask')}
       <span className="sr-only"> {task.title}</span>
     </Link>
@@ -111,7 +109,7 @@ export async function BoardTaskRow({
         ) : (
           <span />
         )}
-        {editLink(`-mr-2 inline-flex ${oneLine ? 'lg:hidden' : ''}`)}
+        {editLink(oneLine ? 'lg:hidden' : '')}
       </div>
 
       {/* My Google file: when it was last read, or that it can't be read. */}
@@ -125,7 +123,7 @@ export async function BoardTaskRow({
               : `${tGoogle('fileName', { name: source.label ?? tGoogle(`kind.${source.kind}`) })} · ${tGoogle('lost')}`}
           </p>
           {source.state !== 'ok' && (
-            <Link href={linkHref} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-accent-text underline underline-offset-4">
+            <Link href={linkHref} className={smallButtonClass}>
               {tGoogle('relink')}
             </Link>
           )}
@@ -149,7 +147,7 @@ export async function BoardTaskRow({
         </>
       )}
 
-      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-4 lg:pb-2">
+      <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-2.5 lg:pb-2">
         {mine && task.inputMode === 'document' && (
           <div className="pb-3.5 lg:pb-1">
             <Link href={`${boardPath}/tasks/${task.id}/write`} className={primaryButtonClass}>
@@ -167,7 +165,7 @@ export async function BoardTaskRow({
               </div>
             )}
             <TaskLog classId={classId} taskId={task.id} userId={userId} title={task.title} metric={task.metric} unit={task.unit} />
-            <Link href={linkHref} className="-mt-2 inline-flex min-h-11 items-center self-start pb-1 lg:mt-0 lg:min-h-12 lg:pb-0 text-[13px] font-semibold text-accent-text underline underline-offset-4">
+            <Link href={linkHref} className={`${smallButtonClass} self-start lg:my-1.5`}>
               {tGoogle(task.metric === 'characters' ? 'makeOrLinkDoc' : 'makeOrLinkFile')}
             </Link>
           </>
@@ -183,14 +181,12 @@ export async function BoardTaskRow({
             <ClaimButton classId={classId} taskId={task.id} />
           </div>
         )}
-        {oneLine && editLink('hidden lg:-mx-2 lg:inline-flex lg:min-h-12')}
+        {oneLine && editLink('max-lg:hidden lg:my-1.5')}
         {mine && task.status !== 'done' && (stuckNote === null || task.inputMode === 'manual') && (
-          <details className="group pb-1 lg:flex-[1_1_15rem] lg:pb-0">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 lg:min-h-12 text-[13px] font-semibold text-accent-text [&::-webkit-details-marker]:hidden">
-              <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-open:rotate-90">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-              <span className="underline underline-offset-4">{t('more')}</span>
+          <details className="pb-1 lg:flex-[1_1_15rem] lg:pb-0">
+            <summary className={`${smallButtonClass} cursor-pointer list-none lg:my-1.5 [&::-webkit-details-marker]:hidden`}>
+              <SmallArrow />
+              {t('more')}
             </summary>
             <div className="flex flex-col border-l-2 border-border pl-3">
               {stuckNote === null && <StuckControl classId={classId} taskId={task.id} note={null} />}

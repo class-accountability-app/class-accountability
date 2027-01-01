@@ -163,7 +163,7 @@ signal: the same thing is always said in words.
 | `--surface` White | `#ffffff` | Cards, fields, the header | Umbra on it 16.5:1 |
 | `--surface-container` | `#ebe9ee` | Quiet fills: fields, toggles, chips, offline member cards | |
 | `--surface-container-highest` / `--border` | `#d9d6dd` | Hairlines, progress tracks, a switch track when off | |
-| `--ink` / `--accent` Umbra | `#1f1f1f` | Text, filled buttons, links (underlined), tab bar, side menu | White on it 16.5:1 |
+| `--ink` / `--accent` Umbra | `#1f1f1f` | Text, filled buttons, links (underlined; on the board only inside a sentence, a web address or a name), tab bar, side menu | White on it 16.5:1 |
 | `--muted` | `#4a4a4a` | Secondary text | 8.9:1 on white |
 | `--outline` | `#6b6970` | Field outlines | 5.5:1 on white |
 | `--error` | `#8c1d18` | Errors only (the palette has no red) | 9.1:1 on white, 5.0:1 or more on the light tints |
@@ -290,6 +290,7 @@ to measure.
 | Card | `.rule-card`: 20 px radius, 20 px padding, white, hairline `inset 0 0 0 1px rgba(31,31,31,.06)` |
 | Primary button | Filled Umbra pill, 48 px tall, 24 px side padding, 15 px/600 white text. On hover, a soft shadow and brightness 1.25. On press, it moves down 2 px. |
 | Secondary button | White pill, 2 px Umbra inset outline, 48 px. On hover, it fills with `--surface-container`. |
+| Small button | For the small actions on the board, instead of underlined words: white pill, 1 px `--outline` line, 36 px tall, 14 px side padding, 13 px/600. Takes taps over 44 px. On hover, it fills with `--surface-container`. One that opens something under it starts with a small arrow. |
 | Field | `rounded-lg`, `--outline` border, at least 16 px text, a visible label above, errors below linked with `aria-describedby` |
 | Tab bar (phones) | Umbra, 28 px radius, floating 12 px from the edges plus the safe area |
 | Side menu (≥ 768) | Umbra, 28 px radius, 96 px wide, sticky 16 px from the top |
@@ -327,6 +328,7 @@ moves: switches are instant, and a highlight's resting state is simply drawn.
 |---|---|
 | Page change, tabs too | The old page stays until the new one is here (grey boxes only after 500 ms), then goes at once; the new one fades in from 60 %, 120 ms ease-out. A tapped tab fades the old page to 60 % straight away, 160 ms. Two pages are never drawn over each other. The header and tab bar stay still. |
 | Current-tab pill | Slides to the tapped tab at once, 360 ms `cubic-bezier(0.3, 1.15, 0.4, 1)`, stretching a little on the way; the icon presses in to 0.88× while held |
+| Small button | Shrinks to 0.94× while pressed, 160 ms ease-out; its arrow turns from right to down, 150 ms |
 | Pop-up | Fades and grows from 0.96, 260 ms `cubic-bezier(0.32, 0.72, 0, 1)`; out 180 ms ease-in |
 | Sheet (nudge, join a class) | On phones it slides up 300 ms with the same curve and down in 220 ms; from 640 px it moves like a pop-up |
 | Toast | Opacity 200 ms |

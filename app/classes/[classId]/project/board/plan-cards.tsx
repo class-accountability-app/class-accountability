@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { formatDate, formatDateWithWeekday } from '@/lib/date'
 import type { checkinStatus } from '@/lib/checkin'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 
 // 次のチェックイン and 次の打ち合わせ. The board shows them twice: above the
 // tasks on phones and in the right-hand column from 1024px, so `where` keeps
@@ -75,12 +75,11 @@ export async function PlanCards({
             {nextMeeting ? t('meetingCard.open') : openPoll ? t('meetingCard.vote') : t('meetingCard.pick')}
           </Link>
           {hasMeetings && (
-            <Link
-              href={meetingsHref}
-              className="mt-1 inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold text-accent-text underline underline-offset-4"
-            >
-              {t('meetingCard.all')}
-            </Link>
+            <div className="flex justify-center pt-1.5">
+              <Link href={meetingsHref} className={smallButtonClass}>
+                {t('meetingCard.all')}
+              </Link>
+            </div>
           )}
         </div>
       </section>

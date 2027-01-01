@@ -8,7 +8,7 @@ import { canAddDependency, type Dependency } from '@/lib/planning'
 import { trySend } from '@/lib/try-send'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
-import { secondaryButtonClass } from '@/components/buttons'
+import { secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { addDependency, removeDependency } from '@/app/classes/[classId]/project/planning-actions'
 
 type Task = { id: string; title: string }
@@ -79,7 +79,7 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
                 type="button"
                 disabled={isPending}
                 onClick={() => run(() => removeDependency(classId, d.task_id, d.depends_on))}
-                className="inline-flex min-h-11 shrink-0 items-center text-[13px] text-muted underline underline-offset-4"
+                className={`${smallButtonClass} shrink-0`}
               >
                 {t('orderRemove')}
               </button>

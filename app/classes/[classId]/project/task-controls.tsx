@@ -9,7 +9,8 @@ import { STUCK_NOTE_MAX } from '@/lib/stuck'
 import { celebrateTaskDone } from '@/lib/celebrate'
 import { FormError } from '@/components/form-errors'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
+import { SmallArrow } from '@/components/small-arrow'
 import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
 import { trySend } from '@/lib/try-send'
@@ -182,7 +183,7 @@ export function ClaimButton({ classId, taskId }: { classId: string; taskId: stri
   )
 }
 
-// プロジェクトを完了する (0033): a link first, then a confirm step that says
+// プロジェクトを完了する (0033): a small button first, then a confirm step that says
 // what finishing means, so nobody ends the team's project by a stray tap.
 export function FinishProjectButton({ classId, projectId }: { classId: string; projectId: string }) {
   const t = useTranslations('project.finish')
@@ -198,7 +199,7 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
       <button
         ref={openerRef}
         type="button"
-        className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
+        className={smallButtonClass}
         onClick={() => setAsking(true)}
       >
         {t('button')}
@@ -317,7 +318,8 @@ export function HandOverControl({
 
   return (
     <details className="pb-1">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-accent-text underline underline-offset-4">
+      <summary className={`${smallButtonClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <SmallArrow />
         {t('handOver.open')}
       </summary>
       <div className="flex flex-col gap-2 pb-2">
@@ -447,7 +449,8 @@ export function StuckControl({ classId, taskId, note }: { classId: string; taskI
   }
   return (
     <details className="pb-1">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center text-[13px] font-semibold text-accent-text underline underline-offset-4">
+      <summary className={`${smallButtonClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <SmallArrow />
         {t('open')}
       </summary>
       <div className="flex flex-col gap-2 pb-2">

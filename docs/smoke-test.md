@@ -157,9 +157,9 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   （返事待ち）」.
 - [ ] 2.y (2026-11-15, クラス tab) `A` is in exactly one class and in a team:
   tap the クラス tab. **Expect:** the team's board opens directly, not the
-  class page. Under the project's due line, 「クラスのページ（メンバー・招待・
-  チームを抜ける）」 opens the class page; 「チームのボードを開く」 there goes
-  back. A student in one class with NO team: the tab opens the class page, as
+  class page. Under the project's due line, the small button 「クラス・メンバー」
+  opens the class page (members, invites, leaving the team); 「チームのボードを
+  開く」 there goes back. A student in one class with NO team: the tab opens the class page, as
   before. With two classes: the tab opens the list; a card reading 「チームの
   ボードへ」 opens that class's board, one reading 「開いてチームを探す」 opens
   its class page. `O` (organizer): the tab and cards open the class page.
