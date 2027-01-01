@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
-import { secondaryButtonClass } from '@/components/buttons'
+import { secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { PRIVACY_POLICY_PATH, TERMS_PATH } from '@/lib/contact'
 
 // A one-time notice on Home (2026-12-19): the 利用規約 apply from 1 January
@@ -38,7 +38,7 @@ export function TermsNotice({ effectiveLabel }: { effectiveLabel: string }) {
       </h2>
       <p className="text-sm leading-7 text-ink">{t('body', { date: effectiveLabel })}</p>
       <p className="text-sm leading-7 text-ink">{t('students')}</p>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
         <button
           type="button"
           className={secondaryButtonClass}
@@ -53,10 +53,10 @@ export function TermsNotice({ effectiveLabel }: { effectiveLabel: string }) {
         >
           {t('ok')}
         </button>
-        <Link href={TERMS_PATH} className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4">
+        <Link href={TERMS_PATH} className={smallButtonClass}>
           {t('terms')}
         </Link>
-        <Link href={PRIVACY_POLICY_PATH} className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4">
+        <Link href={PRIVACY_POLICY_PATH} className={smallButtonClass}>
           {t('privacy')}
         </Link>
       </div>

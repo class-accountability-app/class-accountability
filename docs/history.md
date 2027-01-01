@@ -663,3 +663,12 @@ The author's ask, from a screenshot of the board: the underlined words that do s
 - `e2e/small-buttons.spec.ts` taps just outside each button's edge and looks for actions that are still underlined; `motion.spec.ts` has the press and the arrow.
 - **Found on the way, in the writing page** (`login-ended.spec.ts` failed once in a full run). Leaving the text field or 「復元する」 saves at once, and the copy for this device was written 300 ms after the typing, so after the save: a copy of a text that was already stored stayed behind. Opening the page again drops such a copy, but compared it with the editor as it was when the server answered. Whoever had typed by then was asked 「保存されていない変更があります」, and 「復元する」 would have put the older text over the new one. Now a copy that is still waiting is written and deleted with the save (`use-autosave.ts`), and the comparison uses the text as it was opened (`editor.tsx`). `writing.spec.ts` has both.
 - **And one in the tests.** `makePageOld()` (`e2e/helpers.ts`) treated the page as old until the next one's `load` event. On a busy computer the new page sends its waiting ＋記録 before that, so `connection.spec.ts` failed now and then. The change is now made inside the old page itself.
+
+## Small buttons on Home too (2027-01-01)
+
+The author liked them on the board and approved a picture of Home with them. No migration.
+
+- **Which ones:** 「全員を見る」 in チームのいま (phones), 「打ち合わせを見る」, 「声かけを見る」, the links in the two one-time notices, and 「今あるチームに入れてもらう」 in 次にやること, which the class page shows too. 「設定で変える」 is part of a sentence and stays underlined.
+- 「全員を見る」 has the arrow of the same card on the board, at its end, turning over (`<FoldChevron small>`). The whole row with the badges opens it, so the button gives a little wherever the row is pressed (`summary:active > .btn-small`). It was 「全員のようすを見る」: as a button that took a second line from a team of four on.
+- Teachers see the terms notice as well, so its links look the same for them. Their other pages are as they were.
+- `e2e/small-buttons.spec.ts` checks Home with a team and without one.

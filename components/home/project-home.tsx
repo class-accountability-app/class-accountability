@@ -8,7 +8,7 @@ import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-boa
 import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
 import { ClassAnnouncements } from '@/components/class-announcements'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { STATUS_PILL_CLASS, loadLiveTotals, loadMyPodProject, taskValueText, type TaskRow } from '@/app/classes/[classId]/project/load'
 import { chosenStart, formatMeeting, isUpcoming, loadPolls } from '@/app/classes/[classId]/project/meetings/load'
 import { WriteInAppButton } from '@/app/classes/[classId]/project/task-controls'
@@ -295,12 +295,11 @@ export async function ProjectHome({
               <p className="text-[13px] leading-7 text-muted">
                 {formatMeeting(chosenStart(nextMeeting)!, nextMeeting.durationMinutes, locale)}
               </p>
-              <Link
-                href={`${board}/meetings/${nextMeeting.id}`}
-                className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-ink underline underline-offset-4"
-              >
-                {tProject('meetingCard.open')}
-              </Link>
+              <div className="pt-1.5">
+                <Link href={`${board}/meetings/${nextMeeting.id}`} className={smallButtonClass}>
+                  {tProject('meetingCard.open')}
+                </Link>
+              </div>
             </section>
           )}
 
@@ -320,9 +319,11 @@ export async function ProjectHome({
                 ))}
               </ul>
             )}
-            <Link href="/nudges" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-ink underline underline-offset-4">
-              {t('seeNudges')}
-            </Link>
+            <div className="pt-1.5">
+              <Link href="/nudges" className={smallButtonClass}>
+                {t('seeNudges')}
+              </Link>
+            </div>
           </section>
 
           <ClassAnnouncements classId={classId} />

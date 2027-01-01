@@ -4,7 +4,7 @@ import { TEAM_PROGRESS_ID, type NextStep } from '@/lib/next-step'
 import { TEAM_INVITE_ID } from '@/lib/team-invite'
 import { CodeJoinForm } from '@/components/code-join-form'
 import { RuleSnap } from '@/components/rule-snap'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { CreatePodButton } from '@/app/classes/[classId]/create-pod-button'
 
 function Chevron() {
@@ -99,10 +99,7 @@ export async function NextStepCard({
             classId={step.classId}
             buttonClassName={podPrimary ? primaryButtonClass : secondaryButtonClass}
           />
-          <Link
-            href={`/classes/${step.classId}#other-pods`}
-            className="-my-2 inline-flex min-h-11 items-center text-sm leading-7 font-semibold text-accent-text underline underline-offset-4"
-          >
+          <Link href={`/classes/${step.classId}#other-pods`} className={smallButtonClass}>
             {t('pod.other')}
           </Link>
         </>
@@ -157,7 +154,7 @@ export async function NextStepCard({
         className={
           step.kind === 'join'
             ? 'min-w-0'
-            : 'flex flex-wrap items-center gap-x-4 py-1.5 lg:justify-end'
+            : 'flex flex-wrap items-center gap-x-3 gap-y-2 py-1.5 lg:justify-end'
         }
       >
         {actions}

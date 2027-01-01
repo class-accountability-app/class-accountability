@@ -152,9 +152,10 @@ export function TeamStatus({
             </span>
           ))}
           {/* Slim: the arrow says it opens, so a team of five fits on one line. */}
-          <span className={slim ? 'sr-only' : 'ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-ink underline underline-offset-4'}>
+          <span className={slim ? 'sr-only' : `${smallButtonClass} ml-auto`}>
             <span className="group-open:hidden">{t('showAll')}</span>
             <span className="hidden group-open:inline">{t('hideAll')}</span>
+            {!slim && <FoldChevron small />}
           </span>
           {slim && (
             <span className="ml-auto">

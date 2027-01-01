@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslations } from 'next-intl'
-import { secondaryButtonClass } from '@/components/buttons'
+import { secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 
 // A one-time notice for students (2026-11-14, with 0046): the teacher can now
 // see each team's project board. It stays until the student taps わかりました;
@@ -36,7 +36,7 @@ export function TeacherViewNotice() {
       </h2>
       <p className="text-sm leading-7 text-ink">{t('body')}</p>
       <p className="text-sm leading-7 text-ink">{t('notSeen')}</p>
-      <div className="flex flex-wrap items-center gap-3 pt-1">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1">
         <button
           type="button"
           className={secondaryButtonClass}
@@ -51,7 +51,7 @@ export function TeacherViewNotice() {
         >
           {t('ok')}
         </button>
-        <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4">
+        <Link href="/privacy" className={smallButtonClass}>
           {t('policy')}
         </Link>
       </div>
