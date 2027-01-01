@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/config'
 import { formatDate, formatDayAgo } from '@/lib/date'
 import { initialOf, tintOf, memberStatuses, onlineFirst, type AwayRow, type MemberStatus, type PresenceRow } from '@/lib/team-status'
 import { NudgeDialog, nudgeTarget, type NudgeTarget } from '@/components/nudges/nudge-dialog'
+import { NudgeIcon } from '@/components/nudges/nudge-icon'
 import { smallButtonClass } from '@/components/buttons'
 import { FoldChevron } from '@/components/fold-chevron'
 import { StatusDot } from './status-dot'
@@ -22,7 +23,8 @@ const cardGrid = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))]
 // sees (0035, 0049): open now, the last DAY opened (never the time), お休み.
 // 「今日開きました」 is that same day, said as its own state. On phones the
 // cards fold into one row of badges. Pressing a teammate's card opens 声をかける
-// for them (2026-12-24); my own card is not a button.
+// for them (2026-12-24), and the speech bubble on it says so; my own card is
+// not a button.
 export function TeamStatus({
   podId,
   me,
@@ -105,7 +107,13 @@ export function TeamStatus({
             onClick={() => setTarget((before) => nudgeTarget(s.id, name, before))}
           >
             {content}
-            <span className={`${smallButtonClass} shrink-0`}>{tNudges('open')}</span>
+            <span
+              title={tNudges('open')}
+              className="tap-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink [button:hover>&]:bg-surface"
+            >
+              <NudgeIcon />
+              <span className="sr-only">{tNudges('open')}</span>
+            </span>
           </button>
         )}
       </li>

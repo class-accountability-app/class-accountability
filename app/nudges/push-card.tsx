@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { smallButtonClass } from '@/components/buttons'
 import { emptyActionClass } from '@/components/empty-state'
 import { RuleSnap } from '@/components/rule-snap'
 import { turnOnPush, usePushDevice } from '@/components/push'
@@ -77,10 +78,7 @@ export function PushCard() {
           {device.state === 'ios-install-first' && (
             <div className="rounded-2xl bg-surface px-4 py-3 text-sm leading-7">
               <p className="font-semibold text-ink">{t('iosTitle')}</p>
-              <Link
-                href={`/settings#${INSTALL_ROW_ID}`}
-                className="text-accent-text underline underline-offset-4"
-              >
+              <Link href={`/settings#${INSTALL_ROW_ID}`} className={smallButtonClass}>
                 {t('iosLink')}
               </Link>
             </div>

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { AutosaveState } from '@/lib/autosave'
 import { formatClock } from '@/lib/date'
+import { smallButtonClass } from '@/components/buttons'
 import { ErrorText } from '@/components/error-text'
 
 // 保存しました（14:05）, 保存中…, or 保存できていません（再試行します）
@@ -43,7 +44,7 @@ export function SaveStatus({ state, onSaveNow }: { state: AutosaveState; onSaveN
           <button
             type="button"
             onClick={onSaveNow}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline underline-offset-4"
+            className={smallButtonClass}
           >
             {t('saveNow')}
           </button>

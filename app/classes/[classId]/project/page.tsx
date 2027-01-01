@@ -412,11 +412,13 @@ export default async function ProjectPage({
           )}
           <h3 className="flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
           {/* Is the person who has these tasks here right now? */}
-          {group.ownerId !== null && !mine && <OwnerPresence userId={group.ownerId} memberIds={memberIds} me={user.id} />}
+          {group.ownerId !== null && !mine && (
+            <>
+              <OwnerPresence userId={group.ownerId} memberIds={memberIds} me={user.id} />
+              <NudgeButton podId={pod.podId} me={user.id} to={group.ownerId} name={name} />
+            </>
+          )}
         </div>
-        {group.ownerId !== null && !mine && (
-          <NudgeButton podId={pod.podId} me={user.id} to={group.ownerId} name={name} />
-        )}
 
         {group.tasks.length === 0 ? (
           <p className="text-[13px] leading-7 text-muted">{t('noTasksYet')}</p>

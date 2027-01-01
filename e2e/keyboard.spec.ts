@@ -51,7 +51,8 @@ test('a student’s board keeps the keyboard’s place', async ({ signUp, t }) =
   await expect(button(page, t('teamName.rename'))).toBeFocused()
 
   // 声かけ
-  const nudge = button(page, t('nudges.openTo', { name: 'Ken' })).filter({ hasText: t('nudges.open') })
+  // The speech bubble on Ken's card; in the team's table it is Ken's name.
+  const nudge = button(page, t('nudges.openTo', { name: 'Ken' })).filter({ hasNotText: 'Ken' })
   const popup = page.getByRole('dialog', { name: t('nudges.dialogTitle', { name: 'Ken' }) })
   await opensAndCloses(page, nudge, popup, button(popup, t('nudges.close')))
   await press(nudge)

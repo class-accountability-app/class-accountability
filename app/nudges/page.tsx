@@ -179,7 +179,7 @@ export default async function NudgesPage() {
               {list.slice(0, NEWEST).map(card)}
             </ul>
             {list.length > NEWEST && (
-              <Fold label={t('older', { count: list.length - NEWEST })}>
+              <Fold small label={t('older', { count: list.length - NEWEST })}>
                 <ul className="flex flex-col gap-4 pt-1.5">{list.slice(NEWEST).map(card)}</ul>
               </Fold>
             )}

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { updateCheckinNote } from '../edit-actions'
 import { NOTE_CLASS } from './note-class'
 
@@ -46,7 +46,7 @@ export function MyNote({ classId, checkinId, note }: { classId: string; checkinI
         <button
           ref={editRef}
           type="button"
-          className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold text-accent-text underline underline-offset-4"
+          className={`${smallButtonClass} self-start`}
           onClick={() => {
             setSaved(false)
             setError(null)

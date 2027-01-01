@@ -13,6 +13,7 @@ export function LeaveClass({ classId, name, team }: { classId: string; name: str
   const router = useRouter()
   return (
     <ConfirmDelete
+      small
       label={t('open')}
       title={t('title', { name })}
       body={t(`body.${team}`)}

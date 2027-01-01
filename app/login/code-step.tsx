@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { smallButtonClass } from '@/components/buttons'
 import { useStandalone } from '@/components/pwa'
 import { FormError } from '@/components/form-errors'
 import { loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
@@ -142,7 +143,7 @@ export function CodeStep({
             type="button"
             onClick={handleResend}
             aria-busy={resending || undefined}
-            className="mt-1 min-h-11 self-start text-sm text-accent-text underline underline-offset-4"
+            className={`${smallButtonClass} self-start`}
           >
             {resending ? tCommon('sending') : t('resend')}
           </button>
@@ -159,7 +160,7 @@ export function CodeStep({
             clearLoginAttempt()
             onChangeEmail()
           }}
-          className="min-h-11 self-start text-sm text-accent-text underline underline-offset-4"
+          className={`${smallButtonClass} self-start`}
         >
           {t('changeEmail')}
         </button>

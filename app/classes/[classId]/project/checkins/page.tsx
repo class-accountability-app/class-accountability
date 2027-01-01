@@ -11,7 +11,7 @@ import { StatusStamp } from '@/components/status-stamp'
 import { STATUS_PILL_CLASS, loadMyPodProject, taskValueText } from '../load'
 import { MyNote } from './my-note'
 import { NOTE_CLASS } from './note-class'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('checkins')
@@ -170,7 +170,7 @@ export default async function CheckinFeedPage({
         )}
 
         {(older || newer) && (
-          <nav aria-label={t('feed.rounds')} className="flex flex-col gap-1">
+          <nav aria-label={t('feed.rounds')} className="flex flex-col gap-2">
             <div className="flex flex-wrap gap-2.5">
               {older && (
                 <Link href={hrefOf(older)} className={`${secondaryButtonClass} flex-1`}>
@@ -184,7 +184,7 @@ export default async function CheckinFeedPage({
               )}
             </div>
             {at > 1 && (
-              <Link href={base} className="inline-flex min-h-11 items-center self-center px-2 text-sm font-semibold text-accent-text underline underline-offset-4">
+              <Link href={base} className={`${smallButtonClass} self-center`}>
                 {t('feed.current')}
               </Link>
             )}

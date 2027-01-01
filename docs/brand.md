@@ -163,7 +163,7 @@ signal: the same thing is always said in words.
 | `--surface` White | `#ffffff` | Cards, fields, the header | Umbra on it 16.5:1 |
 | `--surface-container` | `#ebe9ee` | Quiet fills: fields, toggles, chips, offline member cards | |
 | `--surface-container-highest` / `--border` | `#d9d6dd` | Hairlines, progress tracks, a switch track when off | |
-| `--ink` / `--accent` Umbra | `#1f1f1f` | Text, filled buttons, links (underlined; on the board and Home only inside a sentence, a web address or a name), tab bar, side menu | White on it 16.5:1 |
+| `--ink` / `--accent` Umbra | `#1f1f1f` | Text, filled buttons, links (underlined; on the students' pages only inside a sentence, a web address or a name), tab bar, side menu | White on it 16.5:1 |
 | `--muted` | `#4a4a4a` | Secondary text | 8.9:1 on white |
 | `--outline` | `#6b6970` | Field outlines | 5.5:1 on white |
 | `--error` | `#8c1d18` | Errors only (the palette has no red) | 9.1:1 on white, 5.0:1 or more on the light tints |
@@ -290,7 +290,7 @@ to measure.
 | Card | `.rule-card`: 20 px radius, 20 px padding, white, hairline `inset 0 0 0 1px rgba(31,31,31,.06)` |
 | Primary button | Filled Umbra pill, 48 px tall, 24 px side padding, 15 px/600 white text. On hover, a soft shadow and brightness 1.25. On press, it moves down 2 px. |
 | Secondary button | White pill, 2 px Umbra inset outline, 48 px. On hover, it fills with `--surface-container`. |
-| Small button | For the small actions on the board and Home, instead of underlined words: white pill, 1 px `--outline` line, 36 px tall, 14 px side padding, 13 px/600. Takes taps over 44 px. On hover, it fills with `--surface-container`. One that opens something under it starts with a small arrow; at the right edge of a row (「全員を見る」) it ends with one that turns over. |
+| Small button | For the small actions on the students' pages, instead of underlined words: white pill, 1 px `--outline` line, 36 px tall, 14 px side padding, 13 px/600. Takes taps over 44 px. On hover, it fills with `--surface-container`. One that opens something under it starts with a small arrow; at the right edge of a row (「全員を見る」) it ends with one that turns over. |
 | Field | `rounded-lg`, `--outline` border, at least 16 px text, a visible label above, errors below linked with `aria-describedby` |
 | Tab bar (phones) | Umbra, 28 px radius, floating 12 px from the edges plus the safe area |
 | Side menu (≥ 768) | Umbra, 28 px radius, 96 px wide, sticky 16 px from the top |

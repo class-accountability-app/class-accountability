@@ -10,7 +10,7 @@ import { closeDialog, openDialog } from '@/lib/dialog'
 import { trySend } from '@/lib/try-send'
 import { DocView } from '@/components/doc-view'
 import { useStepFocus } from '@/components/use-step-focus'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { ErrorText } from '@/components/error-text'
 import { getVersion, listVersions, type VersionItem } from './actions'
 
@@ -116,7 +116,7 @@ export function HistoryPanel({
           <button
             type="button"
             onClick={() => (preview ? setPreview(null) : setOpen(false))}
-            className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-accent-text underline underline-offset-4"
+            className={`${smallButtonClass} shrink-0`}
           >
             {t('close')}
           </button>
@@ -152,7 +152,7 @@ export function HistoryPanel({
                       <button
                         type="button"
                         onClick={() => view(v)}
-                        className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold text-accent-text underline underline-offset-4"
+                        className={`${smallButtonClass} shrink-0`}
                       >
                         {t('preview')}
                         <span className="sr-only">：{when(v)}</span>

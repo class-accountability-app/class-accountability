@@ -12,7 +12,7 @@ import { useBotCheck } from '@/app/login/use-bot-check'
 import { useLoginCode } from '@/app/login/use-login-code'
 import { ChoiceDialog } from '@/components/choice-dialog'
 import { FormError } from '@/components/form-errors'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 
 // もう一度ログイン: the login in a pop-up on top of a page whose login has
 // ended (lib/login-ended.ts), so the page and everything typed on it stay.
@@ -144,7 +144,7 @@ export function LoginAgain({ userId, email }: { userId: string; email: string })
               type="button"
               onClick={() => void send()}
               aria-busy={sending || undefined}
-              className="min-h-11 self-start text-sm text-accent-text underline underline-offset-4"
+              className={`${smallButtonClass} self-start`}
             >
               {sending ? tCommon('sending') : tLogin('resend')}
             </button>

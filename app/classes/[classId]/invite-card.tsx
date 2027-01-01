@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { smallButtonClass } from '@/components/buttons'
 import { RuleSnap } from '@/components/rule-snap'
 import { RenewClassCode } from '@/components/teacher/renew-class-code'
 import { closeDialog, openDialog } from '@/lib/dialog'
@@ -125,7 +126,7 @@ export function InviteCard({
               <button
                 type="button"
                 onClick={savePng}
-                className="min-h-11 self-start px-1 text-sm font-semibold text-accent-text underline underline-offset-4"
+                className={`${smallButtonClass} self-start`}
               >
                 {t('savePng')}
               </button>

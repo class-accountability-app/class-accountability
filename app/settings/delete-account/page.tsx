@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { CONTACT_EMAIL, MY_DATA_PATH, dataDeletionHref } from '@/lib/contact'
 import { logServerError } from '@/lib/errors'
+import { smallButtonClass } from '@/components/buttons'
 import { DeleteAccountForm } from './delete-form'
 import { loadClosedClasses } from '@/app/classes/closed'
 
@@ -118,7 +119,7 @@ export default async function DeleteAccountPage() {
           </section>
         )}
 
-        <Link href="/settings" className="text-sm font-medium text-accent-text underline underline-offset-4">
+        <Link href="/settings" className={`${smallButtonClass} self-start`}>
           {t('back')}
         </Link>
       </div>

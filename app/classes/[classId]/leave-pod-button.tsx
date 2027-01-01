@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
+import { smallButtonClass } from '@/components/buttons'
 import { leavePod } from './actions'
 
 // ポッドを抜ける, with the same in-place confirm as 削除 in あなたの最近の記録:
@@ -41,11 +42,11 @@ export function LeavePodButton({ classId, podId }: { classId: string; podId: str
           ref={leaveRef}
           type="button"
           onClick={() => setConfirming(true)}
-          className="min-h-11 text-[15px] text-ink underline underline-offset-4"
+          className={smallButtonClass}
         >
           {t('leavePod')}
         </button>
-        <p className="text-[13px] leading-6 text-muted">{t('leaveHint')}</p>
+        <p className="pt-1 text-[13px] leading-6 text-muted">{t('leaveHint')}</p>
       </div>
     )
   }
