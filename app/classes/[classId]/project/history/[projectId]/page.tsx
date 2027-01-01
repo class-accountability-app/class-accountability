@@ -186,7 +186,7 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
                     <span className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{m.title}</span>
                     <span className="font-meta text-[13px] leading-6 text-muted">{formatMeeting(chosenStart(m)!, m.durationMinutes, locale)}</span>
                     {note && (
-                      <Fold label={t('meetingNote')}>
+                      <Fold small label={t('meetingNote')}>
                         <p className="pb-2 text-sm leading-7 whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{note}</p>
                       </Fold>
                     )}

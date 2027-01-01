@@ -5,7 +5,7 @@ import { SmallArrow } from '@/components/small-arrow'
 
 // Older or finished things under one line at the end of a list:
 // 「前のお知らせ（2件）」. Works before the page's JavaScript is there. On the
-// board and in its cards (`small`) the line is a small button.
+// students' pages (`small`) the line is a small button.
 export function Fold({ label, small = false, children }: { label: string; small?: boolean; children: ReactNode }) {
   return (
     <details>

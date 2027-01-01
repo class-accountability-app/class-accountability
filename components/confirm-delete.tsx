@@ -5,10 +5,11 @@ import { useTranslations } from 'next-intl'
 import type { ActionResult, ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 
-// Deleting something for good: a text button first, then a step that says
-// what goes, like 「プロジェクトを完了する」. Focus moves to that step and back.
+// Deleting something for good: a text button first, on the students' pages a
+// small one (`small`), then a step that says what goes, like
+// 「プロジェクトを完了する」. Focus moves to that step and back.
 export function ConfirmDelete({
   label,
   title,
@@ -16,6 +17,7 @@ export function ConfirmDelete({
   confirm,
   onDelete,
   onDone,
+  small = false,
 }: {
   label: string
   title: string
@@ -23,6 +25,7 @@ export function ConfirmDelete({
   confirm: string
   onDelete: () => Promise<ActionResult>
   onDone: () => void
+  small?: boolean
 }) {
   const tCommon = useTranslations('common')
   const id = useId()
@@ -48,7 +51,7 @@ export function ConfirmDelete({
       <button
         ref={openRef}
         type="button"
-        className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
+        className={`self-start ${small ? smallButtonClass : 'inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline underline-offset-4'}`}
         onClick={() => {
           setError(null)
           setAsking(true)

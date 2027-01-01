@@ -7,6 +7,7 @@ import { accountType } from '@/lib/account-type'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
 import { joinCodeFromNext, otherRoleHref, startsFirstRun, welcomeRole } from '@/lib/first-run'
 import { readFirstRunFacts } from '@/lib/first-run-facts'
+import { smallButtonClass } from '@/components/buttons'
 import { StepHead } from '@/components/first-run/step-head'
 import { RoleQuestion } from './role-question'
 import { WelcomeForm } from './welcome-form'
@@ -102,11 +103,11 @@ export default async function WelcomePage({
         )}
         <WelcomeForm currentName={profile.display_name} next={next} joining={joining} role={role} />
         {type === null && (
-          <div className="-mt-3.5 flex flex-col gap-1">
+          <div className="-mt-3.5 flex flex-col gap-1.5">
             <p className="text-[13px] leading-6 text-muted">{t(`role.final.${role}`)}</p>
             <Link
               href={otherRoleHref(next, role)}
-              className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-accent-text underline underline-offset-4"
+              className={`${smallButtonClass} self-start`}
             >
               {t(role === 'teacher' ? 'role.changeFromTeacher' : 'role.changeFromStudent')}
             </Link>

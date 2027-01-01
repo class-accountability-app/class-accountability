@@ -123,6 +123,7 @@ export function DeleteProject({ classId, projectId, title }: { classId: string; 
   const router = useRouter()
   return (
     <ConfirmDelete
+      small
       label={t('open')}
       title={t('title', { title })}
       body={t('body')}

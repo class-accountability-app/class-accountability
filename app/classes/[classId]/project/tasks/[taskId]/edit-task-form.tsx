@@ -105,6 +105,7 @@ export function DeleteTask({ classId, taskId, title, body }: { classId: string; 
   const router = useRouter()
   return (
     <ConfirmDelete
+      small
       label={t('open')}
       title={t('title', { title })}
       body={body}

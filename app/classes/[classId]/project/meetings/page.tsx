@@ -125,7 +125,7 @@ export default async function MeetingsPage({ params }: { params: Promise<{ class
             </h2>
             {past.slice(0, NEWEST_PAST).map(pastRow)}
             {past.length > NEWEST_PAST && (
-              <Fold label={t('meetings.older', { count: past.length - NEWEST_PAST })}>
+              <Fold small label={t('meetings.older', { count: past.length - NEWEST_PAST })}>
                 <div className="flex flex-col gap-3.5 pt-1.5">{past.slice(NEWEST_PAST).map(pastRow)}</div>
               </Fold>
             )}

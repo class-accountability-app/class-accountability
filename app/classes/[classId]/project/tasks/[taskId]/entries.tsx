@@ -8,7 +8,7 @@ import type { TaskMetric } from '@/lib/tasks'
 import { trySend } from '@/lib/try-send'
 import { Fold } from '@/components/fold'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { controlClass } from '../../create-project-form'
 import { deleteProgress, updateProgress, type CorrectionResult } from '../../edit-actions'
 
@@ -56,12 +56,12 @@ export function Entries({
           <span className="font-meta text-xs text-muted">{entry.when}</span>
         </p>
         {open?.id !== entry.id && (
-          <div className="-mr-2 flex">
+          <div className="flex gap-1.5">
             {(['edit', 'delete'] as const).map((what) => (
               <button
                 key={what}
                 type="button"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[13px] font-semibold text-accent-text underline underline-offset-4"
+                className={smallButtonClass}
                 onClick={() => {
                   setMessage(null)
                   setOpen({ id: entry.id, what })
@@ -111,7 +111,7 @@ export function Entries({
         <>
           <ul className="flex flex-col">{entries.slice(0, NEWEST).map(row)}</ul>
           {entries.length > NEWEST && (
-            <Fold label={t('older', { count: entries.length - NEWEST })}>
+            <Fold small label={t('older', { count: entries.length - NEWEST })}>
               <ul className="flex flex-col">{entries.slice(NEWEST).map(row)}</ul>
             </Fold>
           )}

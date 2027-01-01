@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { isClassId, projectStepHref, startStepRedirect } from '@/lib/first-run'
 import { StepHead } from '@/components/first-run/step-head'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { CreatePodButton } from '@/app/classes/[classId]/create-pod-button'
 import { TeamCodeForm } from '@/components/team/team-code-form'
 import { loadTeamLimit } from '@/app/classes/[classId]/team-limit'
@@ -91,10 +91,10 @@ export default async function StartPodPage({
             </Link>
           </li>
         </ol>
-        <div className="flex flex-col items-center text-center">
+        <div className="flex flex-col items-center gap-1 text-center">
           <Link
             href={`/classes/${classId}`}
-            className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4"
+            className={smallButtonClass}
           >
             {t('pod.later')}
           </Link>
