@@ -705,3 +705,13 @@ From a look over the app as a student in two classes at the turn of a semester. 
 ## The speech bubble lights up only under the cursor (2027-01-01)
 
 The author's ask: on チームのいま the speech bubble got its white circle as soon as the cursor was anywhere on the card. Now only when it is on the bubble itself, as on the board's member cards. Pressing anywhere on the card still opens 声をかける. On a phone nothing stays lit after a tap any more (`hover:` only counts where there is a cursor). Checked in `e2e/small-buttons.spec.ts`. The black outline around a card after Esc stays: it shows people on a keyboard where they are, and never comes from a mouse click.
+
+## Typed text stays when the login ended in another tab (2027-01-01)
+
+Found by checking the changes of two days against each other (the author's question). No migration.
+
+- **Two changes disagreed.** Coming back to the app loads the board, the class page and the tabs again after 30 seconds ("Cleaner tab changes", above), and a login that ended must not take what was typed with it (0074). The quiet reload knew about the second only once the page had been told, by something that couldn't be sent. When the login had ended in another tab and the cursor was no longer in the field, coming back led to `/login`, and a ＋記録 entry or a teacher's announcement that wasn't sent yet was gone.
+- **Now** `refreshIfReachable()` (`lib/quiet-refresh.ts`) asks the login service first when something typed is still on the page (`holdsTypedText()`: fields that had an `input` event and aren't empty). Without a login the page stays, and sending says 「ログインが切れました」 with the way back, as before. With nothing typed it still goes to `/login`, which clears the device for the next person at a shared computer.
+- The smoke test still named a button of チームの管理 by its longer words from before the demo.
+
+Tests: `lib/quiet-refresh.test.ts` and a new one in `e2e/login-ended.spec.ts`.

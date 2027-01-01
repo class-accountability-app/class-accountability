@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createKeptPages } from '@/lib/kept-pages'
-import { isTyping, refreshIfReachable } from '@/lib/quiet-refresh'
+import { isTyping, noteTyping, refreshIfReachable } from '@/lib/quiet-refresh'
 
 const kept = createKeptPages()
 
@@ -24,5 +24,9 @@ export function KeptPages() {
     document.addEventListener('visibilitychange', check)
     return () => document.removeEventListener('visibilitychange', check)
   }, [path, router])
+  useEffect(() => {
+    document.addEventListener('input', noteTyping)
+    return () => document.removeEventListener('input', noteTyping)
+  }, [])
   return null
 }

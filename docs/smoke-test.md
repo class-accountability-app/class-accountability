@@ -188,9 +188,9 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   the header buttons say 「学生を招くリンクとQRへ」 and 「お知らせを書く」;
   チームの管理 says a menu choice applies at once and that a moved student's
   tasks go back to 担当なし (check on the board after 2.4: C's tasks are
-  unassigned, numbers kept); buttons read 「チーム名を保存」, 「チームに入って
-  いない○人を自動で分ける」, 「お知らせを送る」, 「この目安を消す」; the team
-  summary's link reads 「このチームのボードを見る（見るだけ）」.
+  unassigned, numbers kept); buttons read 「チーム名を保存」, 「○人を自動で
+  分ける」, 「お知らせを送る」, 「この目安を消す」; the team summary's link
+  reads 「このチームのボードを見る（見るだけ）」.
 
 - [ ] 2.9 (0057) `O` opens the class page. **Expect:** 「このクラスのプラン」 at the top of the tools,
   olive: a class made before 0057 says it is free until 2027-03-31; a class made since says it is
