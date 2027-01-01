@@ -124,9 +124,16 @@ test('the small actions on Home are buttons too', async ({ signUp, t, isMobile }
   // opens the cards. Ken's card has a speech bubble, and says 声をかける to a
   // screen reader.
   expect(team.count).toBe(isMobile ? 6 : 5)
-  await expect(page.getByRole('region', { name: t('teamStatus.heading') }).getByRole('button', { name: /Ken/ })).toHaveAccessibleName(
-    new RegExp(t('nudges.open'))
-  )
+  const card = page.getByRole('region', { name: t('teamStatus.heading') }).getByRole('button', { name: /Ken/ })
+  await expect(card).toHaveAccessibleName(new RegExp(t('nudges.open')))
+  if (!isMobile) {
+    // The bubble lights up only while the cursor is on it, not on the card.
+    const bubble = card.locator('.tap-icon')
+    await bubble.hover()
+    await expect(bubble).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await card.getByText('Ken', { exact: true }).hover()
+    await expect(bubble).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  }
   expect(await underlined(page)).toEqual([t('teamStatus.settings')])
   await expectAccessible(page, 'Home with its small buttons')
   await expectNoSidewaysScroll(page)

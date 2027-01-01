@@ -701,3 +701,7 @@ From a look over the app as a student in two classes at the turn of a semester. 
 - **Words that were cut off or stuck out.** 「○○さんに声をかける」 on the check-in page lost its end with a long name, and 「Study Pods で書く（文字数を自動で記録）」 was wider than any phone. Both take a second line (`wrappingButtonClass`).
 - **Small:** some space under 「メンバー」 and 「あなたのチーム」, whose text sat on the cards.
 - `e2e/waiting.spec.ts` has the requests, the two classes, the two lines on a 360 px phone and the long words; `meetings.spec.ts` the polls.
+
+## The speech bubble lights up only under the cursor (2027-01-01)
+
+The author's ask: on チームのいま the speech bubble got its white circle as soon as the cursor was anywhere on the card. Now only when it is on the bubble itself, as on the board's member cards. Pressing anywhere on the card still opens 声をかける. On a phone nothing stays lit after a tap any more (`hover:` only counts where there is a cursor). Checked in `e2e/small-buttons.spec.ts`. The black outline around a card after Esc stays: it shows people on a keyboard where they are, and never comes from a mouse click.

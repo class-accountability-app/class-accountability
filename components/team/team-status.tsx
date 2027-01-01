@@ -107,9 +107,10 @@ export function TeamStatus({
             onClick={() => setTarget((before) => nudgeTarget(s.id, name, before))}
           >
             {content}
+            {/* Lights up under the cursor itself, not with the whole card. */}
             <span
               title={tNudges('open')}
-              className="tap-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink [button:hover>&]:bg-surface"
+              className="tap-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface"
             >
               <NudgeIcon />
               <span className="sr-only">{tNudges('open')}</span>
