@@ -680,3 +680,11 @@ The last part of the author's ask, again approved from pictures. No migration.
 - **Which ones:** 「直す」「削除」 on each entry of a task and deleting the task or the project; my note on a check-in and the way back from an older round; the folds for older entries, meetings and 声かけ and for a past meeting's notes; leaving the team or the class and 「QRコードを保存」; 「閉じる」「見る」 in the history of a text and 「今すぐ保存」; 「あとで決める」, the other role at sign-up, the two on the login page when no code came and the one in the login pop-up; 「ホーム画面に追加する方法」 and the way back to 設定.
 - **Still underlined:** links inside a sentence (also 「読み込み直す」 and 「ログインする」 at the end of an error), the policy and the terms under the login form as in the footer, web addresses, names, and the teachers' own pages. `<Fold small>` and `<ConfirmDelete small>` are the students' look; without `small` they are as before. Sign-up, login and the class's QR card are shared, so teachers see those buttons too.
 - `e2e/small-buttons.spec.ts` checks all of these pages.
+
+## 声かけ on a teammate is a small icon (2027-01-01)
+
+The author's ask, after a screenshot of 「チームのいま」 with five word buttons side by side. No migration.
+
+- The word button 「声をかける」 on a teammate became the speech bubble of the 声かけ tab (`components/nudges/nudge-icon.tsx`): on the cards in チームのいま (Home and the board), where the whole card is the button as before, and on each member's card on the board, where it now sits on the line with the name.
+- The words are still there for a screen reader, and as a tip with a mouse. The bubble is 44px to tap on the board and gives a little while pressed (`.tap-icon`).
+- **Still in words:** 「○○さんに声をかける」 on the check-in page, where it is the one thing to do and several people can be meant.

@@ -57,6 +57,11 @@ test('the small actions on the board are buttons, easy to tap', async ({ signUp,
   const { count, wrong } = await tapAreas(page)
   expect(wrong).toEqual([])
   expect(count).toBeGreaterThan(10)
+  // 声かけ on Ken's card is a speech bubble, as easy to tap as the rest.
+  const bubble = button(page, t('nudges.openTo', { name: 'Ken' })).filter({ hasNotText: 'Ken' })
+  await expect(bubble).toHaveText('')
+  const size = (await bubble.boundingBox())!
+  expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44)
   // A link inside a sentence stays a link. On a phone it is folded away.
   expect(await underlined(page)).toEqual(isMobile ? [] : [t('teamStatus.settings')])
   await expectAccessible(page, 'the board with its small buttons')
@@ -115,9 +120,13 @@ test('the small actions on Home are buttons too', async ({ signUp, t, isMobile }
   }
   const team = await tapAreas(page)
   expect(team.wrong).toEqual([])
-  // Three in the notices, the meeting, the 声かけ and Ken's card; on a phone
-  // the one that opens the cards.
-  expect(team.count).toBe(isMobile ? 7 : 6)
+  // Three in the notices, the meeting and the 声かけ; on a phone the one that
+  // opens the cards. Ken's card has a speech bubble, and says 声をかける to a
+  // screen reader.
+  expect(team.count).toBe(isMobile ? 6 : 5)
+  await expect(page.getByRole('region', { name: t('teamStatus.heading') }).getByRole('button', { name: /Ken/ })).toHaveAccessibleName(
+    new RegExp(t('nudges.open'))
+  )
   expect(await underlined(page)).toEqual([t('teamStatus.settings')])
   await expectAccessible(page, 'Home with its small buttons')
   await expectNoSidewaysScroll(page)
