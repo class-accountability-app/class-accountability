@@ -30,6 +30,7 @@ test('anyone can try the teacher’s screens, and nothing is saved or sent', asy
   const card = teams.locator('details').filter({ hasText: mikan }).first()
   await card.locator('summary').click()
   await card.getByLabel(t('organizer.moveLabel', { name: x.names.minami })).selectOption({ label: t('organizer.moveTo', { team: aozora }) })
+  await button(card, t('organizer.ask.confirmMove')).click()
   await expect(card.getByLabel(t('organizer.moveLabel', { name: x.names.minami }))).toHaveCount(0)
   await button(teams, t('organizer.autoSplit', { count: 2 })).click()
   await expect(teams.locator('details')).toHaveCount(4)

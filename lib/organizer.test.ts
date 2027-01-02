@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupRoster, splitPreview, type RosterRow } from './organizer'
+import { groupRoster, isLastInTeam, splitPreview, type RosterRow } from './organizer'
 
 const row = (id: string, pod: string | null, no: number | null, name: string | null = null): RosterRow => ({
   user_id: id,
@@ -17,6 +17,11 @@ describe('organizer tools', () => {
       [1, 'Sakura', 1],
       [2, null, 2],
     ])
+  })
+
+  it('knows when a move would leave a team empty', () => {
+    const rows = [row('a', null, null), row('b', 'p1', 1), row('c', 'p2', 2), row('d', 'p2', 2)]
+    expect(['a', 'b', 'c', 'nobody'].map((id) => isLastInTeam(rows, id))).toEqual([false, true, false, false])
   })
 
   it('previews auto-split like the database (sizes differ by at most one)', () => {

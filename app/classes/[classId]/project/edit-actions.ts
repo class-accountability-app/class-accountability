@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult, type ErrorKey } from '@/lib/errors'
 import { tokyoToday } from '@/lib/date'
+import { editedFields } from '@/lib/edit-form'
 import {
   checkTask,
   parseDueDay,
@@ -38,7 +39,10 @@ type TaskNow = {
   project_id: string
   metric: TaskMetric
   input_mode: TaskInputMode
+  title: string
+  unit: string | null
   target_amount: number | string | null
+  due: string | null
   status: TaskStatus
 }
 
@@ -50,7 +54,7 @@ function refresh(classId: string) {
 async function readTask(supabase: Supabase, taskId: string): Promise<TaskNow | null> {
   const { data } = await supabase
     .from('project_tasks')
-    .select('id, project_id, metric, input_mode, target_amount, status')
+    .select('id, project_id, metric, input_mode, title, unit, target_amount, due, status')
     .eq('id', taskId)
     .maybeSingle<TaskNow>()
   return data
@@ -85,8 +89,9 @@ async function settleStatus(supabase: Supabase, task: TaskNow, delta: number): P
   return next
 }
 
-// The name, unit, goal and due day of a task. How it is measured stays: its
-// numbers so far only mean something in that measure.
+// The name, unit, goal and due day of a task, each only if it was changed on
+// this page (lib/edit-form.ts). How it is measured stays: its numbers so far
+// only mean something in that measure.
 export async function updateTask(classId: string, taskId: string, formData: FormData): Promise<ActionResult> {
   const supabase = await createClient()
   const {
@@ -97,21 +102,27 @@ export async function updateTask(classId: string, taskId: string, formData: Form
   const task = await readTask(supabase, taskId)
   if (!task) return { error: 'taskNotFound' }
 
-  const goalRaw = formData.get('target_amount')?.toString().trim() ?? ''
+  const { values, changed } = editedFields(formData, {
+    title: task.title,
+    unit: task.unit ?? '',
+    target_amount: String(targetOf(task) ?? ''),
+    due: task.due ?? '',
+  })
+  const goalRaw = values.target_amount.trim()
   let targetAmount: number | null = null
   if (task.metric !== 'status' && goalRaw !== '') {
     targetAmount = parseWholeAmount(goalRaw)
     if (targetAmount === null) return { error: 'targetAmountPositive' }
   }
   const checked = checkTask({
-    title: formData.get('title')?.toString() ?? '',
+    title: values.title,
     metric: task.metric,
-    unit: formData.get('unit')?.toString() ?? '',
+    unit: values.unit,
     targetAmount,
     inputMode: task.input_mode,
   })
   if (!checked.ok) return { error: TASK_PROBLEM_ERRORS[checked.problem] }
-  const due = parseDueDay(formData.get('due')?.toString() ?? '')
+  const due = parseDueDay(values.due)
   if (due === undefined) return { error: 'dueInvalid' }
 
   // A moved goal can finish or reopen the task, like a corrected entry.
@@ -127,17 +138,16 @@ export async function updateTask(classId: string, taskId: string, formData: Form
     }
   }
 
-  const { data, error } = await supabase
-    .from('project_tasks')
-    .update({
-      title: checked.value.title,
-      unit: checked.value.unit,
-      target_amount: checked.value.targetAmount,
-      due,
-      ...(status === task.status ? {} : { status }),
-    })
-    .eq('id', taskId)
-    .select('id')
+  const change = {
+    ...(changed.has('title') && { title: checked.value.title }),
+    ...(changed.has('unit') && { unit: checked.value.unit }),
+    ...(changed.has('target_amount') && { target_amount: checked.value.targetAmount }),
+    ...(changed.has('due') && { due }),
+    ...(status !== task.status && { status }),
+  }
+  if (Object.keys(change).length === 0) return { error: null }
+
+  const { data, error } = await supabase.from('project_tasks').update(change).eq('id', taskId).select('id')
   if (error) return { error: toErrorKey('updateTask', error) }
   if (!data || data.length === 0) return { error: 'taskNotFound' }
 
@@ -228,7 +238,8 @@ export async function deleteProgress(classId: string, entryId: string): Promise<
   return { error: null, status }
 }
 
-// The project's name, deadline and check-in rhythm. The start day never
+// The project's name, deadline and check-in rhythm, each only if it was
+// changed on this page (lib/edit-form.ts). The start day never
 // changes: the check-in rounds are counted from it (0022).
 export async function updateProject(classId: string, projectId: string, formData: FormData): Promise<ActionResult> {
   const supabase = await createClient()
@@ -239,28 +250,36 @@ export async function updateProject(classId: string, projectId: string, formData
 
   const { data: project } = await supabase
     .from('projects')
-    .select('id, deadline, status')
+    .select('id, title, deadline, checkin_every_days, status')
     .eq('id', projectId)
-    .maybeSingle<{ id: string; deadline: string | null; status: string }>()
+    .maybeSingle<{ id: string; title: string; deadline: string | null; checkin_every_days: number; status: string }>()
   if (!project) return { error: 'notAllowed' }
   if (project.status !== 'active') return { error: 'projectFinished' }
 
-  const title = formData.get('title')?.toString().trim() ?? ''
+  const { values, changed } = editedFields(formData, {
+    title: project.title,
+    deadline: project.deadline ?? '',
+    checkin_every: String(project.checkin_every_days),
+  })
+  const title = values.title.trim()
   if (!title) return { error: 'titleRequired' }
   if ([...title].length > 120) return { error: 'titleTooLong' }
   // A deadline that has passed may stay as it is; a new one is today or later.
-  const deadline = parseDueDay(formData.get('deadline')?.toString() ?? '')
+  const deadline = parseDueDay(values.deadline)
   if (deadline === undefined || (deadline !== null && deadline !== project.deadline && deadline < tokyoToday())) {
     return { error: 'deadlineInPast' }
   }
-  const every = parseWholeAmount(formData.get('checkin_every')?.toString() ?? '')
+  const every = parseWholeAmount(values.checkin_every)
   if (every === null || every > 14) return { error: 'checkinEveryInvalid' }
 
-  const { data, error } = await supabase
-    .from('projects')
-    .update({ title, deadline, checkin_every_days: every })
-    .eq('id', projectId)
-    .select('id')
+  const change = {
+    ...(changed.has('title') && { title }),
+    ...(changed.has('deadline') && { deadline }),
+    ...(changed.has('checkin_every') && { checkin_every_days: every }),
+  }
+  if (Object.keys(change).length === 0) return { error: null }
+
+  const { data, error } = await supabase.from('projects').update(change).eq('id', projectId).select('id')
   if (error) return { error: toErrorKey('updateProject', error) }
   if (!data || data.length === 0) return { error: 'projectFinished' }
 

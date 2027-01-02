@@ -255,6 +255,7 @@ export default async function ProjectPage({
   const groups = groupTasksByOwner(byDue(boardTasks), members.map((m) => m.id), user.id)
   const now = new Date()
   const percent = projectPercent(boardTasks)
+  const openTasks = boardTasks.filter((x) => !isTaskFinished(x)).length
   const number = new Intl.NumberFormat(locale)
 
   let dueLine = t('noDeadline')
@@ -505,7 +506,7 @@ export default async function ProjectPage({
           projectId={project.id}
           deadline={formatDate(project.deadline, locale)}
           today={tokyoToday(now)}
-          openTasks={boardTasks.filter((x) => !isTaskFinished(x)).length}
+          openTasks={openTasks}
           fromTeacher={project.class_project_id !== null}
         />
       )}
@@ -612,7 +613,7 @@ export default async function ProjectPage({
         {!inviteOnTop && inviteCard}
         <p className="px-0.5 text-[13px] leading-7 text-muted">{t('teacherSees')}</p>
         <div className="px-0.5">
-          <FinishProjectButton classId={classId} projectId={project.id} />
+          <FinishProjectButton classId={classId} projectId={project.id} openTasks={openTasks} />
         </div>
       </div>
 

@@ -9,12 +9,14 @@ import { trySend } from '@/lib/try-send'
 import { Fold } from '@/components/fold'
 import { FoldChevron } from '@/components/fold-chevron'
 import { FormError } from '@/components/form-errors'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, wrappingButtonClass } from '@/components/buttons'
+import { focusHeading } from '@/components/use-step-focus'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 const control = 'h-11 rounded-lg border border-outline bg-surface px-2.5 text-base text-ink'
 // A move menu value that means "swap with this student" instead of a team id.
 const SWAP = 'swap:'
+type Place = { userId: string; to: string | null; swapWith: string | null; alone: boolean }
 // More students without a team than this (a class that has just joined): the
 // automatic split comes first and the names are folded. Forty names were pages
 // of scrolling on a phone, with that button below them. With only a few, they
@@ -25,7 +27,9 @@ const MANY = 8
 // team, makes a team from students without one, puts one straight into an
 // existing team, splits them automatically, renames teams, moves a student
 // (or takes them out of a team) and swaps two students between teams (0039). Names and
-// teams only: no numbers, tasks or text.
+// teams only: no numbers, tasks or text. Moving, taking out and swapping ask
+// first (0075): one letter typed on the menu used to be enough, and the last
+// student to go takes the team and its project along.
 export function TeamManager({
   classId,
   roster,
@@ -47,12 +51,13 @@ export function TeamManager({
   const [size, setSize] = useState<number>(Math.min(4, limit))
   const { unassigned, teams } = groupRoster(roster)
 
-  function run(action: () => Promise<{ error: ErrorKey | null }>, after?: () => void) {
+  function run(action: () => Promise<{ error: ErrorKey | null }>, after?: () => void, failed: (error: ErrorKey | null) => void = setError) {
     setError(null)
+    failed(null)
     startTransition(async () => {
       const result = await trySend(action())
       if (result.error) {
-        setError(result.error)
+        failed(result.error)
         return
       }
       after?.()
@@ -101,7 +106,7 @@ export function TeamManager({
                   onChange={(e) => {
                     const to = e.target.value
                     if (!to) return
-                    run(() => moveStudent(classId, s.user_id, to), () =>
+                    run(() => moveStudent(classId, s.user_id, to, false), () =>
                       setPicked((cur) => {
                         const next = new Set(cur)
                         next.delete(s.user_id)
@@ -182,7 +187,7 @@ export function TeamManager({
   return (
     <section aria-labelledby={`${id}-heading`} className="flex w-full flex-col gap-4">
       <div>
-        <h2 id={`${id}-heading`} className="font-heading text-xl font-bold text-ink">
+        <h2 id={`${id}-heading`} tabIndex={-1} className="font-heading text-xl font-bold text-ink outline-none">
           {t('heading')}
         </h2>
         <p className="text-[13px] leading-[1.7] text-muted">{t('why', { students: roster.length, teams: teams.length })}</p>
@@ -214,8 +219,12 @@ export function TeamManager({
           limit={limit}
           pending={isPending}
           onRename={(name) => run(() => renameTeam(classId, team.podId, name))}
-          onMove={(userId, to) => run(() => moveStudent(classId, userId, to))}
-          onSwap={(userId, other) => run(() => swapStudents(classId, userId, other))}
+          onPlace={({ userId, to, swapWith, alone }, failed) => {
+            // They are on another card now, and so is their menu.
+            const moved = () => focusHeading(`${id}-heading`)
+            if (swapWith) run(() => swapStudents(classId, userId, swapWith), moved, failed)
+            else run(() => moveStudent(classId, userId, to, alone), moved, failed)
+          }}
         />
       ))}
     </section>
@@ -230,8 +239,7 @@ function TeamCard({
   limit,
   pending,
   onRename,
-  onMove,
-  onSwap,
+  onPlace,
 }: {
   team: RosterTeam
   label: string
@@ -240,13 +248,30 @@ function TeamCard({
   limit: number
   pending: boolean
   onRename: (name: string) => void
-  onMove: (userId: string, to: string | null) => void
-  onSwap: (userId: string, otherUserId: string) => void
+  onPlace: (place: Place, failed: (error: ErrorKey | null) => void) => void
 }) {
   const t = useTranslations('organizer')
   const tCommon = useTranslations('common')
   const id = useId()
   const [name, setName] = useState(team.name ?? '')
+  // What was chosen on one student's menu, until the teacher says yes.
+  const [asked, setAsked] = useState<{ userId: string; value: string } | null>(null)
+  const [error, setError] = useState<ErrorKey | null>(null)
+
+  // Moved: the question is answered, also if they come back to this team. The
+  // same when the team or the person it is about has gone meanwhile.
+  const stillAsked =
+    asked &&
+    team.members.some((m) => m.user_id === asked.userId) &&
+    (asked.value.startsWith(SWAP)
+      ? teams.some((other) => other.podId !== team.podId && other.members.some((m) => SWAP + m.user_id === asked.value))
+      : asked.value === '' || teams.some((other) => other.podId === asked.value))
+  if (asked && !stillAsked) setAsked(null)
+
+  function choose(userId: string, value: string) {
+    setError(null)
+    setAsked(value === team.podId ? null : { userId, value })
+  }
 
   return (
     // Folded, with the names in sight: a class of ten teams was a very long page
@@ -289,49 +314,143 @@ function TeamCard({
       </div>
       <ul className="flex flex-col">
         {team.members.map((m) => (
-          <li key={m.user_id} className="flex min-h-11 items-center justify-between gap-2 border-t border-dashed border-border py-1">
-            <span className="text-[15px] text-ink [overflow-wrap:anywhere]">{m.display_name}</span>
-            <label className="sr-only" htmlFor={`${id}-${m.user_id}`}>
-              {t('moveLabel', { name: m.display_name })}
-            </label>
-            <select
-              id={`${id}-${m.user_id}`}
-              value={team.podId}
-              disabled={pending}
-              onChange={(e) => {
-                const value = e.target.value
-                if (value.startsWith(SWAP)) onSwap(m.user_id, value.slice(SWAP.length))
-                else onMove(m.user_id, value === '' ? null : value)
-              }}
-              className={`${control} max-w-[11rem]`}
-            >
-              {teams.map((other) => (
-                <option key={other.podId} value={other.podId} disabled={other.podId !== team.podId && isTeamFull(other.members.length, limit)}>
-                  {other.podId === team.podId
-                    ? t('stayIn', { team: teamLabel(other) })
-                    : isTeamFull(other.members.length, limit)
-                      ? t('teamFull', { team: teamLabel(other) })
-                      : t('moveTo', { team: teamLabel(other) })}
-                </option>
-              ))}
-              <option value="">{t('removeFromTeam')}</option>
-              {/* 入れ替える (0039): change places with someone in another team. */}
-              {teams
-                .filter((other) => other.podId !== team.podId)
-                .map((other) => (
-                  <optgroup key={other.podId} label={t('swapWith', { team: teamLabel(other) })}>
-                    {other.members.map((o) => (
-                      <option key={o.user_id} value={`${SWAP}${o.user_id}`}>
-                        {t('swapOption', { name: o.display_name })}
-                      </option>
-                    ))}
-                  </optgroup>
+          <li key={m.user_id} className="border-t border-dashed border-border py-1">
+            <div className="flex min-h-11 items-center justify-between gap-2">
+              <span className="text-[15px] text-ink [overflow-wrap:anywhere]">{m.display_name}</span>
+              <label className="sr-only" htmlFor={`${id}-${m.user_id}`}>
+                {t('moveLabel', { name: m.display_name })}
+              </label>
+              <select
+                id={`${id}-${m.user_id}`}
+                value={asked?.userId === m.user_id ? asked.value : team.podId}
+                disabled={pending}
+                onChange={(e) => choose(m.user_id, e.target.value)}
+                className={`${control} max-w-[11rem]`}
+              >
+                {teams.map((other) => (
+                  <option key={other.podId} value={other.podId} disabled={other.podId !== team.podId && isTeamFull(other.members.length, limit)}>
+                    {other.podId === team.podId
+                      ? t('stayIn', { team: teamLabel(other) })
+                      : isTeamFull(other.members.length, limit)
+                        ? t('teamFull', { team: teamLabel(other) })
+                        : t('moveTo', { team: teamLabel(other) })}
+                  </option>
                 ))}
-            </select>
+                <option value="">{t('removeFromTeam')}</option>
+                {/* 入れ替える (0039): change places with someone in another team. */}
+                {teams
+                  .filter((other) => other.podId !== team.podId)
+                  .map((other) => (
+                    <optgroup key={other.podId} label={t('swapWith', { team: teamLabel(other) })}>
+                      {other.members.map((o) => (
+                        <option key={o.user_id} value={`${SWAP}${o.user_id}`}>
+                          {t('swapOption', { name: o.display_name })}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+              </select>
+            </div>
+            {/* Read out when it appears; the keyboard stays on the menu, whose
+                value an arrow key may still be changing. */}
+            <div aria-live="polite">
+              {asked?.userId === m.user_id && (
+                <PlaceQuestion
+                  name={m.display_name}
+                  team={label}
+                  alone={team.members.length === 1}
+                  value={asked.value}
+                  teams={teams}
+                  teamLabel={teamLabel}
+                  pending={pending}
+                  error={error}
+                  onYes={(place) => onPlace({ userId: m.user_id, ...place }, setError)}
+                  onNo={() => {
+                    setAsked(null)
+                    document.getElementById(`${id}-${m.user_id}`)?.focus({ preventScroll: true })
+                  }}
+                />
+              )}
+            </div>
           </li>
         ))}
       </ul>
       </div>
     </details>
+  )
+}
+
+// 「めいさんを「チーム1」へ移しますか？」 under that student's row, with what
+// happens to their tasks, or to the whole team when they are the last one in it.
+function PlaceQuestion({
+  name,
+  team,
+  alone,
+  value,
+  teams,
+  teamLabel,
+  pending,
+  error,
+  onYes,
+  onNo,
+}: {
+  name: string
+  team: string
+  alone: boolean
+  value: string
+  teams: RosterTeam[]
+  teamLabel: (t: RosterTeam) => string
+  pending: boolean
+  error: ErrorKey | null
+  onYes: (place: Omit<Place, 'userId'>) => void
+  onNo: () => void
+}) {
+  const t = useTranslations('organizer.ask')
+  const tCommon = useTranslations('common')
+  const id = useId()
+  const swapWith = value.startsWith(SWAP) ? value.slice(SWAP.length) : null
+  const to = swapWith || value === '' ? null : value
+  const target = teams.find((other) => other.podId === to)
+  const other = teams.flatMap((x) => x.members).find((m) => m.user_id === swapWith)
+  // The team goes with its last student; in a swap nobody is the last.
+  const gone = alone && !swapWith
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-body`}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !pending) onNo()
+      }}
+      className={`mt-1 mb-2 flex flex-col rounded-2xl px-4 py-3.5 ${gone ? 'bg-tint-hudson' : 'bg-page-bg'}`}
+    >
+      <p id={`${id}-title`} className="text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">
+        {swapWith
+          ? t('swap', { name, other: other?.display_name ?? tCommon('unknownPerson') })
+          : target
+            ? t('move', { name, team: teamLabel(target) })
+            : t('remove', { name, team })}
+      </p>
+      <p id={`${id}-body`} className="text-[13px] leading-6 text-ink [overflow-wrap:anywhere]">
+        {swapWith ? t('bodySwap') : gone ? t('bodyAlone', { name, team }) : t('body')}
+      </p>
+      <div className="flex flex-wrap gap-2.5 pt-3">
+        <button
+          type="button"
+          disabled={pending}
+          className={`${primaryButtonClass} ${wrappingButtonClass}`}
+          onClick={() => onYes({ to, swapWith, alone: gone })}
+        >
+          {pending
+            ? tCommon('working')
+            : t(swapWith ? 'confirmSwap' : target ? (gone ? 'confirmMoveAlone' : 'confirmMove') : gone ? 'confirmRemoveAlone' : 'confirmRemove')}
+        </button>
+        <button type="button" disabled={pending} className={secondaryButtonClass} onClick={onNo}>
+          {tCommon('cancel')}
+        </button>
+      </div>
+      <FormError error={error} />
+    </div>
   )
 }

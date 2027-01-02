@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
-import { ANNOUNCEMENT_MAX, TEAM_NAME_MAX } from '@/lib/organizer'
+import { ANNOUNCEMENT_MAX, TEAM_NAME_MAX, isLastInTeam, type RosterRow } from '@/lib/organizer'
 import { isAutoSplitSize, isTeamSizeLimit } from '@/lib/team-size'
 import { loadTeamLimit } from './team-limit'
 import { isMilestoneInput } from '@/lib/planning'
@@ -57,8 +57,18 @@ export async function createTeam(classId: string, name: string, memberIds: strin
   return { error: null }
 }
 
-export async function moveStudent(classId: string, userId: string, toPod: string | null): Promise<ActionResult> {
+// `alone`: the question said that the team goes too, because this student is
+// the last one in it. A teammate may have left since the page was opened, so
+// that is looked at again: nobody's project goes without the teacher knowing.
+export async function moveStudent(classId: string, userId: string, toPod: string | null, alone: boolean): Promise<ActionResult> {
   const supabase = await createClient()
+  if (!alone) {
+    const { data: roster } = await supabase.rpc('class_roster', { p_class: classId })
+    if (isLastInTeam((roster as RosterRow[] | null) ?? [], userId)) {
+      refresh(classId)
+      return { error: 'teamOfOne' }
+    }
+  }
   const { error } = await supabase.rpc('organizer_move_student', { p_class: classId, p_user: userId, p_to: toPod })
   if (error) return { error: toErrorKey('moveStudent', error, TEAM_ERRORS) }
   refresh(classId)

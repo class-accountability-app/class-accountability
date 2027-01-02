@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { markFinishSeen } from '@/lib/finished-notice'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
@@ -63,6 +64,7 @@ export function DeadlinePassedCard({
     startTransition(async () => {
       const result = await trySend(finishProject(classId, projectId))
       if (result.error) return setError(result.error)
+      markFinishSeen(projectId)
       // The board says what comes next, also when this was pressed on Home.
       router.push(`/classes/${classId}/project`)
       router.refresh()

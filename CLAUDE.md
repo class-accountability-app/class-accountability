@@ -109,10 +109,12 @@ Tables in `public`, by topic. `private` holds secrets, switches and records with
 What to keep true:
 
 - **Two ways to write.** Projects, tasks, manual entries, task order, team links, meeting notes, poll answers, nudges and invitations are written directly, under RLS and triggers. Everything else (joining, teams, class settings, check-ins, polls, writing, Google links, presence) goes only through checked functions. Add a function rather than widening a policy.
+- **A text belongs to its writer.** When someone else takes the task it becomes an ordinary one and keeps its count (0075).
+- **The last student to leave a team takes its project along**: anything that moves or removes a student asks first and says so.
 - **Totals are summed from `task_progress` on read**, never stored. The server's clock stamps entries; `client_id` makes a repeated save harmless. Only `record_synced_count()` (service_role) writes Google numbers.
 - **Daily limits** (0070, triggers, `SP025`): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. A project has at most 100 tasks (`SP026`), a team 20 projects of its own at once (0071, `SP027`; the teacher's are extra).
 - **Never both types** (0072, a CHECK on `profiles`): a teacher can't join a class as a student (`SP028`), a student can't become a teacher (`SP029`). A teacher from before 0072 may still study in a class: keep that working.
-- **A finished project is read-only** (`SP016`), a closed class takes no new students (`SP023`), and a class without a plan takes none either (`SP021`).
+- **A finished project is read-only** (`SP016`) until a member reopens it (`reopen_project()`, 0075), a closed class takes no new students (`SP023`), and a class without a plan takes none either (`SP021`).
 - **Queries for "my team's project" filter `status = 'active'`** and expect several; `loadMyPodProject()` picks the one shown (`lib/current-project.ts`).
 - **Deleting an account** (`delete_my_account()`) cascades from `profiles`. A new column that points at a person needs a cascade or `set null` on purpose, and must be added to `my_data()` or listed as left out (`rls_my_data.sql` fails otherwise). An auth table without a foreign key (like `auth.flow_state`) needs its own delete there.
 - **Custom error codes are `SP001`…**, each with its meaning in `lib/errors.ts`. A new one gets the next number, a line there and a message in both languages.

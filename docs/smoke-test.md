@@ -140,7 +140,10 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 2.5 `O` makes a second team: move `C` out (「チームから外す（チームなしに
   戻す）」), then make
   a team of `C` alone. Then on `A`'s menu pick 「…の人と入れ替える」 → `C`.
-  **Expect:** A and C have changed teams; both teams keep their size.
+  **Expect:** A and C have changed teams; both teams keep their size. Each
+  time it asks first, and for `C`, alone in the team, it says that the team and
+  its project go too (2027-01-02). `A`'s and `C`'s Home says
+  「先生がチームを変更しました」, until 「わかりました」.
 - [ ] 2.6 Put everyone back as you want them for the rest (A, B, C in one team
   is easiest). **Expect:** the team summary lists each team with its members'
   names, no numbers per person.
@@ -444,6 +447,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
 
 - [ ] 10.1 `A` 「プロジェクトを完了する」 (confirm). **Expect:** the board shows
   the start form and 「これまでのプロジェクト」; editing old tasks is refused.
+  (2027-01-02, needs 0075) The question says how many tasks aren't done. `B`'s
+  Home says 「「○○」は完了しました」; 「まとめを見る」 → 「このプロジェクトを再開する」
+  puts it back for everyone. Finish it again.
 - [ ] 10.2 Open the finished project's まとめ. **Expect:** tasks, owners, final
   numbers, each member's done/owned and check-ins.
 - [ ] 10.3 「このタスクで新しいプロジェクトを始める」. **Expect:** a new project
@@ -460,6 +466,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
   numbers kept.
   (2027-01-02) A task `C` had finished has no 「担当する」, 「みんなに割りふる」 leaves it
   alone, and `O`'s team board says 「担当なし」.
+  (2027-01-02, needs 0075) A task `C` wrote in Study Pods: `A` takes it, sees the count
+  but no text, and logs on it with ＋記録. Someone alone in a team reads, before
+  leaving, that the team and its project go too.
 - [ ] 11.2 `C` deletes the account (Settings → アカウントを削除, type 「削除」).
   **Expect:** signed out, landing page; `O`'s student count drops by one.
 - [ ] 11.2b (0067) `A`: 設定 → 「自分のデータをダウンロード」, on a phone too.

@@ -6,14 +6,18 @@ import { createClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { CURRENT_PROJECT_COOKIE, parseCurrentProjects } from '@/lib/current-project'
 import { homeProjects } from '@/lib/home-project'
+import { ProjectFinishedNotice } from '@/components/home/project-finished-notice'
 import { ProjectHome } from '@/components/home/project-home'
+import { TeamChangeNotice } from '@/components/home/team-change-notice'
 import { TeacherViewNotice } from '@/components/home/teacher-view-notice'
 import { TermsNotice } from '@/components/home/terms-notice'
 import { WaitingCard } from '@/components/home/waiting-card'
 import { TERMS_EFFECTIVE, showTeacherViewNotice, showTermsNotice } from '@/lib/terms-notice'
+import { finishedSince } from '@/lib/finished-notice'
+import { loadTeamChanges } from '@/lib/team-change'
 import { nextStep } from '@/lib/next-step'
 import { classHref } from '@/lib/nav'
-import { formatDateWithWeekday, formatFullDate, tokyoToday } from '@/lib/date'
+import { formatDateWithWeekday, formatFullDate, formatPastDate, tokyoToday } from '@/lib/date'
 import { NextStepCard } from '@/components/next-step-card'
 import { JoinClassButton } from '@/components/join-class-button'
 import { Landing } from '@/components/landing/landing'
@@ -75,12 +79,19 @@ export default async function Home({
   // (components/home/project-home.tsx), the one due soonest, with a link to
   // the others. RLS returns only the projects of pods I am in.
   const now = new Date()
-  const [{ data: projectRows }, { closed }, { data: profile }, { data: memberships }, { data: pods }, asks, pollAsks, jar, t, locale] = await Promise.all([
+  const [{ data: projectRows }, { data: finishedRows }, { closed }, { data: profile }, { data: memberships }, { data: pods }, asks, pollAsks, teamChanges, jar, t, locale] = await Promise.all([
     supabase
       .from('projects')
       .select('id, title, deadline, created_at, pairings!inner(class_id, status)')
       .eq('pairings.status', 'active')
       .eq('status', 'active'),
+    supabase
+      .from('projects')
+      .select('id, title, finished_at, pairings!inner(class_id, status)')
+      .eq('pairings.status', 'active')
+      .eq('status', 'done')
+      .gte('finished_at', finishedSince(now))
+      .order('finished_at', { ascending: false }),
     // 0064: a closed class is left out of Home; クラス still lists it.
     loadClosedClasses(supabase),
     supabase.from('profiles').select('display_name, can_create_classes').eq('id', user.id).single(),
@@ -97,6 +108,7 @@ export default async function Home({
       .eq('pairings.status', 'active'),
     loadAsks(supabase, user.id),
     loadPollAsks(supabase, user.id, now),
+    getTranslations('common').then((tCommon) => loadTeamChanges(supabase, user.id, tCommon('unknownPerson'))),
     cookies(),
     getTranslations('home'),
     getLocale() as Promise<Locale>,
@@ -142,6 +154,9 @@ export default async function Home({
   const cardAddsClass = !homeClassId && (step.kind === 'join' || step.kind === 'createClass')
   const tClasses = await getTranslations('classes')
   const className = new Map(classes.filter((c) => !c.organizer).map((c) => [c.id, c.name]))
+  const finished = ((finishedRows ?? []) as unknown as { id: string; title: string; finished_at: string; pairings: { class_id: string } }[]).filter((p) =>
+    className.has(p.pairings.class_id)
+  )
   // 次にやること already has the first invitation, when it is on the page.
   const stepInvites = !homeClassId && step.kind === 'invitation' ? step.classId : null
 
@@ -170,6 +185,24 @@ export default async function Home({
           locale={locale}
           focusAfter="home-title"
         />
+
+        {/* What changed without me: the teacher moved me, or a teammate finished the project. */}
+        {teamChanges
+          .filter((c) => className.has(c.classId))
+          .map((c) => (
+            <TeamChangeNotice key={c.classId} {...c} className={className.get(c.classId)!} focusAfter="home-title" />
+          ))}
+        {finished.map((p) => (
+          <ProjectFinishedNotice
+            key={p.id}
+            classId={p.pairings.class_id}
+            projectId={p.id}
+            title={p.title}
+            finishedAt={p.finished_at}
+            date={formatPastDate(p.finished_at, locale, now)}
+            focusAfter="home-title"
+          />
+        ))}
 
         {/* 2026-12-19: people from before the login page's consent line are told once that the 利用規約 apply from 1 January 2027. */}
         {showTermsNotice(tokyoToday(now), signedUp) && <TermsNotice effectiveLabel={formatFullDate(TERMS_EFFECTIVE, locale)} />}

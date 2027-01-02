@@ -423,7 +423,7 @@ export default async function ClassPodsPage({
                             ) : (
                               <InviteForm podId={podId} eligibleClassmates={eligibleClassmates} />
                             )}
-                            <LeavePodButton classId={classId} podId={podId} />
+                            <LeavePodButton classId={classId} podId={podId} alone={podMembers.length === 1} />
                           </div>
                         </RuleSnap>
                       </div>

@@ -5,13 +5,16 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
-import { smallButtonClass } from '@/components/buttons'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { leavePod } from './actions'
 
 // ポッドを抜ける, with the same in-place confirm as 削除 in あなたの最近の記録:
 // focus goes to キャンセル (the safe choice), Escape backs out, and backing out
 // returns focus to ポッドを抜ける.
-export function LeavePodButton({ classId, podId }: { classId: string; podId: string }) {
+//
+// `alone`: I am the last one in the team, so it goes with its project and
+// everything in it. Said before the button is pressed, and in the question.
+export function LeavePodButton({ classId, podId, alone }: { classId: string; podId: string; alone: boolean }) {
   const t = useTranslations('pods')
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<ErrorKey | null>(null)
@@ -29,7 +32,7 @@ export function LeavePodButton({ classId, podId }: { classId: string; podId: str
   function handleLeave() {
     setError(null)
     startTransition(async () => {
-      const result = await trySend(leavePod(classId, podId))
+      const result = await trySend(leavePod(classId, podId, alone))
       if (result.error) setError(result.error)
       // On success the page re-renders without this pod, and this unmounts.
     })
@@ -46,7 +49,7 @@ export function LeavePodButton({ classId, podId }: { classId: string; podId: str
         >
           {t('leavePod')}
         </button>
-        <p className="pt-1 text-[13px] leading-6 text-muted">{t('leaveHint')}</p>
+        <p className="pt-1 text-[13px] leading-6 text-muted">{t(alone ? 'leaveHintAlone' : 'leaveHint')}</p>
       </div>
     )
   }
@@ -60,24 +63,24 @@ export function LeavePodButton({ classId, podId }: { classId: string; podId: str
       }}
       className="flex flex-col gap-2 rounded-lg border border-accent-text bg-page-bg p-3"
     >
-      <p id={`leave-confirm-${podId}`} className="text-sm text-ink">
-        {t('leaveConfirm')}
+      <p id={`leave-confirm-${podId}`} className="text-sm leading-7 text-ink">
+        {t(alone ? 'leaveConfirmAlone' : 'leaveConfirm')}
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={handleLeave}
           disabled={isPending}
-          className="btn inline-flex h-11 items-center rounded-full bg-accent px-4 text-sm font-semibold text-white disabled:opacity-50"
+          className={primaryButtonClass}
         >
-          {isPending ? t('leaving') : t('leaveYes')}
+          {isPending ? t('leaving') : t(alone ? 'leaveYesAlone' : 'leaveYes')}
         </button>
         <button
           ref={cancelRef}
           type="button"
           onClick={() => setConfirming(false)}
           disabled={isPending}
-          className="inline-flex h-11 items-center rounded-lg border border-ink bg-surface px-4 text-sm font-semibold text-ink disabled:opacity-50"
+          className={secondaryButtonClass}
         >
           {t('leaveNo')}
         </button>

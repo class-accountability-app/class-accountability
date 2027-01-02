@@ -10,7 +10,7 @@ import { Fold } from '@/components/fold'
 import { ProgressBar } from '@/components/progress-bar'
 import { chosenStart, formatMeeting, loadMeetingNotes, loadPolls, pastMeetings } from '../../meetings/load'
 import { STATUS_PILL_CLASS, taskValueText, type TaskRow } from '../../load'
-import { CopyProjectButton } from './copy-button'
+import { CopyProjectButton, ReopenProjectButton } from './go-on-buttons'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('history')
@@ -197,7 +197,8 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
           </section>
         )}
 
-        <div className="rule-card px-5 py-5">
+        <div className="rule-card flex flex-col gap-5 px-5 py-5">
+          <ReopenProjectButton classId={classId} projectId={project.id} />
           <CopyProjectButton classId={classId} projectId={project.id} />
         </div>
       </div>

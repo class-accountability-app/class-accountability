@@ -6,11 +6,32 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
-import { secondaryButtonClass } from '@/components/buttons'
-import { copyProject } from '../../actions'
+import { secondaryButtonClass, wrappingButtonClass } from '@/components/buttons'
+import { copyProject, reopenProject } from '../../actions'
 
 // Start a new project with this one's tasks (no owners, no dates, not done).
 export function CopyProjectButton({ classId, projectId }: { classId: string; projectId: string }) {
+  return <GoOnButton classId={classId} projectId={projectId} action={copyProject} words="copy" />
+}
+
+// Take the finish back (0075): everything as it was, for the whole team.
+// No question first, because finishing it again is as easy.
+export function ReopenProjectButton({ classId, projectId }: { classId: string; projectId: string }) {
+  return <GoOnButton classId={classId} projectId={projectId} action={reopenProject} words="reopen" />
+}
+
+// A sentence and its button; then the board.
+function GoOnButton({
+  classId,
+  projectId,
+  action,
+  words,
+}: {
+  classId: string
+  projectId: string
+  action: typeof copyProject
+  words: 'copy' | 'reopen'
+}) {
   const t = useTranslations('wrapUp')
   const tCommon = useTranslations('common')
   const router = useRouter()
@@ -19,15 +40,15 @@ export function CopyProjectButton({ classId, projectId }: { classId: string; pro
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] leading-6 text-muted">{t('copyHint')}</p>
+      <p className="text-[13px] leading-6 text-muted">{t(`${words}Hint`)}</p>
       <button
         type="button"
         disabled={isPending}
-        className={`${secondaryButtonClass} w-full`}
+        className={`${secondaryButtonClass} ${wrappingButtonClass} w-full`}
         onClick={() =>
           startTransition(async () => {
             setError(null)
-            const result = await trySend(copyProject(classId, projectId))
+            const result = await trySend(action(classId, projectId))
             if (result.error) {
               setError(result.error)
               return
@@ -36,7 +57,7 @@ export function CopyProjectButton({ classId, projectId }: { classId: string; pro
           })
         }
       >
-        {isPending ? tCommon('working') : t('copy')}
+        {isPending ? tCommon('working') : t(words)}
       </button>
       <FormError error={error} />
     </div>

@@ -8,6 +8,7 @@ import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { ConfirmDelete } from '@/components/confirm-delete'
+import { OpenedFields } from '@/components/opened-fields'
 import { controlClass } from '../create-project-form'
 import { deleteProject, updateProject } from '../edit-actions'
 
@@ -19,7 +20,8 @@ const FIELD_FOR_ERROR: Partial<Record<ErrorKey, Field>> = {
   checkinEveryInvalid: 'checkin_every',
 }
 
-// The project's name, deadline and check-in rhythm (0063).
+// The project's name, deadline and check-in rhythm (0063). Only what was
+// changed here is saved: a teammate may have the page open too.
 export function EditProjectForm({
   classId,
   project,
@@ -56,6 +58,7 @@ export function EditProjectForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="rule-card flex flex-col gap-5 px-5 py-5">
+      <OpenedFields values={{ title: project.title, deadline: project.deadline ?? '', checkin_every: String(project.checkinEvery) }} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-title`} className="text-sm font-semibold text-ink">
           {t('titleLabel')}
