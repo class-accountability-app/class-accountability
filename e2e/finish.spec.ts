@@ -58,3 +58,51 @@ test('a project finished early has no tick on its summary', async ({ signUp, t }
   await expect(page.getByText(t('wrapUp.percent', { percent: 40 }), { exact: true })).toBeVisible()
   await expect(page.getByText(/✓/)).toHaveCount(0)
 })
+
+test('finishing says what isn’t done, teammates read it on Home, and anyone reopens it', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  for (const title of ['Slides', 'Handout']) await addTask(yui, t, { title, count: { unit: 'p', goal: 10 } })
+
+  const { page } = yui
+  // The board's list of finished projects: there once it is saved.
+  const past = page.getByRole('main').getByRole('link', { name: 'Final presentation', exact: true })
+  await button(page, t('project.finish.button')).click()
+  await expect(page.getByText(t('project.deadlinePassed.openTasks', { count: 2 }))).toBeVisible()
+  await button(page, t('project.finish.confirm')).click()
+  await expect(past).toBeVisible()
+  const title = t('home.finished.title', { title: 'Final presentation' })
+  // Not on the device that finished it.
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('region', { name: title })).toHaveCount(0)
+
+  await ken.page.goto('/')
+  const note = ken.page.getByRole('region', { name: title })
+  await expect(note).toBeVisible()
+  await expectNoSidewaysScroll(ken.page)
+  await expectAccessible(ken.page, 'Home after a teammate finished the project')
+  await note.getByRole('link', { name: t('home.finished.see') }).click()
+  await ken.page.waitForURL(/\/history\//)
+  await expectNoSidewaysScroll(ken.page)
+  await button(ken.page, t('wrapUp.reopen')).click()
+  await ken.page.waitForURL(/\/project$/)
+  await expect(taskRow(ken.page, 'Slides')).toBeVisible()
+  await page.goto(`${classPath}/project`)
+  await button(taskRow(page, 'Slides'), t('project.log.open')).click()
+  await taskRow(page, 'Slides').getByLabel(t('project.log.amountCount', { unit: 'p' })).fill('4')
+  await button(taskRow(page, 'Slides'), t('project.log.submit')).click()
+  await expect(page.getByText(t('project.log.saved'))).toBeVisible()
+
+  // Finished again: told again, until わかりました.
+  await button(page, t('project.finish.button')).click()
+  await button(page, t('project.finish.confirm')).click()
+  await expect(past).toBeVisible()
+  await ken.page.goto('/')
+  await button(note, t('home.finished.ok')).click()
+  await expect(note).toHaveCount(0)
+  await ken.page.reload()
+  await expect(ken.page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(note).toHaveCount(0)
+})

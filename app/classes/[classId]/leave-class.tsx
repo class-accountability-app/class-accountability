@@ -18,7 +18,7 @@ export function LeaveClass({ classId, name, team }: { classId: string; name: str
       title={t('title', { name })}
       body={t(`body.${team}`)}
       confirm={t('confirm')}
-      onDelete={() => leaveClass(classId)}
+      onDelete={() => leaveClass(classId, team === 'alone')}
       onDone={() => router.replace('/classes')}
     />
   )

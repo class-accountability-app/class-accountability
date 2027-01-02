@@ -41,6 +41,7 @@ test('a team’s card is folded with its names, and opens to rename it and take 
   await expect(card.getByRole('heading', { name: 'Peas' })).toBeVisible()
   // It stays open after a save.
   await card.getByLabel(t('organizer.moveLabel', { name: 'Ken' })).selectOption({ label: t('organizer.removeFromTeam') })
+  await button(card, t('organizer.ask.confirmRemove')).click()
   await expect(card.getByLabel(t('organizer.moveLabel', { name: 'Ken' }))).toHaveCount(0)
   await expect(name).toBeVisible()
   await expectNoSidewaysScroll(page)

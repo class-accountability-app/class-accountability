@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, logServerError, toErrorKey, type ActionResult } from '@/lib/errors'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimit } from './team-limit'
+import { myTeamSize } from './team-size-now'
 
 // Invitations keep a soft cap — no DB constraint (see 0003 decision log).
 // Checked here, not enforced atomically; see 0004's comment on the accept
@@ -72,7 +73,10 @@ export async function createPod(classId: string): Promise<ActionResult> {
 // leave_pod (0016) removes only my own row, cancels the invites I sent for
 // the pod, and removes the pod if I was the last one in it. Afterwards I can
 // start or join another pod in this class.
-export async function leavePod(classId: string, podId: string): Promise<ActionResult> {
+//
+// `alone`: the question said that the team goes too, with its project. Someone
+// else may have left since the page was opened, so that is looked at again.
+export async function leavePod(classId: string, podId: string, alone: boolean): Promise<ActionResult> {
   const supabase = await createClient()
   const {
     data: { user },
@@ -80,6 +84,11 @@ export async function leavePod(classId: string, podId: string): Promise<ActionRe
 
   if (!user) {
     return { error: 'signedOut' }
+  }
+
+  if (!alone && (await myTeamSize(supabase, user.id, classId)) === 1) {
+    revalidatePath(`/classes/${classId}`)
+    return { error: 'teamOfOne' }
   }
 
   const { error } = await supabase.rpc('leave_pod', { target_pod: podId })

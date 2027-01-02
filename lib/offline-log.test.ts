@@ -44,6 +44,7 @@ describe('afterSending', () => {
 
   it('says why an entry is refused for good', () => {
     expect(afterSending('notOwnTask')).toEqual({ refused: 'notMine' })
+    expect(afterSending('taskNotFound')).toEqual({ refused: 'notMine' })
     expect(afterSending('projectFinished')).toEqual({ refused: 'finished' })
     expect(afterSending('logAmountInvalid')).toEqual({ refused: 'invalid' })
     expect(afterSending('tooLong')).toEqual({ refused: 'invalid' })

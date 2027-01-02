@@ -11,6 +11,7 @@ import { isProjectTemplateKey, templateTasks } from '@/lib/project-templates'
 import { openLoads, shareOut } from '@/lib/team-balance'
 import { checkStuckNote } from '@/lib/stuck'
 import { teamDone, type TeamDone } from '@/lib/celebrate'
+import { chooseProject } from './switch-actions'
 
 // Group projects (0022). The database decides who may do what: any pod member
 // starts the project and edits its tasks, only a task's owner logs on it. The
@@ -97,13 +98,22 @@ export async function createProject(classId: string, formData: FormData): Promis
 }
 
 // 0033: any member marks the team's project finished. It stays as history and
-// the team can start the next one.
+// the team can start the next one, or reopen it.
 export async function finishProject(classId: string, projectId: string): Promise<ActionResult> {
   const supabase = await createClient()
   const { error } = await supabase.rpc('finish_project', { p_project: projectId })
   if (error) return { error: toErrorKey('finishProject', error) }
   refresh(classId)
   return { error: null }
+}
+
+// プロジェクトを再開する (0075): any member takes a finish back. The board shows
+// it again, also when the team has started another one since.
+export async function reopenProject(classId: string, projectId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('reopen_project', { p_project: projectId })
+  if (error) return { error: toErrorKey('reopenProject', error, { [DB_CODES.insufficientPrivilege]: 'notAllowed' }) }
+  return chooseProject(classId, projectId)
 }
 
 // A project started without tasks: add one template's tasks in one go. Only
@@ -226,7 +236,8 @@ export async function addTask(classId: string, projectId: string, formData: Form
 }
 
 // 担当する: take a task nobody owns. Only an unowned task changes hands here,
-// so two people tapping at once can't take it from each other.
+// so two people tapping at once can't take it from each other. A task someone
+// else wrote in Study Pods becomes an ordinary one, with its count (0075).
 export async function claimTask(classId: string, taskId: string): Promise<ActionResult> {
   const supabase = await createClient()
   const {
@@ -449,10 +460,12 @@ export async function logTaskProgress(
     source: 'manual',
   })
   if (error && error.code !== DB_CODES.uniqueViolation) {
-    // RLS refuses an entry on someone else's task (or a status-only task).
+    // RLS refuses an entry on a task that isn't mine any more: it was passed
+    // on, deleted, or I am in another team now (then I can't read it either).
+    const gone = error.code === DB_CODES.insufficientPrivilege && before === null
     return {
       error: toErrorKey('logTaskProgress', error, {
-        [DB_CODES.insufficientPrivilege]: 'notOwnTask',
+        [DB_CODES.insufficientPrivilege]: gone ? 'taskNotFound' : 'notOwnTask',
         [DB_CODES.dailyLimit]: 'progressDailyLimit',
       }),
     }

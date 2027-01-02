@@ -92,3 +92,40 @@ test('the board starts with the team’s status and my tasks, and the invite is 
   await expect(page.getByRole('link', { name: t('project.back') })).toBeVisible()
   await expect(bar).toHaveCount(0)
 })
+
+test('two people editing the same task or project keep each other’s changes', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const board = `${classPath}/project`
+
+  // Both have the task open. Yui renames it, Ken sets a new goal.
+  const task = await taskRow(yui.page, 'Slides').getByRole('link', { name: `${t('project.editTask')} Slides` }).getAttribute('href')
+  for (const { page } of [yui, ken]) {
+    await page.goto(task!)
+    await expect(page.getByLabel(t('project.newTask.name'), { exact: true })).toHaveValue('Slides')
+  }
+  await yui.page.getByLabel(t('project.newTask.name'), { exact: true }).fill('Slides and notes')
+  await button(yui.page, t('taskEdit.save')).click()
+  await yui.page.waitForURL(/\/project$/)
+  await ken.page.getByLabel(t('project.newTask.goal'), { exact: true }).fill('20')
+  await button(ken.page, t('taskEdit.save')).click()
+  await ken.page.waitForURL(/\/project$/)
+  await expect(taskRow(ken.page, 'Slides and notes').getByText(t('project.valueCount', { total: '0', target: '20', unit: 'p' })).first()).toBeVisible()
+
+  // And the project: Ken sets a deadline, Yui renames it.
+  for (const { page } of [yui, ken]) {
+    await page.goto(`${board}/edit`)
+    await expect(page.getByLabel(t('project.titleLabel'), { exact: true })).toHaveValue('Final presentation')
+  }
+  await ken.page.getByLabel(t('project.deadlineLabel'), { exact: true }).fill('2099-03-01')
+  await button(ken.page, t('projectEdit.save')).click()
+  await ken.page.waitForURL(/\/project$/)
+  await yui.page.getByLabel(t('project.titleLabel'), { exact: true }).fill('Final report')
+  await button(yui.page, t('projectEdit.save')).click()
+  await yui.page.waitForURL(/\/project$/)
+  await yui.page.goto(`${board}/edit`)
+  await expect(yui.page.getByLabel(t('project.titleLabel'), { exact: true })).toHaveValue('Final report')
+  await expect(yui.page.getByLabel(t('project.deadlineLabel'), { exact: true })).toHaveValue('2099-03-01')
+})

@@ -9,6 +9,7 @@ import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { ConfirmDelete } from '@/components/confirm-delete'
+import { OpenedFields } from '@/components/opened-fields'
 import { controlClass } from '../../create-project-form'
 import { deleteTask, updateTask } from '../../edit-actions'
 
@@ -23,7 +24,8 @@ const FIELD_FOR_ERROR: Partial<Record<ErrorKey, Field>> = {
 }
 
 // A task's name, unit, goal and due day (0063). Any team member may change
-// them, as any may add a task.
+// them, as any may add a task, also two at once: only what was changed here
+// is saved.
 export function EditTaskForm({
   classId,
   task,
@@ -81,6 +83,9 @@ export function EditTaskForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="rule-card flex flex-col gap-5 px-5 py-5">
+      <OpenedFields
+        values={{ title: task.title, unit: task.unit ?? '', target_amount: String(task.targetAmount ?? ''), due: task.due ?? '' }}
+      />
       {field('title', t('name'), <input type="text" maxLength={120} defaultValue={task.title} {...control('title')} />)}
       {task.metric === 'count' &&
         field('unit', t('unit'), <input type="text" maxLength={20} defaultValue={task.unit ?? ''} placeholder={t('unitPlaceholder')} {...control('unit')} />)}

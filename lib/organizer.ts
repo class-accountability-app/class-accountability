@@ -31,6 +31,12 @@ export function groupRoster(rows: readonly RosterRow[]): { unassigned: RosterRow
   return { unassigned, teams }
 }
 
+// Moving this student leaves nobody in their team: it goes with its project.
+export function isLastInTeam(rows: readonly RosterRow[], userId: string): boolean {
+  const pod = rows.find((r) => r.user_id === userId)?.pod_id ?? null
+  return pod !== null && rows.filter((r) => r.pod_id === pod).length === 1
+}
+
 // How auto-split will divide `waiting` students into teams of about `size`:
 // the team sizes, as the database does it (round robin, differ by at most 1).
 export function splitPreview(waiting: number, size: number): number[] {

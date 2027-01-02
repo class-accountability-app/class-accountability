@@ -93,6 +93,23 @@
       "invitation": "You’re invited to a team in {className}.",
       "seeInvitation": "See the invitation",
       "poll": "Say when you can make the meeting “{title}”."
+    },
+    "finished": {
+      "title": "“{title}” is finished",
+      "body": "Someone in your team finished it on {date}. If there is more to do, you can reopen it from its summary.",
+      "see": "See the summary",
+      "ok": "Got it"
+    },
+    "teamChange": {
+      "title": "Your teacher changed your team",
+      "titleNew": "Your teacher put you in a team",
+      "nowWith": "{className}: you’re now in a team with {names}.",
+      "nowAlone": "{className}: you’re the only one in your team for now.",
+      "nowNone": "{className}: you’re not in a team now. You can start a new one or join a friend’s.",
+      "stays": "Your tasks in the old team went back to unassigned, and the numbers you logged stayed with it.",
+      "gone": "You were the only one in your old team, so the team and its project are gone.",
+      "texts": "Text you wrote in Study Pods for the old team is in “Download my data” in Settings.",
+      "ok": "Got it"
     }
   },
   "login": {
@@ -233,7 +250,7 @@
     "organizerNote": "You run this class. On this page you put students into teams, hand out projects and post announcements. Each team’s board is view only. Students’ writing and memos on progress entries are never shown.",
     "studentCount": "{count, plural, one {# student has joined} other {# students have joined}}",
     "leavePod": "Leave this team",
-    "leaveConfirm": "Leave this team? Your tasks go back to unassigned and teammates won't see your progress any more. The numbers you logged stay.",
+    "leaveConfirm": "Leave this team? Your tasks go back to unassigned and teammates won't see your progress any more. The numbers you logged stay. You won’t be able to open text you wrote in Study Pods, so export anything you want to keep first.",
     "leaveYes": "Leave",
     "leaveNo": "Cancel",
     "leaving": "Leaving…",
@@ -249,7 +266,10 @@
     "requestHint": "You join when a member of this team says yes.",
     "inviteHint": "They get an invitation in the app and join once they accept.",
     "leaveHint": "Your tasks go back to unassigned. The numbers you logged stay.",
-    "inviteNotTeam": "To bring someone into your team, use the team code and QR under “Your team”, or “Invite a classmate to your team”."
+    "inviteNotTeam": "To bring someone into your team, use the team code and QR under “Your team”, or “Invite a classmate to your team”.",
+    "leaveConfirmAlone": "Leave this team? You’re the only one in it, so the team and its project go too, with everything logged and written in them. This can’t be undone. Export any text you want to keep first.",
+    "leaveYesAlone": "Leave and delete the team",
+    "leaveHintAlone": "You’re the only one in this team, so if you leave, the team and its project go too."
   },
   "units": {
     "character_count": "{count, plural, one {# character} other {# characters}}"
@@ -332,8 +352,8 @@
     "projectExists": "Your team’s project has already been started. Please reload the page.",
     "taskOwnerNotInPod": "Only members of this team can own a task.",
     "taskTaken": "Another member has already taken this task.",
-    "taskNotFound": "This task couldn’t be found. It may have been deleted.",
-    "notOwnTask": "You can only log progress on tasks you own.",
+    "taskNotFound": "This task couldn’t be found. It may have been deleted, or your team may have changed.",
+    "notOwnTask": "You don’t own this task any more, so this wasn’t saved. Reload the page to see who does.",
     "checkinAlready": "You’ve already shared for this check-in. The next one opens soon.",
     "pollTitleTooLong": "Please keep the title to 60 characters or fewer.",
     "pollTimesTooFew": "Please suggest at least 2 times.",
@@ -406,7 +426,8 @@
     "projectTasksFull": "A project can have up to 100 tasks. Delete one you don’t need before adding another.",
     "teamProjectsFull": "A team can have up to 20 projects at once. Mark one as finished before you start another.",
     "teacherCannotJoin": "A teacher account can’t join a class or team as a student.",
-    "studentCannotTeach": "A student account can’t be changed into a teacher account."
+    "studentCannotTeach": "A student account can’t be changed into a teacher account.",
+    "teamOfOne": "Only one person is in this team now, so the team and its project would go too. Please check again."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -1364,7 +1385,7 @@
     "finish": {
       "button": "Finish project",
       "confirmTitle": "Finish this project?",
-      "confirmBody": "Once finished, nobody can log on its tasks, check in or schedule meetings for it. Its numbers stay as history, and your team can start the next project.",
+      "confirmBody": "This finishes it for the whole team: nobody can log on its tasks, check in or schedule meetings for it. Its numbers stay as history. If it was a mistake, you can reopen it from its summary.",
       "confirm": "Finish",
       "cancel": "Cancel"
     },
@@ -1466,7 +1487,8 @@
       "bodyDocument": "The text written in Study Pods and its history go too. This can’t be undone. Export any text you want to keep first.",
       "bodyGoogle": "Everything logged on it goes too. This can’t be undone. The file in Google Drive stays.",
       "confirm": "Delete",
-      "notAllowed": "Only the owner can delete this task. A task nobody owns can be deleted by anyone in the team, unless it holds someone else’s writing."
+      "notAllowed": "Only the owner can delete this task. A task nobody owns can be deleted by anyone in the team, unless it holds someone else’s writing.",
+      "holdsText": "This task can’t be deleted: it still holds text that an earlier owner wrote in Study Pods."
     }
   },
   "projectEdit": {
@@ -1808,7 +1830,7 @@
     "swapWith": "Swap with someone in {team}",
     "swapOption": "⇄ {name}",
     "unassignedHint": "Tick students to make a new team, or use the menu on the right to add one to an existing team. A menu choice applies at once.",
-    "moveHint": "Open a team to rename it or move its students. Choosing from the menu next to a name moves the student at once. Their tasks go back to unassigned; the numbers they logged stay.",
+    "moveHint": "Open a team to rename it or move its students. Choose from the menu next to a name, and you’ll be asked before anyone moves.",
     "teamSizeHeading": "Team size limit",
     "teamSizeLabel": "Most people in one team",
     "teamSizeOption": "{n}",
@@ -1816,7 +1838,20 @@
     "teamSizeSaved": "Saved.",
     "teamSizeHint": "Applies to every team in this class (joining by code, invitations and your own team tools). Lowering it never removes anyone; a team at the limit just can’t take anyone new.",
     "teamSizeOver": "Teams over the limit: {count}. Their members stay; nobody new can join.",
-    "byHand": "Choose the students for a team ({count})"
+    "byHand": "Choose the students for a team ({count})",
+    "ask": {
+      "move": "Move {name} to “{team}”?",
+      "remove": "Take {name} out of “{team}”?",
+      "swap": "Swap {name} and {other}?",
+      "body": "Their tasks go back to unassigned, and the numbers they logged stay with the team they’re in now. Their Home will say that their team changed.",
+      "bodySwap": "Their tasks go back to unassigned, and the numbers they logged stay with the teams they’re in now. Both will see on Home that their team changed.",
+      "bodyAlone": "{name} is the only one in “{team}”, so “{team}” and its project go too, with everything logged and written in them. This can’t be undone.",
+      "confirmMove": "Move",
+      "confirmRemove": "Take out",
+      "confirmSwap": "Swap",
+      "confirmMoveAlone": "Move and delete the team",
+      "confirmRemoveAlone": "Take out and delete the team"
+    }
   },
   "teamName": {
     "unnamed": "No team name yet",
@@ -1839,7 +1874,9 @@
     "copyHint": "Start your next project with the same tasks (owners, due dates and progress are reset).",
     "copy": "Start a new project with these tasks",
     "meetings": "Meetings",
-    "meetingNote": "Meeting note"
+    "meetingNote": "Meeting note",
+    "reopenHint": "Is there more to do? Reopen it, and the whole team can log and check in again.",
+    "reopen": "Reopen this project"
   },
   "timeline": {
     "heading": "Timeline",
@@ -1867,11 +1904,11 @@
     "notesUpdated": "Last updated: {name}, {when}",
     "notesSave": "Save notes",
     "notesSaved": "Saved",
-    "milestonesHeading": "Progress checkpoints",
-    "milestonesWhy": "Show teams checkpoints such as \"30% by 20 November\". Each team sees the next one on its board; here you see only how many teams reached each.",
+    "milestonesHeading": "Progress milestones",
+    "milestonesWhy": "Show teams milestones such as \"30% by 20 November\". Each team sees the next one on its board; here you see only how many teams reached each.",
     "milestoneLine": "{percent}% by {date}",
     "milestoneReached": "{reached}/{teams} teams reached",
-    "milestoneDelete": "Delete this checkpoint",
+    "milestoneDelete": "Delete this milestone",
     "milestoneTitleLabel": "Milestone name",
     "milestoneTitleExample": "e.g. Outline ready",
     "milestoneDueLabel": "Date",

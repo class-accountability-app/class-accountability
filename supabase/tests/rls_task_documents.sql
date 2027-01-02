@@ -295,11 +295,11 @@ begin
 end $$;
 
 -- Deleting the task takes its text, versions and progress with it.
-delete from public.project_tasks where id = '00000000-0000-4000-8000-000000300101';
 do $$
 declare
   t1 constant uuid := '00000000-0000-4000-8000-000000300101';
 begin
+  delete from public.project_tasks where id = t1;
   if exists (select 1 from public.task_documents where task_id = t1)
      or exists (select 1 from public.task_document_versions where task_id = t1)
      or exists (select 1 from public.task_progress where task_id = t1) then

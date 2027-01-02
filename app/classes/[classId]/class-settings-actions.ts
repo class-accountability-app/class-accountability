@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
 import { CLASS_FIELDS, checkClassDetails } from '@/lib/class-details'
+import { myTeamSize } from './team-size-now'
 
 // Leaving, correcting, closing and deleting a class (0064). The database
 // checks who may; these only turn its answers into clear messages. A class
@@ -11,9 +12,19 @@ import { CLASS_FIELDS, checkClassDetails } from '@/lib/class-details'
 // refreshes the whole layout.
 const refresh = () => revalidatePath('/', 'layout')
 
-// このクラスを抜ける (a student), which also leaves their team in it.
-export async function leaveClass(classId: string): Promise<ActionResult> {
+// このクラスを抜ける (a student), which also leaves their team in it. `alone`:
+// the question said that the team goes too (as leavePod in ./actions.ts).
+export async function leaveClass(classId: string, alone: boolean): Promise<ActionResult> {
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'signedOut' }
+  if (!alone && (await myTeamSize(supabase, user.id, classId)) === 1) {
+    revalidatePath(`/classes/${classId}`)
+    return { error: 'teamOfOne' }
+  }
+
   const { error } = await supabase.rpc('leave_class', { p_class: classId })
   if (error) return { error: toErrorKey('leaveClass', error, { [DB_CODES.organizerNoPod]: 'notInClass' }) }
   refresh()

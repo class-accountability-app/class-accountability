@@ -13,6 +13,7 @@ import { primaryButtonClass, secondaryButtonClass, smallButtonClass, wrappingBut
 import { SmallArrow } from '@/components/small-arrow'
 import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
+import { markFinishSeen } from '@/lib/finished-notice'
 import { trySend } from '@/lib/try-send'
 
 // The first line of one of my tasks: a round check that finishes it with one
@@ -184,9 +185,11 @@ export function ClaimButton({ classId, taskId }: { classId: string; taskId: stri
 }
 
 // プロジェクトを完了する (0033): a small button first, then a confirm step that says
-// what finishing means, so nobody ends the team's project by a stray tap.
-export function FinishProjectButton({ classId, projectId }: { classId: string; projectId: string }) {
+// what finishing means and what isn't done yet, so nobody ends the team's
+// project by a stray tap. It can be reopened from its summary (0075).
+export function FinishProjectButton({ classId, projectId, openTasks }: { classId: string; projectId: string; openTasks: number }) {
   const t = useTranslations('project.finish')
+  const tOpen = useTranslations('project.deadlinePassed')
   const tCommon = useTranslations('common')
   const router = useRouter()
   const [asking, setAsking] = useState(false)
@@ -212,6 +215,7 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
       <p ref={stepRef} id={`finish-${projectId}`} tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
         {t('confirmTitle')}
       </p>
+      {openTasks > 0 && <p className="text-sm leading-7 font-semibold text-ink">{tOpen('openTasks', { count: openTasks })}</p>}
       <p className="text-[13px] leading-7 text-muted">{t('confirmBody')}</p>
       <div className="flex flex-wrap gap-3.5 pt-3.5">
         <button
@@ -226,6 +230,7 @@ export function FinishProjectButton({ classId, projectId }: { classId: string; p
                 setError(result.error)
                 return
               }
+              markFinishSeen(projectId)
               // A different page comes next: start at its top (app/layout.tsx).
               focusHeading('main')
               router.refresh()

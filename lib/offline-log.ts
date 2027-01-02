@@ -56,6 +56,7 @@ export function sortQueue(
 // Each has the reason the student reads.
 const REFUSED_FOR_GOOD: ReadonlyMap<ErrorKey, RefusedReason> = new Map<ErrorKey, RefusedReason>([
   ['notOwnTask', 'notMine'],
+  ['taskNotFound', 'notMine'],
   ['projectFinished', 'finished'],
   ['logAmountInvalid', 'invalid'],
   ['tooLong', 'invalid'],

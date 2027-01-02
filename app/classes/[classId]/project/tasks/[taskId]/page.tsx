@@ -131,7 +131,12 @@ export default async function EditTaskPage({ params }: { params: Promise<{ class
             body={t(task.input_mode === 'document' ? 'delete.bodyDocument' : source ? 'delete.bodyGoogle' : 'delete.body')}
           />
         ) : (
-          canDelete === false && <p className="px-0.5 text-[13px] leading-7 text-muted">{t('delete.notAllowed')}</p>
+          // Mine or nobody's, and still refused: someone else's text hangs on it (0075).
+          canDelete === false && (
+            <p className="px-0.5 text-[13px] leading-7 text-muted">
+              {t(mine || task.owner_id === null ? 'delete.holdsText' : 'delete.notAllowed')}
+            </p>
+          )
         )}
       </div>
     </div>
