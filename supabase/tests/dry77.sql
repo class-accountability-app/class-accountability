@@ -467,8 +467,14 @@ insert into public.pod_invitations (id, pod_id, class_id, inviter_id, invitee_id
    '00000000-0000-4000-8000-0000000077e5', '00000000-0000-4000-8000-0000000077e5', 'request'),
   ('00000000-0000-4000-8000-000000770e02', '00000000-0000-4000-8000-0000000077f2', '00000000-0000-4000-8000-00000077c1a5',
    '00000000-0000-4000-8000-0000000077e5', '00000000-0000-4000-8000-0000000077e5', 'request');
-with gone as (delete from public.pod_invitations where id = '00000000-0000-4000-8000-000000770e02' returning 1)
-select set_config('test.own_request', (select count(*) from gone)::text, true);
+do $$
+declare
+  n integer;
+begin
+  with gone as (delete from public.pod_invitations where id = '00000000-0000-4000-8000-000000770e02' returning 1)
+  select count(*) into n from gone;
+  if n <> 1 then raise exception 'FAIL: E couldn''t take back the request they sent'; end if;
+end $$;
 reset role;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000077f6","role":"authenticated"}', true);
 set local role authenticated;
@@ -485,9 +491,6 @@ do $$
 declare
   n integer;
 begin
-  if current_setting('test.own_request') <> '1' then
-    raise exception 'FAIL: E couldn''t take back the request they sent';
-  end if;
   with gone as (delete from public.pod_invitations where id = '00000000-0000-4000-8000-000000770e01' returning 1)
   select count(*) into n from gone;
   if n <> 0 then raise exception 'FAIL: A deleted somebody else''s request'; end if;
