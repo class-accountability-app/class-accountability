@@ -66,10 +66,12 @@ test('finishing says what isn’t done, teammates read it on Home, and anyone re
   for (const title of ['Slides', 'Handout']) await addTask(yui, t, { title, count: { unit: 'p', goal: 10 } })
 
   const { page } = yui
+  // The board's list of finished projects: there once it is saved.
+  const past = page.getByRole('main').getByRole('link', { name: 'Final presentation', exact: true })
   await button(page, t('project.finish.button')).click()
   await expect(page.getByText(t('project.deadlinePassed.openTasks', { count: 2 }))).toBeVisible()
   await button(page, t('project.finish.confirm')).click()
-  await expect(button(page, t('project.finish.button'))).toHaveCount(0)
+  await expect(past).toBeVisible()
   const title = t('home.finished.title', { title: 'Final presentation' })
   // Not on the device that finished it.
   await page.goto('/')
@@ -96,7 +98,7 @@ test('finishing says what isn’t done, teammates read it on Home, and anyone re
   // Finished again: told again, until わかりました.
   await button(page, t('project.finish.button')).click()
   await button(page, t('project.finish.confirm')).click()
-  await expect(button(page, t('project.finish.button'))).toHaveCount(0)
+  await expect(past).toBeVisible()
   await ken.page.goto('/')
   await button(note, t('home.finished.ok')).click()
   await expect(note).toHaveCount(0)
