@@ -68,7 +68,7 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 ## Google counting and pushes
 
 - Google: how a file is linked, counted and synced is in history.md, 0023 and 0026, then 0040 (Sheets rows, English words) and the 2026-11-08 entries (templates, one file per task, changing a file).
-- Pushes: 0018 (signature, subscriptions, quiet hours) and 0025 (the `push_events` queue). Later kinds: 0033, 0034, 0037, 0038, 0048 and 0052. pg_cron runs `queue-*` jobs and `flush-held-nudge-pushes`; `grep -rn "cron.schedule" supabase/migrations` lists them.
+- Pushes: 0018 (signature, subscriptions, quiet hours) and 0025 (the `push_events` queue). Later kinds: 0033, 0034, 0037, 0038, 0048, 0052 and 0076 (which also says who is left out). pg_cron runs `queue-*` jobs and `flush-held-nudge-pushes`; `grep -rn "cron.schedule" supabase/migrations` lists them.
 
 ## Alerts
 

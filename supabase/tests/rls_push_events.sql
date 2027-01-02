@@ -156,6 +156,11 @@ declare
   soon constant uuid := current_setting('test.soon')::uuid;
   n    integer;
 begin
+  -- A time that was fixed just now was told just now (0076): no reminder yet.
+  n := private.queue_meeting_reminders();
+  if n <> 0 then raise exception 'FAIL: % reminders right after the time was fixed', n; end if;
+  update public.meeting_polls set decided_at = now() - interval '7 hours' where decided_at is not null;
+
   -- Meetings: only "Soon", for both members; B still has to check in, A doesn't.
   n := private.queue_meeting_reminders();
   if n <> 2 then raise exception 'FAIL: expected 2 meeting reminders, got %', n; end if;

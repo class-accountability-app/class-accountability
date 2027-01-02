@@ -200,6 +200,21 @@ export function letDeadlinePass(person: Person): void {
   expect(changed, 'one project was moved').toBe('1')
 }
 
+// A second project for this person's team, due in five days: sooner than the
+// one without a deadline, so the board shows it first. Every project page but
+// the first is the teacher's to start (a class project), so the database does.
+export function addProject(person: Person, title: string): string {
+  const id = asDatabaseOwner(
+    person,
+    `with today as (select (now() at time zone 'Asia/Tokyo')::date as day)
+     insert into public.projects (pairing_id, title, created_by, start_date, deadline)
+     select pm.pairing_id, '${title}', u.id, today.day, today.day + 5
+     from today, auth.users u join public.pairing_members pm on pm.user_id = u.id where u.email = :'email' returning id;`
+  )
+  expect(id, 'one project was added').toMatch(/^[0-9a-f-]{36}$/)
+  return id
+}
+
 // Sets how much of today's allowance this person has used (0070).
 export function setUsedToday(person: Person, kind: 'poll' | 'progress', used: number): void {
   asDatabaseOwner(

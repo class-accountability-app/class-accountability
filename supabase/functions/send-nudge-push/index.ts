@@ -2,7 +2,8 @@
 // database queues in push_events (0025: meeting reminders, stalled tasks;
 // 0033: check-in day; 0034: a meeting poll not yet answered; 0037: a
 // teacher's announcement; 0038: the weekly digest and the team-inactive alert;
-// 0048: a task due tomorrow; 0052: a teammate started a meeting poll).
+// 0048: a task due tomorrow; 0052: a teammate started a meeting poll; 0076: a
+// meeting was fixed or called off).
 //
 // Called only by our database (0018: the nudges trigger and pg_cron at
 // 07:00 JST; 0025: pg_cron with {"events": true}), never by a browser.
@@ -16,7 +17,7 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.110.2'
 import { isQuietHours } from '../_shared/quiet-hours.ts'
-import { announcementText, pollCreatedText, checkinDueText, dueSoonText, meetingReminderText, pollVoteText, pushText, stalledTaskText, teamInactiveText, weeklyDigestText } from '../_shared/push-text.ts'
+import { announcementText, pollCreatedText, checkinDueText, dueSoonText, meetingCancelledText, meetingFixedText, meetingReminderText, pollVoteText, pushText, stalledTaskText, teamInactiveText, weeklyDigestText } from '../_shared/push-text.ts'
 import { classPath, meetingPath, projectPath } from '../_shared/push-path.ts'
 import { verifySignature } from '../_shared/signature.ts'
 
@@ -99,7 +100,8 @@ async function notify(db: SupabaseClient, toUserId: string, nudges: Sender[]) {
 type PushEvent = {
   id: string
   user_id: string
-  kind: 'meeting_reminder' | 'task_stalled' | 'checkin_due' | 'poll_vote_due' | 'announcement' | 'weekly_digest' | 'team_inactive' | 'task_due_soon' | 'poll_created'
+  ref_key: string
+  kind: 'meeting_reminder' | 'task_stalled' | 'checkin_due' | 'poll_vote_due' | 'announcement' | 'weekly_digest' | 'team_inactive' | 'task_due_soon' | 'poll_created' | 'meeting_fixed' | 'meeting_cancelled'
   poll_id: string | null
   task_id: string | null
   project_id: string | null
@@ -159,13 +161,32 @@ async function sendEvents(db: SupabaseClient) {
         kind: 'meeting_reminder',
         path: meetingPath(classId, poll.id),
       }))
+    } else if ((event.kind === 'meeting_fixed' || event.kind === 'meeting_cancelled') && event.poll_id) {
+      // 0076: told only while it is still true (fixed and called off within one
+      // night is one push) and the time is still ahead. The chosen time leaves
+      // the poll when it is called off, so the queue carries it.
+      const cancelled = event.kind === 'meeting_cancelled'
+      const startsAt = new Date(event.ref_key.split('@')[1] ?? '')
+      if (!(startsAt.getTime() > Date.now())) continue
+      const { data: poll } = await db.from('meeting_polls').select('id, project_id, status').eq('id', event.poll_id).maybeSingle()
+      if (!poll || poll.status !== (cancelled ? 'cancelled' : 'confirmed')) continue
+      const classId = await classOfProject(db, poll.project_id)
+      if (!classId) continue
+      // A topic of its own: a phone that was off must not miss one meeting
+      // because of news about another.
+      await sendToUser(db, event.user_id, poll.id.replaceAll('-', ''), (locale) => ({
+        ...(cancelled ? meetingCancelledText(locale, startsAt) : meetingFixedText(locale, startsAt)),
+        kind: event.kind,
+        path: meetingPath(classId, poll.id),
+      }))
     } else if (event.kind === 'task_stalled' && event.task_id) {
       const { data: task } = await db
         .from('project_tasks')
-        .select('id, title, owner_id, status, project_id')
+        .select('id, title, owner_id, status, project_id, projects(status)')
         .eq('id', event.task_id)
         .maybeSingle()
       if (!task || task.owner_id !== event.user_id || task.status === 'done') continue
+      if ((task.projects as unknown as { status: string } | null)?.status !== 'active') continue
       const classId = await classOfProject(db, task.project_id)
       if (!classId) continue
       await sendToUser(db, event.user_id, 'stalled', (locale) => ({

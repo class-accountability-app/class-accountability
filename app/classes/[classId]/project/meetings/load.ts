@@ -14,6 +14,10 @@ export type Poll = {
   chosenOptionId: string | null
   createdBy: string | null
   createdAt: string
+  // When it was fixed or called off, and by whom (0076). Null while it is open,
+  // and for the ones decided before that.
+  decidedAt: string | null
+  decidedBy: string | null
   options: PollOption[] // earliest first
   votes: PollVote[]
 }
@@ -22,7 +26,7 @@ export type Poll = {
 export async function loadPolls(supabase: Supabase, projectId: string, pollId?: string): Promise<Poll[]> {
   let query = supabase
     .from('meeting_polls')
-    .select('id, title, duration_minutes, vote_by, status, chosen_option_id, created_by, created_at')
+    .select('id, title, duration_minutes, vote_by, status, chosen_option_id, created_by, created_at, decided_at, decided_by')
     .eq('project_id', projectId)
     .order('created_at', { ascending: false })
   if (pollId) query = query.eq('id', pollId)
@@ -53,6 +57,8 @@ export async function loadPolls(supabase: Supabase, projectId: string, pollId?: 
       chosenOptionId: p.chosen_option_id,
       createdBy: p.created_by,
       createdAt: p.created_at,
+      decidedAt: p.decided_at,
+      decidedBy: p.decided_by,
       options: mine.map((o) => ({ id: o.id, startsAt: new Date(o.starts_at).toISOString() })),
       votes: (votes ?? [])
         .filter((v) => mineIds.has(v.option_id))
@@ -111,11 +117,16 @@ export function isUpcoming(poll: Poll, now: Date): boolean {
   return poll.status === 'confirmed' && start !== null && new Date(start).getTime() + poll.durationMinutes * 60_000 > now.getTime()
 }
 
+// Every meeting that has a time, held or not. Newest first.
+export function fixedMeetings(polls: readonly Poll[]): Poll[] {
+  return polls
+    .filter((p) => p.status === 'confirmed' && chosenStart(p) !== null)
+    .sort((a, b) => chosenStart(b)!.localeCompare(chosenStart(a)!))
+}
+
 // Held: fixed, and over by now. Newest first.
 export function pastMeetings(polls: readonly Poll[], now: Date): Poll[] {
-  return polls
-    .filter((p) => p.status === 'confirmed' && chosenStart(p) !== null && !isUpcoming(p, now))
-    .sort((a, b) => chosenStart(b)!.localeCompare(chosenStart(a)!))
+  return fixedMeetings(polls).filter((p) => !isUpcoming(p, now))
 }
 
 // What the team wrote down at these meetings (0038), by meeting.

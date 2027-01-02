@@ -7,6 +7,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { formatDate } from '@/lib/date'
 import { MILESTONE_TITLE_MAX, isMilestoneInput } from '@/lib/planning'
 import { trySend } from '@/lib/try-send'
+import { ConfirmDelete } from '@/components/confirm-delete'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
@@ -60,22 +61,22 @@ export function MilestoneManager({ classId, milestones }: { classId: string; mil
       {milestones.length > 0 && (
         <ul className="flex flex-col">
           {milestones.map((m) => (
-            <li key={m.milestone_id} className="flex items-center justify-between gap-2 border-t border-dashed border-border py-2">
-              <div className="min-w-0">
+            <li key={m.milestone_id} className="flex flex-col border-t border-dashed border-border py-2">
+              <div>
                 <p className="text-[15px] font-semibold text-ink [overflow-wrap:anywhere]">{m.title}</p>
                 <p className="font-meta text-xs text-muted">
                   {t('milestoneLine', { date: formatDate(m.due, locale), percent: m.target_percent })} ·{' '}
                   {t('milestoneReached', { reached: m.reached, teams: m.teams })}
                 </p>
               </div>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => run(() => deleteMilestone(classId, m.milestone_id))}
-                className="inline-flex min-h-11 shrink-0 items-center text-[13px] text-muted underline underline-offset-4"
-              >
-                {t('milestoneDelete')}
-              </button>
+              <ConfirmDelete
+                label={t('milestoneDelete')}
+                title={t('milestoneDeleteTitle', { title: m.title })}
+                body={t('milestoneDeleteBody')}
+                confirm={t('milestoneDeleteYes')}
+                onDelete={() => deleteMilestone(classId, m.milestone_id)}
+                onDone={refresh}
+              />
             </li>
           ))}
         </ul>

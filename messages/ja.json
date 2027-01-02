@@ -512,7 +512,7 @@
     "feedbackHint": "使ってみた感想を教えてください（Google フォーム・数分で終わります）",
     "away": {
       "label": "お休みを伝える",
-      "hint": "この日までお休みすることを、チームの仲間に伝えます。理由は聞きません。30日先まで選べ、その日を過ぎると自動で消えます。",
+      "hint": "この日までお休みすることを、チームの仲間に伝えます。理由は聞きません。そのあいだは、チェックインや止まっているタスクの通知も届きません。30日先まで選べ、その日を過ぎると自動で終わります。",
       "set": "伝える",
       "clear": "取り消す",
       "current": "{date}までお休みと伝えています。",
@@ -565,7 +565,7 @@
     "rule": "同じ相手への声かけは、24時間で3回までです。",
     "pushCard": {
       "title": "仲間からの声かけを、通知で受け取りましょう",
-      "body": "声かけが届いたときだけお知らせします。宣伝やおすすめの通知は送りません。",
+      "body": "声かけのほか、打ち合わせ、チェックインの日、タスクの期限などもお知らせします。宣伝やおすすめの通知は送りません。",
       "turnOn": "通知を受け取る",
       "later": "あとで",
       "iosTitle": "iPhone の場合は、先にホーム画面に追加してください",
@@ -584,6 +584,8 @@
     "many": "夜のあいだに声かけが{count}件届きました",
     "meeting": "打ち合わせは{when}からです",
     "meetingCheckin": "打ち合わせは{when}からです。その前にチェックインしましょう",
+    "meetingFixed": "打ち合わせの日時がきまりました：{when}",
+    "meetingCancelled": "{when}の打ち合わせは、とりやめになりました",
     "stalled": "「{task}」が{days}日止まっています。少しだけでも進めてみませんか",
     "checkinDue": "今日はチェックインの日です。チームに進み具合を共有しましょう",
     "pollVote": "打ち合わせの日程調整が、あなたの回答を待っています",
@@ -1154,6 +1156,7 @@
     "noPodBody": "プロジェクトはチームで進めます。クラスのページでチームを作るか、チームに参加してください。",
     "backToClass": "クラスのページへ",
     "back": "← 戻る",
+    "ofProject": "プロジェクト：{title}",
     "startTitle": "プロジェクトを始める",
     "startWhy": "チームのみんなで1つのプロジェクトに取り組みます。だれが始めても、メンバー全員で編集できます。",
     "titleLabel": "プロジェクト名",
@@ -1333,7 +1336,12 @@
       "chooseLabel": "打ち合わせの日時",
       "confirm": "この日時にきめる",
       "cancel": "この日程調整をやめる",
-      "cancelled": "この日程調整はとりやめになりました。",
+      "cancelled": "この打ち合わせはとりやめになりました。",
+      "cancelledBy": "とりやめた人：{name}・{when}",
+      "cancelTitle": "この日程調整をやめますか？",
+      "cancelBody": "チーム全員の日程調整が終わり、みんなの回答も使えなくなります。元には戻せません。",
+      "cancelYes": "やめる",
+      "keep": "このまま続ける",
       "everyone": "全員OK",
       "whoYes": "行ける：{names}",
       "whoMaybe": "なんとか：{names}",
@@ -1363,6 +1371,10 @@
       "waiting": "まだチェックインしていません：{names}",
       "checkinFirst": "打ち合わせの前にチェックインする",
       "cancel": "この打ち合わせをとりやめる",
+      "cancelTitle": "この打ち合わせをとりやめますか？",
+      "cancelBody": "チーム全員の予定からなくなり、仲間に知らせます。元には戻せません。別の日時にするときは、そのあとで新しい候補を出せます。",
+      "cancelYes": "とりやめる",
+      "keep": "とりやめない",
       "googleCalendar": "Googleカレンダーに追加",
       "icsFile": "カレンダーファイル（.ics）"
     },
@@ -1403,7 +1415,8 @@
     },
     "history": {
       "heading": "これまでのプロジェクト",
-      "finished": "{date}に完了"
+      "finished": "{date}に完了",
+      "older": "ほか{count}件"
     },
     "nextTitle": "次のプロジェクトを始めましょう",
     "nextWhy": "前のプロジェクトは完了しました。チームで次の目標を決めましょう。",
@@ -1822,6 +1835,9 @@
     "announceHint": "送ると、クラスの学生全員のボードとクラスのページに表示され、通知も届きます（{max}文字まで）。",
     "announceSend": "お知らせを送る",
     "announceDelete": "このお知らせを消す",
+    "announceDeleteTitle": "このお知らせを消しますか？",
+    "announceDeleteBody": "学生のボードとクラスのページからも消えます。元には戻せません。",
+    "announceDeleteYes": "消す",
     "fromTeacher": "先生からのお知らせ",
     "olderAnnouncements": "前のお知らせ（{count}件）",
     "placeIn": "チームに入れる…",
@@ -1909,6 +1925,9 @@
     "milestoneLine": "{date}までに{percent}%",
     "milestoneReached": "{reached}/{teams}チームが達成",
     "milestoneDelete": "この目安を消す",
+    "milestoneDeleteTitle": "目安「{title}」を消しますか？",
+    "milestoneDeleteBody": "どのチームのボードからも消えます。元には戻せません。",
+    "milestoneDeleteYes": "消す",
     "milestoneTitleLabel": "目安の名前",
     "milestoneTitleExample": "例：構成ができている",
     "milestoneDueLabel": "日付",
@@ -1974,6 +1993,14 @@
     "pollOpened": {
       "by": "{name}さんが打ち合わせの日程調整「{title}」を始めました",
       "plain": "打ち合わせの日程調整「{title}」が始まりました"
+    },
+    "meetingFixed": {
+      "by": "{name}さんが打ち合わせ「{title}」の日時をきめました",
+      "plain": "打ち合わせ「{title}」の日時がきまりました"
+    },
+    "meetingCancelled": {
+      "by": "{name}さんが打ち合わせ「{title}」をとりやめました",
+      "plain": "打ち合わせ「{title}」はとりやめになりました"
     },
     "linkAdded": {
       "by": "{name}さんがリンク「{title}」を追加しました",

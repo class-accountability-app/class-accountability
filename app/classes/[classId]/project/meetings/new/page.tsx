@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../../load'
 import { PollForm } from './poll-form'
+import { ProjectLine } from '@/components/project/project-line'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('newMeeting')
@@ -30,7 +31,10 @@ export default async function NewPollPage({ params }: { params: Promise<{ classI
         >
           {t('back')}
         </Link>
-        <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('poll.pageTitle')}</h1>
+        <div>
+          <h1 className="font-heading text-[28px] leading-tight font-bold text-ink lg:text-[36px]">{t('poll.pageTitle')}</h1>
+          <ProjectLine projects={pod.projects} project={pod.project} />
+        </div>
         <PollForm classId={classId} projectId={pod.project.id} />
       </div>
     </div>

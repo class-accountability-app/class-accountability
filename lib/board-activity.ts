@@ -1,9 +1,10 @@
 // 前回から変わったこと (0044): what happened on the team's board, built only
 // from things a teammate can already see there (a task added or finished, a
-// check-in shared, a meeting poll opened, a team link pinned). No numbers, no
-// notes, nothing from the writing. Pure, so it is tested.
+// check-in shared, a meeting poll opened, a meeting fixed or called off, a
+// team link pinned). No numbers, no notes, nothing from the writing. Pure, so
+// it is tested.
 
-export type ActivityKind = 'taskDone' | 'taskAdded' | 'checkin' | 'pollOpened' | 'linkAdded'
+export type ActivityKind = 'taskDone' | 'taskAdded' | 'checkin' | 'pollOpened' | 'meetingFixed' | 'meetingCancelled' | 'linkAdded'
 
 export type ActivityEvent = {
   id: string
@@ -24,7 +25,15 @@ export type ActivityInput = {
   projectCreatedAt: string | null
   tasks: readonly { id: string; title: string; owner_id: string | null; created_at: string; done_at: string | null }[]
   checkins: readonly { user_id: string; created_at: string }[]
-  polls: readonly { id: string; title: string; createdBy: string | null; createdAt: string; status: string }[]
+  polls: readonly {
+    id: string
+    title: string
+    createdBy: string | null
+    createdAt: string
+    status: string
+    decidedAt: string | null
+    decidedBy: string | null
+  }[]
   links: readonly { id: string; title: string; added_by: string | null; created_at: string }[]
 }
 
@@ -51,7 +60,14 @@ export function boardActivity(input: ActivityInput, now: Date): ActivityEvent[] 
     }
   }
   for (const p of input.polls) {
-    if (p.createdBy !== input.me && p.status !== 'cancelled') {
+    // What was decided replaces that it was asked. The ones decided before 0076
+    // don't say when.
+    if (p.decidedAt) {
+      if (p.decidedBy !== input.me) {
+        const kind = p.status === 'cancelled' ? 'meetingCancelled' : 'meetingFixed'
+        events.push({ id: `${kind}:${p.id}`, kind, at: p.decidedAt, actorId: p.decidedBy, subject: p.title })
+      }
+    } else if (p.createdBy !== input.me && p.status !== 'cancelled') {
       events.push({ id: `poll:${p.id}`, kind: 'pollOpened', at: p.createdAt, actorId: p.createdBy, subject: p.title })
     }
   }

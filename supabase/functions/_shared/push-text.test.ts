@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import ja from '@/messages/ja.json'
 import en from '@/messages/en.json'
-import { PUSH_TEXT, announcementText, pollCreatedText, dueSoonText, checkinDueText, pollVoteText, meetingReminderText, pushText, stalledTaskText } from './push-text'
+import { PUSH_TEXT, announcementText, pollCreatedText, dueSoonText, checkinDueText, pollVoteText, meetingCancelledText, meetingFixedText, meetingReminderText, pushText, stalledTaskText } from './push-text'
 
 describe('pushText', () => {
   it('names the sender in Japanese', () => {
@@ -66,6 +66,14 @@ describe('pushText', () => {
     const at = new Date('2026-10-08T07:30:00Z')
     expect(meetingReminderText('ja', at, true).body).toBe('打ち合わせは10月8日(木) 16:30からです。その前にチェックインしましょう')
     expect(meetingReminderText('en', at, true).body).toBe('Your meeting starts Thu, Oct 8, 4:30 PM. Check in before then')
+  })
+
+  it('tells of a fixed or called-off meeting by its time alone (0076)', () => {
+    const at = new Date('2026-10-08T07:30:00Z')
+    expect(meetingFixedText('ja', at).body).toBe('打ち合わせの日時がきまりました：10月8日(木) 16:30')
+    expect(meetingFixedText('en', at).body).toBe('Your team’s meeting is set for Thu, Oct 8, 4:30 PM')
+    expect(meetingCancelledText('ja', at).body).toBe('10月8日(木) 16:30の打ち合わせは、とりやめになりました')
+    expect(meetingCancelledText('en', at).body).toBe('The meeting on Thu, Oct 8, 4:30 PM was called off')
   })
 
   it('names a stalled task literally, with no numbers of progress', () => {

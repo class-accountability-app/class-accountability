@@ -9,6 +9,7 @@ import { loadMyPodProject } from '../load'
 import { Fold } from '@/components/fold'
 import { chosenStart, formatMeeting, isUpcoming, loadMeetingNotes, loadPolls, pastMeetings, type Poll } from './load'
 import { stillAhead } from '@/lib/meeting-poll'
+import { ProjectLine } from '@/components/project/project-line'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('meetings')
@@ -68,6 +69,7 @@ export default async function MeetingsPage({ params }: { params: Promise<{ class
             </Link>
           </div>
           <p className="pt-2 text-sm leading-7 text-muted">{t('meetings.why')}</p>
+          <ProjectLine projects={pod.projects} project={pod.project} />
         </div>
 
         <section aria-labelledby="upcoming-heading" className="flex flex-col gap-7">

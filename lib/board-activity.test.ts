@@ -25,9 +25,10 @@ describe('boardActivity', () => {
           { user_id: 'me', created_at: '2026-11-11T01:00:00Z' },
         ],
         polls: [
-          { id: 'p1', title: '中間確認', createdBy: 'c', createdAt: '2026-11-12T12:00:00Z', status: 'open' },
-          { id: 'p2', title: 'mine', createdBy: 'me', createdAt: '2026-11-12T13:00:00Z', status: 'open' },
-          { id: 'p3', title: 'cancelled', createdBy: 'c', createdAt: '2026-11-12T14:00:00Z', status: 'cancelled' },
+          { id: 'p1', title: '中間確認', createdBy: 'c', createdAt: '2026-11-12T12:00:00Z', status: 'open', decidedAt: null, decidedBy: null },
+          { id: 'p2', title: 'mine', createdBy: 'me', createdAt: '2026-11-12T13:00:00Z', status: 'open', decidedAt: null, decidedBy: null },
+          // Called off before the poll said when (0076).
+          { id: 'p3', title: 'cancelled', createdBy: 'c', createdAt: '2026-11-12T14:00:00Z', status: 'cancelled', decidedAt: null, decidedBy: null },
         ],
         links: [
           { id: 'l1', title: '課題', added_by: 'b', created_at: '2026-11-09T00:00:00Z' },
@@ -45,6 +46,31 @@ describe('boardActivity', () => {
       'link:l1',
     ])
     expect(events[1]).toEqual({ id: 'done:t1', kind: 'taskDone', at: '2026-11-12T08:00:00Z', actorId: 'b', subject: '台本' })
+  })
+
+  it('tells what became of a meeting, once, unless it was my doing', () => {
+    const poll = { title: '中間確認', createdBy: 'c', createdAt: '2026-11-12T01:00:00Z' }
+    const events = boardActivity(
+      {
+        ...base,
+        polls: [
+          { ...poll, id: 'fixed', status: 'confirmed', decidedAt: '2026-11-12T05:00:00Z', decidedBy: 'b' },
+          { ...poll, id: 'off', status: 'cancelled', decidedAt: '2026-11-12T04:00:00Z', decidedBy: 'b' },
+          { ...poll, id: 'by-me', status: 'confirmed', decidedAt: '2026-11-12T03:00:00Z', decidedBy: 'me' },
+          // Whoever did it has deleted their account.
+          { ...poll, id: 'gone', createdBy: 'me', status: 'cancelled', decidedAt: '2026-11-12T02:00:00Z', decidedBy: null },
+          // Fixed before the poll said when: still the poll that was opened.
+          { ...poll, id: 'old', status: 'confirmed', decidedAt: null, decidedBy: null },
+        ],
+      },
+      now
+    )
+    expect(events.map((e) => [e.id, e.actorId])).toEqual([
+      ['meetingFixed:fixed', 'b'],
+      ['meetingCancelled:off', 'b'],
+      ['meetingCancelled:gone', null],
+      ['poll:old', 'c'],
+    ])
   })
 
   it('does not treat the tasks a project started with as news', () => {
