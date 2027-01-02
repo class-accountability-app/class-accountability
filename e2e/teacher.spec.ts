@@ -38,7 +38,7 @@ test('a teacher follows a team, posts news and never edits the board', async ({ 
   await expect(yui.page.getByText('Bring your laptop on Friday').first()).toBeVisible()
   await button(tools, t('organizer.announceDelete')).click()
   await button(tools, t('organizer.announceDeleteYes')).click()
-  await expect(button(tools, t('organizer.announceDelete'))).toHaveCount(0)
+  await expect(tools.getByText('Bring your laptop on Friday')).toHaveCount(0)
   await yui.page.reload()
   await expect(yui.page.getByText('Slides').first()).toBeVisible()
   await expect(yui.page.getByText('Bring your laptop on Friday')).toHaveCount(0)

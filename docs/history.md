@@ -755,4 +755,4 @@ Six repairs from a look at a team with two projects, one of them finished, and a
 
 The card that offers notifications said they come only for 声かけ. That hasn't been true since 0025; it names the others too.
 
-Tests: `rls_meeting_news.sql`, `e2e/two-projects.spec.ts`, new ones in `meetings.spec.ts` and `teacher.spec.ts`, `lib/board-activity.test.ts`, `push-text.test.ts`. Trial run: `dry76.sql`.
+Tests: `rls_meeting_news.sql`, `e2e/two-projects.spec.ts`, new ones in `meetings.spec.ts` and `teacher.spec.ts`, `lib/board-activity.test.ts`, `push-text.test.ts`. Trial run: `dry76.sql`. Two tests (`tasks.spec.ts`, since #233, and `teacher.spec.ts`) read the next page while a leave or a delete was still on its way, and one failed on CI for it; with every save slowed by 4 seconds the old lines fail and the new ones pass.
