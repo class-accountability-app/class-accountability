@@ -4,6 +4,8 @@
 -- =============================================================================
 -- ONE transaction that ends in ROLLBACK, like the other files here.
 -- Success is the final row: result = 'all RLS tests passed'.
+-- The queue functions look at every team, so each check counts only the people
+-- made here: the file also runs where real reminders are due (the dry run).
 --
 -- Cast (all @andrew.ac.jp):
 --   A, B, C — class K, team F1
@@ -201,16 +203,17 @@ on conflict (user_id) do update set away_until = excluded.away_until;
 
 do $$
 declare
-  a        constant uuid := '00000000-0000-4000-8000-0000000076a1';
+  o        constant uuid := '00000000-0000-4000-8000-0000000076e5';
   going_on constant uuid := '00000000-0000-4000-8000-000000760001';
   got text;
 begin
   -- Fixed a moment ago: everyone was just told, so the reminder waits.
   perform private.queue_meeting_reminders();
-  if exists (select 1 from public.push_events where kind = 'meeting_reminder') then
+  if exists (select 1 from public.push_events where kind = 'meeting_reminder' and user_id::text like '00000000-0000-4000-8000-0000000076%') then
     raise exception 'FAIL: a reminder right after the time was fixed';
   end if;
-  update public.meeting_polls set decided_at = now() - interval '7 hours' where status = 'confirmed';
+  update public.meeting_polls set decided_at = now() - interval '7 hours'
+  where status = 'confirmed' and project_id in (going_on, '00000000-0000-4000-8000-000000760002');
   perform private.queue_meeting_reminders();
   if pg_temp.told('meeting_reminder', current_setting('test.soon')::uuid) <> 'a1,b2,c3' then
     raise exception 'FAIL: reminded of the meeting: %, expected all three (also B, who is away)', pg_temp.told('meeting_reminder', current_setting('test.soon')::uuid);
@@ -221,7 +224,7 @@ begin
 
   perform private.queue_stalled_tasks();
   select string_agg(right(user_id::text, 2) || ':' || right(task_id::text, 3), ',' order by user_id, task_id) into got
-  from public.push_events where kind = 'task_stalled';
+  from public.push_events where kind = 'task_stalled' and user_id::text like '00000000-0000-4000-8000-0000000076%';
   if got is distinct from 'a1:101' then
     raise exception 'FAIL: told that a task hasn''t moved: %, expected only A about Slides (not the finished project, not B who is away)', got;
   end if;
@@ -229,7 +232,7 @@ begin
   perform private.queue_checkin_reminders();
   perform private.queue_weekly_digests();
   select string_agg(kind || ':' || right(user_id::text, 2), ',' order by kind, user_id) into got
-  from public.push_events where kind in ('checkin_due', 'weekly_digest');
+  from public.push_events where kind in ('checkin_due', 'weekly_digest') and user_id::text like '00000000-0000-4000-8000-0000000076%';
   if got is distinct from 'checkin_due:a1,checkin_due:c3,weekly_digest:a1,weekly_digest:c3' then
     raise exception 'FAIL: check-in day and the weekly word: %, expected A and C but not B who is away', got;
   end if;
@@ -242,11 +245,13 @@ begin
 
   -- The teacher: a project past its deadline asks nothing any more.
   update public.projects set deadline = (now() at time zone 'Asia/Tokyo')::date - 1 where id = going_on;
-  if private.queue_team_inactive_alerts() <> 0 then
+  perform private.queue_team_inactive_alerts();
+  if exists (select 1 from public.push_events where kind = 'team_inactive' and user_id = o) then
     raise exception 'FAIL: the teacher was told about a quiet team after the deadline';
   end if;
   update public.projects set deadline = (now() at time zone 'Asia/Tokyo')::date where id = going_on;
-  if private.queue_team_inactive_alerts() <> 1 then
+  perform private.queue_team_inactive_alerts();
+  if (select count(*) from public.push_events where kind = 'team_inactive' and user_id = o) <> 1 then
     raise exception 'FAIL: the teacher must hear about a quiet team until the deadline';
   end if;
 end $$;
