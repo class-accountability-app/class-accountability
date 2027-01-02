@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
+import { requestId, wasSaved } from '@/lib/sent-once'
 import { CLASS_FIELDS, checkClassDetails } from '@/lib/class-details'
 
 export async function createClass(formData: FormData): Promise<ActionResult> {
@@ -30,11 +31,12 @@ export async function createClass(formData: FormData): Promise<ActionResult> {
     return { error: 'classCreateNotAllowed' }
   }
 
+  const id = requestId(formData.get('id'))
   const { error } = await supabase
     .from('classes')
-    .insert({ ...values, created_by: user.id })
+    .insert({ ...(id && { id }), ...values, created_by: user.id })
 
-  if (error) {
+  if (error && !(await wasSaved(supabase, 'classes', id))) {
     return {
       error: toErrorKey('createClass', error, {
         [DB_CODES.insufficientPrivilege]: 'classCreateNotAllowed',

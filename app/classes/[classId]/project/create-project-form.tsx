@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { PROJECT_TEMPLATE_KEYS } from '@/lib/project-templates'
@@ -15,13 +16,14 @@ const FIELD_FOR_ERROR: Partial<Record<ErrorKey, Field>> = {
   titleRequired: 'title',
   titleTooLong: 'title',
   deadlineInPast: 'deadline',
+  deadlineInvalid: 'deadline',
   checkinEveryInvalid: 'checkin_every',
 }
 
 export const controlClass =
-  'h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted'
+  'h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink'
 
-// Starting the pod's one project: a title, an optional deadline and how often
+// Starting the team's first project, or its next one: a title, an optional deadline and how often
 // everyone checks in (every 4 days unless changed, 1–14), and optionally a
 // task template (lib/project-templates.ts) so the board starts with tasks.
 export function CreateProjectForm({ classId }: { classId: string }) {
@@ -83,6 +85,7 @@ export function CreateProjectForm({ classId }: { classId: string }) {
             id={`${id}-deadline`}
             name="deadline"
             type="date"
+            max={DAY_RANGE.max}
             className={controlClass}
             {...describedField(fieldError('deadline'), `${id}-deadline-error`)}
           />

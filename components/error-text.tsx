@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { ASK_TO_LOG_IN, LOGGED_IN_AGAIN, markLoginEnded } from '@/lib/login-ended'
@@ -24,6 +25,12 @@ export function ErrorText({ error, reveal = false }: { error: ErrorKey; reveal?:
           <ReloadButton />
         </>
       )}
+      {error === 'projectJustStarted' && (
+        <>
+          {' '}
+          <SeeProjectButton />
+        </>
+      )}
     </>
   )
 }
@@ -34,6 +41,19 @@ export function ReloadButton() {
   return (
     <button type="button" onClick={() => window.location.reload()} className={inlineButtonClass}>
       {t('reloadPage')}
+    </button>
+  )
+}
+
+// プロジェクトを見る: a teammate was a moment faster (0078). The board of the
+// class this page belongs to, loaded anew: it may be the page we are on.
+function SeeProjectButton() {
+  const t = useTranslations('common')
+  const board = usePathname().match(/^\/classes\/[^/]+\/project/)?.[0]
+  if (!board) return null
+  return (
+    <button type="button" onClick={() => window.location.assign(board)} className={inlineButtonClass}>
+      {t('seeProject')}
     </button>
   )
 }

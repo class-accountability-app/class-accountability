@@ -1,7 +1,7 @@
 import { addTask, asDatabaseOwner, button, expect, expectAccessible, expectNoSidewaysScroll, joinPathOn, joinTeam, logIn, newClass, newTeam, taskRow, test } from './helpers'
 
 test('a teacher follows a team, posts news and never edits the board', async ({ signUp, t }) => {
-  const { teacher, joinPath } = await newClass(signUp, t)
+  const { teacher, classPath, joinPath } = await newClass(signUp, t)
   const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
   await addTask(yui, t, { title: 'Slides', count: { unit: 'p', goal: 10 } })
 
@@ -13,6 +13,20 @@ test('a teacher follows a team, posts news and never edits the board', async ({ 
   await expect(button(page, t('organizer.announceDelete'))).toBeVisible()
   await yui.page.reload()
   await expect(yui.page.getByText('Bring your laptop on Friday').first()).toBeVisible()
+  // The notification opens the project page: also for someone who has no team
+  // yet, and for a team without a project (0078).
+  const mio = await signUp('Mio', { path: joinPath, invited: 'class' })
+  for (const starting of [false, true]) {
+    if (starting) {
+      await mio.page.goto(classPath)
+      await button(mio.page, t('pods.createPod')).click()
+      await mio.page.getByRole('link', { name: t('nextStep.startProject.action') }).click()
+      await mio.page.waitForURL(/\/project$/)
+      await expect(mio.page.getByLabel(t('project.titleLabel'))).toBeVisible()
+    } else await mio.page.goto(`${classPath}/project`)
+    await expect(mio.page.getByText('Bring your laptop on Friday')).toBeVisible()
+    await expectAccessible(mio.page, `an announcement ${starting ? 'before the project has started' : 'without a team'}`)
+  }
 
   // Deleting what every student reads asks first, a milestone like the news.
   const tools = page.getByRole('main')

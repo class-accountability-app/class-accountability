@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
@@ -17,6 +18,7 @@ const FIELD_FOR_ERROR: Partial<Record<ErrorKey, Field>> = {
   titleRequired: 'title',
   titleTooLong: 'title',
   deadlineInPast: 'deadline',
+  deadlineInvalid: 'deadline',
   checkinEveryInvalid: 'checkin_every',
 }
 
@@ -82,6 +84,7 @@ export function EditProjectForm({
           id={`${id}-deadline`}
           name="deadline"
           type="date"
+          max={DAY_RANGE.max}
           defaultValue={project.deadline ?? ''}
           className={controlClass}
           {...describedField(fieldError('deadline'), `${id}-deadline-error`, `${id}-deadline-hint`)}

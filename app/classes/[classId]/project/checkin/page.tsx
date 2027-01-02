@@ -48,7 +48,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ classI
   const tasks = openFirst((taskRows as TaskRow[] | null) ?? [])
   const totals = await loadMyLiveTotals(supabase, tasks, user.id)
   const round = checkinStatus(
-    project.start_date,
+    project.checkin_from,
     project.checkin_every_days,
     (myCheckins ?? []).map((c) => c.round_start),
     new Date()

@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { createPageClient } from '@/lib/supabase/server'
-import { formatDate } from '@/lib/date'
-import { feedRounds, missingCheckins, previousRoundStart, roundLastDay } from '@/lib/checkin'
+import { addDaysYmd, formatDate } from '@/lib/date'
+import { askedBy, feedRounds, missingCheckins, roundLastDay } from '@/lib/checkin'
 import { snapshotItems } from '@/lib/project-board'
 import { NudgeButton } from '@/components/nudges/nudge-button'
 import { StatusStamp } from '@/components/status-stamp'
@@ -52,15 +52,15 @@ export default async function CheckinFeedPage({
     .select('round_start')
     .eq('project_id', project.id)
     .order('round_start', { ascending: false })
-  const rounds = feedRounds(project.start_date, every, (stored ?? []).map((r) => r.round_start), now)
+  const rounds = feedRounds(project.checkin_from, every, (stored ?? []).map((r) => r.round_start), now)
   const at = Math.max(which ? rounds.indexOf(which) : 0, 0)
   const roundStart = rounds[at]
   const older = rounds[at + 1]
   const newer = rounds[at - 1]
   // Nobody is asked any more for a round before the last one, and its notes
   // stay as the team read them (0066).
-  const previous = previousRoundStart(project.start_date, every, now)
-  const recent = previous === null || roundStart >= previous
+  // The database has the same rule (update_checkin_note).
+  const recent = roundStart >= addDaysYmd(rounds[0], -every)
 
   const { data: rows } = await supabase
     .from('project_checkins')
@@ -76,7 +76,7 @@ export default async function CheckinFeedPage({
     (a, b) => (memberIds.indexOf(a.user_id) + 1 || 99) - (memberIds.indexOf(b.user_id) + 1 || 99)
   )
   const waiting = missingCheckins(
-    memberIds,
+    askedBy(members, roundLastDay(rounds, roundStart, every)),
     checkins.map((c) => ({ userId: c.user_id, roundStart: c.round_start })),
     roundStart
   )
@@ -102,7 +102,9 @@ export default async function CheckinFeedPage({
             {t('feed.title', { date: dayOf(roundStart) })}
           </h1>
           <p className="font-meta text-[13px] leading-7 text-muted">
-            {t('feed.sub', { shared: shared.length, total: members.length })}
+            {shared.length + waiting.length === 0
+              ? t('feed.nobody')
+              : t('feed.sub', { shared: shared.length, total: shared.length + waiting.length })}
           </p>
           <ProjectLine projects={pod.projects} project={project} />
         </div>

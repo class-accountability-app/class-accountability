@@ -24,6 +24,13 @@ const COMMON_DOMAINS = [
 // Real mail services one letter away from a name above: never questioned.
 const REAL_LOOKALIKES = ['mail.com', 'email.com', 'ymail.com']
 
+// What was typed, as an address. A Japanese keyboard types full-width letters
+// (ｎａｍｅ＠ｇｍａｉｌ．ｃｏｍ) that look right and that no mail service knows, and
+// 「。」 for a dot.
+export function typedEmail(raw: string): string {
+  return raw.normalize('NFKC').replaceAll('。', '.').trim()
+}
+
 // The address the student probably meant, or null when there is nothing to ask.
 export function suggestEmail(email: string): string | null {
   const at = email.lastIndexOf('@')

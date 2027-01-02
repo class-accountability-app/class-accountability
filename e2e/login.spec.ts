@@ -115,6 +115,13 @@ test('a mistyped address is asked about before the code is sent', async ({ newBr
   await expect(page.getByLabel(t('login.codeLabel'))).toBeVisible()
   await expect(page.getByText(`${name}@gmail.com`, { exact: true })).toBeVisible()
 
+  // Full-width letters from a Japanese keyboard are the same address (0078).
+  await button(page, t('login.changeEmail')).click()
+  await field.fill(`${name}＠ｅｘａｍｐｌｅ．ｃｏｍ`)
+  await button(page, t('login.submit')).click()
+  await expect(page.getByLabel(t('login.codeLabel'))).toBeVisible()
+  await expect(page.getByText(`${name}@example.com`, { exact: true })).toBeVisible()
+
   // An unusual address can be real: it is used as typed when the student says so.
   await button(page, t('login.changeEmail')).click()
   await field.fill(`${name}@gmaill.com`)

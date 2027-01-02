@@ -28,12 +28,28 @@ test('a meeting leads to its own project, and a finished project stays on the bo
      insert into public.meeting_poll_options (id, poll_id, starts_at)
      select chosen_option_id, id, now() + interval '20 hours' from poll returning poll_id;`
   )
-  addProject(yui, 'Report')
+  const report = addProject(yui, 'Report')
 
   // The board shows the one due sooner. The meeting says which it is for, and
   // its links go there.
   await page.goto(project)
   await expect(page.getByRole('heading', { level: 1, name: 'Report' })).toBeVisible()
+
+  // A notification or a calendar entry about Poster opens Poster (0078), and
+  // the next one about Report opens Report.
+  await ken.page.goto(`${project}/open/${poster}`)
+  await ken.page.waitForURL(/\/project$/)
+  await expect(ken.page.getByRole('heading', { level: 1, name: 'Poster' })).toBeVisible()
+  await ken.page.goto(`${project}/open/${poster}?to=checkin`)
+  await ken.page.waitForURL(/\/checkin$/)
+  await expect(ken.page.getByText(t('project.ofProject', { title: 'Poster' }))).toBeVisible()
+  await ken.page.goto(`${project}/open/${report}`)
+  await expect(ken.page.getByRole('heading', { level: 1, name: 'Report' })).toBeVisible()
+  // Nobody else's: an id that isn't ours just opens the board.
+  await ken.page.goto(`${project}/open/${crypto.randomUUID()}?to=checkin`)
+  await ken.page.waitForURL(/\/project$/)
+  await expect(ken.page.getByRole('heading', { level: 1, name: 'Report' })).toBeVisible()
+
   await page.goto(`${project}/meetings`)
   await expect(main.getByText(t('project.ofProject', { title: 'Report' }))).toBeVisible()
   await expect(main.getByRole('link', { name: /Poster check/ })).toHaveCount(0)
@@ -71,6 +87,9 @@ test('a meeting leads to its own project, and a finished project stays on the bo
   await ken.page.goto(`${project}/meetings/${meeting}`)
   await ken.page.waitForURL(new RegExp(`/project/history/${poster}$`))
   await expect(ken.page.getByRole('region', { name: t('wrapUp.meetings') }).getByText('Poster check')).toBeVisible()
+  // So does a notification from before it was finished.
+  await ken.page.goto(`${project}/open/${poster}`)
+  await ken.page.waitForURL(new RegExp(`/project/history/${poster}$`))
   await past.getByRole('link', { name: 'Poster' }).click()
   await page.waitForURL(new RegExp(`/project/history/${poster}$`))
   await button(page, t('wrapUp.reopen')).click()

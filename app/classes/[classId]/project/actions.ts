@@ -4,7 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
 import { tokyoToday } from '@/lib/date'
-import { checkTask, isTaskMetric, isTaskStatus, parseWholeAmount, type TaskProblem } from '@/lib/tasks'
+import { checkTask, isTaskMetric, isTaskStatus, parseDueDay, parseWholeAmount, type TaskProblem } from '@/lib/tasks'
+import { visibleText } from '@/lib/visible-text'
+import { requestId, wasSaved } from '@/lib/sent-once'
 import type { ErrorKey } from '@/lib/errors'
 import { getLocale } from 'next-intl/server'
 import { isProjectTemplateKey, templateTasks } from '@/lib/project-templates'
@@ -34,6 +36,10 @@ function refresh(classId: string) {
   revalidatePath(`/classes/${classId}`)
 }
 
+// The team's first project, or its next one: the form is shown only while none
+// is going on. Two teammates can press at the same moment, so the database is
+// told that this page showed none (0078), and saves the project and a
+// template's tasks (in the language of the person starting it) together.
 export async function createProject(classId: string, formData: FormData): Promise<ActionResult> {
   const supabase = await createClient()
   const {
@@ -41,16 +47,15 @@ export async function createProject(classId: string, formData: FormData): Promis
   } = await supabase.auth.getUser()
   if (!user) return { error: 'signedOut' }
 
-  const title = formData.get('title')?.toString().trim() ?? ''
-  const deadline = formData.get('deadline')?.toString().trim() || null
+  const title = visibleText(formData.get('title'))
+  const deadline = parseDueDay(formData.get('deadline')?.toString() ?? '')
   const everyRaw = formData.get('checkin_every')?.toString().trim() || String(CHECKIN_EVERY_DEFAULT)
 
   if (!title) return { error: 'titleRequired' }
   if ([...title].length > 120) return { error: 'titleTooLong' }
   // The project starts today (Tokyo), so a deadline before today can't be met.
-  if (deadline !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(deadline) || deadline < tokyoToday())) {
-    return { error: 'deadlineInPast' }
-  }
+  if (deadline === undefined) return { error: 'deadlineInvalid' }
+  if (deadline !== null && deadline < tokyoToday()) return { error: 'deadlineInPast' }
   const every = parseWholeAmount(everyRaw)
   if (every === null || every > 14) return { error: 'checkinEveryInvalid' }
 
@@ -65,33 +70,19 @@ export async function createProject(classId: string, formData: FormData): Promis
   if (podError) return { error: toErrorKey('createProject.pod', podError) }
   if (!pod) return { error: 'projectNeedsPod' }
 
-  const { data: project, error } = await supabase
-    .from('projects')
-    .insert({
-      pairing_id: pod.pairing_id,
-      title,
-      deadline,
-      checkin_every_days: every,
-      created_by: user.id,
-    })
-    .select('id')
-    .single()
-  if (error) {
-    // One active project per team: a teammate started it a moment ago.
-    return { error: toErrorKey('createProject', error, { [DB_CODES.uniqueViolation]: 'projectExists' }) }
-  }
-
-  // A template's tasks, in the language of the person starting it. The
-  // project exists either way; if the tasks fail, the team adds them by hand.
   const template = formData.get('template')?.toString()
-  if (isProjectTemplateKey(template)) {
-    const locale = (await getLocale()) === 'en' ? 'en' : 'ja'
-    const rows = templateTasks(template, locale, deadline, tokyoToday())
-    const { error: taskError } = await supabase
-      .from('project_tasks')
-      .insert(rows.map((r) => ({ ...r, project_id: project.id })))
-    if (taskError) toErrorKey('createProject.template', taskError)
-  }
+  const locale = (await getLocale()) === 'en' ? 'en' : 'ja'
+  const { error } = await supabase.rpc('start_project', {
+    p_pairing: pod.pairing_id,
+    p_title: title,
+    p_deadline: deadline,
+    p_every: every,
+    p_tasks: isProjectTemplateKey(template) ? templateTasks(template, locale, deadline, tokyoToday()) : [],
+    p_seen: 0,
+  })
+  // Also when a teammate was faster (SP030): the form stays, says so, and brings
+  // the button to their project.
+  if (error) return { error: toErrorKey('createProject', error) }
 
   refresh(classId)
   return { error: null }
@@ -117,25 +108,21 @@ export async function reopenProject(classId: string, projectId: string): Promise
 }
 
 // A project started without tasks: add one template's tasks in one go. Only
-// while it has none, so a second tap can't double them.
+// while it has none, so neither a second tap nor a teammate's can double them
+// (add_first_tasks, 0078).
 export async function addTemplateTasks(classId: string, projectId: string, template: string): Promise<ActionResult> {
   if (!isProjectTemplateKey(template)) return { error: 'generic' }
   const supabase = await createClient()
 
-  const [{ data: project, error: projectError }, { count, error: countError }] = await Promise.all([
-    supabase.from('projects').select('id, deadline').eq('id', projectId).maybeSingle(),
-    supabase.from('project_tasks').select('id', { count: 'exact', head: true }).eq('project_id', projectId),
-  ])
-  if (projectError || countError) return { error: toErrorKey('addTemplateTasks.read', projectError ?? countError) }
+  const { data: project, error: projectError } = await supabase.from('projects').select('deadline').eq('id', projectId).maybeSingle()
+  if (projectError) return { error: toErrorKey('addTemplateTasks.read', projectError) }
   if (!project) return { error: 'notAllowed' }
-  if ((count ?? 0) > 0) {
-    refresh(classId)
-    return { error: null }
-  }
 
   const locale = (await getLocale()) === 'en' ? 'en' : 'ja'
-  const rows = templateTasks(template, locale, project.deadline, tokyoToday())
-  const { error } = await supabase.from('project_tasks').insert(rows.map((r) => ({ ...r, project_id: project.id })))
+  const { error } = await supabase.rpc('add_first_tasks', {
+    p_project: projectId,
+    p_tasks: templateTasks(template, locale, project.deadline, tokyoToday()),
+  })
   if (error) return { error: toErrorKey('addTemplateTasks', error, { [DB_CODES.insufficientPrivilege]: 'notAllowed' }) }
 
   refresh(classId)
@@ -144,38 +131,36 @@ export async function addTemplateTasks(classId: string, projectId: string, templ
 
 // まとめ → 「このタスクで新しいプロジェクトを始める」 (feature batch 1): a new
 // active project with the same title and check-in rhythm and the finished
-// one's tasks, without owners, due dates, progress or status. Only while the
-// team has no active project (0033 allows one at a time).
-export async function copyProject(classId: string, fromProjectId: string): Promise<ActionResult> {
+// one's tasks, without owners, due dates, progress or status. A team can have
+// several going on (0045); `seen` is how many this page knew of, so two
+// teammates, or a second try after a lost answer, don't start two (0078).
+export async function copyProject(classId: string, fromProjectId: string, seen: number): Promise<ActionResult> {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return { error: 'signedOut' }
 
-  const { data: from } = await supabase
-    .from('projects')
-    .select('id, title, checkin_every_days, pairing_id, status')
-    .eq('id', fromProjectId)
-    .maybeSingle()
+  const [{ data: from }, { data: tasks, error: tasksError }] = await Promise.all([
+    supabase.from('projects').select('id, title, checkin_every_days, pairing_id, status').eq('id', fromProjectId).maybeSingle(),
+    supabase
+      .from('project_tasks')
+      .select('title, metric, unit, target_amount, position')
+      .eq('project_id', fromProjectId)
+      .order('position'),
+  ])
+  if (tasksError) return { error: toErrorKey('copyProject.tasks', tasksError) }
   if (!from || from.status !== 'done') return { error: 'notAllowed' }
 
-  const { data: project, error } = await supabase
-    .from('projects')
-    .insert({ pairing_id: from.pairing_id, title: from.title, checkin_every_days: from.checkin_every_days, created_by: user.id })
-    .select('id')
-    .single()
-  if (error) return { error: toErrorKey('copyProject', error, { [DB_CODES.uniqueViolation]: 'projectExists' }) }
-
-  const { data: tasks } = await supabase
-    .from('project_tasks')
-    .select('title, metric, unit, target_amount, position')
-    .eq('project_id', fromProjectId)
-    .order('position')
-  if (tasks && tasks.length > 0) {
-    const { error: taskError } = await supabase.from('project_tasks').insert(tasks.map((x) => ({ ...x, project_id: project.id })))
-    if (taskError) toErrorKey('copyProject.tasks', taskError)
-  }
+  const { error } = await supabase.rpc('start_project', {
+    p_pairing: from.pairing_id,
+    p_title: from.title,
+    p_deadline: null,
+    p_every: from.checkin_every_days,
+    p_tasks: tasks,
+    p_seen: seen,
+  })
+  if (error) return { error: toErrorKey('copyProject', error) }
 
   refresh(classId)
   return { error: null }
@@ -210,9 +195,12 @@ export async function addTask(classId: string, projectId: string, formData: Form
   if (!checked.ok) return { error: TASK_PROBLEM_ERRORS[checked.problem] }
 
   const ownerId = formData.get('owner_id')?.toString() || null
-  const due = formData.get('due')?.toString().trim() || null
+  const due = parseDueDay(formData.get('due')?.toString() ?? '')
+  if (due === undefined) return { error: 'dueInvalid' }
 
+  const id = requestId(formData.get('id'))
   const { error } = await supabase.from('project_tasks').insert({
+    ...(id && { id }),
     project_id: projectId,
     title: checked.value.title,
     owner_id: ownerId,
@@ -222,7 +210,7 @@ export async function addTask(classId: string, projectId: string, formData: Form
     input_mode: checked.value.inputMode,
     due,
   })
-  if (error) {
+  if (error && !(await wasSaved(supabase, 'project_tasks', id))) {
     return {
       error: toErrorKey('addTask', error, {
         [DB_CODES.taskOwnerNotInPod]: 'taskOwnerNotInPod',
@@ -260,8 +248,9 @@ export async function claimTask(classId: string, taskId: string): Promise<Action
 
 // 担当を変える (2026-11-12): hand one of my tasks to a teammate, or back to
 // nobody. Only the current owner hands a task over; the database checks the
-// new owner is in the team (SP009). A task written in Study Pods stays with
-// its writer: the text is theirs alone (0030), so a new owner couldn't open it.
+// new owner is in the team (SP009). A task written in Study Pods can't be handed
+// over while it is one: the text is its writer's alone (0030). Someone else gets
+// it when the writer lets go of it or leaves, as an ordinary task (0075).
 export async function handOverTask(classId: string, taskId: string, toUserId: string | null): Promise<ActionResult> {
   const supabase = await createClient()
   const {

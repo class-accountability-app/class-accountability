@@ -1,6 +1,7 @@
 import type { ErrorKey } from './errors'
-import { tokyoToday } from './date'
+import { isDay, tokyoToday } from './date'
 import { TITLE_MAX, checkTask, isTaskMetric, parseWholeAmount, type TaskMetric, type TaskProblem } from './tasks'
+import { visibleText } from './visible-text'
 
 // A class project (0029, a list per class since 0045): what the organizer's
 // form sends and what add_class_project() / update_class_project() store. Pure, so the form and the server action apply
@@ -49,17 +50,16 @@ const TASK_PROBLEM_KEY: Record<TaskProblem, ErrorKey> = {
   documentNeedsCharacters: 'generic',
 }
 
-const YMD = /^\d{4}-\d{2}-\d{2}$/
-
 export function checkClassProject(input: ClassProjectInput, now: Date = new Date()): ClassProjectCheck {
   const fail = (problem: ErrorKey, taskIndex: number | null = null): ClassProjectCheck => ({ ok: false, problem, taskIndex })
 
-  const title = input.title.trim()
+  const title = visibleText(input.title)
   if (title === '') return fail('titleRequired')
   if ([...title].length > TITLE_MAX) return fail('titleTooLong')
 
   const deadline = input.deadline.trim() || null
-  if (deadline !== null && (!YMD.test(deadline) || deadline < tokyoToday(now))) return fail('deadlineInPast')
+  if (deadline !== null && !isDay(deadline)) return fail('deadlineInvalid')
+  if (deadline !== null && deadline < tokyoToday(now)) return fail('deadlineInPast')
 
   const every = parseWholeAmount(input.every)
   if (every === null || every > 14) return fail('checkinEveryInvalid')

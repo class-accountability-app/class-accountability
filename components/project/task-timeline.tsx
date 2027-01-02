@@ -45,7 +45,7 @@ export async function TaskTimeline({
             </div>
             <div className="relative h-2.5 rounded-full bg-surface-container" aria-hidden>
               <div
-                className={`absolute inset-y-0 left-0 rounded-full ${r.done ? 'bg-status-active' : r.late ? 'bg-error' : 'bg-accent'}`}
+                className={`bar-fill absolute inset-y-0 left-0 rounded-full ${r.done ? 'bg-status-active' : r.late ? 'bg-error' : 'bg-accent'}`}
                 style={{ width: `${r.endPct}%` }}
               />
               {todayPct !== null && <div className="absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `${todayPct}%` }} />}

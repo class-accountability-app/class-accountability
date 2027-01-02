@@ -17,6 +17,9 @@ export type ProjectRow = {
   start_date: string
   deadline: string | null
   checkin_every_days: number
+  // The day the check-in rounds count from: the first day, until the team
+  // changes the rhythm (0078).
+  checkin_from: string
   // Set when the teacher gave it to every team (0045).
   class_project_id: string | null
 }
@@ -53,7 +56,7 @@ export async function loadMyPodProject(
     supabase
       .from('pairing_members')
       .select(
-        'pairing_id, pairings!inner(class_id, status, projects(id, title, start_date, deadline, checkin_every_days, class_project_id, created_at), pairing_members(user_id, joined_at, profiles(display_name)))'
+        'pairing_id, pairings!inner(class_id, status, projects(id, title, start_date, deadline, checkin_every_days, checkin_from, class_project_id, created_at), pairing_members(user_id, joined_at, profiles(display_name)))'
       )
       .eq('user_id', userId)
       .eq('pairings.class_id', classId)
@@ -81,6 +84,7 @@ export async function loadMyPodProject(
   const members = myPod.pairings.pairing_members.map((m) => ({
     id: m.user_id,
     name: m.profiles?.display_name ?? unknownName,
+    joinedAt: m.joined_at,
   }))
   return { podId: myPod.pairing_id, project, projects: projects as ProjectRow[], members, boardId }
 }

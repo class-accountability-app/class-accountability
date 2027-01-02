@@ -10,28 +10,36 @@ export const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke'
 
+// Google usually answers within a second. Without a limit, one call that never
+// gets an answer keeps the whole run waiting. No answer is 'failed', never
+// 'lost': the next run tries again.
+const TIMEOUT_MS = 20_000
+const limited = () => AbortSignal.timeout(TIMEOUT_MS)
+
 export type GoogleClient = { clientId: string; clientSecret: string }
 
 // 'gone': the token was revoked or expired for good (reconnect needed).
 export type TokenResult = { ok: true; accessToken: string } | { ok: false; reason: 'gone' | 'failed' }
 
 export async function refreshAccessToken(client: GoogleClient, refreshToken: string): Promise<TokenResult> {
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: client.clientId,
-      client_secret: client.clientSecret,
-      refresh_token: refreshToken,
-      grant_type: 'refresh_token',
-    }),
-  })
-  if (res.ok) {
-    const json = (await res.json()) as { access_token?: string }
-    return json.access_token ? { ok: true, accessToken: json.access_token } : { ok: false, reason: 'failed' }
+  try {
+    const res = await fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: client.clientId,
+        client_secret: client.clientSecret,
+        refresh_token: refreshToken,
+        grant_type: 'refresh_token',
+      }),
+      signal: limited(),
+    })
+    const json = (await res.json()) as { access_token?: string; error?: string }
+    if (res.ok) return json.access_token ? { ok: true, accessToken: json.access_token } : { ok: false, reason: 'failed' }
+    return { ok: false, reason: json.error === 'invalid_grant' ? 'gone' : 'failed' }
+  } catch {
+    return { ok: false, reason: 'failed' }
   }
-  const json = (await res.json().catch(() => ({}))) as { error?: string }
-  return { ok: false, reason: json.error === 'invalid_grant' ? 'gone' : 'failed' }
 }
 
 // After the consent screen: the code becomes tokens. A refresh token comes
@@ -41,21 +49,26 @@ export async function exchangeCode(
   code: string,
   redirectUri: string
 ): Promise<{ ok: true; refreshToken: string; accessToken: string; idToken: string | null } | { ok: false }> {
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: client.clientId,
-      client_secret: client.clientSecret,
-      code,
-      redirect_uri: redirectUri,
-      grant_type: 'authorization_code',
-    }),
-  })
-  if (!res.ok) return { ok: false }
-  const json = (await res.json()) as { refresh_token?: string; access_token?: string; id_token?: string; scope?: string }
-  if (!json.refresh_token || !json.access_token || !json.scope?.split(' ').includes(GOOGLE_SCOPE)) return { ok: false }
-  return { ok: true, refreshToken: json.refresh_token, accessToken: json.access_token, idToken: json.id_token ?? null }
+  try {
+    const res = await fetch(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: client.clientId,
+        client_secret: client.clientSecret,
+        code,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+      signal: limited(),
+    })
+    if (!res.ok) return { ok: false }
+    const json = (await res.json()) as { refresh_token?: string; access_token?: string; id_token?: string; scope?: string }
+    if (!json.refresh_token || !json.access_token || !json.scope?.split(' ').includes(GOOGLE_SCOPE)) return { ok: false }
+    return { ok: true, refreshToken: json.refresh_token, accessToken: json.access_token, idToken: json.id_token ?? null }
+  } catch {
+    return { ok: false }
+  }
 }
 
 export async function revokeToken(token: string): Promise<void> {
@@ -63,6 +76,7 @@ export async function revokeToken(token: string): Promise<void> {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ token }),
+    signal: limited(),
   }).catch(() => undefined)
 }
 
@@ -70,9 +84,13 @@ export async function revokeToken(token: string): Promise<void> {
 export type Fetched<T> = { ok: true; value: T } | { ok: false; reason: 'lost' | 'failed' }
 
 async function getJson<T>(url: string, accessToken: string): Promise<Fetched<T>> {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store' })
-  if (res.ok) return { ok: true, value: (await res.json()) as T }
-  return { ok: false, reason: res.status === 403 || res.status === 404 ? 'lost' : 'failed' }
+  try {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, cache: 'no-store', signal: limited() })
+    if (res.ok) return { ok: true, value: (await res.json()) as T }
+    return { ok: false, reason: res.status === 403 || res.status === 404 ? 'lost' : 'failed' }
+  } catch {
+    return { ok: false, reason: 'failed' }
+  }
 }
 
 export function fetchDoc(accessToken: string, fileId: string): Promise<Fetched<DocsDocument>> {

@@ -1,4 +1,4 @@
-import { primaryButtonClass } from '@/components/buttons'
+import { primaryButtonClass, wrappingButtonClass } from '@/components/buttons'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
@@ -135,7 +135,7 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
     const latest = latestCheckins(
       rows.map((r): CheckinRow => ({ userId: r.user_id, roundStart: r.round_start, createdAt: r.created_at, snapshot: r.snapshot }))
     )
-    const round = roundStartFor(project.start_date, project.checkin_every_days, tokyoToday())
+    const round = roundStartFor(project.checkin_from, project.checkin_every_days, tokyoToday())
     const waiting = missingCheckins(memberIds, rows.map((r) => ({ userId: r.user_id, roundStart: r.round_start })), round)
     const number = new Intl.NumberFormat(locale)
     const notes = noteError ? null : (
@@ -257,7 +257,7 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
               {t('meeting.waiting', { names: waiting.map(displayName).join(tCommon('listSeparator')) })}
             </p>
             {waiting.includes(user.id) && (
-              <ProjectLink {...switching} href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} self-start`}>
+              <ProjectLink {...switching} href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} ${wrappingButtonClass} self-start`}>
                 {t('meeting.checkinFirst')}
               </ProjectLink>
             )}

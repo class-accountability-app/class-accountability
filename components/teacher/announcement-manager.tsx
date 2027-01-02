@@ -11,6 +11,7 @@ import { FieldError, describedField } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
 import { ConfirmDelete } from '@/components/confirm-delete'
 import { Fold } from '@/components/fold'
+import { useRequestId } from '@/components/use-request-id'
 import { LinkedText } from '@/components/linked-text'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
@@ -30,6 +31,7 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
   const [body, setBody] = useState('')
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
+  const request = useRequestId()
 
   function run(action: () => Promise<{ error: ErrorKey | null }>, after?: () => void) {
     setError(null)
@@ -86,7 +88,15 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
         type="button"
         disabled={isPending || body.trim() === ''}
         className={`${primaryButtonClass} self-start`}
-        onClick={() => run(() => postAnnouncement(classId, body), () => setBody(''))}
+        onClick={() =>
+          run(
+            () => postAnnouncement(classId, body, request.idFor(body)),
+            () => {
+              request.saved()
+              setBody('')
+            }
+          )
+        }
       >
         {isPending ? tCommon('working') : t('announceSend')}
       </button>

@@ -16,6 +16,14 @@ export function meetingPath(classId: string, pollId: string): string {
   return `/classes/${classId}/project/meetings/${pollId}`
 }
 
+// The project all the news is about, or undefined when it is about several. It
+// goes beside the path (0078): a team can have several projects, and the board
+// shows the one last chosen in that browser. The service worker makes
+// /project/open/<id> of the two; one from before this only uses the path.
+export function oneProject(projectIds: string[]): string | undefined {
+  return new Set(projectIds).size === 1 ? projectIds[0] : undefined
+}
+
 // The organizer's class page (0038: the team-inactive alert).
 export function classPath(classId: string): string {
   return `/classes/${classId}`

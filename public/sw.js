@@ -14,7 +14,7 @@
 // for a new version on every visit. Bump VERSION when the cached shell
 // changes; activate deletes every cache from other versions.
 
-const VERSION = 'sp-v4'
+const VERSION = 'sp-v5'
 const SHELL_CACHE = `shell-${VERSION}`
 const STATIC_CACHE = `static-${VERSION}`
 // Hashed files change with every deploy; keep the newest ones only.
@@ -102,8 +102,8 @@ async function trim(cache) {
 // --- Push notifications -------------------------------------------------------
 //
 // The send-nudge-push Edge Function sends { title, body } for a nudge (who
-// nudged, never the memo: lock screens are visible to others), plus `kind`
-// and `path` for the other kinds (0025 and later). Every push shows
+// nudged, never the memo: lock screens are visible to others), plus `kind`,
+// `path` and `project` for the other kinds (0025 and later). Every push shows
 // a notification; iOS cancels the subscription of a site that receives a push
 // without showing one. The tag (the kind) makes a new push replace the
 // previous one of the same kind instead of stacking. Nothing here touches
@@ -133,18 +133,28 @@ const PUSH_KINDS = [
 // The only pages a push may open besides 声かけ: Home, a class, the project
 // board and a meeting (supabase/functions/_shared/push-path.ts; a test checks they match).
 const PUSH_PATH = /^\/(classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/project(\/meetings\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)?)?$/
+// The board of one project (0078): `project` comes beside the path when the
+// push is about one, and a team can have several. Any other path stays as it is.
+const BOARD_PATH = /^\/classes\/[0-9a-f-]{36}\/project$/
+const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+// Where a tap goes: a path from the list above, or 声かけ.
+function pageOf(data) {
+  const path = data && typeof data.path === 'string' && PUSH_PATH.test(data.path) ? data.path : NUDGES_URL
+  const oneBoard = BOARD_PATH.test(path) && typeof data.project === 'string' && PROJECT_ID.test(data.project)
+  return oneBoard ? `${path}/open/${data.project}` : path
+}
 
 self.addEventListener('push', (event) => {
   let data = {}
   try {
-    data = event.data ? event.data.json() : {}
+    data = (event.data && event.data.json()) || {}
   } catch {
     data = {}
   }
   const title = typeof data.title === 'string' ? data.title : 'Study Pods'
   const body = typeof data.body === 'string' ? data.body : ''
   const kind = PUSH_KINDS.includes(data.kind) ? data.kind : 'nudge'
-  const path = typeof data.path === 'string' && PUSH_PATH.test(data.path) ? data.path : NUDGES_URL
 
   event.waitUntil(
     self.registration.showNotification(title, {
@@ -152,23 +162,20 @@ self.addEventListener('push', (event) => {
       icon: '/icons/icon-192.png',
       tag: kind,
       renotify: true,
-      data: { path },
+      data: { path: data.path, project: data.project },
     }),
   )
 })
 
-// Opens 声かけ, or the project page the push was about. The path was checked
-// against PUSH_PATH when the push arrived and is checked again here, so a
-// push can't send the student anywhere else. An open window of the app is focused and taken
+// Opens 声かけ, or the project page the push was about. pageOf() checks the path
+// and the id, so a push can't send the student anywhere else. An open window of the app is focused and taken
 // there; if none is open, a new one is. matchAll returns only windows this
 // worker controls (every page after activate's clients.claim), and only
 // those can be navigated. With several app tabs open, the one the student is
 // looking at wins: focused first, then visible, then any.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const wanted = event.notification.data && event.notification.data.path
-  const path = typeof wanted === 'string' && PUSH_PATH.test(wanted) ? wanted : NUDGES_URL
-  const target = new URL(path, self.location.origin).href
+  const target = new URL(pageOf(event.notification.data), self.location.origin).href
 
   event.waitUntil(
     (async () => {

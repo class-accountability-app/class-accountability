@@ -1,3 +1,5 @@
+import { visibleText } from './visible-text'
+
 // チームのリンク (0043): the rules for a link the team pins on its board, the
 // same ones the database enforces (project_links' checks), so the form can
 // say what is wrong before anything is sent. Pure, so it is tested.
@@ -17,7 +19,7 @@ export function checkTeamLink(input: {
   title: string
   url: string
 }): { ok: true; value: { title: string; url: string } } | { ok: false; problem: TeamLinkProblem } {
-  const title = input.title.trim()
+  const title = visibleText(input.title)
   if (title === '') return { ok: false, problem: 'titleRequired' }
   if ([...title].length > TEAM_LINK_TITLE_MAX || CONTROL.test(title)) return { ok: false, problem: 'titleTooLong' }
 

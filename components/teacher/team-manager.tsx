@@ -93,7 +93,7 @@ export function TeamManager({
               />
               {s.display_name}
             </label>
-            {/* Straight into an existing team (place_student keeps the cap of 6). */}
+            {/* Straight into an existing team (place_student keeps to the class's own limit, 0053). */}
             {teams.length > 0 && (
               <>
                 <label className="sr-only" htmlFor={`${id}-place-${s.user_id}`}>
@@ -316,7 +316,7 @@ function TeamCard({
         {team.members.map((m) => (
           <li key={m.user_id} className="border-t border-dashed border-border py-1">
             <div className="flex min-h-11 items-center justify-between gap-2">
-              <span className="text-[15px] text-ink [overflow-wrap:anywhere]">{m.display_name}</span>
+              <span className="min-w-0 text-[15px] text-ink [overflow-wrap:anywhere]">{m.display_name}</span>
               <label className="sr-only" htmlFor={`${id}-${m.user_id}`}>
                 {t('moveLabel', { name: m.display_name })}
               </label>

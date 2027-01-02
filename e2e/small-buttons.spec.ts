@@ -175,7 +175,7 @@ test('the small actions on the project’s and the class’s other pages are but
          (now() at time zone 'Asia/Tokyo')::date - 12 as day
        from public.pairing_members m join public.projects p on p.pairing_id = m.pairing_id join public.project_tasks x on x.project_id = p.id
        where m.user_id = (select id from auth.users where email = :'email');
-     update public.projects set start_date = me.day from me where id = me.project_id;
+     update public.projects set start_date = me.day, checkin_from = me.day from me where id = me.project_id;
      insert into public.project_checkins (project_id, user_id, round_start, note, snapshot)
        select project_id, user_id, day + 4 * g, 'Round ' || g, '[]' from me, generate_series(0, 3) g;
      insert into public.nudges (pairing_id, from_user_id, to_user_id, type, content, created_at)

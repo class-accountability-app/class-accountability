@@ -4,7 +4,7 @@ import { useId, useState, useTransition } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
-import { formatDate } from '@/lib/date'
+import { DAY_RANGE, formatDate } from '@/lib/date'
 import { MILESTONE_TITLE_MAX, isMilestoneInput } from '@/lib/planning'
 import { trySend } from '@/lib/try-send'
 import { ConfirmDelete } from '@/components/confirm-delete'
@@ -92,12 +92,12 @@ export function MilestoneManager({ classId, milestones }: { classId: string; mil
         onChange={(e) => setTitle(e.target.value)}
         className={field}
       />
-      <div className="flex gap-3">
-        <div className="flex flex-1 flex-col gap-1">
+      <div className="flex flex-wrap gap-3">
+        <div className="flex min-w-40 flex-1 flex-col gap-1">
           <label htmlFor={`${id}-due`} className="text-sm font-semibold text-ink">
             {t('milestoneDueLabel')}
           </label>
-          <input id={`${id}-due`} type="date" value={due} onChange={(e) => setDue(e.target.value)} className={field} />
+          <input id={`${id}-due`} type="date" max={DAY_RANGE.max} value={due} onChange={(e) => setDue(e.target.value)} className={field} />
         </div>
         <div className="flex w-28 flex-col gap-1">
           <label htmlFor={`${id}-percent`} className="text-sm font-semibold text-ink">

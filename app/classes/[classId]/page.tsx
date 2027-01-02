@@ -8,7 +8,7 @@ import { planView } from '@/lib/class-plan'
 import { cardPaymentsEnabled } from '@/lib/stripe-checkout'
 import type { Announcement } from '@/components/teacher/announcement-manager'
 import type { MilestoneStatus } from '@/components/teacher/milestone-manager'
-import { ClassAnnouncements } from '@/components/class-announcements'
+import { ClassAnnouncements, loadAnnouncements } from '@/components/class-announcements'
 import type { RosterRow } from '@/lib/organizer'
 import { rowsFromTasks } from '@/lib/class-project'
 import { redirect } from 'next/navigation'
@@ -40,9 +40,9 @@ import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('class')
 
-
 type ClassProjectRow = { id: string; title: string; deadline: string | null; checkin_every_days: number; tasks: unknown }
-type PodMember = { pairing_id: string; user_id: string; profiles: { display_name: string } | null }
+type PodMember = { user_id: string; profiles: { display_name: string } | null }
+type Pod = { id: string; pairing_members: PodMember[]; projects: { id: string }[] }
 type Invitation = {
   id: string
   pod_id: string
@@ -79,36 +79,25 @@ export default async function ClassPodsPage({
     redirect('/login')
   }
 
-  const { data: cls } = await supabase
-    .from('classes')
-    .select('id, name, university, term, join_code')
-    .eq('id', classId)
-    .single()
-
-  if (!cls) {
-    redirect('/classes')
-  }
-
-  const [t, tCommon] = await Promise.all([getTranslations('pods'), getTranslations('common')])
-  const unknown = tCommon('unknownPerson')
-
-  const { data: membership } = await supabase
-    .from('class_memberships')
-    .select('status, role')
-    .eq('class_id', classId)
-    .eq('user_id', user.id)
-    .maybeSingle()
-
+  // Each `await` is a trip to the database the reader waits for, so what needs
+  // no other answer is asked together, here and below, as on the board.
+  const [{ data: cls }, { data: membership }, teamLimit, closedClasses, t, tCommon] = await Promise.all([
+    supabase.from('classes').select('id, name, university, term, join_code').eq('id', classId).maybeSingle(),
+    supabase.from('class_memberships').select('role').eq('class_id', classId).eq('user_id', user.id).maybeSingle(),
+    // 0053: the class's team size limit (6 until the migration adds it).
+    loadTeamLimitInfo(supabase, classId),
+    // 0064: whether the class is closed (`stored` false before the migration:
+    // no leaving, settings or closing yet).
+    loadClosedClasses(supabase),
+    getTranslations('pods'),
+    getTranslations('common'),
+  ])
   // Only members (and the creator) can see a class (0013); joining happens
   // only with the code, at /join/{code}.
-  if (!membership) {
+  if (!cls || !membership) {
     redirect('/classes')
   }
-
-  // 0053: the class's team size limit (6 until the migration adds it).
-  // 0064: whether the class is closed (`stored` false before the migration:
-  // no leaving, settings or closing yet).
-  const [teamLimit, closedClasses] = await Promise.all([loadTeamLimitInfo(supabase, classId), loadClosedClasses(supabase)])
+  const unknown = tCommon('unknownPerson')
   const closed = closedClasses.closed.has(classId)
 
   const url = joinUrl(await appOrigin(), cls.join_code)
@@ -193,22 +182,17 @@ export default async function ClassPodsPage({
     )
   }
 
-  const { data: pods } = await supabase
-    .from('pairings')
-    .select('id')
-    .eq('class_id', classId)
-    .eq('status', 'active')
-    .order('created_at')
-
-  const podIds = pods?.map((p) => p.id) ?? []
-
-  const [{ data: members }, { data: classmates }, { data: invitations }, { data: byCode }] = await Promise.all([
-    podIds.length > 0
-      ? supabase
-          .from('pairing_members')
-          .select('pairing_id, user_id, profiles(display_name)')
-          .in('pairing_id', podIds)
-      : Promise.resolve({ data: [] as PodMember[] }),
+  const [{ data: podRows }, { data: classmates }, { data: invitations }, { data: byCode }, announcements] = await Promise.all([
+    // The teams with their people, and my own team's projects (the policies
+    // hide every other team's).
+    supabase
+      .from('pairings')
+      .select('id, pairing_members(user_id, profiles(display_name)), projects(id)')
+      .eq('class_id', classId)
+      .eq('status', 'active')
+      .eq('projects.status', 'active')
+      .order('created_at')
+      .order('joined_at', { referencedTable: 'pairing_members' }),
     // Classmates to invite: students only (RLS already hides the organizer).
     supabase
       .from('class_memberships')
@@ -222,20 +206,13 @@ export default async function ClassPodsPage({
       .eq('status', 'pending'),
     // 0074: whether the link I can share still lets anyone in.
     supabase.rpc('class_by_join_code', { code: cls.join_code }).maybeSingle<{ takes_students?: boolean }>(),
+    loadAnnouncements(supabase, classId),
   ])
 
-  const membersByPod = new Map<string, PodMember[]>()
-  for (const m of (members as PodMember[] | null) ?? []) {
-    const list = membersByPod.get(m.pairing_id) ?? []
-    list.push(m)
-    membersByPod.set(m.pairing_id, list)
-  }
-
-  const myPodIds = new Set(
-    ((members as PodMember[] | null) ?? [])
-      .filter((m) => m.user_id === user.id)
-      .map((m) => m.pairing_id)
-  )
+  const pods = (podRows ?? []) as unknown as Pod[]
+  const podIds = pods.map((p) => p.id)
+  const membersByPod = new Map(pods.map((p) => [p.id, p.pairing_members]))
+  const myPodIds = new Set(pods.filter((p) => p.pairing_members.some((m) => m.user_id === user.id)).map((p) => p.id))
 
   const invitationList = (invitations as Invitation[] | null) ?? []
   const invitesToMe = invitationList.filter(
@@ -260,7 +237,7 @@ export default async function ClassPodsPage({
   const otherPods = podIds.filter((id) => !myPodIds.has(id))
 
   // One pod per class (0012): anyone already in a pod here can't be invited.
-  const inAPod = new Set(((members as PodMember[] | null) ?? []).map((m) => m.user_id))
+  const inAPod = new Set(pods.flatMap((p) => p.pairing_members.map((m) => m.user_id)))
 
   function memberNames(podId: string) {
     return (membersByPod.get(podId) ?? [])
@@ -274,9 +251,7 @@ export default async function ClassPodsPage({
 
   const myPodId = myPods[0] ?? null
   // Project first: whether my team here has started its project.
-  const { data: myProject } = myPodId
-    ? await supabase.from('projects').select('id').eq('pairing_id', myPodId).eq('status', 'active').limit(1).maybeSingle()
-    : { data: null }
+  const hasProject = (pods.find((p) => p.id === myPodId)?.projects.length ?? 0) > 0
   const myPodSize = myPodId ? (membersByPod.get(myPodId) ?? []).length : null
   // チームに招待する (0028): my team's code and QR, here as well as on the
   // board, while there is room. Null (card hidden) if the code can't be read.
@@ -290,10 +265,13 @@ export default async function ClassPodsPage({
         organizer: false,
         podSize: myPodSize,
         invited: invitesToMe.length > 0,
-        project: myProject ? 'started' : 'none',
+        project: hasProject ? 'started' : 'none',
       },
     ],
   })
+
+  // Said once above the teams, not under each: a big class has many.
+  const canAsk = otherPods.some((id) => !myRequests.has(id) && !isTeamFull((membersByPod.get(id) ?? []).length, teamLimit.limit))
 
   // 次にやること already has the button to my team's board: one is enough. A
   // closed class shows no such card.
@@ -340,7 +318,7 @@ export default async function ClassPodsPage({
           </div>
 
           <div className="min-w-0 lg:col-span-2 empty:hidden">
-            <ClassAnnouncements classId={classId} />
+            <ClassAnnouncements rows={announcements} />
           </div>
 
           {invitesToMe.length > 0 && (
@@ -356,7 +334,7 @@ export default async function ClassPodsPage({
                 {invitesToMe.map((inv) => (
                   <li key={inv.id} className="rule-card tint-hudson flex flex-wrap items-center justify-between gap-x-3 px-5 py-5">
                     <RuleSnap>
-                      <span className="text-sm leading-7 text-ink">
+                      <span className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">
                         {t('invitedTo', { members: memberNames(inv.pod_id) || t('emptyPod') })}
                       </span>
                     </RuleSnap>
@@ -408,7 +386,7 @@ export default async function ClassPodsPage({
                               <span className="text-xs font-medium text-muted">{t('requestsHeading')}</span>
                               {incomingRequests.map((req) => (
                                 <div key={req.id} className="flex flex-wrap items-center justify-between gap-3">
-                                  <span className="text-sm text-ink">{classmateNames.get(req.invitee_id) ?? unknown}</span>
+                                  <span className="min-w-0 text-sm text-ink [overflow-wrap:anywhere]">{classmateNames.get(req.invitee_id) ?? unknown}</span>
                                   <InvitationActions invitationId={req.id} kind="request" />
                                 </div>
                               ))}
@@ -488,6 +466,7 @@ export default async function ClassPodsPage({
                 <h2 id="other-pods-heading" tabIndex={-1} className="-mb-3.5 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink outline-none">
                   {t('otherPods')}
                 </h2>
+                {canAsk && <p className="-mb-3.5 px-0.5 text-[13px] leading-7 text-muted">{t('requestHint')}</p>}
                 {otherPods.length === 0 ? (
                   <p className="px-0.5 text-sm leading-7 text-muted">{t('noOtherPods')}</p>
                 ) : (
@@ -500,7 +479,7 @@ export default async function ClassPodsPage({
                       return (
                         <li key={podId} className="rule-card flex flex-wrap items-center justify-between gap-x-3 px-5 py-5">
                           <div className="flex min-w-0 flex-col">
-                            <span className="text-sm leading-7 text-ink">{memberNames(podId) || t('emptyPod')}</span>
+                            <span className="text-sm leading-7 text-ink [overflow-wrap:anywhere]">{memberNames(podId) || t('emptyPod')}</span>
                             <span className="font-meta text-xs leading-7 text-muted">{memberCount(podId)}</span>
                           </div>
                           {myRequest ? (

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import { markFinishSeen } from '@/lib/finished-notice'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
@@ -86,7 +87,7 @@ export function DeadlinePassedCard({
     })
   }
 
-  const dateError = error === 'deadlineInPast' ? error : null
+  const dateError = error === 'deadlineInPast' || error === 'deadlineInvalid' ? error : null
 
   return (
     <section aria-labelledby={`${id}-heading`} className="rule-card tint-hudson flex flex-col px-5 py-5">
@@ -136,6 +137,7 @@ export function DeadlinePassedCard({
             name="deadline"
             type="date"
             min={today}
+            max={DAY_RANGE.max}
             className="h-12 w-full max-w-64 rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
             {...describedField(dateError, `${id}-date-error`, `${id}-date-hint`)}
           />

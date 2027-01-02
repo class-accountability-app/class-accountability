@@ -205,7 +205,7 @@ export function letDeadlinePass(person: Person): void {
     person,
     `set session_replication_role = replica;
      with today as (select (now() at time zone 'Asia/Tokyo')::date as day)
-     update public.projects set start_date = today.day - 10, deadline = today.day - 1
+     update public.projects set start_date = today.day - 10, checkin_from = today.day - 10, deadline = today.day - 1
      from today where created_by = (select id from auth.users where email = :'email') returning 1;`
   )
   expect(changed, 'one project was moved').toBe('1')

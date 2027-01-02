@@ -4,20 +4,23 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import { TASK_METRICS, type TaskMetric } from '@/lib/tasks'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
+import { useRequestId } from '@/components/use-request-id'
 import { addTask } from '../../actions'
 import { controlClass } from '../../create-project-form'
 
-type Field = 'title' | 'unit' | 'target_amount'
+type Field = 'title' | 'unit' | 'target_amount' | 'due'
 const FIELD_FOR_ERROR: Partial<Record<ErrorKey, Field>> = {
   titleRequired: 'title',
   titleTooLong: 'title',
   unitRequired: 'unit',
   unitTooLong: 'unit',
   targetAmountPositive: 'target_amount',
+  dueInvalid: 'due',
 }
 
 // 新しいタスク in three steps: what and who (the owner as pills), how it's
@@ -45,6 +48,7 @@ export function TaskForm({
   const [owner, setOwner] = useState(defaultOwnerId)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
+  const request = useRequestId()
   useFocusFirstInvalid(formRef, error)
 
   const errorField = error ? FIELD_FOR_ERROR[error] : undefined
@@ -58,12 +62,14 @@ export function TaskForm({
       setError('titleRequired')
       return
     }
+    formData.set('id', request.idFor([...formData.entries()]))
     startTransition(async () => {
       const result = await trySend(addTask(classId, projectId, formData))
       if (result.error) {
         setError(result.error)
         return
       }
+      request.saved()
       router.push(`/classes/${classId}/project`)
     })
   }
@@ -222,7 +228,15 @@ export function TaskForm({
           <label htmlFor={`${id}-due`} className="text-sm font-semibold text-ink">
             {t('newTask.due')}
           </label>
-          <input id={`${id}-due`} name="due" type="date" className={controlClass} />
+          <input
+            id={`${id}-due`}
+            name="due"
+            type="date"
+            max={DAY_RANGE.max}
+            className={controlClass}
+            {...describedField(fieldError('due'), `${id}-due-error`)}
+          />
+          <FieldError id={`${id}-due-error`} error={fieldError('due')} />
         </div>
       </section>
 

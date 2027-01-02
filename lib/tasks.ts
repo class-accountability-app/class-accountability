@@ -1,3 +1,6 @@
+import { isDay } from './date'
+import { visibleText } from './visible-text'
+
 // Project tasks: the vocabulary and the rules a task must satisfy. The database
 // enforces the same rules with CHECK constraints (0022); this runs first so the
 // form can answer with a specific message instead of a constraint error.
@@ -54,7 +57,7 @@ const length = (text: string) => [...text].length // code points, like the datab
 // has a unit, characters have no unit, and writing in Study Pods counts
 // characters. A goal, when given, is a positive number.
 export function checkTask(input: TaskInput): TaskCheck {
-  const title = input.title.trim()
+  const title = visibleText(input.title)
   if (title === '') return { ok: false, problem: 'titleRequired' }
   if (length(title) > TITLE_MAX) return { ok: false, problem: 'titleTooLong' }
   if (input.inputMode === 'document' && input.metric !== 'characters') {
@@ -63,7 +66,7 @@ export function checkTask(input: TaskInput): TaskCheck {
 
   let unit: string | null = null
   if (input.metric === 'count') {
-    unit = input.unit.trim()
+    unit = visibleText(input.unit)
     if (unit === '') return { ok: false, problem: 'unitRequired' }
     if (length(unit) > UNIT_MAX) return { ok: false, problem: 'unitTooLong' }
   }
@@ -113,11 +116,9 @@ export function statusAfterCorrection(
 }
 
 // A due day from a form: '' means none; anything else must be a real
-// 'YYYY-MM-DD' day (undefined = not one).
+// 'YYYY-MM-DD' day in the years the app knows (undefined = not one).
 export function parseDueDay(raw: string): string | null | undefined {
   const text = raw.trim()
   if (text === '') return null
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return undefined
-  const day = new Date(`${text}T00:00:00Z`)
-  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === text ? text : undefined
+  return isDay(text) ? text : undefined
 }

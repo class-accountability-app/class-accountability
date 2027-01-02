@@ -36,7 +36,7 @@ import type { BoardTask } from './board/types'
 import { loadTeamInvite } from '@/app/team/load'
 import { loadClosedClasses } from '../../closed'
 import { TeamInviteCard } from '@/components/team/team-invite-card'
-import { ClassAnnouncements } from '@/components/class-announcements'
+import { ClassAnnouncements, loadAnnouncements } from '@/components/class-announcements'
 import { TaskTimeline } from '@/components/project/task-timeline'
 import { TaskOrder } from '@/components/project/task-order'
 import { nextMilestone, waitingOn } from '@/lib/planning'
@@ -63,10 +63,8 @@ export const generateMetadata = () => pageTitle('board')
 const GOOGLE_RESULTS = ['connected', 'denied', 'failed', 'unavailable'] as const
 
 // The team board (docs/mockups/phase4/group-projects.html, view "board"): the
-// pod's one project, its tasks grouped by member. My own numbers are live;
-// a teammate's numbers appear only as they shared them in their latest
-// check-in (0022 RLS returns nothing else). With no project yet, any pod
-// member starts it here.
+// project shown in this browser, its tasks grouped by member, with everyone's
+// live totals (0027). With no project yet, any pod member starts it here.
 export default async function ProjectPage({
   params,
   searchParams,
@@ -140,6 +138,8 @@ export default async function ProjectPage({
             </Link>
           }
         />
+        {/* Its notification opens this page, whether or not there is a team yet. */}
+        <ClassAnnouncements rows={await loadAnnouncements(supabase, classId)} />
         <div className="rule-card px-5 py-5">
           <TeamCodeForm />
         </div>
@@ -148,7 +148,7 @@ export default async function ProjectPage({
   }
 
   const { project, members } = pod
-  const [{ data: teamRow, error: teamNameError }, invite, board, past, { requests }] = await Promise.all([
+  const [{ data: teamRow, error: teamNameError }, invite, board, news, past, { requests }] = await Promise.all([
     // 0036: the team's name (errors before that migration: then not shown).
     supabase.from('pairings').select('name').eq('id', pod.podId).maybeSingle<{ name: string | null }>(),
     // チームに招待する (0028): the code and QR while there is room (the
@@ -156,6 +156,8 @@ export default async function ProjectPage({
     // Nor in a closed class (0064), where a code fails for anyone new.
     !closed.has(classId) && !isTeamFull(members.length, limit) ? loadTeamInvite(supabase, pod.podId) : null,
     project ? loadBoard(supabase, { classId, podId: pod.podId, projectId: project.id, userId: user.id }) : null,
+    // The board reads the announcements itself.
+    project ? [] : loadAnnouncements(supabase, classId),
     // 0033: finished projects stay as history, also while another one goes on.
     loadPastProjects(supabase, pod.podId),
     loadAsks(supabase, user.id, pod.podId),
@@ -192,6 +194,7 @@ export default async function ProjectPage({
           </h1>
           <p className="text-[13px] leading-7 text-muted">{past.length > 0 ? t('nextWhy') : t('startWhy')}</p>
         </div>
+        <ClassAnnouncements rows={news} />
         <JoinRequests requests={requests} focusAfter="start-title" />
         {inviteOnTop && inviteCard}
         <CreateProjectForm classId={classId} />
@@ -255,7 +258,7 @@ export default async function ProjectPage({
 
   // 次のチェックイン (mockup hero): when my share for this round is due.
   const myRounds = checkinRows.filter((r) => r.user_id === user.id).map((r) => r.round_start)
-  const round = checkinStatus(project.start_date, project.checkin_every_days, myRounds, now)
+  const round = checkinStatus(project.checkin_from, project.checkin_every_days, myRounds, now)
 
   // 次の打ち合わせ (automation mockup, board): the nearest confirmed meeting,
   // and every poll still open, the ones that wait for my answer first
@@ -398,11 +401,13 @@ export default async function ProjectPage({
     // are not (OwnerCard). A late task says so in words on its row.
     return (
       <OwnerCard key={group.ownerId ?? 'unassigned'} userId={group.ownerId} me={user.id} memberIds={memberIds}>
-        <div className="flex min-h-7 items-center gap-2.5">
+        {/* The name takes the line it needs; the pill and the speech bubble go
+            under it only when they don't fit beside it. */}
+        <div className="flex min-h-7 flex-wrap items-center gap-x-2.5">
           {group.ownerId !== null && (
             <OwnerStamp userId={group.ownerId} memberIds={memberIds} hasTasks={group.tasks.length > 0} />
           )}
-          <h3 className="flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
+          <h3 className="min-w-20 flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</h3>
           {/* Is the person who has these tasks here right now? */}
           {group.ownerId !== null && !mine && (
             <>
@@ -443,7 +448,7 @@ export default async function ProjectPage({
     (group) => group.ownerId === user.id || (group.ownerId === null && group.tasks.some((x) => x.status !== 'done'))
   )
   const others = groups.filter((group) => !upFirst.includes(group))
-  const announcements = <ClassAnnouncements classId={classId} rows={board.announcements} />
+  const announcements = <ClassAnnouncements rows={board.announcements} />
   const newsFirst = announcementsFirst(board.announcements, now)
 
   return wrap(

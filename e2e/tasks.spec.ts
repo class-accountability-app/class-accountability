@@ -1,4 +1,4 @@
-import { addTask, asDatabaseOwner, button, expect, finishedDaysAgo, joinTeam, newClass, newTeam, taskRow, test, type Person } from './helpers'
+import { addTask, asDatabaseOwner, button, expect, expectAccessible, finishedDaysAgo, joinTeam, newClass, newTeam, taskRow, test, type Person } from './helpers'
 
 test('the finished work of someone who left stays nobody’s', async ({ signUp, t }) => {
   const { teacher, classPath, joinPath } = await newClass(signUp, t)
@@ -78,4 +78,33 @@ test('the nearest due day comes first, and the teacher reads what is late', asyn
   const late = t('project.overdueTask', { date: '|' }).split('|')[1]
   await expect(taskRow(teacher.page, 'Late')).toContainText(late)
   for (const title of ['Soon', 'Later', 'Outline', 'Someday']) await expect(taskRow(teacher.page, title)).not.toContainText(late)
+})
+
+// One digit too many in the year, which some browsers let through: the board
+// broke for the whole team on such a day (0078).
+test('a mistyped year is refused, and the field says so', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  const { page } = yui
+  const board = `${classPath}/project`
+  const mistype = async (label: string) => {
+    const field = page.getByLabel(label, { exact: true })
+    await field.evaluate((el) => el.removeAttribute('max'))
+    await field.fill('20270-03-01')
+  }
+  await page.goto(`${board}/edit`)
+  await mistype(t('project.deadlineLabel'))
+  await button(page, t('projectEdit.save')).click()
+  await expect(page.getByText(t('errors.deadlineInvalid'))).toBeVisible()
+  await expectAccessible(page, 'a deadline with a mistyped year')
+
+  await page.goto(`${board}/tasks/new`)
+  await page.getByLabel(t('project.newTask.name')).fill('Slides')
+  await page.locator('input[name="metric"][value="status"]').check()
+  await mistype(t('project.newTask.due'))
+  await button(page, t('project.newTask.submit')).click()
+  await expect(page.getByText(t('errors.dueInvalid'))).toBeVisible()
+  await page.goto(board)
+  await expect(page.getByText('20270')).toHaveCount(0)
+  await expect(page.getByText(t('project.noDeadline'))).toBeVisible()
 })

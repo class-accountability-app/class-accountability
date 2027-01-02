@@ -114,7 +114,8 @@ test('a semester of check-ins, entries and 声かけ: the newest first, the rest
          (now() at time zone 'Asia/Tokyo')::date - 40 as day
        from public.pairing_members m join public.projects p on p.pairing_id = m.pairing_id join public.project_tasks x on x.project_id = p.id
        where m.user_id = (select id from auth.users where email = :'email');
-     update public.projects set start_date = me.day from me where id = me.project_id;
+     update public.projects set start_date = me.day, checkin_from = me.day from me where id = me.project_id;
+     update public.pairing_members x set joined_at = me.day::timestamptz from me where x.pairing_id = me.pairing_id;
      insert into public.project_checkins (project_id, user_id, round_start, note, snapshot, created_at)
        select project_id, user_id, day + 4 * g, 'Round ' || g, '[]', (day + 4 * g + 1)::timestamptz
        from me, generate_series(0, 8) g where g <> 4;
@@ -146,6 +147,16 @@ test('a semester of check-ins, entries and 声かけ: the newest first, the rest
   await expect(links).toHaveCount(2)
   await rounds.getByRole('link', { name: t('project.feed.current') }).click()
   await page.waitForURL(/\/checkins$/)
+
+  // A round from before anyone of today's team was there.
+  asDatabaseOwner(
+    yui,
+    `update public.pairing_members set joined_at = now()
+       where pairing_id = (select pairing_id from public.pairing_members where user_id = (select id from auth.users where email = :'email'));`
+  )
+  await page.getByRole('link', { name: t('project.feed.previous') }).click()
+  await page.waitForURL(/round=/)
+  await expect(page.getByText(t('project.feed.nobody'))).toBeVisible()
 
   // My entries on a task.
   await page.goto(board)

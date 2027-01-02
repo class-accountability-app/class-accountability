@@ -1,3 +1,6 @@
+import { isDay } from './date'
+import { visibleText } from './visible-text'
+
 // Planning tools (0038): task order, meeting notes and the teacher's
 // milestones. Pure, so the board and the forms share one set of rules.
 
@@ -49,11 +52,11 @@ export function nextMilestone(
 }
 
 export function isMilestoneInput(title: string, due: string, percent: number): boolean {
-  const t = title.trim()
+  const t = visibleText(title)
   return (
     [...t].length >= 1 &&
     [...t].length <= MILESTONE_TITLE_MAX &&
-    /^\d{4}-\d{2}-\d{2}$/.test(due) &&
+    isDay(due) &&
     Number.isInteger(percent) &&
     percent >= 1 &&
     percent <= 100

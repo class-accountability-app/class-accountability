@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import type { TaskMetric } from '@/lib/tasks'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
@@ -96,7 +97,7 @@ export function EditTaskForm({
           <input type="text" inputMode="numeric" autoComplete="off" defaultValue={task.targetAmount ?? ''} {...control('target_amount', true)} />,
           tEdit('goalHint')
         )}
-      {field('due', t('due'), <input type="date" defaultValue={task.due ?? ''} {...control('due')} />)}
+      {field('due', t('due'), <input type="date" max={DAY_RANGE.max} defaultValue={task.due ?? ''} {...control('due')} />)}
       <button type="submit" disabled={isPending} className={`${primaryButtonClass} w-full`}>
         {isPending ? tCommon('working') : tEdit('save')}
       </button>

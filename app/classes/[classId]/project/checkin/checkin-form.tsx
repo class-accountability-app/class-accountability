@@ -49,7 +49,7 @@ export function CheckinForm({ classId, projectId }: { classId: string; projectId
           maxLength={280}
           rows={4}
           placeholder={t('checkin.notePlaceholder')}
-          className="w-full rounded-lg border border-outline bg-surface px-3.5 py-2.5 text-base leading-7 text-ink placeholder:text-muted"
+          className="w-full rounded-lg border border-outline bg-surface px-3.5 py-2.5 text-base leading-7 text-ink"
           {...describedField(noteError, `${id}-note-error`, `${id}-fine`)}
         />
         <FieldError id={`${id}-note-error`} error={noteError} />

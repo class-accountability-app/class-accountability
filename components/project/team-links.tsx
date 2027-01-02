@@ -123,7 +123,7 @@ export function TeamLinks({ classId, projectId, links }: { classId: string; proj
                 maxLength={TEAM_LINK_TITLE_MAX}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t('namePlaceholder')}
-                className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted"
+                className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
                 {...describedField(fieldError('title'), `${id}-title-error`)}
               />
               <FieldError id={`${id}-title-error`} error={fieldError('title')} />
@@ -144,7 +144,7 @@ export function TeamLinks({ classId, projectId, links }: { classId: string; proj
                 maxLength={TEAM_LINK_URL_MAX}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://"
-                className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted"
+                className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
                 {...describedField(fieldError('url'), `${id}-url-error`, `${id}-url-hint`)}
               />
               <p id={`${id}-url-hint`} className="text-[13px] leading-6 text-muted">

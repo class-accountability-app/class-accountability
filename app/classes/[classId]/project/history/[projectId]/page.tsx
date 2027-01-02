@@ -33,7 +33,7 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
     .maybeSingle()
   if (!project || project.status !== 'done') notFound()
 
-  const [{ data: taskRows }, { data: totalRows }, { data: memberRows }, { data: checkinRows }, polls, t, tCommon, locale] =
+  const [{ data: taskRows }, { data: totalRows }, { data: memberRows }, { data: checkinRows }, { count: goingOn }, polls, t, tCommon, locale] =
     await Promise.all([
       supabase
         .from('project_tasks')
@@ -47,6 +47,7 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
         .select('user_id, profiles(display_name)')
         .eq('pairing_id', project.pairing_id),
       supabase.from('project_checkins').select('user_id').eq('project_id', projectId),
+      supabase.from('projects').select('id', { count: 'exact', head: true }).eq('pairing_id', project.pairing_id).eq('status', 'active'),
       loadPolls(supabase, projectId),
       getTranslations('wrapUp'),
       getTranslations('common'),
@@ -159,14 +160,17 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
                   <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-heading text-sm font-bold text-page-bg">
                     {[...name][0] ?? '?'}
                   </span>
-                  <span className="min-w-0 flex-1 text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</span>
-                  <span className="shrink-0 rounded-full bg-surface-container px-3 py-1 font-meta text-xs leading-5 text-ink">
-                    {t('memberLine', {
-                      done: owned.filter((x) => x.status === 'done').length,
-                      total: owned.length,
-                      checkins: checkins.get(id) ?? 0,
-                    })}
-                  </span>
+                  {/* A long name gets a line of its own, above its numbers. */}
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+                    <span className="min-w-0 grow text-[15px] leading-7 font-semibold text-ink [overflow-wrap:anywhere]">{name}</span>
+                    <span className="shrink-0 rounded-full bg-surface-container px-3 py-1 font-meta text-xs leading-5 text-ink">
+                      {t('memberLine', {
+                        done: owned.filter((x) => x.status === 'done').length,
+                        total: owned.length,
+                        checkins: checkins.get(id) ?? 0,
+                      })}
+                    </span>
+                  </div>
                 </li>
               )
             })}
@@ -201,7 +205,7 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
 
         <div className="rule-card flex flex-col gap-5 px-5 py-5">
           <ReopenProjectButton classId={classId} projectId={project.id} />
-          <CopyProjectButton classId={classId} projectId={project.id} />
+          <CopyProjectButton classId={classId} projectId={project.id} goingOn={goingOn ?? 0} />
         </div>
       </div>
     </div>

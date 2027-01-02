@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult, type ErrorKey } from '@/lib/errors'
-import { POLL_TITLE_MAX, VOTE_BY_DAYS, checkSlots, isPollAnswer, tokyoSlotToIso, type SlotProblem } from '@/lib/meeting-poll'
+import { POLL_TITLE_MAX, VOTE_BY_DAYS, checkSlots, isPollAnswer, isTooFar, tokyoSlotToIso, type SlotProblem } from '@/lib/meeting-poll'
+import { requestId } from '@/lib/sent-once'
+import { visibleText } from '@/lib/visible-text'
 
 // Meeting polls (0024). Creating, confirming and cancelling go through the
 // database's functions; an answer is my own row, allowed while the poll is open.
@@ -13,6 +15,7 @@ const SLOT_ERRORS: Record<SlotProblem, ErrorKey> = {
   tooMany: 'pollTimesTooMany',
   invalid: 'pollTimeInvalid',
   past: 'pollTimePast',
+  tooFar: 'pollTimeTooFar',
   duplicate: 'pollTimeDuplicate',
 }
 
@@ -32,7 +35,9 @@ export async function createPoll(
     voteBy: string | null
     voteByDays?: number | null
     slots: { date: string; time: string }[]
-  }
+  },
+  // The same for a second try (lib/sent-once.ts).
+  requested?: string
 ): Promise<ActionResult & { id?: string }> {
   const supabase = await createClient()
   const {
@@ -40,7 +45,7 @@ export async function createPoll(
   } = await supabase.auth.getUser()
   if (!user) return { error: 'signedOut' }
 
-  const title = input.title.trim()
+  const title = visibleText(input.title)
   if (!title) return { error: 'titleRequired' }
   if ([...title].length > POLL_TITLE_MAX) return { error: 'pollTitleTooLong' }
   if (!Number.isInteger(input.duration) || input.duration < 15 || input.duration > 240) return { error: 'generic' }
@@ -57,7 +62,7 @@ export async function createPoll(
     voteBy = new Date(now.getTime() + input.voteByDays * 24 * 60 * 60 * 1000).toISOString()
   } else if (input.voteBy) {
     const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(input.voteBy) ? new Date(`${input.voteBy}:00+09:00`) : null
-    if (!at || Number.isNaN(at.getTime()) || at <= now) return { error: 'voteByPast' }
+    if (!at || Number.isNaN(at.getTime()) || at <= now || isTooFar(at.toISOString(), now)) return { error: 'voteByPast' }
     voteBy = at.toISOString()
   }
 
@@ -67,6 +72,7 @@ export async function createPoll(
     p_duration: input.duration,
     p_vote_by: voteBy,
     p_starts: slots.value,
+    p_id: requestId(requested) ?? null,
   })
   if (error) {
     return {
@@ -144,6 +150,7 @@ export async function changeMeetingTime(
     if (!startsAt) return { error: 'pollTimeInvalid' }
   }
   if (new Date(startsAt).getTime() <= Date.now()) return { error: 'pollTimePassed' }
+  if (isTooFar(startsAt, new Date())) return { error: 'pollTimeTooFar' }
 
   const { error } = await supabase.rpc('change_meeting_time', { p_poll: pollId, p_starts_at: startsAt })
   if (error) {

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { FieldError, FormError, describedField } from '@/components/form-errors'
 import { loginErrorKeyFor, type ErrorKey } from '@/lib/errors'
-import { suggestEmail } from '@/lib/auth/email-typo'
+import { suggestEmail, typedEmail } from '@/lib/auth/email-typo'
 import { saveLoginAttempt, type LoginAttempt } from '@/lib/auth/login-code'
 import { sendLoginCode } from './send-code'
 import { useBotCheck } from './use-bot-check'
@@ -54,7 +54,8 @@ export function EmailStep({
     e.preventDefault()
     if (isPending) return
     setError(null)
-    const address = email.trim()
+    const address = typedEmail(email)
+    setEmail(address)
     if (!address) {
       setError('emailInvalid')
       return
@@ -121,7 +122,7 @@ export function EmailStep({
             onFocus={botCheck.preload}
             placeholder={t('emailPlaceholder')}
             {...describedField(error, 'login-email-error', 'login-email-hint')}
-            className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-ink placeholder:text-muted"
+            className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-ink"
           />
           <FieldError id="login-email-error" error={error} />
           <p id="login-email-hint" className="text-[13px] text-muted">
@@ -141,7 +142,7 @@ export function EmailStep({
             <button type="button" onClick={() => answer(suggestion)} className={primaryButtonClass}>
               {t('typoFix')}
             </button>
-            <button type="button" onClick={() => answer(email.trim())} className={secondaryButtonClass}>
+            <button type="button" onClick={() => answer(email)} className={secondaryButtonClass}>
               {t('typoKeep')}
             </button>
           </div>

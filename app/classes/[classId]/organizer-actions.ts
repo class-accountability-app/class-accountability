@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
+import { requestId } from '@/lib/sent-once'
+import { visibleText } from '@/lib/visible-text'
 import { ANNOUNCEMENT_MAX, TEAM_NAME_MAX, isLastInTeam, type RosterRow } from '@/lib/organizer'
 import { isAutoSplitSize, isTeamSizeLimit } from '@/lib/team-size'
 import { loadTeamLimit } from './team-limit'
@@ -49,7 +51,7 @@ export async function createTeam(classId: string, name: string, memberIds: strin
   if (memberIds.length > (await loadTeamLimit(supabase, classId))) return { error: 'podFull' }
   const { error } = await supabase.rpc('organizer_create_team', {
     p_class: classId,
-    p_name: name.trim() || null,
+    p_name: visibleText(name) || null,
     p_members: memberIds,
   })
   if (error) return { error: toErrorKey('createTeam', error, TEAM_ERRORS) }
@@ -184,18 +186,24 @@ export async function startCardPayment(classId: string): Promise<ActionResult> {
 export async function renameTeam(classId: string, podId: string, name: string): Promise<ActionResult> {
   if (!nameOk(name)) return { error: 'teamNameTooLong' }
   const supabase = await createClient()
-  const { error } = await supabase.rpc('rename_team', { p_pod: podId, p_name: name.trim() })
+  const { error } = await supabase.rpc('rename_team', { p_pod: podId, p_name: visibleText(name) })
   if (error) return { error: toErrorKey('renameTeam', error, TEAM_ERRORS) }
   refresh(classId)
   return { error: null }
 }
 
-export async function postAnnouncement(classId: string, body: string): Promise<ActionResult> {
-  const text = body.trim()
+// `requested`: the same id for a second try (lib/sent-once.ts), so nobody in the
+// class gets it twice.
+export async function postAnnouncement(classId: string, body: string, requested?: string): Promise<ActionResult> {
+  const text = visibleText(body)
   if (!text) return { error: 'announcementRequired' }
   if ([...text].length > ANNOUNCEMENT_MAX) return { error: 'announcementTooLong' }
   const supabase = await createClient()
-  const { error } = await supabase.rpc('post_class_announcement', { p_class: classId, p_body: text })
+  const { error } = await supabase.rpc('post_class_announcement', {
+    p_class: classId,
+    p_body: text,
+    p_id: requestId(requested) ?? null,
+  })
   if (error) return { error: toErrorKey('postAnnouncement', error, { ...TEAM_ERRORS, [DB_CODES.dailyLimit]: 'announcementDailyLimit' }) }
   refresh(classId)
   return { error: null }
@@ -215,7 +223,7 @@ export async function addMilestone(classId: string, title: string, due: string, 
   const supabase = await createClient()
   const { error } = await supabase.rpc('add_class_milestone', {
     p_class: classId,
-    p_title: title.trim(),
+    p_title: visibleText(title),
     p_due: due,
     p_percent: percent,
   })

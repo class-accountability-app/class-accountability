@@ -115,3 +115,38 @@ test('a shared check-in puts the next one on the card', async ({ signUp, t }) =>
     await expect(card.getByText(day(from)).first()).toBeVisible()
   }
 })
+
+// Ten days into a project with a check-in every 4 days, the third round is two
+// days old. A new rhythm used to cut the days into rounds anew: what had just
+// been shared belonged to no round, and everyone was asked again (0078).
+test('a new check-in rhythm keeps the round that is going on', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const { page } = yui
+  const board = `${classPath}/project`
+  asDatabaseOwner(
+    yui,
+    `set session_replication_role = replica;
+     update public.projects set start_date = start_date - 10, checkin_from = checkin_from - 10
+     where created_by = (select id from auth.users where email = :'email');
+     update public.pairing_members set joined_at = joined_at - interval '10 days'
+     where pairing_id in (select pairing_id from public.projects where created_by = (select id from auth.users where email = :'email'));`
+  )
+  await page.goto(`${board}/checkin`)
+  await page.getByLabel(t('project.checkin.noteLabel')).fill('The charts come next week.')
+  await button(page, t('project.checkin.send')).click()
+  await page.waitForURL(/\/checkins$/)
+  const asked = page.getByRole('link', { name: t('project.checkin.submit') })
+
+  await page.goto(`${board}/edit`)
+  await page.getByLabel(t('project.checkinLabel')).fill('7')
+  await button(page, t('projectEdit.save')).click()
+  await page.waitForURL(/\/project$/)
+  await expect(page.getByRole('heading', { name: t('project.myTasks') })).toBeVisible()
+  await expect(asked, 'Yui has shared this round').toHaveCount(0)
+  await ken.page.goto(`${board}/checkins`)
+  await expect(ken.page.getByText('The charts come next week.')).toBeVisible()
+  await ken.page.goto(board)
+  await expect(ken.page.getByRole('link', { name: t('project.checkin.submit') }).first(), 'Ken has not').toBeVisible()
+})

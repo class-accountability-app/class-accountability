@@ -8,7 +8,7 @@ import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-boa
 import { openFirst } from '@/lib/board-order'
 import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
-import { ClassAnnouncements } from '@/components/class-announcements'
+import { ClassAnnouncements, loadAnnouncements } from '@/components/class-announcements'
 import { primaryButtonClass, projectPillClass, projectPillOpenClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { STATUS_PILL_CLASS, loadLiveTotals, loadMyPodProject, loadStuck, pillDue, taskValueText, type TaskRow } from '@/app/classes/[classId]/project/load'
 import { chosenStart, formatMeeting, isUpcoming, loadPolls } from '@/app/classes/[classId]/project/meetings/load'
@@ -69,7 +69,7 @@ export async function ProjectHome({
     return (data as SourceRow[] | null) ?? []
   }
 
-  const [tasks, { totals: liveTotals, teamLive }, sourceRows, { data: checkinRows }, polls, { data: nudgeRows }, { data: presenceRows }, { data: awayRows }, { data: myPresence }, stuck] = await Promise.all([
+  const [tasks, { totals: liveTotals, teamLive }, sourceRows, { data: checkinRows }, polls, { data: nudgeRows }, { data: presenceRows }, { data: awayRows }, { data: myPresence }, stuck, announcements] = await Promise.all([
     tasksRead,
     loadLiveTotals(supabase, project.id, tasksRead, userId),
     readSources(),
@@ -89,6 +89,7 @@ export async function ProjectHome({
     supabase.rpc('team_away', { p_pod: pod.podId }),
     supabase.from('member_presence').select('share_online').eq('user_id', userId).maybeSingle(),
     loadStuck(supabase, pod.podId),
+    loadAnnouncements(supabase, classId),
   ])
   const sourceOf = new Map(sourceRows.map((r) => [r.task_id, r]))
   const linked = new Set(sourceOf.keys())
@@ -122,7 +123,7 @@ export async function ProjectHome({
   // To take: not the finished work of someone who left.
   const unassigned = boardTasks.filter((x) => x.ownerId === null && x.status !== 'done').length
   const myRounds = (checkinRows ?? []).filter((r) => r.user_id === userId).map((r) => r.round_start)
-  const round = checkinStatus(project.start_date, project.checkin_every_days, myRounds, now)
+  const round = checkinStatus(project.checkin_from, project.checkin_every_days, myRounds, now)
   const nextMeeting = polls
     .filter((p) => isUpcoming(p, now))
     .sort((a, b) => (chosenStart(a) ?? '').localeCompare(chosenStart(b) ?? ''))[0]
@@ -360,7 +361,7 @@ export async function ProjectHome({
             </div>
           </section>
 
-          <ClassAnnouncements classId={classId} />
+          <ClassAnnouncements rows={announcements} />
         </aside>
       </div>
     </>

@@ -234,6 +234,9 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
 - [ ] 3.2 `A`, `B`, `C` each 「担当する」 one or more tasks. **Expect:** tasks
   group under each person; unclaimed ones stay under
   「担当が決まっていません」.
+- [ ] 3.2b (2027-01-02, 0078) On a phone, press 「タスクを追加」 and switch to
+  flight mode at once; if it says 「送信できませんでした」, connect again and press
+  once more. **Expect:** the task is there once.
 - [ ] 3.3 `A` adds a task: count, unit "words", goal 100. Another: count, unit
   "answers", goal 5. **Expect:** both appear under 「担当が決まっていません」 until claimed.
 - [ ] 3.4 Team name: a student renames the team on the board. **Expect:** `O`
@@ -394,6 +397,9 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 6.4 Give one person 3+ more open tasks than another. **Expect:** the
   re-balance hint appears.
 
+- [ ] 6.1c (2027-01-02, 0078) After `A` has shared, change プロジェクトを編集 →
+  チェックインの間隔. **Expect:** `A` isn't asked again, `B` still is, and what
+  `A` shared stays in the list.
 - [ ] 6.5 (2027-01-01) After three rounds or more: 「みんなのチェックイン」 → the
   button to the round before, twice. **Expect:** each round with its date and
   the way on and back; only this round and the last can be asked for or edited.
@@ -453,6 +459,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
   「Aさんに声をかける」 while `A` hasn't shared. **Expect:** the same popup.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.
+- [ ] 8.3b (2027-01-02, 0078) `A`'s team has two projects, and `A`'s board shows
+  the second one. `B` gives `A` a task of the first. **Expect:** tapping the push
+  opens the board of the first project. Also after logging in again first. The
+  links of due dates and check-in days in the private calendar do the same.
 - [ ] 8.x (0048) Give `A` a task due tomorrow, with push on. **Expect:** at
   09:00 JST the next morning `A`'s phone shows 「「…」の期限は明日です」 once
   (with a check-in due the same day, one notification that says both: 0077);

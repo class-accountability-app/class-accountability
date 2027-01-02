@@ -20,8 +20,10 @@ import { verifySignature } from '../_shared/signature.ts'
 import { decryptToken } from '../_shared/token-crypto.ts'
 import { fetchDoc, fetchPresentation, fetchSheetValues, refreshAccessToken, type GoogleClient } from '../_shared/google-api.ts'
 import { countDoc, countDocWords, countSheetRows, countSlides, type DocsDocument } from '../_shared/google-count.ts'
+import { inGroups } from '../_shared/in-groups.ts'
 
 const MAX_BODY_BYTES = 8 * 1024
+const LINKERS_AT_ONCE = 5
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const env = (name: string) => Deno.env.get(name) ?? ''
@@ -48,7 +50,13 @@ async function markLost(db: SupabaseClient, taskIds: string[]) {
 // One student's links, read with their token. Files shared by several
 // sections (the group Doc) are fetched once per run.
 async function syncLinker(db: SupabaseClient, client: GoogleClient, tokenKey: string, linker: string, sources: Source[]) {
-  const { data: creds } = await db.rpc('get_google_credentials', { p_user: linker }).maybeSingle<{ refresh_token_enc: string }>()
+  const { data: creds, error } = await db.rpc('get_google_credentials', { p_user: linker }).maybeSingle<{ refresh_token_enc: string }>()
+  // 0078: a database that doesn't answer says nothing about the files. They
+  // would be marked lost, and the board would ask the student to link them again.
+  if (error) {
+    console.error(`[sync-google-progress] credentials failed code=${error.code ?? 'none'}`)
+    return
+  }
   const refresh = creds ? await decryptToken(creds.refresh_token_enc, tokenKey) : null
   if (!refresh) {
     await markLost(db, sources.map((s) => s.task_id))
@@ -147,12 +155,11 @@ Deno.serve(async (req) => {
 
   const byLinker = new Map<string, Source[]>()
   for (const s of (sources ?? []) as Source[]) byLinker.set(s.linked_by, [...(byLinker.get(s.linked_by) ?? []), s])
-  for (const [linker, list] of byLinker) {
-    try {
-      await syncLinker(db, client, tokenKey, linker, list)
-    } catch (e) {
-      console.error(`[sync-google-progress] linker failed error=${(e as Error).name}`)
-    }
-  }
+  await inGroups(
+    [...byLinker],
+    LINKERS_AT_ONCE,
+    ([linker, list]) => syncLinker(db, client, tokenKey, linker, list),
+    (e) => console.error(`[sync-google-progress] linker failed error=${(e as Error).name}`)
+  )
   return new Response(null, { status: 204 })
 })

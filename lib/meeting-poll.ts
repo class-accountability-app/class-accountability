@@ -150,7 +150,15 @@ export function tokyoSlotToIso(date: string, time: string): string | null {
   return back === date ? at.toISOString() : null
 }
 
-export type SlotProblem = 'tooFew' | 'tooMany' | 'invalid' | 'past' | 'duplicate'
+// The database takes times up to a year from now (0077, 0078), so a mistyped
+// year is refused.
+export function isTooFar(iso: string, now: Date): boolean {
+  const last = new Date(now)
+  last.setUTCFullYear(last.getUTCFullYear() + 1)
+  return new Date(iso) > last
+}
+
+export type SlotProblem = 'tooFew' | 'tooMany' | 'invalid' | 'past' | 'tooFar' | 'duplicate'
 
 // The suggested times as ISO timestamps, sorted, or the first problem. The
 // database checks the same rules (SP013); this gives a clear message first.
@@ -166,6 +174,7 @@ export function checkSlots(
     const iso = tokyoSlotToIso(s.date, s.time)
     if (iso === null) return { ok: false, problem: 'invalid' }
     if (new Date(iso) <= now) return { ok: false, problem: 'past' }
+    if (isTooFar(iso, now)) return { ok: false, problem: 'tooFar' }
     isos.push(iso)
   }
   if (new Set(isos).size !== isos.length) return { ok: false, problem: 'duplicate' }

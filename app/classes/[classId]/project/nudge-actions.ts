@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult } from '@/lib/errors'
+import { requestId, wasSaved } from '@/lib/sent-once'
+import { visibleText } from '@/lib/visible-text'
 
 const MAX_TEXT_LENGTH = 280
 // The database enforces the same limit (0011); this only answers early.
@@ -19,10 +21,11 @@ export async function sendNudge(podId: string, toUserId: string, formData: FormD
   } = await supabase.auth.getUser()
   if (!user) return { error: 'signedOut' }
 
-  const content = formData.get('content')?.toString().trim()
+  const content = visibleText(formData.get('content'))
   if (!content) return { error: 'nudgeEmpty' }
   if (content.length > MAX_TEXT_LENGTH) return { error: 'tooLong' }
 
+  const id = requestId(formData.get('id'))
   const rollingWindowStart = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
   const { count } = await supabase
     .from('nudges')
@@ -30,14 +33,12 @@ export async function sendNudge(podId: string, toUserId: string, formData: FormD
     .eq('from_user_id', user.id)
     .eq('to_user_id', toUserId)
     .gte('created_at', rollingWindowStart)
-  if ((count ?? 0) >= NUDGE_DAILY_LIMIT) return { error: 'nudgeLimit' }
+  if ((count ?? 0) >= NUDGE_DAILY_LIMIT && !(await wasSaved(supabase, 'nudges', id))) return { error: 'nudgeLimit' }
 
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('nudges')
-    .insert({ from_user_id: user.id, to_user_id: toUserId, pairing_id: podId, type: 'question_prompt', content })
-    .select('id')
-    .single()
-  if (error || !data) {
+    .insert({ ...(id && { id }), from_user_id: user.id, to_user_id: toUserId, pairing_id: podId, type: 'question_prompt', content })
+  if (error && !(await wasSaved(supabase, 'nudges', id))) {
     const key = toErrorKey('sendNudge', error, { [DB_CODES.nudgeLimit]: 'nudgeLimit' })
     return { error: key === 'nudgeLimit' ? key : 'nudgeFailed' }
   }

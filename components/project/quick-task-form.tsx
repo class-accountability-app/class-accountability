@@ -7,6 +7,7 @@ import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { secondaryButtonClass } from '@/components/buttons'
+import { useRequestId } from '@/components/use-request-id'
 import { addTask } from '@/app/classes/[classId]/project/actions'
 
 // 決まったことをタスクにする (2026-11-12), on a confirmed meeting's page: what
@@ -32,6 +33,7 @@ export function QuickTaskForm({
   const [added, setAdded] = useState<string | null>(null)
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
+  const request = useRequestId()
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -46,12 +48,14 @@ export function QuickTaskForm({
     data.set('title', title)
     data.set('metric', 'status')
     data.set('owner_id', owner)
+    data.set('id', request.idFor([title, owner]))
     startTransition(async () => {
       const result = await trySend(addTask(classId, projectId, data))
       if (result.error) {
         setError(result.error)
         return
       }
+      request.saved()
       setAdded(title.trim())
       setTitle('')
       titleRef.current?.focus()
@@ -81,7 +85,7 @@ export function QuickTaskForm({
           enterKeyHint="done"
           aria-invalid={error === 'titleRequired' || undefined}
           aria-describedby={`${id}-status`}
-          className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted"
+          className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
         />
       </div>
       <div className="flex flex-col gap-1.5">

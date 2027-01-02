@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PUSH_PATH, boardsPath, classPath, meetingPath, projectPath } from './push-path'
+import { PUSH_PATH, boardsPath, classPath, meetingPath, oneProject, projectPath } from './push-path'
 
 const classId = '00000000-0000-4000-8000-0000000000c1'
 const pollId = '00000000-0000-4000-8000-0000000000f1'
@@ -16,6 +16,12 @@ describe('PUSH_PATH', () => {
     expect(boardsPath([classId, classId])).toBe(projectPath(classId))
     expect(boardsPath([classId, pollId])).toBe('/')
     expect(PUSH_PATH.test('/')).toBe(true)
+  })
+
+  it('names a project only when there is one', () => {
+    expect(oneProject([pollId, pollId])).toBe(pollId)
+    expect(oneProject([pollId, classId])).toBeUndefined()
+    expect(oneProject([])).toBeUndefined()
   })
 
   it('refuses anything else', () => {

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
+import { useRequestId } from '@/components/use-request-id'
 import { CLASS_PLAN_PRICE_YEN, exampleTerm } from '@/lib/class-plan'
 import { tokyoToday } from '@/lib/date'
 import { checkClassDetails, type ClassField as Field } from '@/lib/class-details'
@@ -12,7 +13,7 @@ import { trySend } from '@/lib/try-send'
 import { createClass } from './actions'
 
 const inputClass =
-  'h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted'
+  'h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink'
 
 export function CreateClassForm() {
   const t = useTranslations('classForm')
@@ -23,6 +24,7 @@ export function CreateClassForm() {
   const [isPending, startTransition] = useTransition()
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, ErrorKey>>>({})
   const [formError, setFormError] = useState<ErrorKey | null>(null)
+  const request = useRequestId()
   useFocusFirstInvalid(formRef, fieldErrors)
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -34,12 +36,14 @@ export function CreateClassForm() {
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
 
+    formData.set('id', request.idFor([...formData.entries()]))
     startTransition(async () => {
       const { error } = await trySend(createClass(formData))
       if (error) {
         setFormError(error)
         return
       }
+      request.saved()
       formRef.current?.reset()
     })
   }

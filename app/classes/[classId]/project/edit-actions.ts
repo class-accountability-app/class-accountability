@@ -15,6 +15,7 @@ import {
   type TaskProblem,
   type TaskStatus,
 } from '@/lib/tasks'
+import { visibleText } from '@/lib/visible-text'
 
 // Fixing and removing what is already there (0063): a task's name, goal and
 // due day, a progress entry, the project itself. Who may do it is decided by
@@ -239,8 +240,9 @@ export async function deleteProgress(classId: string, entryId: string): Promise<
 }
 
 // The project's name, deadline and check-in rhythm, each only if it was
-// changed on this page (lib/edit-form.ts). The start day never
-// changes: the check-in rounds are counted from it (0022).
+// changed on this page (lib/edit-form.ts). The start day never changes. With
+// another rhythm the running round goes on from its own first day: the
+// database keeps that in checkin_from (0078).
 export async function updateProject(classId: string, projectId: string, formData: FormData): Promise<ActionResult> {
   const supabase = await createClient()
   const {
@@ -261,14 +263,13 @@ export async function updateProject(classId: string, projectId: string, formData
     deadline: project.deadline ?? '',
     checkin_every: String(project.checkin_every_days),
   })
-  const title = values.title.trim()
+  const title = visibleText(values.title)
   if (!title) return { error: 'titleRequired' }
   if ([...title].length > 120) return { error: 'titleTooLong' }
   // A deadline that has passed may stay as it is; a new one is today or later.
   const deadline = parseDueDay(values.deadline)
-  if (deadline === undefined || (deadline !== null && deadline !== project.deadline && deadline < tokyoToday())) {
-    return { error: 'deadlineInPast' }
-  }
+  if (deadline === undefined) return { error: 'deadlineInvalid' }
+  if (deadline !== null && deadline !== project.deadline && deadline < tokyoToday()) return { error: 'deadlineInPast' }
   const every = parseWholeAmount(values.checkin_every)
   if (every === null || every > 14) return { error: 'checkinEveryInvalid' }
 
@@ -297,6 +298,7 @@ export async function moveDeadline(classId: string, projectId: string, day: stri
   if (!user) return { error: 'signedOut' }
 
   const deadline = parseDueDay(day)
+  if (deadline === undefined) return { error: 'deadlineInvalid' }
   if (!deadline || deadline < tokyoToday()) return { error: 'deadlineInPast' }
 
   // No row changes when a teammate has just finished the project (0063).

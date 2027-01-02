@@ -8,6 +8,8 @@ export type FeedEvent = {
   id: string // the task, the poll, or (for a check-in day) the project
   title: string | null // null for a check-in day
   project: string
+  // Which project that is (0078); a feed from before doesn't say.
+  project_id?: string
   class_id: string
   day: string // 'YYYY-MM-DD', Tokyo
   starts_at: string | null // meetings only
@@ -41,6 +43,8 @@ export function webcalUrl(url: string): string {
 export function feedIcs(feed: Feed, labels: FeedLabels, origin: string, now: Date = new Date()): string {
   const events = feed.events.map((e): { event: CalendarEvent; uid: string } => {
     const board = `${origin}/classes/${e.class_id}/project`
+    // A team can have several projects: these open the one the entry is about.
+    const itsBoard = e.project_id ? `${board}/open/${e.project_id}` : board
     if (e.kind === 'meeting') {
       return {
         uid: e.id,
@@ -57,12 +61,12 @@ export function feedIcs(feed: Feed, labels: FeedLabels, origin: string, now: Dat
     if (e.kind === 'checkin') {
       return {
         uid: `checkin-${e.id}-${e.day}`,
-        event: { kind: 'due', title: labels.checkin(e.project), date: e.day, url: `${board}/checkin` },
+        event: { kind: 'due', title: labels.checkin(e.project), date: e.day, url: e.project_id ? `${itsBoard}?to=checkin` : `${board}/checkin` },
       }
     }
     return {
       uid: `due-${e.id}`,
-      event: { kind: 'due', title: labels.due(e.title ?? ''), date: e.day, url: board, description: e.project },
+      event: { kind: 'due', title: labels.due(e.title ?? ''), date: e.day, url: itsBoard, description: e.project },
     }
   })
   return icsCalendar(labels.name, events, now)

@@ -93,10 +93,29 @@ textarea {
   font-size: max(16px, 1em);
 }
 
+/* A long choice ("Move to …") is cut inside its menu. Without this Chrome
+   counts the words past the edge as part of the page, which then scrolls
+   sideways. */
+select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* An example in an empty field. The browsers' own grey is too pale to read
+   (2.5:1); every field said this by itself, except the ones that forgot. */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 body {
   background-color: var(--page-bg);
   color: var(--ink);
   font-family: var(--font-body);
+  /* A word longer than its line breaks instead of sticking out. Inside a flex
+     row that isn't enough: a name there needs [overflow-wrap:anywhere], or
+     min-w-0 on its box (e2e/narrow.spec.ts finds the ones without). */
+  overflow-wrap: break-word;
   /* Landscape on a notched iPhone (viewport-fit=cover, app/layout.tsx): keep
      everything clear of the notch. 0 everywhere else. Fixed elements (tab
      bar, sheet, toast) pad for it themselves. */
@@ -884,5 +903,49 @@ html {
   }
   select:open::picker(select) {
     animation: none;
+  }
+}
+
+/*
+ * High contrast (Windows' contrast themes, 0078). The browser drops every fill
+ * and every shadow there, and most edges here are shadows: buttons, cards and
+ * fields were bare words, and nothing said what was chosen or how full a bar
+ * was. So real borders, and the theme's own two colours for what is filled.
+ */
+@media (forced-colors: active) {
+  button,
+  .btn,
+  .btn-small,
+  .rule-card,
+  .member-card,
+  [class*='shadow-['],
+  [role='progressbar'],
+  .tab-bar [aria-current] {
+    border: 1px solid;
+  }
+  /* Chosen: a pressed button, the radio inside a pill, the tab or project that is open. */
+  [aria-pressed='true'],
+  [aria-current],
+  [role='switch'][aria-checked='true'],
+  label:has(input.sr-only:checked) {
+    forced-color-adjust: none;
+    border: 1px solid Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  [aria-pressed='true'] *,
+  [aria-current] * {
+    background-color: transparent;
+    color: inherit;
+  }
+  .progress-bar-fill,
+  .bar-fill,
+  [role='switch'] > span,
+  .online-pulse {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+  .tab-pill {
+    display: none;
   }
 }

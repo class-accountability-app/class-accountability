@@ -542,7 +542,7 @@ export function StuckControl({ classId, taskId, note }: { classId: string; taskI
             placeholder={t('placeholder')}
             onChange={(e) => setText(e.target.value)}
             aria-describedby={`${id}-hint`}
-            className="h-11 min-w-0 flex-1 rounded-lg border border-outline bg-surface px-3 text-base text-ink placeholder:text-muted"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-outline bg-surface px-3 text-base text-ink"
           />
           <button type="button" disabled={isPending} className={`${secondaryButtonClass} h-11 px-4 text-sm`} onClick={() => send(text)}>
             {t('submit')}

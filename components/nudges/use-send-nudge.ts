@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import type { ErrorKey } from '@/lib/errors'
 import { trySend } from '@/lib/try-send'
 import { sendNudge } from '@/app/classes/[classId]/project/nudge-actions'
+import { useRequestId } from '@/components/use-request-id'
 import { useAddNudge } from './nudge-list'
 
 // Sending a nudge, for the pop-up (nudge-dialog.tsx).
@@ -21,6 +22,7 @@ export function useSendNudge({
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
   const addNudge = useAddNudge()
+  const request = useRequestId()
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -37,6 +39,7 @@ export function useSendNudge({
       return
     }
 
+    formData.set('id', request.idFor([podId, toUserId, content]))
     startTransition(async () => {
       // Shown in the list right away; replaced by the saved row when the
       // page's data refreshes, or removed again if sending fails.
@@ -52,6 +55,7 @@ export function useSendNudge({
         setError(result.error)
         return
       }
+      request.saved()
       onSent()
     })
   }

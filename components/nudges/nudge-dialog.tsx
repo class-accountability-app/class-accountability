@@ -186,7 +186,7 @@ function DialogBody({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={t('dialogPlaceholder')}
-              className="block w-full resize-none rounded-lg border border-outline bg-surface px-3 py-2 leading-6 placeholder:text-muted focus-visible:border-ink"
+              className="block w-full resize-none rounded-lg border border-outline bg-surface px-3 py-2 leading-6 focus-visible:border-ink"
               {...describedField(error, errorId, `${id}-hint`)}
             />
             <FieldError id={errorId} error={error} />

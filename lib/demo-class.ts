@@ -13,6 +13,7 @@ import type { TaskMetric, TaskStatus } from './tasks'
 import type { FinishedProjectRow, TeamBoard, TeamBoardSnapshotTask, TeamProjectRow } from './teacher-board'
 import { TEAM_SIZE_DEFAULT, isAutoSplitSize, isTeamFull, isTeamSizeLimit } from './team-size'
 import type { TeamSummaryRow } from './team-summary'
+import { visibleText } from './visible-text'
 
 // The class on /teachers/demo: invented people, and the same rules as the real
 // one. Three parts, all pure:
@@ -667,7 +668,7 @@ export function createTeam(c: DemoClass, name: string, members: string[], now: D
   if ([...name.trim()].length > TEAM_NAME_MAX) return refuse(c, 'teamNameTooLong')
   if (members.length > c.teamLimit) return refuse(c, 'podFull')
   const id = `team-${c.nextId}`
-  const made: DemoClass = { ...c, teams: [...c.teams, { id, name: name.trim() || null, members: [] }], nextId: c.nextId + 1 }
+  const made: DemoClass = { ...c, teams: [...c.teams, { id, name: visibleText(name) || null, members: [] }], nextId: c.nextId + 1 }
   return ok(withoutEmptyTeams(members.reduce((acc, userId) => join(leave(acc, userId), userId, id, tokyoToday(now)), made)))
 }
 
@@ -687,7 +688,7 @@ export function autoSplit(c: DemoClass, size: number, now: Date = new Date(), ra
 
 export function renameTeam(c: DemoClass, teamId: string, name: string): DemoResult {
   if ([...name.trim()].length > TEAM_NAME_MAX) return refuse(c, 'teamNameTooLong')
-  return ok({ ...c, teams: c.teams.map((t) => (t.id === teamId ? { ...t, name: name.trim() || null } : t)) })
+  return ok({ ...c, teams: c.teams.map((t) => (t.id === teamId ? { ...t, name: visibleText(name) || null } : t)) })
 }
 
 export function setTeamSizeLimit(c: DemoClass, limit: number): DemoResult {
@@ -703,7 +704,7 @@ export function removeStudent(c: DemoClass, userId: string): DemoResult {
 
 const ANNOUNCEMENTS_PER_DAY = 10 // 0070
 export function postAnnouncement(c: DemoClass, body: string, now: Date = new Date()): DemoResult {
-  const text = body.trim()
+  const text = visibleText(body)
   if (!text) return refuse(c, 'announcementRequired')
   if ([...text].length > ANNOUNCEMENT_MAX) return refuse(c, 'announcementTooLong')
   const today = tokyoToday(now)
@@ -717,7 +718,7 @@ export function deleteAnnouncement(c: DemoClass, id: string): DemoResult {
 export function addMilestone(c: DemoClass, title: string, due: string, percent: number): DemoResult {
   if (!isMilestoneInput(title, due, percent)) return refuse(c, 'milestoneInvalid')
   if (c.milestones.length >= MILESTONE_MAX) return refuse(c, 'milestoneLimit')
-  return ok({ ...c, milestones: [...c.milestones, { id: `goal-${c.nextId}`, title: title.trim(), due, percent }], nextId: c.nextId + 1 })
+  return ok({ ...c, milestones: [...c.milestones, { id: `goal-${c.nextId}`, title: visibleText(title), due, percent }], nextId: c.nextId + 1 })
 }
 export function deleteMilestone(c: DemoClass, id: string): DemoResult {
   return ok({ ...c, milestones: c.milestones.filter((m) => m.id !== id) })

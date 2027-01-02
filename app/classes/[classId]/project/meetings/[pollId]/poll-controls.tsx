@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import { POLL_ANSWERS, type PollAnswer } from '@/lib/meeting-poll'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
@@ -407,6 +408,7 @@ export function ChangeTime({
               id={`${id}-date`}
               type="date"
               min={today}
+              max={DAY_RANGE.max}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="h-12 rounded-lg border border-outline bg-surface px-3 text-base text-ink"

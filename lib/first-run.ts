@@ -1,4 +1,5 @@
 import type { AccountType } from '@/lib/account-type'
+import { isUuid } from '@/lib/uuid'
 
 // The first-run flow (Prompt 15, project first since 2026-10-30): name + join
 // → team → the team's project.
@@ -20,11 +21,7 @@ export function startsFirstRun(facts: FirstRunFacts): boolean {
   return facts.studentMemberships === 0 && facts.pods === 0
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-export function isClassId(value: unknown): value is string {
-  return typeof value === 'string' && UUID.test(value)
-}
+export const isClassId = isUuid
 
 export function podStepHref(classId: string): string {
   return `/start/pod?class=${classId}`

@@ -4,10 +4,12 @@ import { PUSH_PATH, projectPath } from './push-path'
 
 const one = '00000000-0000-4000-8000-0000000000c1'
 const two = '00000000-0000-4000-8000-0000000000c2'
-const due = (task: string, classId = one): MorningNews => ({ kind: 'task_due_soon', classId, id: task, task })
-const stalled = (task: string, classId = one): MorningNews => ({ kind: 'task_stalled', classId, id: task, task })
-const checkin = (classId = one): MorningNews => ({ kind: 'checkin_due', classId })
-const week = (classId = one): MorningNews => ({ kind: 'weekly_digest', classId })
+const p1 = '00000000-0000-4000-8000-0000000000b1'
+const p2 = '00000000-0000-4000-8000-0000000000b2'
+const due = (task: string, classId = one, projectId = p1): MorningNews => ({ kind: 'task_due_soon', classId, projectId, id: task, task })
+const stalled = (task: string, classId = one, projectId = p1): MorningNews => ({ kind: 'task_stalled', classId, projectId, id: task, task })
+const checkin = (classId = one, projectId = p1): MorningNews => ({ kind: 'checkin_due', classId, projectId })
+const week = (classId = one, projectId = p1): MorningNews => ({ kind: 'weekly_digest', classId, projectId })
 
 describe('morningPush', () => {
   it('keeps the words of one thing alone', () => {
@@ -45,6 +47,12 @@ describe('morningPush', () => {
     // A new week that isn't told doesn't decide where the push leads.
     expect(morningPush([due('A'), week(two)])?.path).toBe(projectPath(one))
     expect(PUSH_PATH.test('/')).toBe(true)
+  })
+
+  it('names the project when all of it is about one (0078)', () => {
+    expect(morningPush([due('A'), checkin()])?.project).toBe(p1)
+    expect(morningPush([due('A'), checkin(one, p2)])?.project).toBeUndefined()
+    expect(morningPush([due('A'), week(one, p2)])?.project).toBe(p1)
   })
 
   it('sends nothing when nothing is left to say', () => {

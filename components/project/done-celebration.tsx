@@ -93,7 +93,7 @@ export function DoneCelebration() {
               <>
                 <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface">
                   <div
-                    className="done-team h-full rounded-full bg-ink"
+                    className="done-team bar-fill h-full rounded-full bg-ink"
                     style={{ width: `${bar.to * 100}%`, '--from': bar.from / bar.to } as React.CSSProperties}
                   />
                 </div>

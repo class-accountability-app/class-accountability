@@ -12,9 +12,9 @@ const labels = {
 const feed: Feed = {
   locale: 'ja',
   events: [
-    { kind: 'due', id: 't1', title: 'スライド; 前半', project: '最終発表', class_id: 'c1', day: '2026-12-31', starts_at: null, minutes: null },
-    { kind: 'meeting', id: 'm1', title: '中間の確認', project: '最終発表', class_id: 'c1', day: '2026-12-26', starts_at: '2026-12-26T07:30:00+00:00', minutes: 45 },
-    { kind: 'checkin', id: 'p1', title: null, project: '最終発表', class_id: 'c1', day: '2026-12-27', starts_at: null, minutes: null },
+    { kind: 'due', id: 't1', title: 'スライド; 前半', project: '最終発表', project_id: 'p1', class_id: 'c1', day: '2026-12-31', starts_at: null, minutes: null },
+    { kind: 'meeting', id: 'm1', title: '中間の確認', project: '最終発表', project_id: 'p1', class_id: 'c1', day: '2026-12-26', starts_at: '2026-12-26T07:30:00+00:00', minutes: 45 },
+    { kind: 'checkin', id: 'p1', title: null, project: '最終発表', project_id: 'p1', class_id: 'c1', day: '2026-12-27', starts_at: null, minutes: null },
   ],
 }
 
@@ -72,9 +72,13 @@ describe('feedIcs', () => {
       TRANSP: 'TRANSPARENT',
       SUMMARY: '期限：スライド\\; 前半',
       DESCRIPTION: '最終発表',
-      URL: 'https://www.study-pods.org/classes/c1/project',
+      URL: 'https://www.study-pods.org/classes/c1/project/open/p1',
     })
-    expect(events[2]).toMatchObject({ 'DTSTART;VALUE=DATE': '20261227', SUMMARY: 'チェックイン：最終発表' })
+    expect(events[2]).toMatchObject({
+      'DTSTART;VALUE=DATE': '20261227',
+      SUMMARY: 'チェックイン：最終発表',
+      URL: 'https://www.study-pods.org/classes/c1/project/open/p1?to=checkin',
+    })
   })
 
   it('gives a meeting its time and length, and its page', () => {
@@ -89,6 +93,12 @@ describe('feedIcs', () => {
   it('keeps an event’s id when its day changes, so it moves instead of doubling', () => {
     const moved = feedIcs({ ...feed, events: [{ ...feed.events[0], day: '2027-01-05' }] }, labels, 'https://x.test', NOW)
     expect(read(moved).events[0].UID).toBe(events[0].UID)
+  })
+
+  it('leads to the board when the entry doesn’t say which project it is of (before 0078)', () => {
+    const before = { ...feed, events: [feed.events[0], feed.events[2]].map((e) => ({ ...e, project_id: undefined })) }
+    const urls = read(feedIcs(before, labels, 'https://x.test', NOW)).events.map((e) => e.URL)
+    expect(urls).toEqual(['https://x.test/classes/c1/project', 'https://x.test/classes/c1/project/checkin'])
   })
 
   it('works with nothing in it', () => {

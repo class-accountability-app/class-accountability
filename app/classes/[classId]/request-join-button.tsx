@@ -32,7 +32,6 @@ export function RequestJoinButton({ podId }: { podId: string }) {
       >
         {isPending ? tCommon('sending') : t('requestToJoin')}
       </button>
-      <p className="text-[13px] leading-6 text-muted">{t('requestHint')}</p>
       <FormError error={error} />
     </div>
   )

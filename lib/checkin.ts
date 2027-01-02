@@ -1,10 +1,11 @@
 import { addDaysYmd, daysBetweenYmd, tokyoToday } from '@/lib/date'
 
-// Check-in rounds. A project has a start date and a cadence (every N days,
-// default 4). Round 1 is the N days from the start date, round 2 the next N,
-// and so on, counted in Tokyo calendar days. Each member checks in once per
-// round. checkinRoundStart() is the twin of the database's
-// checkin_round_start(); the tests below use the same cases as
+// Check-in rounds. A project has a day they count from (`checkin_from`: its
+// first day, or the first day of the round that was running when the team
+// changed the rhythm, 0078) and a cadence (every N days, default 4). Round 1 is
+// the N days from that day, round 2 the next N, and so on, counted in Tokyo
+// calendar days. Each member checks in once per round. roundStartFor() is the
+// twin of the database's checkin_round_start(); its tests use the same cases as
 // supabase/tests/rls_group_projects.sql, so the two can't drift apart.
 
 // The first day of the round that contains `today` ('YYYY-MM-DD'). Before the
@@ -58,6 +59,12 @@ export function missingCheckins(
 ): string[] {
   const done = new Set(checkins.filter((c) => c.roundStart === roundStart).map((c) => c.userId))
   return memberIds.filter((id) => !done.has(id))
+}
+
+// Who could have shared by the last day of a round: somebody who joined the
+// team after it was never asked, so the list doesn't name them as missing.
+export function askedBy(members: readonly { id: string; joinedAt: string }[], lastDay: string): string[] {
+  return members.filter((m) => tokyoToday(new Date(m.joinedAt)) <= lastDay).map((m) => m.id)
 }
 
 // The last round that has ended (the one whose check-ins the feed shows

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ErrorKey } from '@/lib/errors'
 import { checkDocument, checkDocumentJson } from '@/lib/doc-schema'
 import type { RejectReason, Theirs } from '@/lib/autosave'
+import { isUuid } from '@/lib/uuid'
 
 // 「Study Pods で書く」 (Prompt 12, on tasks since 0030). Every write goes
 // through security-definer functions (save_task_document,
@@ -15,8 +16,6 @@ import type { RejectReason, Theirs } from '@/lib/autosave'
 // No revalidatePath on save: it would re-render the editor page on every
 // autosave. Home and the class pages are dynamic, so they read the new
 // totals the next time they are opened.
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export type SaveResult =
   | { status: 'saved'; version: number; updatedAt: string }
@@ -104,7 +103,7 @@ export async function saveDocument(
 ): Promise<SaveResult> {
   const { supabase, user } = await signedIn()
   if (!user) return { status: 'rejected', reason: 'signedOut' }
-  if (!UUID.test(taskId) || !Number.isInteger(expectedVersion) || expectedVersion < 0) {
+  if (!isUuid(taskId) || !Number.isInteger(expectedVersion) || expectedVersion < 0) {
     return { status: 'rejected', reason: 'documentInvalid' }
   }
   const checked = checkDocumentJson(contentJson)
@@ -128,7 +127,7 @@ export async function keepMine(
 ): Promise<{ error: ErrorKey | null; theirs?: Theirs }> {
   const { supabase, user } = await signedIn()
   if (!user) return { error: 'signedOut' }
-  if (!UUID.test(taskId)) return { error: 'documentNotFound' }
+  if (!isUuid(taskId)) return { error: 'documentNotFound' }
   const checked = checkDocumentJson(contentJson)
   if (!checked.ok) return { error: checked.error }
 
@@ -148,7 +147,7 @@ export async function keepMine(
 // back by the browser's Back button can be older than the last save.
 export async function currentDocument(taskId: string): Promise<{ theirs: Theirs | null }> {
   const { supabase, user } = await signedIn()
-  if (!user || !UUID.test(taskId)) return { theirs: null }
+  if (!user || !isUuid(taskId)) return { theirs: null }
   return { theirs: await readTheirs(supabase, taskId) }
 }
 
@@ -157,7 +156,7 @@ export type VersionItem = { id: string; createdAt: string; charCount: number; re
 export async function listVersions(taskId: string): Promise<{ error: ErrorKey | null; versions: VersionItem[] }> {
   const { supabase, user } = await signedIn()
   if (!user) return { error: 'signedOut', versions: [] }
-  if (!UUID.test(taskId)) return { error: 'documentNotFound', versions: [] }
+  if (!isUuid(taskId)) return { error: 'documentNotFound', versions: [] }
   const { data, error } = await supabase
     .from('task_document_versions')
     .select('id, created_at, char_count, reason')
@@ -175,7 +174,7 @@ export async function listVersions(taskId: string): Promise<{ error: ErrorKey | 
 }
 
 async function readVersion(supabase: Supabase, userId: string, taskId: string, versionId: string) {
-  if (!UUID.test(taskId) || !UUID.test(versionId)) return null
+  if (!isUuid(taskId) || !isUuid(versionId)) return null
   const { data } = await supabase
     .from('task_document_versions')
     .select('content')

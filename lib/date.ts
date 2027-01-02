@@ -69,6 +69,19 @@ export function tokyoDaysUntil(value: DateInput, now: Date = new Date()): number
   return tokyoDayNumber(toDate(value)) - tokyoDayNumber(now)
 }
 
+// The days a form may save, the same range as the database's checks (0078). A
+// computer's date field takes a year of up to six digits, and a page that meets
+// the year 20270 can't be drawn. DAY_RANGE goes on every <input type="date">:
+// with a last day, browsers stop after four digits.
+export const DAY_RANGE = { min: '2020-01-01', max: '2099-12-31' } as const
+
+// Whether `text` is a real day in that range, as 'YYYY-MM-DD'.
+export function isDay(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || text < DAY_RANGE.min || text > DAY_RANGE.max) return false
+  const day = new Date(`${text}T00:00:00Z`)
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === text
+}
+
 const TOKYO_OFFSET_MS = 9 * 60 * 60 * 1000
 
 // The start of the Tokyo week containing `now`: Monday 00:00 JST. Tokyo has

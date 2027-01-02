@@ -90,6 +90,9 @@ const TEAM_PROJECTS_FULL = 'SP027'
 const TEACHER_CANNOT_JOIN = 'SP028'
 // ... and a student's can't become a teacher's (become_organizer).
 const STUDENT_CANNOT_TEACH = 'SP029'
+// Raised by start_project (0078): the team has more projects going on than the
+// page showed, because a teammate has just started one.
+const PROJECT_JUST_STARTED = 'SP030'
 
 export const DB_CODES = {
   uniqueViolation: PG_UNIQUE_VIOLATION,
@@ -125,6 +128,7 @@ export const DB_CODES = {
   teamProjectsFull: TEAM_PROJECTS_FULL,
   teacherCannotJoin: TEACHER_CANNOT_JOIN,
   studentCannotTeach: STUDENT_CANNOT_TEACH,
+  projectJustStarted: PROJECT_JUST_STARTED,
 } as const
 
 const EMAIL_PATTERN = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g
@@ -188,6 +192,7 @@ export function errorKeyFor(
   if (code === TEAM_PROJECTS_FULL) return 'teamProjectsFull'
   if (code === TEACHER_CANNOT_JOIN) return 'teacherCannotJoin'
   if (code === STUDENT_CANNOT_TEACH) return 'studentCannotTeach'
+  if (code === PROJECT_JUST_STARTED) return 'projectJustStarted'
   if (isEmailDomainError(error)) return 'emailDomain'
   if (code === 'email_address_invalid') return 'emailInvalid'
   // The bot check on the login page (lib/bot-check.ts) gave no valid token.

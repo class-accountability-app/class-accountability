@@ -1,3 +1,5 @@
+import { isUuid } from './uuid'
+
 // Several projects at once (2026-11-13): a team can have more than one active
 // project, and every project page shows one of them, the "current" one. Which
 // one is a per-browser choice kept in a cookie (set by the board's switcher),
@@ -5,7 +7,6 @@
 
 export const CURRENT_PROJECT_COOKIE = 'sp_projects'
 const MAX_ENTRIES = 12
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // The cookie's value: "classId:projectId,classId:projectId", one per class.
 // Anything that isn't a pair of ids is dropped, so a hand-edited cookie can't
@@ -14,7 +15,7 @@ export function parseCurrentProjects(value: string | undefined | null): Map<stri
   const out = new Map<string, string>()
   for (const part of (value ?? '').split(',')) {
     const [classId, projectId] = part.split(':')
-    if (classId && projectId && UUID.test(classId) && UUID.test(projectId)) out.set(classId, projectId)
+    if (isUuid(classId) && isUuid(projectId)) out.set(classId, projectId)
   }
   return out
 }
@@ -24,7 +25,7 @@ export function parseCurrentProjects(value: string | undefined | null): Map<stri
 export function withCurrentProject(value: string | undefined | null, classId: string, projectId: string): string {
   const map = parseCurrentProjects(value)
   map.delete(classId)
-  if (UUID.test(classId) && UUID.test(projectId)) map.set(classId, projectId)
+  if (isUuid(classId) && isUuid(projectId)) map.set(classId, projectId)
   return [...map.entries()]
     .slice(-MAX_ENTRIES)
     .map(([c, p]) => `${c}:${p}`)

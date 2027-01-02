@@ -154,11 +154,11 @@ end $$;
 
 -- Two projects of F1, both with a check-in day today.
 alter table public.projects disable trigger user;
-insert into public.projects (id, pairing_id, title, created_by, start_date, checkin_every_days, created_at) values
+insert into public.projects (id, pairing_id, title, created_by, start_date, checkin_from, checkin_every_days, created_at) values
   ('00000000-0000-4000-8000-000000770001', '00000000-0000-4000-8000-0000000077f1', 'First',
-   '00000000-0000-4000-8000-0000000077a1', (now() at time zone 'Asia/Tokyo')::date - 11, 4, now() - interval '11 days'),
+   '00000000-0000-4000-8000-0000000077a1', (now() at time zone 'Asia/Tokyo')::date - 11, (now() at time zone 'Asia/Tokyo')::date - 11, 4, now() - interval '11 days'),
   ('00000000-0000-4000-8000-000000770002', '00000000-0000-4000-8000-0000000077f1', 'Second',
-   '00000000-0000-4000-8000-0000000077a1', (now() at time zone 'Asia/Tokyo')::date - 11, 4, now() - interval '11 days');
+   '00000000-0000-4000-8000-0000000077a1', (now() at time zone 'Asia/Tokyo')::date - 11, (now() at time zone 'Asia/Tokyo')::date - 11, 4, now() - interval '11 days');
 alter table public.projects enable trigger user;
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000077a1","role":"authenticated"}', true);

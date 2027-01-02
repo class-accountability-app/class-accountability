@@ -3,16 +3,18 @@
 import { useId, useState, useTransition } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
+import { DAY_RANGE } from '@/lib/date'
 import { TASK_METRICS } from '@/lib/tasks'
 import { CLASS_PROJECT_MAX_TASKS, type ClassProjectTaskRow } from '@/lib/class-project'
 import { PROJECT_TEMPLATES, PROJECT_TEMPLATE_KEYS } from '@/lib/project-templates'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { useRequestId } from '@/components/use-request-id'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
 
 const control =
-  'h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-3.5 text-base text-ink placeholder:text-muted'
+  'h-12 w-full min-w-0 rounded-lg border border-outline bg-surface px-3.5 text-base text-ink'
 
 const emptyRow = (): ClassProjectTaskRow => ({ title: '', metric: 'status', unit: '', target: '', daysBefore: '' })
 
@@ -43,6 +45,7 @@ export function ClassProjectForm({
   const [taskIndex, setTaskIndex] = useState<number | null>(null)
   const [saved, setSaved] = useState(false)
   const [isPending, startTransition] = useTransition()
+  const request = useRequestId()
 
   const update = (i: number, patch: Partial<ClassProjectTaskRow>) => {
     setSaved(false)
@@ -59,11 +62,13 @@ export function ClassProjectForm({
     formData.set('deadline', deadline)
     formData.set('every', every)
     formData.set('tasks', JSON.stringify(rows))
+    const requested = request.idFor([title, deadline, every, rows])
     startTransition(async () => {
-      const result = await trySend(saveClassProject(classId, projectId, formData))
+      const result = await trySend(saveClassProject(classId, projectId, formData, requested))
       setError(result.error)
       setTaskIndex('taskIndex' in result ? result.taskIndex : null)
       if (result.error) return
+      request.saved()
       setSaved(true)
       if (projectId === null) {
         // Added: the new project now has its own row in the list above.
@@ -84,7 +89,7 @@ export function ClassProjectForm({
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-deadline`} className="text-sm font-semibold text-ink">{t('deadlineLabel')}</label>
-          <input id={`${id}-deadline`} type="date" value={deadline}
+          <input id={`${id}-deadline`} type="date" max={DAY_RANGE.max} value={deadline}
             onChange={(e) => { setDeadline(e.target.value); setSaved(false) }} className={control} />
         </div>
         <div className="flex flex-col gap-1.5">

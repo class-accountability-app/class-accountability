@@ -1,4 +1,5 @@
 import type { ErrorKey } from '@/lib/errors'
+import { visibleText } from '@/lib/visible-text'
 
 // A class's name, university and term, checked the same way when it is made
 // and when it is corrected (update_class, 0064, checks them again).
@@ -17,7 +18,7 @@ export function checkClassDetails(raw: Partial<Record<ClassField, unknown>>): {
   const errors: Partial<Record<ClassField, ErrorKey>> = {}
   for (const field of CLASS_FIELDS) {
     // A pasted line break or tab becomes a space: the database refuses it.
-    const value = String(raw[field] ?? '').replace(/\p{Cc}+/gu, ' ').trim()
+    const value = visibleText(String(raw[field] ?? '').replace(/\p{Cc}+/gu, ' '))
     values[field] = value
     if (!value) errors[field] = 'required'
     // Code points, like Postgres's char_length.

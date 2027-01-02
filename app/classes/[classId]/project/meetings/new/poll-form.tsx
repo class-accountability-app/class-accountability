@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { ErrorKey } from '@/lib/errors'
-import { POLL_DURATIONS, POLL_MAX_OPTIONS, POLL_TITLE_MAX, VOTE_BY_DAYS } from '@/lib/meeting-poll'
-import { addDaysYmd, formatDateWithWeekday, formatDayColumn } from '@/lib/date'
+import { POLL_DURATIONS, POLL_MAX_OPTIONS, POLL_TITLE_MAX, VOTE_BY_DAYS, isTooFar, tokyoSlotToIso } from '@/lib/meeting-poll'
+import { DAY_RANGE, addDaysYmd, formatDateWithWeekday, formatDayColumn } from '@/lib/date'
 import { gridTimes, isPastSlot, slotKey, sortedKeys, splitSlotKey, weekBounds, weekDays } from '@/lib/poll-grid'
 import { trySend } from '@/lib/try-send'
 import { FieldError, FormError, describedField, useFocusFirstInvalid } from '@/components/form-errors'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { useRequestId } from '@/components/use-request-id'
 import { controlClass } from '../../create-project-form'
 import { createPoll } from '../actions'
 
@@ -22,6 +23,7 @@ const FIELD_FOR_ERROR: Partial<Record<ErrorKey, Field>> = {
   pollTimesTooMany: 'slots',
   pollTimeInvalid: 'slots',
   pollTimePast: 'slots',
+  pollTimeTooFar: 'slots',
   pollTimeDuplicate: 'slots',
   voteByPast: 'vote_by',
 }
@@ -51,6 +53,7 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
   const [voteBy, setVoteBy] = useState('')
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
+  const request = useRequestId()
   useFocusFirstInvalid(formRef, error)
 
   const errorField = error ? FIELD_FOR_ERROR[error] : undefined
@@ -79,6 +82,11 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
       setError('pollTimePast')
       return
     }
+    const at = tokyoSlotToIso(extraDate, extraTime)
+    if (!at || isTooFar(at, new Date())) {
+      setError('pollTimeTooFar')
+      return
+    }
     if (!selected.has(key)) toggle(key)
     setExtraDate('')
     setExtraTime('')
@@ -96,18 +104,20 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
       setError('titleRequired')
       return
     }
+    const poll = {
+      title,
+      duration,
+      voteBy: voteByChoice === 'custom' ? voteBy || null : null,
+      voteByDays: voteByChoice === 'none' || voteByChoice === 'custom' ? null : Number(voteByChoice),
+      slots: sortedKeys(selected).map(splitSlotKey),
+    }
     startTransition(async () => {
-      const result = await trySend(createPoll(classId, projectId, {
-        title,
-        duration,
-        voteBy: voteByChoice === 'custom' ? voteBy || null : null,
-        voteByDays: voteByChoice === 'none' || voteByChoice === 'custom' ? null : Number(voteByChoice),
-        slots: sortedKeys(selected).map(splitSlotKey),
-      }))
+      const result = await trySend(createPoll(classId, projectId, poll, request.idFor(poll)))
       if (result.error) {
         setError(result.error)
         return
       }
+      request.saved()
       router.push(`/classes/${classId}/project/meetings/${result.id}`)
     })
   }
@@ -281,7 +291,7 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
                 <label htmlFor={`${id}-xd`} className="text-xs text-muted">
                   {t('poll.otherDate')}
                 </label>
-                <input id={`${id}-xd`} type="date" value={extraDate} onChange={(e) => setExtraDate(e.target.value)} className={controlClass} />
+                <input id={`${id}-xd`} type="date" max={DAY_RANGE.max} value={extraDate} onChange={(e) => setExtraDate(e.target.value)} className={controlClass} />
               </div>
               <div className="flex w-32 flex-col gap-1">
                 <label htmlFor={`${id}-xt`} className="text-xs text-muted">
@@ -335,6 +345,7 @@ export function PollForm({ classId, projectId }: { classId: string; projectId: s
               <input
                 id={`${id}-by`}
                 type="datetime-local"
+                max={`${DAY_RANGE.max}T23:59`}
                 value={voteBy}
                 onChange={(e) => setVoteBy(e.target.value)}
                 className={controlClass}
