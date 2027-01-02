@@ -21,6 +21,14 @@
 
 begin;
 
+-- The queue functions look at every team. Whatever is due already is queued
+-- first, so the counts below are of the people made here alone (the dry run).
+do $$
+begin
+  perform private.queue_meeting_reminders();
+  perform private.queue_stalled_tasks();
+end $$;
+
 -- --- Setup (as the table owner, so RLS doesn't apply) ------------------------
 
 insert into auth.users (id, email, aud, role) values
@@ -156,10 +164,16 @@ declare
   soon constant uuid := current_setting('test.soon')::uuid;
   n    integer;
 begin
+  -- A time that was fixed just now was told just now (0076): no reminder yet.
+  n := private.queue_meeting_reminders();
+  if n <> 0 then raise exception 'FAIL: % reminders right after the time was fixed', n; end if;
+  update public.meeting_polls set decided_at = now() - interval '7 hours'
+  where decided_at is not null and project_id = '00000000-0000-4000-8000-000000250001';
+
   -- Meetings: only "Soon", for both members; B still has to check in, A doesn't.
   n := private.queue_meeting_reminders();
   if n <> 2 then raise exception 'FAIL: expected 2 meeting reminders, got %', n; end if;
-  if (select count(*) from public.push_events where kind = 'meeting_reminder' and poll_id <> soon) <> 0 then
+  if (select count(*) from public.push_events where kind = 'meeting_reminder' and user_id in (a, b) and poll_id <> soon) <> 0 then
     raise exception 'FAIL: a reminder was queued for a meeting too soon, too far or called off';
   end if;
   if (select needs_checkin from public.push_events where kind = 'meeting_reminder' and user_id = a)

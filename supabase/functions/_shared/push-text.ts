@@ -4,7 +4,8 @@
 // a stalled-task or due-tomorrow push names the task (it goes to its owner
 // only) but never a number; the check-in-day, poll and announcement pushes name nothing (not
 // the poll's title, nor the announcement's words); a new poll names only the
-// teammate who started it (0052).
+// teammate who started it (0052); a meeting that was fixed or called off is
+// told by its time alone (0076).
 //
 // The Edge Function can't read messages/*.json once deployed, so these are a
 // copy of their "push" keys; push-text.test.ts fails if the two drift.
@@ -19,6 +20,8 @@ export const PUSH_TEXT = {
     many: '夜のあいだに声かけが{count}件届きました',
     meeting: '打ち合わせは{when}からです',
     meetingCheckin: '打ち合わせは{when}からです。その前にチェックインしましょう',
+    meetingFixed: '打ち合わせの日時がきまりました：{when}',
+    meetingCancelled: '{when}の打ち合わせは、とりやめになりました',
     stalled: '「{task}」が{days}日止まっています。少しだけでも進めてみませんか',
     checkinDue: '今日はチェックインの日です。チームに進み具合を共有しましょう',
     pollVote: '打ち合わせの日程調整が、あなたの回答を待っています',
@@ -36,6 +39,8 @@ export const PUSH_TEXT = {
     many: '{count} nudges arrived overnight',
     meeting: 'Your meeting starts {when}',
     meetingCheckin: 'Your meeting starts {when}. Check in before then',
+    meetingFixed: 'Your team’s meeting is set for {when}',
+    meetingCancelled: 'The meeting on {when} was called off',
     stalled: '“{task}” hasn’t moved for {days} days. Even a little progress helps',
     checkinDue: 'Check-in day: share your progress with your team today',
     pollVote: 'A meeting poll is waiting for your answer',
@@ -103,6 +108,17 @@ export function meetingReminderText(
 ): { title: string; body: string } {
   const t = textFor(locale)
   return { title: t.title, body: fill(needsCheckin ? t.meetingCheckin : t.meeting, 'when', meetingWhenText(locale, startsAt)) }
+}
+
+// 0076: to everyone in the team except the person who did it.
+export function meetingFixedText(locale: string, startsAt: Date): { title: string; body: string } {
+  const t = textFor(locale)
+  return { title: t.title, body: fill(t.meetingFixed, 'when', meetingWhenText(locale, startsAt)) }
+}
+
+export function meetingCancelledText(locale: string, startsAt: Date): { title: string; body: string } {
+  const t = textFor(locale)
+  return { title: t.title, body: fill(t.meetingCancelled, 'when', meetingWhenText(locale, startsAt)) }
 }
 
 export function stalledTaskText(locale: string, task: string, days: number): { title: string; body: string } {

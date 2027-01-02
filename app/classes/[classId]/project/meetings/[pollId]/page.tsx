@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { primaryButtonClass } from '@/components/buttons'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
@@ -16,6 +15,8 @@ import { appOrigin } from '@/lib/app-origin'
 import { CancelPoll, ConfirmPoll, VoteGrid } from './poll-controls'
 import { MeetingNotes } from '@/components/project/meeting-notes'
 import { QuickTaskForm } from '@/components/project/quick-task-form'
+import { ProjectLine } from '@/components/project/project-line'
+import { ProjectLink } from '@/components/project/project-link'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('meeting')
@@ -40,10 +41,17 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   if (!/^[0-9a-f-]{36}$/i.test(pollId)) notFound()
   // The page is about one poll, so it shows that poll's project, whichever
   // project the board is on (a team can have several).
-  const { data: pollProject } = await supabase.from('meeting_polls').select('project_id').eq('id', pollId).maybeSingle()
+  const { data: pollProject } = await supabase.from('meeting_polls').select('project_id, projects(status)').eq('id', pollId).maybeSingle()
+  // A finished project's meetings are on its まとめ. Links to them stay around,
+  // in a calendar or a notification.
+  if (pollProject && (pollProject.projects as unknown as { status: string } | null)?.status === 'done') {
+    redirect(`/classes/${classId}/project/history/${pollProject.project_id}`)
+  }
   const pod = await loadMyPodProject(supabase, classId, user.id, tCommon('unknownPerson'), pollProject?.project_id)
   if (!pod?.project) redirect(`/classes/${classId}/project`)
   const { project, members } = pod
+  // The pages below show the board's project, so a link there may switch it.
+  const switching = { classId, projectId: project.id, boardId: pod.boardId }
 
   const [poll] = await loadPolls(supabase, project.id, pollId)
   if (!poll) notFound()
@@ -54,15 +62,22 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   const answered = new Set(poll.votes.filter((v) => memberIds.includes(v.userId)).map((v) => v.userId)).size
   const header = (meta: string) => (
     <div className="px-0.5">
-      <Link
+      <ProjectLink
+        {...switching}
         href={`/classes/${classId}/project/meetings`}
         className="-ml-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-ink hover:bg-surface-container"
       >
         {t('back')}
-      </Link>
+      </ProjectLink>
       <h1 className="font-heading text-[28px] leading-tight font-bold text-ink [overflow-wrap:anywhere] lg:text-[36px]">{poll.title}</h1>
       <p className="pt-1 font-meta text-[13px] leading-7 text-muted">{meta}</p>
+      <ProjectLine projects={pod.projects} project={project} />
     </div>
+  )
+  const askAgain = (
+    <ProjectLink {...switching} href={`/classes/${classId}/project/meetings/new`} className={`${primaryButtonClass} mt-2.5 self-start`}>
+      {t('vote.askAgain')}
+    </ProjectLink>
   )
   const wrap = (children: React.ReactNode) => (
     <div className="flex flex-1 flex-col px-4 py-7 sm:px-6">
@@ -74,7 +89,18 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
     return wrap(
       <>
         {header(t('poll.minutes', { count: poll.durationMinutes }))}
-        <p className="rule-card px-5 py-5 text-sm leading-7 text-muted">{t('vote.cancelled')}</p>
+        <div className="rule-card flex flex-col px-5 py-5">
+          <p className="text-[15px] leading-7 font-semibold text-ink">{t('vote.cancelled')}</p>
+          {poll.decidedAt && (
+            <p className="text-sm leading-7 text-muted [overflow-wrap:anywhere]">
+              {t('vote.cancelledBy', {
+                name: poll.decidedBy ? displayName(poll.decidedBy) : tCommon('unknownPerson'),
+                when: formatDateTime(poll.decidedAt, locale),
+              })}
+            </p>
+          )}
+          {askAgain}
+        </div>
       </>
     )
   }
@@ -200,15 +226,15 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
               {t('meeting.waiting', { names: waiting.map(displayName).join(tCommon('listSeparator')) })}
             </p>
             {waiting.includes(user.id) && (
-              <Link href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} self-start`}>
+              <ProjectLink {...switching} href={`/classes/${classId}/project/checkin`} className={`${primaryButtonClass} self-start`}>
                 {t('meeting.checkinFirst')}
-              </Link>
+              </ProjectLink>
             )}
           </div>
         )}
         {notes}
         {quickTask}
-        <CancelPoll classId={classId} pollId={poll.id} label={t('meeting.cancel')} />
+        <CancelPoll classId={classId} pollId={poll.id} meeting />
       </>
     )
   }
@@ -226,11 +252,9 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
             {t('vote.allPassed')}
           </h2>
           <p className="text-sm leading-7 text-ink">{t('vote.allPassedBody')}</p>
-          <Link href={`/classes/${classId}/project/meetings/new`} className={`${primaryButtonClass} mt-2.5 self-start`}>
-            {t('vote.askAgain')}
-          </Link>
+          {askAgain}
         </section>
-        <CancelPoll classId={classId} pollId={poll.id} label={t('vote.cancel')} />
+        <CancelPoll classId={classId} pollId={poll.id} />
       </>
     )
   }
@@ -356,7 +380,7 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
         options={rows.map((r) => ({ id: r.id, label: r.label, cost: costOf(r.id), everyone: r.everyone }))}
         defaultOptionId={best}
       />
-      <CancelPoll classId={classId} pollId={poll.id} label={t('vote.cancel')} />
+      <CancelPoll classId={classId} pollId={poll.id} />
     </>
   )
 }

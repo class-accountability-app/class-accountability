@@ -38,7 +38,9 @@ export type TaskRow = {
 // projects (2026-11-13); `project` is the one this page shows: `wantProjectId`
 // when a page is about one project's task or poll, otherwise the one chosen
 // with the board's switcher (a cookie, lib/current-project.ts), otherwise the
-// one due soonest. `projects` is all of them, in that order.
+// one due soonest. `projects` is all of them, in that order. `boardId` is the
+// one the board and its other pages show: where they differ, a link there goes
+// through ProjectLink.
 export async function loadMyPodProject(
   supabase: Supabase,
   classId: string,
@@ -72,14 +74,15 @@ export async function loadMyPodProject(
   if (!myPod) return null
   const today = tokyoToday()
   const projects = sortProjects(myPod.pairings.projects, today)
-  const chosen = wantProjectId ?? parseCurrentProjects(jar.get(CURRENT_PROJECT_COOKIE)?.value).get(classId)
-  const project: ProjectRow | null = pickCurrentProject(projects, chosen, today)
+  const chosen = parseCurrentProjects(jar.get(CURRENT_PROJECT_COOKIE)?.value).get(classId)
+  const project: ProjectRow | null = pickCurrentProject(projects, wantProjectId ?? chosen, today)
+  const boardId = pickCurrentProject(projects, chosen, today)?.id ?? null
 
   const members = myPod.pairings.pairing_members.map((m) => ({
     id: m.user_id,
     name: m.profiles?.display_name ?? unknownName,
   }))
-  return { podId: myPod.pairing_id, project, projects: projects as ProjectRow[], members }
+  return { podId: myPod.pairing_id, project, projects: projects as ProjectRow[], members, boardId }
 }
 
 // A project's day on its pill (the switcher, Home's other projects):

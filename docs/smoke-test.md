@@ -404,6 +404,12 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 7.3 Confirm a time. **Expect:** the board's 次の打ち合わせ card shows it;
   Google Calendar and .ics links work; 打ち合わせのメモ saves and shows who
   updated it.
+- [ ] 7.3b (2027-01-02, 0076; needs push on for `B`) right after 7.3.
+  **Expect:** `B` gets 「打ち合わせの日時がきまりました：…」 with the time and not
+  the title; tapping it opens the meeting. `A`, who set it, gets nothing. Then
+  `A` taps 「この打ち合わせをとりやめる」: it asks first. After 「とりやめる」 `B` gets
+  「…の打ち合わせは、とりやめになりました」, `B`'s board says so under
+  「前回から変わったこと」, and the page names `A`.
 - [ ] 7.x (2026-11-15) Open poll with `A`, `B`, `C` answering differently.
   **Expect:** each time lists names under 行ける / なんとか / 行けない with a bar,
   and under 未回答 whoever answered other times but not this one; the top card

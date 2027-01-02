@@ -9,6 +9,7 @@ import { formatDateTime } from '@/lib/date'
 import { trySend } from '@/lib/try-send'
 import { FieldError, describedField } from '@/components/form-errors'
 import { primaryButtonClass } from '@/components/buttons'
+import { ConfirmDelete } from '@/components/confirm-delete'
 import { Fold } from '@/components/fold'
 import { LinkedText } from '@/components/linked-text'
 import { useTeacherActions } from '@/components/teacher/teacher-actions'
@@ -49,14 +50,14 @@ export function AnnouncementManager({ classId, announcements }: { classId: strin
       <p className="text-[15px] leading-[1.7] whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">
         <LinkedText>{a.body}</LinkedText>
       </p>
-      <button
-        type="button"
-        disabled={isPending}
-        onClick={() => run(() => deleteAnnouncement(classId, a.id))}
-        className="inline-flex min-h-11 items-center self-start text-[13px] text-muted underline underline-offset-4"
-      >
-        {t('announceDelete')}
-      </button>
+      <ConfirmDelete
+        label={t('announceDelete')}
+        title={t('announceDeleteTitle')}
+        body={t('announceDeleteBody')}
+        confirm={t('announceDeleteYes')}
+        onDelete={() => deleteAnnouncement(classId, a.id)}
+        onDone={refresh}
+      />
     </li>
   )
 

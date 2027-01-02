@@ -8,7 +8,7 @@ import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
 import { Fold } from '@/components/fold'
 import { ProgressBar } from '@/components/progress-bar'
-import { chosenStart, formatMeeting, loadMeetingNotes, loadPolls, pastMeetings } from '../../meetings/load'
+import { chosenStart, fixedMeetings, formatMeeting, loadMeetingNotes, loadPolls } from '../../meetings/load'
 import { STATUS_PILL_CLASS, taskValueText, type TaskRow } from '../../load'
 import { CopyProjectButton, ReopenProjectButton } from './go-on-buttons'
 import { pageTitle } from '@/lib/page-title'
@@ -52,7 +52,9 @@ export default async function ProjectWrapUp({ params }: { params: Promise<{ clas
       getTranslations('common'),
       getLocale() as Promise<Locale>,
     ])
-  const meetings = pastMeetings(polls, new Date())
+  // Also one that was still to come when the project was finished: a link to it
+  // (a calendar, a notification) leads here.
+  const meetings = fixedMeetings(polls)
   const [tProject, meetingNotes] = await Promise.all([getTranslations('project'), loadMeetingNotes(supabase, meetings)])
   const tasks = (taskRows as TaskRow[] | null) ?? []
   const totals = new Map(

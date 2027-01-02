@@ -9,12 +9,15 @@ import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/co
 
 // Deleting something for good: a text button first, on the students' pages a
 // small one (`small`), then a step that says what goes, like
-// 「プロジェクトを完了する」. Focus moves to that step and back.
+// 「プロジェクトを完了する」. Focus moves to that step and back. `keep` is the
+// way out where キャンセル could be read as the thing itself (calling off a
+// meeting).
 export function ConfirmDelete({
   label,
   title,
   body,
   confirm,
+  keep,
   onDelete,
   onDone,
   small = false,
@@ -23,6 +26,7 @@ export function ConfirmDelete({
   title: string
   body: string
   confirm: string
+  keep?: string
   onDelete: () => Promise<ActionResult>
   onDone: () => void
   small?: boolean
@@ -87,7 +91,7 @@ export function ConfirmDelete({
           {isPending ? tCommon('working') : confirm}
         </button>
         <button type="button" disabled={isPending} className={secondaryButtonClass} onClick={() => setAsking(false)}>
-          {tCommon('cancel')}
+          {keep ?? tCommon('cancel')}
         </button>
       </div>
       <FormError error={error} />

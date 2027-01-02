@@ -10,7 +10,7 @@ test('the finished work of someone who left stays nobody’s', async ({ signUp, 
   await button(ken.page, t('pods.leavePod')).click()
   await expect(button(ken.page, t('common.cancel'))).toBeFocused()
   await button(ken.page, t('pods.leaveYes')).click()
-  await expect(button(ken.page, t('pods.leavePod'))).toHaveCount(0)
+  await expect(ken.page.getByText(t('pods.notInPodTitle'))).toBeVisible()
 
   // Only the unfinished one is there to take.
   const { page } = yui

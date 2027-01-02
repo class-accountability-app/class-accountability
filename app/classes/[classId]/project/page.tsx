@@ -5,7 +5,7 @@ import type { Locale } from '@/i18n/config'
 import { createClient } from '@/lib/supabase/server'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimit } from '../team-limit'
-import { formatDate, formatPastDate, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
+import { formatDate, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
 import { deadlinePassed, groupTasksByOwner, isTaskFinished, projectPercent } from '@/lib/project-stats'
 import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-board'
 import { checkinStatus } from '@/lib/checkin'
@@ -28,6 +28,7 @@ import { TeamLinks } from '@/components/project/team-links'
 import { WhatChanged, type ChangeItem } from '@/components/project/what-changed'
 import { boardActivity } from '@/lib/board-activity'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
+import { PastProjects, type PastProject } from '@/components/project/past-projects'
 import { DeadlinePassedCard } from '@/components/project/deadline-passed-card'
 import { JoinRequests } from '@/components/team/join-requests'
 import type { BoardTask } from './board/types'
@@ -154,8 +155,8 @@ export default async function ProjectPage({
     // Nor in a closed class (0064), where a code fails for anyone new.
     !closed.has(classId) && !isTeamFull(members.length, limit) ? loadTeamInvite(supabase, pod.podId) : null,
     project ? loadBoard(supabase, { classId, podId: pod.podId, projectId: project.id, userId: user.id }) : null,
-    // 0033: finished projects stay as history; the team starts the next one.
-    project ? [] : loadPastProjects(supabase, pod.podId),
+    // 0033: finished projects stay as history, also while another one goes on.
+    loadPastProjects(supabase, pod.podId),
     loadAsks(supabase, user.id, pod.podId),
   ])
   const teamName = !teamNameError && teamRow ? (
@@ -195,28 +196,7 @@ export default async function ProjectPage({
         <CreateProjectForm classId={classId} />
         {!inviteOnTop && inviteCard}
         {toClassPage}
-        {past.length > 0 && (
-          <section aria-labelledby="history-heading" className="flex flex-col gap-3.5">
-            <h2 id="history-heading" className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
-              {t('history.heading')}
-            </h2>
-            <ul className="rule-card flex flex-col px-5 py-5">
-              {past.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/classes/${classId}/project/history/${p.id}`}
-                    className="text-[15px] leading-7 font-semibold text-accent-text underline underline-offset-4 [overflow-wrap:anywhere]"
-                  >
-                    {p.title}
-                  </Link>
-                  <p className="font-meta text-xs leading-7 text-muted">
-                    {t('history.finished', { date: formatPastDate(p.finished_at, locale) })}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <PastProjects classId={classId} projects={past} />
       </>
     )
   }
@@ -646,6 +626,7 @@ export default async function ProjectPage({
 
         <GoogleCard boardPath={boardPath} groupDocId={groupDocId} hasGoogle={board.hasGoogle} hasCountedTask={hasCountedTask} />
 
+        <PastProjects classId={classId} projects={past} />
       </aside>
       </div>
       </>)}
@@ -655,12 +636,12 @@ export default async function ProjectPage({
 }
 
 // The team's finished projects, newest first (0033).
-async function loadPastProjects(supabase: Awaited<ReturnType<typeof createClient>>, podId: string) {
+async function loadPastProjects(supabase: Awaited<ReturnType<typeof createClient>>, podId: string): Promise<PastProject[]> {
   const { data } = await supabase
     .from('projects')
     .select('id, title, finished_at')
     .eq('pairing_id', podId)
     .eq('status', 'done')
     .order('finished_at', { ascending: false })
-  return (data as { id: string; title: string; finished_at: string }[] | null) ?? []
+  return (data as PastProject[] | null) ?? []
 }

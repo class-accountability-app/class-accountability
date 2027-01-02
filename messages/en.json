@@ -512,7 +512,7 @@
     "feedbackHint": "Tell us how it went (a Google Form, a few minutes)",
     "away": {
       "label": "Tell your team you're away",
-      "hint": "Tells your teammates you're away until this day. No reason is asked. You can pick up to 30 days ahead, and it ends by itself after that day.",
+      "hint": "Tells your teammates you're away until this day. No reason is asked. Until then you won't get notifications about check-ins or tasks that haven't moved. You can pick up to 30 days ahead, and it ends by itself after that day.",
       "set": "Tell the team",
       "clear": "Cancel it",
       "current": "You've told your team you're away until {date}.",
@@ -565,7 +565,7 @@
     "rule": "You can nudge the same person up to 3 times in 24 hours.",
     "pushCard": {
       "title": "Get nudges from your team as notifications",
-      "body": "We only notify you when a nudge arrives. No promotions or recommendations.",
+      "body": "You’ll also hear about meetings, check-in days and due dates. No promotions or recommendations.",
       "turnOn": "Turn on notifications",
       "later": "Not now",
       "iosTitle": "On iPhone, add the app to your Home Screen first",
@@ -584,6 +584,8 @@
     "many": "{count} nudges arrived overnight",
     "meeting": "Your meeting starts {when}",
     "meetingCheckin": "Your meeting starts {when}. Check in before then",
+    "meetingFixed": "Your team’s meeting is set for {when}",
+    "meetingCancelled": "The meeting on {when} was called off",
     "stalled": "“{task}” hasn’t moved for {days} days. Even a little progress helps",
     "checkinDue": "Check-in day: share your progress with your team today",
     "pollVote": "A meeting poll is waiting for your answer",
@@ -1154,6 +1156,7 @@
     "noPodBody": "Projects are done in teams. Start or join a team on the class page.",
     "backToClass": "Go to the class page",
     "back": "← Back",
+    "ofProject": "Project: {title}",
     "startTitle": "Start your project",
     "startWhy": "Your team works on one project together. Whoever starts it, every member can edit it.",
     "titleLabel": "Project name",
@@ -1333,7 +1336,12 @@
       "chooseLabel": "Meeting time",
       "confirm": "Pick this time",
       "cancel": "Call off this poll",
-      "cancelled": "This poll was called off.",
+      "cancelled": "This meeting was called off.",
+      "cancelledBy": "Called off by {name}, {when}",
+      "cancelTitle": "Call off this poll?",
+      "cancelBody": "The poll ends for the whole team, and everyone’s answers with it. This can’t be undone.",
+      "cancelYes": "Call it off",
+      "keep": "Keep the poll",
       "everyone": "Everyone can",
       "whoYes": "Can come: {names}",
       "whoMaybe": "Maybe: {names}",
@@ -1363,6 +1371,10 @@
       "waiting": "Hasn’t checked in yet: {names}",
       "checkinFirst": "Check in before the meeting",
       "cancel": "Call off this meeting",
+      "cancelTitle": "Call off this meeting?",
+      "cancelBody": "It goes from everyone’s plans, and your teammates are told. This can’t be undone. To meet at another time, you can suggest new times afterwards.",
+      "cancelYes": "Call it off",
+      "keep": "Keep the meeting",
       "googleCalendar": "Add to Google Calendar",
       "icsFile": "Calendar file (.ics)"
     },
@@ -1403,7 +1415,8 @@
     },
     "history": {
       "heading": "Past projects",
-      "finished": "Finished {date}"
+      "finished": "Finished {date}",
+      "older": "{count} more"
     },
     "nextTitle": "Start your next project",
     "nextWhy": "Your last project is finished. Decide the next goal together.",
@@ -1822,6 +1835,9 @@
     "announceHint": "Posting shows it on every student’s board and class page in this class and sends them a notification (up to {max} characters).",
     "announceSend": "Post announcement",
     "announceDelete": "Delete this announcement",
+    "announceDeleteTitle": "Delete this announcement?",
+    "announceDeleteBody": "It goes from every student’s board and the class page too. This can’t be undone.",
+    "announceDeleteYes": "Delete",
     "fromTeacher": "From your teacher",
     "olderAnnouncements": "{count, plural, one {# earlier announcement} other {# earlier announcements}}",
     "placeIn": "Add to a team…",
@@ -1909,6 +1925,9 @@
     "milestoneLine": "{percent}% by {date}",
     "milestoneReached": "{reached}/{teams} teams reached",
     "milestoneDelete": "Delete this milestone",
+    "milestoneDeleteTitle": "Delete the milestone “{title}”?",
+    "milestoneDeleteBody": "It goes from every team’s board. This can’t be undone.",
+    "milestoneDeleteYes": "Delete",
     "milestoneTitleLabel": "Milestone name",
     "milestoneTitleExample": "e.g. Outline ready",
     "milestoneDueLabel": "Date",
@@ -1974,6 +1993,14 @@
     "pollOpened": {
       "by": "{name} started a meeting poll, “{title}”",
       "plain": "A meeting poll, “{title}”, was started"
+    },
+    "meetingFixed": {
+      "by": "{name} set the time for the meeting “{title}”",
+      "plain": "The time for the meeting “{title}” was set"
+    },
+    "meetingCancelled": {
+      "by": "{name} called off the meeting “{title}”",
+      "plain": "The meeting “{title}” was called off"
     },
     "linkAdded": {
       "by": "{name} added the link “{title}”",

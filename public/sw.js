@@ -115,6 +115,8 @@ const NUDGES_URL = '/nudges'
 const PUSH_KINDS = [
   'nudge',
   'meeting_reminder',
+  'meeting_fixed',
+  'meeting_cancelled',
   'poll_created',
   'poll_vote_due',
   'checkin_due',

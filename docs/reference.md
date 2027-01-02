@@ -23,6 +23,7 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 - Find things by the app's own words, `t('project.log.open')` (`e2e/helpers.ts`), so a changed wording doesn't break a test; a missing key stops it. A test makes its own class and people. Any page crash, 5xx answer or break of the Content-Security-Policy (`lib/security-headers.ts`) fails the test, whatever it was checking.
 - Accessibility (since 2026-12-25): `e2e/accessibility.spec.ts` runs axe-core on the logged-in screens, and a full run also does `scripts/axe-public.mjs` on the same build. Both use `scripts/lib/axe.mjs`, so the rules are the same (`wcag2a`, `wcag2aa`, `wcag21aa`). A check looks at the page as it is at that moment: open the folded parts, dialogs and error messages first. axe finds only part of the possible problems; keyboard and screen reader use are still checked by hand.
 - A change to one of these flows updates its test in the same PR. No retries and no skipping: a test that passes only sometimes is a bug to find.
+- After a press that saves, wait for what the person sees when it is done (「まだチームに入っていません」, the announcement gone), never for the pressed button to go: a question or 「送信中」 takes its place at once, so that waits for nothing, and the next page is read before the save.
 
 ## Sign-up, strings and dates
 
@@ -68,7 +69,7 @@ Details by topic, for when you work on that part. The rules are in [CLAUDE.md](.
 ## Google counting and pushes
 
 - Google: how a file is linked, counted and synced is in history.md, 0023 and 0026, then 0040 (Sheets rows, English words) and the 2026-11-08 entries (templates, one file per task, changing a file).
-- Pushes: 0018 (signature, subscriptions, quiet hours) and 0025 (the `push_events` queue). Later kinds: 0033, 0034, 0037, 0038, 0048 and 0052. pg_cron runs `queue-*` jobs and `flush-held-nudge-pushes`; `grep -rn "cron.schedule" supabase/migrations` lists them.
+- Pushes: 0018 (signature, subscriptions, quiet hours) and 0025 (the `push_events` queue). Later kinds: 0033, 0034, 0037, 0038, 0048, 0052 and 0076 (which also says who is left out). pg_cron runs `queue-*` jobs and `flush-held-nudge-pushes`; `grep -rn "cron.schedule" supabase/migrations` lists them.
 
 ## Alerts
 

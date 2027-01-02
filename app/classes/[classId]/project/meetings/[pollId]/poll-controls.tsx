@@ -7,7 +7,8 @@ import type { ErrorKey } from '@/lib/errors'
 import { POLL_ANSWERS, type PollAnswer } from '@/lib/meeting-poll'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
-import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
+import { ConfirmDelete } from '@/components/confirm-delete'
+import { primaryButtonClass } from '@/components/buttons'
 import { answerPoll, cancelPoll, confirmPoll } from '../actions'
 
 const MARK: Record<PollAnswer, string> = { yes: '○', maybe: '△', no: '✕' }
@@ -249,30 +250,21 @@ export function ConfirmPoll({
   )
 }
 
-export function CancelPoll({ classId, pollId, label }: { classId: string; pollId: string; label: string }) {
-  const tCommon = useTranslations('common')
+// とりやめる, for everyone and for good, so it asks first (2027-01-02: one tap
+// used to call off a meeting the team had fixed). `meeting`: a time is fixed.
+export function CancelPoll({ classId, pollId, meeting = false }: { classId: string; pollId: string; meeting?: boolean }) {
+  const t = useTranslations(meeting ? 'project.meeting' : 'project.vote')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
-  const [error, setError] = useState<ErrorKey | null>(null)
-
   return (
-    <div className="flex flex-col items-start">
-      <button
-        type="button"
-        disabled={isPending}
-        className={secondaryButtonClass}
-        onClick={() =>
-          startTransition(async () => {
-            setError(null)
-            const result = await trySend(cancelPoll(classId, pollId))
-            if (result.error) setError(result.error)
-            router.refresh()
-          })
-        }
-      >
-        {isPending ? tCommon('working') : label}
-      </button>
-      <FormError error={error} />
-    </div>
+    <ConfirmDelete
+      small
+      label={t('cancel')}
+      title={t('cancelTitle')}
+      body={t('cancelBody')}
+      confirm={t('cancelYes')}
+      keep={t('keep')}
+      onDelete={() => cancelPoll(classId, pollId)}
+      onDone={() => router.refresh()}
+    />
   )
 }

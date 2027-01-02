@@ -10,6 +10,7 @@ import { ProgressBar } from '@/components/progress-bar'
 import { secondaryButtonClass } from '@/components/buttons'
 import { STATUS_PILL_CLASS, loadMyLiveTotals, loadMyPodProject, taskValueText, type TaskRow } from '../load'
 import { CheckinForm } from './checkin-form'
+import { ProjectLine } from '@/components/project/project-line'
 import { pageTitle } from '@/lib/page-title'
 
 export const generateMetadata = () => pageTitle('checkin')
@@ -72,6 +73,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ classI
             <span className="font-bold">{t('checkin.title')}</span>
           </h1>
           <p className="pt-2 text-sm leading-7 text-muted">{t('checkin.intro')}</p>
+          <ProjectLine projects={pod.projects} project={project} />
         </div>
 
         {round.submitted ? (

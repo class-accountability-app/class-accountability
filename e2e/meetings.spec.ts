@@ -120,12 +120,24 @@ test('a poll and a fixed meeting can be called off', async ({ signUp, t }) => {
   const { page } = yui
   const meetings = `${classPath}/project/meetings`
 
+  // One tap only asks. The way out says what it keeps.
   const dropped = await newPoll(page, t, meetings, 'Rehearsal')
   await button(page, t('project.vote.cancel')).click()
-  await expect(page.getByText(t('project.vote.cancelled'))).toBeVisible()
+  await expect(page.getByText(t('project.vote.cancelTitle'))).toBeVisible()
+  await expectAccessible(page, 'the question before a poll is called off')
+  await button(page, t('project.vote.keep')).click()
+  await expect(button(page, t('project.vote.cancel'))).toBeFocused()
   await ken.page.goto(dropped.poll)
+  await expect(ken.page.getByRole('main').getByRole('group')).toHaveCount(3)
+  await button(page, t('project.vote.cancel')).click()
+  await button(page, t('project.vote.cancelYes')).click()
+  await expect(page.getByText(t('project.vote.cancelled'))).toBeVisible()
+  await ken.page.reload()
   await expect(ken.page.getByText(t('project.vote.cancelled'))).toBeVisible()
+  await expect(ken.page.getByText(t('project.vote.cancelledBy', { name: 'Yui', when: '|' }).split('|')[0])).toBeVisible()
+  await expect(ken.page.getByRole('link', { name: t('project.vote.askAgain') })).toHaveAttribute('href', `${meetings}/new`)
   await expect(ken.page.getByRole('main').getByRole('group')).toHaveCount(0)
+  await expectAccessible(ken.page, 'a poll that was called off')
 
   // Anyone can fix a time before everyone has answered, also not the best one.
   const { poll, times } = await newPoll(page, t, meetings, 'Last check')
@@ -138,10 +150,38 @@ test('a poll and a fixed meeting can be called off', async ({ signUp, t }) => {
   await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
   await ken.page.goto(meetings)
   await expect(ken.page.getByRole('main').getByRole('link', { name: /Last check/ })).toContainText(times[2])
+  // Ken is told, on the phone and on the board. Yui isn't: it was Yui's doing.
+  const told = () =>
+    asDatabaseOwner(
+      yui,
+      `select string_agg(e.kind || ' ' || p.display_name, ', ' order by e.created_at, e.kind)
+       from public.push_events e join public.profiles p on p.id = e.user_id
+       where e.poll_id = '${poll.split('/').pop()}' and e.kind like 'meeting%';`
+    )
+  expect(told()).toBe('meeting_fixed Ken')
+  await ken.page.goto(`${classPath}/project`)
+  const news = ken.page.getByRole('region', { name: new RegExp(`${t('whatChanged.title')}|${t('whatChanged.titleFirst')}`) })
+  await expect(news.getByText(t('whatChanged.meetingFixed.by', { name: 'Yui', title: 'Last check' }))).toBeVisible()
+  await expect(news.getByText(t('whatChanged.meetingCancelled.by', { name: 'Yui', title: 'Rehearsal' }))).toBeVisible()
 
   await button(page, t('project.meeting.cancel')).click()
+  await expect(page.getByText(t('project.meeting.cancelTitle'))).toBeVisible()
+  await expectAccessible(page, 'the question before a meeting is called off')
+  await expectNoSidewaysScroll(page)
+  await button(page, t('project.meeting.keep')).click()
+  await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  await button(page, t('project.meeting.cancel')).click()
+  await button(page, t('project.meeting.cancelYes')).click()
   await expect(page.getByText(t('project.vote.cancelled'))).toBeVisible()
-  await ken.page.reload()
+  expect(told()).toBe('meeting_fixed Ken, meeting_cancelled Ken')
+  await ken.page.goto(`${classPath}/project`)
+  await expect(news.getByText(t('whatChanged.meetingCancelled.by', { name: 'Yui', title: 'Last check' }))).toBeVisible()
+  await expect(news.getByText(/“Last check”|「Last check」/)).toHaveCount(1)
+  await page.goto(`${classPath}/project`)
+  await expect(page.getByRole('heading', { name: 'Final presentation' })).toBeVisible()
+  await expect(page.getByText(/“Last check”|「Last check」/)).toHaveCount(0)
+  await page.goto(poll)
+  await ken.page.goto(meetings)
   await expect(ken.page.getByText(t('project.meetings.noUpcoming'))).toBeVisible()
   await expect(ken.page.getByText(t('project.meetings.noOpen'))).toBeVisible()
   expect((await ken.page.request.get(`${poll}/calendar`)).status(), 'no calendar file for a meeting that is off').toBe(404)

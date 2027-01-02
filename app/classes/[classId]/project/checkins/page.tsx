@@ -11,6 +11,7 @@ import { StatusStamp } from '@/components/status-stamp'
 import { STATUS_PILL_CLASS, loadMyPodProject, taskValueText } from '../load'
 import { MyNote } from './my-note'
 import { NOTE_CLASS } from './note-class'
+import { ProjectLine } from '@/components/project/project-line'
 import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
 import { pageTitle } from '@/lib/page-title'
 
@@ -103,6 +104,7 @@ export default async function CheckinFeedPage({
           <p className="font-meta text-[13px] leading-7 text-muted">
             {t('feed.sub', { shared: shared.length, total: members.length })}
           </p>
+          <ProjectLine projects={pod.projects} project={project} />
         </div>
 
         {shared.map((c) => {
