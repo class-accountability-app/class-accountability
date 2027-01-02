@@ -21,19 +21,22 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
   const tCommon = useTranslations('common')
   const id = useId()
   const router = useRouter()
-  const [after, setAfter] = useState(tasks[1]?.id ?? '')
-  const [before, setBefore] = useState(tasks[0]?.id ?? '')
+  const [after, setAfter] = useState('')
+  const [before, setBefore] = useState('')
   const [error, setError] = useState<ErrorKey | null>(null)
   const [isPending, startTransition] = useTransition()
   const titleOf = new Map(tasks.map((x) => [x.id, x.title]))
   const allowed = after !== '' && before !== '' && canAddDependency(after, before, deps)
 
-  function run(action: () => Promise<{ error: ErrorKey | null }>) {
+  function run(action: () => Promise<{ error: ErrorKey | null }>, done?: () => void) {
     setError(null)
     startTransition(async () => {
       const result = await trySend(action())
       if (result.error) setError(result.error)
-      else router.refresh()
+      else {
+        done?.()
+        router.refresh()
+      }
     })
   }
 
@@ -48,6 +51,9 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
         onChange={(e) => onChange(e.target.value)}
         className="h-11 rounded-lg border border-outline bg-surface px-3 text-base text-ink"
       >
+        <option value="" disabled>
+          {t('orderPick')}
+        </option>
         {tasks.map((x) => (
           <option key={x.id} value={x.id}>
             {x.title}
@@ -90,12 +96,21 @@ export function TaskOrder({ classId, tasks, deps }: { classId: string; tasks: Ta
       <div className="flex flex-col gap-3 pt-3.5">
         {select(after, setAfter, t('orderAfterLabel'), 'after')}
         {select(before, setBefore, t('orderBeforeLabel'), 'before')}
-        {!allowed && after !== '' && <p className="text-[13px] leading-7 text-muted">{t('orderNotAllowed')}</p>}
+        {!allowed && after !== '' && before !== '' && <p className="text-[13px] leading-7 text-muted">{t('orderNotAllowed')}</p>}
         <FormError error={error} />
         <button
           type="button"
           disabled={isPending || !allowed}
-          onClick={() => run(() => addDependency(classId, after, before))}
+          onClick={() =>
+            run(
+              () => addDependency(classId, after, before),
+              // Both start from nothing again, or the next tap says it can't be.
+              () => {
+                setAfter('')
+                setBefore('')
+              }
+            )
+          }
           className={`${secondaryButtonClass} self-start`}
         >
           {isPending ? tCommon('working') : t('orderAdd')}

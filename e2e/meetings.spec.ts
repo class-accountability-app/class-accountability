@@ -30,6 +30,13 @@ async function answer(page: Page, t: Words, time: string, how: 'yes' | 'maybe' |
   await expect(timeRow(page, time).getByText(t('project.vote.tally', tally), { exact: true })).toBeVisible()
 }
 
+// この日時にきめる asks first; きめる fixes the time shown.
+async function fix(page: Page, t: Words) {
+  await button(page, t('project.vote.confirm')).click()
+  await button(page, t('project.vote.confirmYes')).click()
+  await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+}
+
 const chosenTime = (page: Page, t: Words) =>
   page.getByLabel(t('project.vote.chooseLabel'), { exact: true }).locator('option:checked')
 
@@ -80,8 +87,7 @@ test('a team votes on times, fixes the one everyone can make, and keeps notes', 
   await yui.page.reload()
   await expect(chosenTime(yui.page, t)).toHaveText(times[1])
   await expect(yui.page.getByText(t('project.vote.confirmEveryone'))).toBeVisible()
-  await button(yui.page, t('project.vote.confirm')).click()
-  await expect(yui.page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  await fix(yui.page, t)
   await expect(yui.page.getByRole('main').getByText(times[1]).first()).toBeVisible()
   // Nobody has checked in: one line, not one for each person.
   await expect(yui.page.getByText(t('project.noCheckin'), { exact: true })).toHaveCount(1)
@@ -146,8 +152,14 @@ test('a poll and a fixed meeting can be called off', async ({ signUp, t }) => {
   // A choice of my own stays, whatever is answered afterwards.
   await answer(page, t, times[1], 'yes', { yes: 1, maybe: 0, no: 0 })
   await expect(chosenTime(page, t)).toHaveText(times[2])
+  // It asks first, and the way out changes nothing.
   await button(page, t('project.vote.confirm')).click()
-  await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  await expect(page.getByText(t('project.vote.confirmTitle', { when: times[2] }))).toBeFocused()
+  await expectAccessible(page, 'the question before a time is fixed')
+  await expectNoSidewaysScroll(page)
+  await button(page, t('project.vote.confirmNotYet')).click()
+  await expect(button(page, t('project.vote.confirm'))).toBeFocused()
+  await fix(page, t)
   await ken.page.goto(meetings)
   await expect(ken.page.getByRole('main').getByRole('link', { name: /Last check/ })).toContainText(times[2])
   // Ken is told, on the phone and on the board. Yui isn't: it was Yui's doing.
@@ -193,8 +205,7 @@ test('a poll asks on Home and on the board until every time is answered', async 
   const ken = await joinTeam(signUp, t, teamPath, 'Ken')
   const meetings = `${classPath}/project/meetings`
   const fixed = await newPoll(yui.page, t, meetings, 'Kick-off')
-  await button(yui.page, t('project.vote.confirm')).click()
-  await expect(yui.page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
+  await fix(yui.page, t)
   const { poll, times } = await newPoll(yui.page, t, meetings, 'Rehearsal')
 
   // Ken's Home says it, and the board too, beside the meeting that is fixed.
@@ -248,6 +259,7 @@ test('a time that has passed is neither suggested nor chosen, and a poll without
   // The best time passes while this page is open: it is refused, and leaves.
   letTimesPass(yui, 1)
   await button(page, t('project.vote.confirm')).click()
+  await button(page, t('project.vote.confirmYes')).click()
   await expect(page.getByText(t('errors.pollTimePassed'))).toBeVisible()
   await expect(timeRow(page, times[0])).toHaveCount(0)
   await expect(chosenTime(page, t)).toHaveText(times[1])
@@ -280,7 +292,7 @@ test('a meeting that is over stays in the list, with its notes', async ({ signUp
   const { page } = yui
   const meetings = `${classPath}/project/meetings`
   const { poll } = await newPoll(page, t, meetings, 'Kick-off')
-  await button(page, t('project.vote.confirm')).click()
+  await fix(page, t)
   await page.getByLabel(t('planning.notesLabel')).fill('Yui writes the survey.\nKen books the room.')
   await button(page, t('planning.notesSave')).click()
   await expect(page.getByText(t('planning.notesSaved'), { exact: true })).toBeVisible()
@@ -336,4 +348,59 @@ test('a meeting that is over stays in the list, with its notes', async ({ signUp
   await list.getByText(t('wrapUp.meetingNote')).click()
   await expect(list.getByText('Ken books the room.')).toBeVisible()
   await expectAccessible(page, 'a finished project with its meetings')
+})
+
+test('a fixed meeting can move to another time, and the answers stay', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')
+  const ken = await joinTeam(signUp, t, teamPath, 'Ken')
+  const { page } = ken
+  const { poll, times } = await newPoll(yui.page, t, `${classPath}/project/meetings`, 'Midway check')
+  await answer(yui.page, t, times[1], 'maybe', { yes: 0, maybe: 1, no: 0 })
+  await yui.page.getByLabel(t('project.vote.chooseLabel'), { exact: true }).selectOption({ label: times[0] })
+  await fix(yui.page, t)
+
+  // Anyone in the team may move it, to one of the poll's other times …
+  await page.goto(poll)
+  await button(page, t('project.meeting.move')).click()
+  const form = page.getByRole('group', { name: t('project.meeting.moveTitle') })
+  await expect(form.getByText(t('project.meeting.moveTitle'), { exact: true })).toBeFocused()
+  await button(form, t('project.meeting.moveYes')).click()
+  await expect(form.getByText(t('errors.meetingTimeRequired'))).toBeVisible()
+  const choice = form.getByLabel(t('project.meeting.moveLabel'))
+  const moves = await choice.locator('option').allTextContents()
+  // きめ直す: not the time it has now.
+  expect(moves.filter((text) => times.some((time) => text.includes(time)))).toHaveLength(2)
+  await choice.selectOption({ label: moves.find((text) => text.includes(times[1]))! })
+  await expect(form.getByRole('status')).toContainText('Yui')
+  await expectAccessible(page, 'a new time for a meeting')
+  await expectNoSidewaysScroll(page)
+  await button(form, t('project.meeting.moveYes')).click()
+  await expect(page.getByText(t('project.meeting.moved'))).toBeVisible()
+  const main = page.getByRole('main')
+  await expect(main.getByText(times[1]).first()).toBeVisible()
+  await expect(main.getByText(times[0])).toHaveCount(0)
+
+  // … or to any other.
+  await button(page, t('project.meeting.move')).click()
+  await form.getByLabel(t('project.meeting.moveLabel')).selectOption({ label: t('project.meeting.moveOther') })
+  const day = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  await form.getByLabel(t('project.poll.otherDate')).fill(day)
+  await form.getByLabel(t('project.poll.otherClock')).fill('18:30')
+  await button(form, t('project.meeting.moveYes')).click()
+  await expect(page.getByText(t('project.meeting.moved'))).toBeVisible()
+  await expect(main.getByText(/18:30|6:30\s?PM/).first()).toBeVisible()
+
+  // Yui is told, and Yui's answer is still there.
+  const id = poll.split('/').pop()
+  expect(
+    asDatabaseOwner(
+      yui,
+      `select string_agg(distinct e.kind || ' ' || p.display_name, ', ') from public.push_events e
+       join public.profiles p on p.id = e.user_id where e.poll_id = '${id}' and e.kind = 'meeting_moved';`
+    )
+  ).toBe('meeting_moved Yui')
+  expect(
+    asDatabaseOwner(yui, `select count(*) from public.meeting_poll_votes v join public.meeting_poll_options o on o.id = v.option_id where o.poll_id = '${id}';`)
+  ).toBe('1')
 })

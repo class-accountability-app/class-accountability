@@ -1,11 +1,11 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatDateTime } from '@/lib/date'
 import { Fold } from '@/components/fold'
 import { LinkedText } from '@/components/linked-text'
 
-type Supabase = Awaited<ReturnType<typeof createClient>>
+type Supabase = Awaited<ReturnType<typeof createPageClient>>
 export type Announcement = { id: string; body: string; created_at: string }
 
 // The newest 3 announcements of a class (0036). Empty when there are none, or
@@ -26,7 +26,7 @@ export async function loadAnnouncements(supabase: Supabase, classId: string): Pr
 // reads them with its other queries and passes them in as `rows`; elsewhere
 // the card reads them itself.
 export async function ClassAnnouncements({ classId, rows }: { classId: string; rows?: Announcement[] }) {
-  const data = rows ?? (await loadAnnouncements(await createClient(), classId))
+  const data = rows ?? (await loadAnnouncements(await createPageClient(), classId))
   if (data.length === 0) return null
   const [t, locale] = await Promise.all([getTranslations('organizer'), getLocale() as Promise<Locale>])
   const [newest, ...older] = data

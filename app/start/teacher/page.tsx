@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { accountType } from '@/lib/account-type'
 import { TEACHER_HOME_PATH } from '@/lib/first-run'
 
@@ -8,7 +8,7 @@ import { TEACHER_HOME_PATH } from '@/lib/first-run'
 // teacher (0072). So only accounts that have a type get here: a teacher goes on
 // to create a class, and a student, who can't become a teacher, to Home.
 export default async function TeacherStartPage() {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { safeNextPath } from '@/lib/auth/next-path'
 import { pageTitle } from '@/lib/page-title'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { LoginFlow } from './login-flow'
 
 // A class or team link shared on LINE leads a visitor who isn't logged in, the
@@ -20,7 +20,7 @@ export async function generateMetadata(_: unknown, parent: ResolvingMetadata): P
 // which is how the login screen behaved before the switch existed.
 async function loadUniversityOnly(): Promise<boolean> {
   try {
-    const supabase = await createClient()
+    const supabase = await createPageClient()
     const { data, error } = await supabase.rpc('signup_university_only')
     if (error || typeof data !== 'boolean') return true
     return data
@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   // Still logged in (a bookmark, the browser's own suggestion, a login in
   // another tab): on to the app. The login screen clears what this device
   // still has to send, for whoever uses it next.
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const [{ data }, { next }] = await Promise.all([supabase.auth.getUser(), searchParams])
   if (data.user) redirect(safeNextPath(Array.isArray(next) ? next[0] : next))
 

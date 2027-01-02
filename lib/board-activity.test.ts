@@ -11,14 +11,17 @@ const base: ActivityInput = {
   links: [],
 }
 
+// Nobody gave it to anyone.
+const own = { given_by: null, given_at: null }
+
 describe('boardActivity', () => {
   it('lists teammates\' events newest first and leaves mine out', () => {
     const events = boardActivity(
       {
         ...base,
         tasks: [
-          { id: 't1', title: '台本', owner_id: 'b', created_at: '2026-11-10T01:00:00Z', done_at: '2026-11-12T08:00:00Z' },
-          { id: 't2', title: 'スライド', owner_id: 'me', created_at: '2026-11-10T02:00:00Z', done_at: '2026-11-12T09:00:00Z' },
+          { id: 't1', title: '台本', owner_id: 'b', created_at: '2026-11-10T01:00:00Z', done_at: '2026-11-12T08:00:00Z', ...own },
+          { id: 't2', title: 'スライド', owner_id: 'me', created_at: '2026-11-10T02:00:00Z', done_at: '2026-11-12T09:00:00Z', ...own },
         ],
         checkins: [
           { user_id: 'b', created_at: '2026-11-11T00:00:00Z' },
@@ -46,6 +49,30 @@ describe('boardActivity', () => {
       'link:l1',
     ])
     expect(events[1]).toEqual({ id: 'done:t1', kind: 'taskDone', at: '2026-11-12T08:00:00Z', actorId: 'b', subject: '台本' })
+  })
+
+  it('tells me of a task somebody gave me, and nobody else (0077)', () => {
+    const made = { created_at: '2026-11-10T01:00:00Z', done_at: null }
+    const given = { given_by: 'b', given_at: '2026-11-12T08:00:00Z' }
+    const events = boardActivity(
+      {
+        ...base,
+        projectCreatedAt: '2026-11-10T01:00:00Z',
+        tasks: [
+          { id: 'mine', title: '原稿', owner_id: 'me', ...made, ...given },
+          { id: 'theirs', title: '台本', owner_id: 'c', ...made, ...given },
+          // Made for me: that it was added says nothing new.
+          { id: 'new', title: '司会', owner_id: 'me', created_at: '2026-11-12T09:00:00Z', done_at: null, given_by: 'b', given_at: '2026-11-12T09:00:00Z' },
+          // Done since: no news any more.
+          { id: 'done', title: '表紙', owner_id: 'me', ...made, done_at: '2026-11-12T10:00:00Z', ...given },
+        ],
+      },
+      now
+    )
+    expect(events).toEqual([
+      { id: 'given:new:2026-11-12T09:00:00Z', kind: 'taskGiven', at: '2026-11-12T09:00:00Z', actorId: 'b', subject: '司会' },
+      { id: 'given:mine:2026-11-12T08:00:00Z', kind: 'taskGiven', at: '2026-11-12T08:00:00Z', actorId: 'b', subject: '原稿' },
+    ])
   })
 
   it('tells what became of a meeting, once, unless it was my doing', () => {
@@ -79,8 +106,8 @@ describe('boardActivity', () => {
         ...base,
         projectCreatedAt: '2026-11-10T00:00:00Z',
         tasks: [
-          { id: 'start', title: 'from the template', owner_id: null, created_at: '2026-11-10T00:00:30Z', done_at: null },
-          { id: 'later', title: 'added by hand', owner_id: null, created_at: '2026-11-10T00:10:00Z', done_at: null },
+          { id: 'start', title: 'from the template', owner_id: null, created_at: '2026-11-10T00:00:30Z', done_at: null, ...own },
+          { id: 'later', title: 'added by hand', owner_id: null, created_at: '2026-11-10T00:10:00Z', done_at: null, ...own },
         ],
       },
       now

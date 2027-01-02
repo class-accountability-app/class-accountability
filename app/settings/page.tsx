@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { LocaleForm } from '@/components/locale-form'
 import { locales, type Locale } from '@/i18n/config'
 import { addDaysYmd, formatDate, formatTimeAgo, tokyoToday } from '@/lib/date'
@@ -50,7 +50,7 @@ function Chevron() {
 // (Prompt 10); there are no email nudges, so no 「メールでも受け取る」.
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ download?: string }> }) {
   const downloadFailed = (await searchParams).download === 'failed'
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

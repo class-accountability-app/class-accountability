@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/config'
 import type { ClassDetails } from '@/lib/class-details'
 import type { ClassPlanStatus } from '@/lib/class-plan'
-import { formatDate } from '@/lib/date'
-import { groupRoster, type RosterRow } from '@/lib/organizer'
+import { formatClock, formatDate } from '@/lib/date'
+import { groupRoster, tellApart, type RosterRow } from '@/lib/organizer'
 import { primaryButtonClass, secondaryButtonClass } from '@/components/buttons'
 import { AnnouncementManager, type Announcement } from './announcement-manager'
 import { ClassPlanCard } from './class-plan-card'
@@ -66,6 +66,14 @@ export function TeacherClassView({
   const locale = useLocale() as Locale
   // Nobody to announce anything to yet: inviting students is the main button.
   const inviteFirst = !closed && studentCount === 0
+  const tOrganizer = useTranslations('organizer')
+  const people = tellApart(roster ?? [], (r) =>
+    tOrganizer('sameName', {
+      name: r.display_name,
+      team: r.pod_id === null ? tOrganizer('sameNameNoTeam') : (r.team_name ?? tOrganizer('teamNo', { n: r.team_no ?? 0 })),
+      joined: `${formatDate(r.joined_at, locale)} ${formatClock(r.joined_at, locale)}`,
+    })
+  )
   return (
     <div className="flex flex-1 flex-col px-4 py-7 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-col gap-7 md:max-w-xl lg:max-w-6xl">
@@ -136,7 +144,7 @@ export function TeacherClassView({
                     overCount={groupRoster(roster).teams.filter((team) => team.members.length > teamLimit.limit).length}
                   />
                 )}
-                <TeamManager classId={classId} roster={roster} limit={teamLimit.limit} />
+                <TeamManager classId={classId} roster={people} limit={teamLimit.limit} />
                 <div id="announcements" className="scroll-mt-4">
                   <AnnouncementManager classId={classId} announcements={announcements} />
                 </div>
@@ -152,7 +160,7 @@ export function TeacherClassView({
               <ClassSettings
                 classId={classId}
                 details={details}
-                students={roster.map((r) => ({ id: r.user_id, name: r.display_name }))}
+                students={people.map((r) => ({ id: r.user_id, name: r.display_name }))}
                 closed={closed}
                 canDelete={canDelete}
               />

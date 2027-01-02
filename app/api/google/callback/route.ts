@@ -21,10 +21,10 @@ function sameText(a: string, b: string): boolean {
 export async function GET(request: NextRequest) {
   const origin = await appOrigin()
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.redirect(new URL('/login', origin))
+  // null: nobody could tell whether they are logged in (lib/supabase/no-answer.ts).
+  const login = await supabase.auth.getUser().catch(() => null)
+  const user = login?.data.user
+  if (login && !user) return NextResponse.redirect(new URL('/login', origin))
 
   let saved: { state?: string; returnTo?: string; userId?: string } = {}
   try {
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams
   const state = params.get('state') ?? ''
-  if (!saved.state || !sameText(saved.state, state) || saved.userId !== user.id) return back('failed')
+  if (!saved.state || !sameText(saved.state, state) || saved.userId !== user?.id) return back('failed')
   if (params.get('error')) return back('denied')
 
   const client = googleClient()

@@ -16,7 +16,8 @@ import { primaryButtonClass } from '@/components/buttons'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
 import { formatDate } from '@/lib/date'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
+import { TakeBackButton } from './take-back-button'
 import { RequestJoinButton } from './request-join-button'
 import { InviteForm } from './invite-form'
 import { InvitationActions } from './invitation-actions'
@@ -69,7 +70,7 @@ export default async function ClassPodsPage({
   // Back from Stripe Checkout (0058): the Plan card says the payment is being
   // confirmed until the webhook has added the plan.
   const paidReturn = (await searchParams).paid === '1'
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -240,16 +241,13 @@ export default async function ClassPodsPage({
   const invitesToMe = invitationList.filter(
     (i) => i.kind === 'invite' && i.invitee_id === user.id
   )
-  const myPendingRequestPodIds = new Set(
-    invitationList
-      .filter((i) => i.kind === 'request' && i.invitee_id === user.id)
-      .map((i) => i.pod_id)
+  // My own requests, by the team I asked.
+  const myRequests = new Map(
+    invitationList.filter((i) => i.kind === 'request' && i.invitee_id === user.id).map((i) => [i.pod_id, i.id])
   )
-  const myPendingInvitePairs = new Set(
-    invitationList
-      .filter((i) => i.kind === 'invite' && i.inviter_id === user.id)
-      .map((i) => `${i.pod_id}:${i.invitee_id}`)
-  )
+  // Between a team and a person only one thing waits at a time, whoever in the
+  // team invited them or whether they asked themselves.
+  const waitingPairs = new Set(invitationList.map((i) => `${i.pod_id}:${i.invitee_id}`))
 
   const classmateNames = new Map<string, string>(
     (classmates ?? []).map((c) => [
@@ -304,7 +302,7 @@ export default async function ClassPodsPage({
   const sectionHead = (id: string, heading: string, why: string, action?: React.ReactNode) => (
     <div className="-mb-3.5 flex items-start justify-between gap-3 px-0.5">
       <div className="min-w-0">
-        <h2 id={id} className="font-heading text-[17px] leading-7 font-bold text-ink">
+        <h2 id={id} tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
           {heading}
         </h2>
         <p className="text-[13px] leading-7 text-muted">{why}</p>
@@ -388,11 +386,13 @@ export default async function ClassPodsPage({
                         id !== user.id &&
                         !memberIds.has(id) &&
                         !inAPod.has(id) &&
-                        !myPendingInvitePairs.has(`${podId}:${id}`)
+                        !waitingPairs.has(`${podId}:${id}`)
                     )
                     .map(([id, displayName]) => ({ id, displayName }))
                   // Someone who has started or joined another team since can't be let in.
                   const incomingRequests = invitationList.filter((i) => i.kind === 'request' && i.pod_id === podId && !inAPod.has(i.invitee_id))
+                  // Invited by any of us. In another team by now: nothing to wait for.
+                  const invited = invitationList.filter((i) => i.kind === 'invite' && i.pod_id === podId && !inAPod.has(i.invitee_id))
 
                   return (
                     <div key={podId} className="flex flex-col gap-7">
@@ -422,6 +422,28 @@ export default async function ClassPodsPage({
                               <p className="text-[13px] text-ink">{t('podFull')}</p>
                             ) : (
                               <InviteForm podId={podId} eligibleClassmates={eligibleClassmates} />
+                            )}
+                            {invited.length > 0 && (
+                              <div className="flex flex-col gap-1">
+                                <h3 className="text-[13px] leading-6 font-semibold text-ink">{t('sentHeading')}</h3>
+                                <ul className="flex flex-col">
+                                  {invited.map((i) => {
+                                    const name = classmateNames.get(i.invitee_id) ?? unknown
+                                    return (
+                                      <li key={i.id} className="flex min-h-11 items-center justify-between gap-3">
+                                        <span className="min-w-0 text-sm leading-6 text-ink [overflow-wrap:anywhere]">
+                                          {i.inviter_id === user.id
+                                            ? t('sentLine', { name })
+                                            : t('sentBy', { name, by: classmateNames.get(i.inviter_id) ?? unknown })}
+                                        </span>
+                                        {i.inviter_id === user.id && (
+                                          <TakeBackButton classId={classId} invitationId={i.id} spoken={t('takeBackInvite', { name })} focusAfter="pod-heading" />
+                                        )}
+                                      </li>
+                                    )
+                                  })}
+                                </ul>
+                              </div>
                             )}
                             <LeavePodButton classId={classId} podId={podId} alone={podMembers.length === 1} />
                           </div>
@@ -463,7 +485,7 @@ export default async function ClassPodsPage({
             {/* Asking to join another pod only makes sense while you have none. */}
             {myPods.length === 0 && (
               <section id="other-pods" aria-labelledby="other-pods-heading" className="flex scroll-mt-4 flex-col gap-7">
-                <h2 id="other-pods-heading" className="-mb-3.5 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink">
+                <h2 id="other-pods-heading" tabIndex={-1} className="-mb-3.5 px-0.5 font-heading text-[17px] leading-7 font-bold text-ink outline-none">
                   {t('otherPods')}
                 </h2>
                 {otherPods.length === 0 ? (
@@ -473,7 +495,7 @@ export default async function ClassPodsPage({
                     {otherPods.map((podId) => {
                       const podMembers = membersByPod.get(podId) ?? []
                       const isFull = isTeamFull(podMembers.length, teamLimit.limit)
-                      const alreadyRequested = myPendingRequestPodIds.has(podId)
+                      const myRequest = myRequests.get(podId)
 
                       return (
                         <li key={podId} className="rule-card flex flex-wrap items-center justify-between gap-x-3 px-5 py-5">
@@ -481,10 +503,15 @@ export default async function ClassPodsPage({
                             <span className="text-sm leading-7 text-ink">{memberNames(podId) || t('emptyPod')}</span>
                             <span className="font-meta text-xs leading-7 text-muted">{memberCount(podId)}</span>
                           </div>
-                          {isFull ? (
+                          {myRequest ? (
+                            <div className="flex flex-wrap items-center gap-x-3">
+                              <span className="text-[13px] leading-7 font-semibold text-ink">
+                                {t(isFull ? 'full' : 'requested', { max: teamLimit.limit })}
+                              </span>
+                              <TakeBackButton classId={classId} invitationId={myRequest} spoken={t('takeBackRequest')} focusAfter="other-pods-heading" />
+                            </div>
+                          ) : isFull ? (
                             <span className="text-[13px] leading-7 font-semibold text-ink">{t('full', { max: teamLimit.limit })}</span>
-                          ) : alreadyRequested ? (
-                            <span className="text-[13px] leading-7 font-semibold text-ink">{t('requested')}</span>
                           ) : (
                             <RequestJoinButton podId={podId} />
                           )}

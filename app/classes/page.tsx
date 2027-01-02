@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { sortProjects } from '@/lib/current-project'
 import { formatDate, formatPastDate, tokyoToday } from '@/lib/date'
 import { CreateClassForm } from './create-class-form'
@@ -30,7 +30,7 @@ type ProjectRow = { id: string; title: string; deadline: string | null; created_
 // classes aren't listed: since 0013 a class is visible only to its members,
 // and the code is the only way in.
 export default async function ClassesPage() {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

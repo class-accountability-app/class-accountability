@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { formatDayAgo, formatPastDate } from '@/lib/date'
 import { TEAM_PROGRESS_ID } from '@/lib/next-step'
 import { projectIdAt, type FinishedProjectRow, type TeamProjectRow } from '@/lib/teacher-board'
-import { expectedPercent, teamPace, type TeamSummaryRow } from '@/lib/team-summary'
+import { expectedPercent, teamOnTrack, teamPace, type TeamSummaryRow } from '@/lib/team-summary'
 import { ProgressBar } from '@/components/progress-bar'
 import { PACE_PILL } from './pace-pill'
 
@@ -54,9 +54,9 @@ export function TeamSummaryView({
   const teams = new Map<number, TeamSummaryRow[]>()
   for (const r of rows) teams.set(r.team_no, [...(teams.get(r.team_no) ?? []), r])
   // The numbers at a glance (screen D): whole-class counts only. A team is on
-  // track when every project it runs is.
+  // track when every project it has begun is.
   const withProject = rows.filter((r) => r.has_project)
-  const onTrack = [...teams.values()].filter((list) => list.every((r) => paceOf(r) === 'onTrack')).length
+  const onTrack = [...teams.values()].filter((list) => teamOnTrack(list.map(paceOf))).length
   const average = withProject.length > 0 ? Math.round(withProject.reduce((a, r) => a + r.percent, 0) / withProject.length) : null
   const checkedIn = withProject.reduce((a, r) => a + r.checkins_this_round, 0)
   const inProjects = withProject.reduce((a, r) => a + r.members, 0)

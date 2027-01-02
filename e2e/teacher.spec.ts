@@ -88,6 +88,23 @@ test('a teacher’s Home asks for students first, then leads to the teams’ pro
   await expect(page.getByRole('region', { name: t('teacher.title') })).toBeInViewport()
 })
 
+test('two students with the same name can be told apart', async ({ signUp, t }) => {
+  const { teacher, joinPath } = await newClass(signUp, t)
+  await newTeam(signUp, t, joinPath, 'Sakura')
+  await signUp('Sakura', { path: joinPath, invited: 'class' })
+  await signUp('Ken', { path: joinPath, invited: 'class' })
+  const { page } = teacher
+  await page.reload()
+  await page.getByText(t('classSettings.remove.open')).click()
+  const names = await page.getByLabel(t('classSettings.remove.label')).locator('option').allTextContents()
+  // Team 1 or no team, and when they joined.
+  const [team, none] = [t('organizer.teamNo', { n: 1 }), t('organizer.sameNameNoTeam')]
+  expect(names.filter((name) => name.startsWith('Sakura') && name.includes(team) && /\d:\d\d/.test(name))).toHaveLength(1)
+  expect(names.filter((name) => name.startsWith('Sakura') && name.includes(none))).toHaveLength(1)
+  expect(names).toContain('Ken')
+  await expectNoSidewaysScroll(page)
+})
+
 test('a removed student can’t come back with an old link once the code is new', async ({ signUp, t }) => {
   const { teacher, classPath, joinPath } = await newClass(signUp, t)
   const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')

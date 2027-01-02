@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PUSH_PATH, classPath, meetingPath, projectPath } from './push-path'
+import { PUSH_PATH, boardsPath, classPath, meetingPath, projectPath } from './push-path'
 
 const classId = '00000000-0000-4000-8000-0000000000c1'
 const pollId = '00000000-0000-4000-8000-0000000000f1'
@@ -12,10 +12,18 @@ describe('PUSH_PATH', () => {
     expect(PUSH_PATH.test(classPath(classId))).toBe(true)
   })
 
+  it('leads to the board of one class, or Home for news of several', () => {
+    expect(boardsPath([classId, classId])).toBe(projectPath(classId))
+    expect(boardsPath([classId, pollId])).toBe('/')
+    expect(PUSH_PATH.test('/')).toBe(true)
+  })
+
   it('refuses anything else', () => {
     for (const path of [
       'https://example.com/',
       '//example.com/classes',
+      '//',
+      '/login',
       '/classes/not-a-uuid/project',
       `/classes/${classId}/project/../../settings`,
       `/classes/${classId}/project?x=1`,

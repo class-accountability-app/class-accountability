@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { isClassId, projectStepHref, startStepRedirect } from '@/lib/first-run'
 import { StepHead } from '@/components/first-run/step-head'
 import { primaryButtonClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
@@ -29,7 +29,7 @@ export default async function StartPodPage({
   if (!isClassId(rawClass)) redirect('/')
   const classId = rawClass
 
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

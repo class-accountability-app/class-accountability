@@ -44,6 +44,14 @@ export function teamPace(
   return team.percent > 0 || team.lastActivity !== null ? 'onTrack' : 'notStarted'
 }
 
+// On schedule: every project the team has begun is. One it was given a moment
+// ago says nothing yet (2027-01-02), or handing out a second project would set
+// the class's number back to nobody. A team that has begun nothing isn't.
+export function teamOnTrack(paces: readonly TeamPace[]): boolean {
+  const begun = paces.filter((pace) => pace !== 'notStarted')
+  return begun.length > 0 && begun.every((pace) => pace === 'onTrack')
+}
+
 // The class's summary as a spreadsheet: one row per team and active project,
 // no names and nothing per person. `t` reads teacher.csv.
 export function teamSummaryCsv(rows: readonly TeamSummaryRow[], t: (key: CsvColumn | 'yes' | 'no') => string): string {

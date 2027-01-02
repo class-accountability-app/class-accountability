@@ -112,11 +112,11 @@ What to keep true:
 - **A text belongs to its writer.** When someone else takes the task it becomes an ordinary one and keeps its count (0075).
 - **The last student to leave a team takes its project along**: anything that moves or removes a student asks first and says so.
 - **Totals are summed from `task_progress` on read**, never stored. The server's clock stamps entries; `client_id` makes a repeated save harmless. Only `record_synced_count()` (service_role) writes Google numbers.
-- **Daily limits** (0070, triggers, `SP025`): 5 polls and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. A project has at most 100 tasks (`SP026`), a team 20 projects of its own at once (0071, `SP027`; the teacher's are extra).
+- **Daily limits** (0070, 0077, `SP025`): 5 polls, 10 changed meeting times and 200 ＋記録 entries per person, 10 announcements per class, 10 new classes per teacher. A project has at most 100 tasks (`SP026`), a team 20 projects of its own at once (0071, `SP027`; the teacher's are extra).
 - **Never both types** (0072, a CHECK on `profiles`): a teacher can't join a class as a student (`SP028`), a student can't become a teacher (`SP029`). A teacher from before 0072 may still study in a class: keep that working.
 - **A finished project is read-only** (`SP016`) until a member reopens it (`reopen_project()`, 0075), a closed class takes no new students (`SP023`), and a class without a plan takes none either (`SP021`).
 - **Queries for "my team's project" filter `status = 'active'`** and expect several; `loadMyPodProject()` picks the one shown (`lib/current-project.ts`). A page about one project (a meeting) links to the others with `ProjectLink`, which switches first.
-- **Deleting an account** (`delete_my_account()`) cascades from `profiles`. A new column that points at a person needs a cascade or `set null` on purpose, and must be added to `my_data()` or listed as left out (`rls_my_data.sql` fails otherwise). An auth table without a foreign key (like `auth.flow_state`) needs its own delete there.
+- **Deleting an account** (`delete_my_account()`, and by itself a year after the app was last opened: 0077) cascades from `profiles`. A new column that points at a person needs a cascade or `set null` on purpose, and must be added to `my_data()` or listed as left out (`rls_my_data.sql` fails otherwise). An auth table without a foreign key (like `auth.flow_state`) needs its own delete in `private.delete_account()`.
 - **Custom error codes are `SP001`…**, each with its meaning in `lib/errors.ts`. A new one gets the next number, a line there and a message in both languages.
 - In SQL functions a bare `code` can mean the column: qualify parameters (`pod_by_join_code.code`).
 
@@ -126,12 +126,14 @@ What to keep true:
 
 - **Never put a secret in a pg_net request**: its queue is readable. Requests carry a signature made from Vault's `push_webhook_secret`.
 - **Deploy the function before the migration** that sends it something new.
+- The 9:00 reminders go out as one push per person (0077): a new one joins `private.queue_morning_reminders()` and `_shared/morning.ts`.
 - Lock-screen words never name a poll, a team, or a login code (the login email's subject does carry the code, so phones can offer it: `docs/auth-email/README.md`, section 2). Quiet hours are 23:00–07:00 JST. A push opens only paths that match `PUSH_PATH` (`_shared/push-path.ts` and `public/sw.js`, kept equal by a test).
 - `_shared/` holds copies of the app's push words and character count; tests keep them equal.
 - Google scope is `drive.file` only. Refresh tokens are stored encrypted with `GOOGLE_TOKEN_KEY`. Secrets go straight into Vercel or Supabase, never into chat or the repo. Names of all settings: `.env.example` and `docs/history.md` (0018, 0026, 0058).
 
 ## Patterns that are easy to break
 
+- **A page reads through `createPageClient()`**, actions and routes through `createClient()`: when Supabase doesn't answer, a page must say so, never "logged out" or "nothing here" (0077).
 - **Supabase queries run only when awaited.** `void supabase.rpc(…)` sends nothing (a test refuses it).
 - **Call a server action through `trySend()`** (`lib/try-send.ts`), or a lost connection replaces the page and what was typed is gone. A test fails without it.
 - **A login that ended under an open page** is answered with a pop-up on that page (`components/login-again.tsx`), never with a link to `/login`: that clears drafts and queued entries. Show an error key with `FormError`, `FieldError` or `ErrorText`, which bring its button.
@@ -145,6 +147,7 @@ What to keep true:
 - **Kept pages:** the tabs' pages load before they are tapped. So every save calls `revalidatePath()` (or `router.refresh()` in the browser), or people see their old data, and a tab's page only reads while it renders.
 - **Pop-ups:** every `<dialog>` is a `.pop-up` or `.quick-sheet`, opened and closed with `openDialog()` / `closeDialog()` (`lib/dialog.ts`), never `close()` directly: that skips the closing animation.
 - **Every page has a title:** `export const generateMetadata = () => pageTitle('…')` (`lib/page-title.ts`), the name in `pageTitles` in both languages. A test fails without it.
+- **The browser gets only the message groups it writes** (`lib/client-messages.ts`); a test says when one is missing.
 - **Public pages** are listed in `lib/public-paths.ts`, the sitemap, robots and `scripts/axe-public.mjs`: add a new one to all four.
 - **Icons** come from `docs/icons/sp-mark.svg` through `scripts/make-icons.mjs`; the link previews from `docs/og-image/` (`/` and `/teachers`), changed together with the title of their page.
 - **The public demo for teachers** (`/teachers/demo`) draws the app's own screens (`components/teacher/*-view.tsx`) with an invented class (`lib/demo-class.ts`). A teacher's tool takes its actions from `useTeacherActions()`, never from a server action directly, or the demo would send something. When a teacher's SQL function changes, change its twin there.

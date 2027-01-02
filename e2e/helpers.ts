@@ -79,6 +79,17 @@ export const botCheckScript = (asks = false) => `
     remove() { for (const b of document.querySelectorAll('button')) if (b.textContent === 'I am human') b.remove() },
   }`
 
+// Pages on which the server may fail, because the test told it to.
+const inOutage = new WeakSet<Page>()
+
+// Supabase's login or its database doesn't answer this person any more, until
+// it is called with null.
+export async function outage(person: Person, of: 'login' | 'database' | null): Promise<void> {
+  if (of) inOutage.add(person.page)
+  const answer = await fetch(`http://127.0.0.1:${process.env.STAND_IN_PORT}/outage?${new URLSearchParams({ email: person.email, of: of ?? '' })}`)
+  expect(answer.status).toBe(204)
+}
+
 export const test = base.extend<Fixtures>({
   t: async ({ locale }, provide) => {
     await provide(wordsFor(locale))
@@ -101,7 +112,7 @@ export const test = base.extend<Fixtures>({
         if (message.text().includes('Content Security Policy')) problems.push(`${page.url()}: ${message.text()}`)
       })
       page.on('response', (response) => {
-        if (response.status() >= 500) problems.push(`${response.status()} ${response.request().method()} ${response.url()}`)
+        if (response.status() >= 500 && !inOutage.has(page)) problems.push(`${response.status()} ${response.request().method()} ${response.url()}`)
       })
       pages.push(page)
       return page

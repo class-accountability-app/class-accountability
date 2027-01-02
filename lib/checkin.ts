@@ -20,6 +20,9 @@ export type CheckinStatus = {
   daysUntilDue: number // 0 on the due day itself
   submitted: boolean // this member has already checked in this round
   nextRoundStart: string
+  // The day to put on a card: this round's last one, and once I have shared,
+  // the next round's.
+  nextDueOn: string
 }
 
 // Where one member stands in the current round. `submittedRounds` are the
@@ -34,13 +37,15 @@ export function checkinStatus(
   const roundStart = roundStartFor(start, everyDays, today)
   const nextRoundStart = addDaysYmd(roundStart, everyDays)
   const dueOn = addDaysYmd(nextRoundStart, -1)
+  const submitted = submittedRounds.includes(roundStart)
   // Before the start date the round hasn't begun: nothing to submit yet.
   return {
     roundStart,
     dueOn,
     daysUntilDue: daysBetweenYmd(today, dueOn),
-    submitted: submittedRounds.includes(roundStart),
+    submitted,
     nextRoundStart,
+    nextDueOn: submitted ? addDaysYmd(dueOn, everyDays) : dueOn,
   }
 }
 

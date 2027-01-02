@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expectedPercent, teamPace } from './team-summary'
+import { expectedPercent, teamOnTrack, teamPace } from './team-summary'
 
 // 2026-10-30 10:00 JST
 const now = new Date('2026-10-30T01:00:00Z')
@@ -39,5 +39,17 @@ describe('teamPace', () => {
     expect(teamPace({ ...idle, deadline: null }, now)).toBe('notStarted')
     expect(teamPace({ ...idle, startDate: '2026-10-30' }, now)).toBe('notStarted')
     expect(teamPace(idle, now)).toBe('behind')
+  })
+})
+
+describe('teamOnTrack', () => {
+  it('goes by the projects a team has begun', () => {
+    expect(teamOnTrack(['onTrack'])).toBe(true)
+    expect(teamOnTrack(['onTrack', 'behind'])).toBe(false)
+    // The teacher has just given everyone a second project.
+    expect(teamOnTrack(['onTrack', 'notStarted'])).toBe(true)
+    expect(teamOnTrack(['behind', 'notStarted'])).toBe(false)
+    expect(teamOnTrack(['notStarted'])).toBe(false)
+    expect(teamOnTrack([])).toBe(false)
   })
 })

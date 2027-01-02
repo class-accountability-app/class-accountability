@@ -54,7 +54,7 @@ function fakeDb(answers: Record<string, unknown>, failing: string[] = []) {
 }
 
 const ids = { classId: 'c', podId: 'p', projectId: 'j', userId: 'me' }
-const task = (id: string, owner_id: string | null) => ({ id, owner_id, title: id, metric: 'count', target_amount: 10, status: 'doing' })
+const task = (id: string, owner_id: string | null) => ({ id, owner_id, title: id, metric: 'count', target_amount: 10, status: 'doing', projects: { title: 'P' } })
 const full = {
   project_tasks: [task('a', 'me'), task('b', 'me'), task('c', 'other')],
   task_sources: [{ task_id: 'a', kind: 'doc' }, { task_id: 'c', kind: 'doc' }],
@@ -78,6 +78,8 @@ describe('loadBoard', () => {
     expect(result.liveTotals.get('a')).toBe(4)
     expect(result.polls[0].votes).toHaveLength(1)
     expect(result.deps).toEqual(full.task_dependencies)
+    // 「困っています」 of the whole team, with the project it is in (0077).
+    expect(result.stuck.map((x) => x.projectTitle)).toEqual(['P', 'P', 'P'])
   })
 
   it('asks for the last Google check of my own linked tasks only', async () => {

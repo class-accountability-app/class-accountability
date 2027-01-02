@@ -4,7 +4,7 @@ import type { TeamLink } from '@/components/project/team-links'
 import type { AwayRow, PresenceRow } from '@/components/team/team-table'
 import { loadAnnouncements } from '@/components/class-announcements'
 import type { Dependency, Milestone } from '@/lib/planning'
-import { loadLiveTotals, type TaskRow } from '../load'
+import { loadLiveTotals, loadStuck, type TaskRow } from '../load'
 import { loadPolls } from '../meetings/load'
 import type { SourceRow } from './types'
 
@@ -80,7 +80,7 @@ export async function loadBoard(
     { data: linkRows },
     { data: activityTasks },
     { data: projectMeta },
-    { data: stuckRows },
+    stuck,
     announcements,
   ] = await Promise.all([
     tasksRead,
@@ -108,11 +108,12 @@ export async function loadBoard(
     supabase.from('class_milestones').select('id, title, due, target_percent').eq('class_id', classId),
     // 0043: チームのリンク (errors before that migration: the card is hidden).
     supabase.from('project_links').select('id, title, url, added_by, created_at').eq('project_id', projectId).order('created_at'),
-    // 0044: 前回から変わったこと needs when tasks were made and finished.
-    supabase.from('project_tasks').select('id, title, owner_id, created_at, done_at').eq('project_id', projectId),
+    // 0044: 前回から変わったこと needs when tasks were made, finished and given
+    // to somebody (0077).
+    supabase.from('project_tasks').select('id, title, owner_id, created_at, done_at, given_by, given_at').eq('project_id', projectId),
     supabase.from('projects').select('created_at').eq('id', projectId).maybeSingle(),
-    // 0047: 「困っています」 (errors before that migration: no flags then).
-    supabase.from('project_tasks').select('id, stuck_note').eq('project_id', projectId).not('stuck_note', 'is', null),
+    // 0047: 「困っています」, in the team's other projects too.
+    loadStuck(supabase, podId),
     loadAnnouncements(supabase, classId),
   ])
 
@@ -134,7 +135,7 @@ export async function loadBoard(
     linkRows: linkRows as (TeamLink & { added_by: string | null; created_at: string })[] | null,
     activityTasks,
     projectCreatedAt: (projectMeta?.created_at ?? null) as string | null,
-    stuckNotes: new Map(((stuckRows ?? []) as { id: string; stuck_note: string }[]).map((r) => [r.id, r.stuck_note])),
+    stuck,
     announcements,
   }
 }

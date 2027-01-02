@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../../load'
 import { TaskForm } from './task-form'
 import { pageTitle } from '@/lib/page-title'
@@ -12,7 +12,7 @@ export const generateMetadata = () => pageTitle('newTask')
 // it to any member, or to nobody yet (0022: any member edits the task list).
 export default async function NewTaskPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

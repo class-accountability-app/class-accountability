@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Outfit } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getLocale, getMessages, getTranslations } from 'next-intl/server'
+import { clientMessages } from '@/lib/client-messages'
 import { createClient } from '@/lib/supabase/server'
 import { appOrigin } from '@/lib/app-origin'
 import { Nav } from '@/components/nav'
@@ -72,15 +73,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const [locale, tNav] = await Promise.all([getLocale(), getTranslations('nav')])
+  const [locale, tNav, messages] = await Promise.all([getLocale(), getTranslations('nav'), getMessages()])
 
   // UI-chrome-only reads: whether the nav shows the app links and sign-out,
   // and the classes the クラス tab needs (one class opens it directly). No
-  // change to any page's own auth handling.
+  // change to any page's own auth handling. Without an answer about the login
+  // (null) this must not fail: the error page needs a layout to sit in.
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const login = await supabase.auth.getUser().catch(() => null)
+  const user = login?.data.user ?? null
 
   const [{ data: memberships }, { data: teamRows }, { data: myPresence }, { data: profile }] = user
     ? await Promise.all([
@@ -119,7 +120,7 @@ export default async function RootLayout({
         >
           {tNav('skipToContent')}
         </a>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages(messages)}>
           {/* Live presence on my teams' channels (0051). Always rendered (with
               no teams it does nothing), so joining a first team doesn't
               remount the page. */}
@@ -128,7 +129,7 @@ export default async function RootLayout({
             podIds={myTeams.map((r) => r.pairing_id)}
             share={myPresence?.share_online ?? true}
           >
-          <Nav signedIn={!!user} />
+          <Nav signedIn={!login || user !== null} />
           <div className="flex flex-1">
             {user && <SideMenu classes={classes} teacherOnly={teacherOnly} />}
             <div className="ruled relative flex min-w-0 flex-1 flex-col">
@@ -138,7 +139,7 @@ export default async function RootLayout({
               </main>
             </div>
           </div>
-          <PublicFooter signedIn={!!user} />
+          <PublicFooter signedIn={!login || user !== null} />
           {user && <KeptPages />}
           {user && <TabBar classes={classes} teacherOnly={teacherOnly} />}
           <PwaSupport />

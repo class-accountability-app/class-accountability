@@ -70,13 +70,13 @@ export async function PlanCards({
       <section aria-labelledby={`checkin-heading-${where}`} className="rule-card flex flex-col px-5 py-5">
         <p className="font-meta text-xs leading-7 font-bold tracking-[0.04em] text-accent-text">{t('checkin.kicker')}</p>
         <h2 id={`checkin-heading-${where}`} className="font-heading text-[17px] leading-7 font-bold text-ink">
-          {round ? formatDateWithWeekday(round.dueOn, locale) : t('checkin.pausedTitle')}
+          {round ? formatDateWithWeekday(round.nextDueOn, locale) : t('checkin.pausedTitle')}
         </h2>
         <p className="text-[13px] leading-7 text-muted">
           {!round
             ? t('checkin.paused')
             : round.submitted
-              ? t('checkin.done', { date: formatDate(round.nextRoundStart, locale) })
+              ? t('checkin.done', { from: formatDate(round.nextRoundStart, locale) })
               : round.daysUntilDue > 0
                 ? t('checkin.left', { count: round.daysUntilDue })
                 : t('checkin.today')}

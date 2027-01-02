@@ -126,3 +126,28 @@ export async function loadMyLiveTotals(supabase: Supabase, tasks: readonly TaskR
   for (const e of data ?? []) totals.set(e.task_id, tidyTotal((totals.get(e.task_id) ?? 0) + Number(e.progress_value)))
   return totals
 }
+
+// 「困っています」 (0047) in all of a team's projects that are going on, newest
+// first: whoever gets the notification may have another project on screen.
+// Empty when it can't be read.
+export type StuckTask = { id: string; title: string; ownerId: string; note: string; projectId: string; projectTitle: string }
+
+export async function loadStuck(supabase: Supabase, podId: string): Promise<StuckTask[]> {
+  const { data } = await supabase
+    .from('project_tasks')
+    .select('id, title, owner_id, stuck_note, project_id, projects!inner(title, pairing_id, status)')
+    .eq('projects.pairing_id', podId)
+    .eq('projects.status', 'active')
+    .not('stuck_note', 'is', null)
+    .order('stuck_at', { ascending: false })
+  return ((data ?? []) as unknown as {
+    id: string
+    title: string
+    owner_id: string | null
+    stuck_note: string
+    project_id: string
+    projects: { title: string }
+  }[]).flatMap((r) =>
+    r.owner_id ? [{ id: r.id, title: r.title, ownerId: r.owner_id, note: r.stuck_note, projectId: r.project_id, projectTitle: r.projects.title }] : []
+  )
+}

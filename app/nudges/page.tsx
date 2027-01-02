@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatTimeAgo } from '@/lib/date'
 import { Fold } from '@/components/fold'
 import { EmptyState, emptyActionClass } from '@/components/empty-state'
@@ -21,7 +21,7 @@ const NEWEST = 10
 // Screen 12: nudges this student has received, newest first. There is no
 // read/unread state in the database yet, so there is no unread dot.
 export default async function NudgesPage() {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

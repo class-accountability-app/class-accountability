@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { otherProjects, otherTeams, type TeamBoard, type TeamProjectRow } from '@/lib/teacher-board'
 import { TeamBoardNav } from '@/components/teacher/team-board-nav'
 import { TeamBoardView } from '@/components/teacher/team-board-view'
@@ -17,7 +17,7 @@ export const generateMetadata = () => pageTitle('teamBoard')
 // between teams doing the same class project and between this team's projects.
 export default async function TeacherTeamBoard({ params }: { params: Promise<{ classId: string; projectId: string }> }) {
   const { classId, projectId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

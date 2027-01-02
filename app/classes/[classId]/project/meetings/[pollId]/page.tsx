@@ -2,9 +2,9 @@ import { primaryButtonClass } from '@/components/buttons'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatDateTime, tokyoToday } from '@/lib/date'
-import { availability, bestOption, pollSummary, rankOptions, stillAhead, tallyOptions, type PollAnswer } from '@/lib/meeting-poll'
+import { availability, bestOption, pollSummary, rankOptions, stillAhead, tallyOptions, type OptionAvailability, type PollAnswer } from '@/lib/meeting-poll'
 import { latestCheckins, type CheckinRow } from '@/lib/project-board'
 import { missingCheckins, roundStartFor } from '@/lib/checkin'
 import { StatusStamp } from '@/components/status-stamp'
@@ -12,7 +12,7 @@ import { STATUS_PILL_CLASS, loadMyPodProject, taskValueText } from '../../load'
 import { chosenStart, formatMeeting, formatSlot, isUpcoming, loadPolls } from '../load'
 import { googleCalendarUrl } from '@/lib/calendar'
 import { appOrigin } from '@/lib/app-origin'
-import { CancelPoll, ConfirmPoll, VoteGrid } from './poll-controls'
+import { CancelPoll, ChangeTime, ConfirmPoll, VoteGrid } from './poll-controls'
 import { MeetingNotes } from '@/components/project/meeting-notes'
 import { QuickTaskForm } from '@/components/project/quick-task-form'
 import { ProjectLine } from '@/components/project/project-line'
@@ -26,7 +26,7 @@ export const generateMetadata = () => pageTitle('meeting')
 // Over: what was written down, and still a task from it.
 export default async function PollPage({ params }: { params: Promise<{ classId: string; pollId: string }> }) {
   const { classId, pollId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -59,6 +59,17 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   const memberIds = members.map((m) => m.id)
   const nameOf = new Map(members.map((m) => [m.id, m.name]))
   const displayName = (id: string) => (id === user.id ? t('you', { name: nameOf.get(id) ?? '' }) : (nameOf.get(id) ?? tCommon('unknownPerson')))
+  const names = (ids: string[]) => ids.map(displayName).join(tCommon('listSeparator'))
+  // Who a time leaves out, in words, or that everyone can come.
+  const costOf = (w: OptionAvailability) => {
+    if (w.everyone) return t('vote.confirmEveryone')
+    const parts = [
+      w.no.length > 0 ? t('vote.confirmNo', { names: names(w.no) }) : null,
+      w.maybe.length > 0 ? t('vote.confirmMaybe', { names: names(w.maybe) }) : null,
+      w.unanswered.length > 0 ? t('vote.confirmUnanswered', { names: names(w.unanswered) }) : null,
+    ].filter((x): x is string => x !== null)
+    return parts.join(' ')
+  }
   const answered = new Set(poll.votes.filter((v) => memberIds.includes(v.userId)).map((v) => v.userId)).size
   const header = (meta: string) => (
     <div className="px-0.5">
@@ -181,6 +192,26 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
             {t('meeting.icsFile')}
           </a>
         </div>
+        <div className="-mt-3.5">
+          <ChangeTime
+            classId={classId}
+            pollId={poll.id}
+            today={tokyoToday()}
+            options={availability(
+              stillAhead(poll.options, new Date()).filter((o) => o.id !== poll.chosenOptionId),
+              poll.votes,
+              memberIds
+            ).map((w) => ({
+              id: w.optionId,
+              label: t('meeting.moveOption', {
+                when: formatSlot(w.startsAt, locale),
+                tally: t('vote.tally', { yes: w.yes.length, maybe: w.maybe.length, no: w.no.length }),
+              }),
+              cost: costOf(w),
+              everyone: w.everyone,
+            }))}
+          />
+        </div>
         <section aria-labelledby="agenda-heading" className="rule-card flex flex-col gap-1 px-5 py-5">
           <h2 id="agenda-heading" className="font-heading text-[17px] leading-7 font-bold text-ink">
             {t('meeting.agenda')}
@@ -266,7 +297,6 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   // wide screens. The team already reads every answer (0024).
   const who = availability(ahead, poll.votes, memberIds)
   const whoOf = new Map(who.map((w) => [w.optionId, w]))
-  const names = (ids: string[]) => ids.map(displayName).join(tCommon('listSeparator'))
   // Who hasn't answered at all is named once, in the summary. Under a time only
   // someone who answered the others is missing.
   const notYet = memberIds.filter((id) => !poll.votes.some((v) => v.userId === id))
@@ -288,16 +318,6 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
   })
   const labelOf = new Map(rows.map((r) => [r.id, r.label]))
   const summary = pollSummary(who)
-  const costOf = (optionId: string) => {
-    const w = whoOf.get(optionId)!
-    if (w.everyone) return t('vote.confirmEveryone')
-    const parts = [
-      w.no.length > 0 ? t('vote.confirmNo', { names: names(w.no) }) : null,
-      w.maybe.length > 0 ? t('vote.confirmMaybe', { names: names(w.maybe) }) : null,
-      w.unanswered.length > 0 ? t('vote.confirmUnanswered', { names: names(w.unanswered) }) : null,
-    ].filter((x): x is string => x !== null)
-    return parts.join(' ')
-  }
   const answerOf = new Map(poll.votes.map((v) => [`${v.optionId}:${v.userId}`, v.answer]))
   const MARK: Record<PollAnswer, string> = { yes: '○', maybe: '△', no: '✕' }
 
@@ -377,7 +397,7 @@ export default async function PollPage({ params }: { params: Promise<{ classId: 
       <ConfirmPoll
         classId={classId}
         pollId={poll.id}
-        options={rows.map((r) => ({ id: r.id, label: r.label, cost: costOf(r.id), everyone: r.everyone }))}
+        options={rows.map((r) => ({ id: r.id, label: r.label, cost: costOf(whoOf.get(r.id)!), everyone: r.everyone }))}
         defaultOptionId={best}
       />
       <CancelPoll classId={classId} pollId={poll.id} />

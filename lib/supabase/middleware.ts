@@ -4,6 +4,7 @@ import { accountType } from '@/lib/account-type'
 import { SIGNED_OUT } from '@/lib/login-ended'
 import { isOutsideApp } from '@/lib/nav'
 import { isPublicPath, skipsNameCheck } from '@/lib/public-paths'
+import { loginUnknown, patientFetch } from './no-answer'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -12,6 +13,7 @@ export async function updateSession(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      global: { fetch: patientFetch },
       cookies: {
         getAll() {
           return request.cookies.getAll()
@@ -34,13 +36,23 @@ export async function updateSession(request: NextRequest) {
   // getSession() would trust the cookie without checking.
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser()
+  // Sent by a page that was opened while logged in, which keeps what was typed.
+  const isAction = request.method === 'POST' && request.headers.has('next-action')
+
+  // Supabase can't be reached: nobody is sent to /login over that, because it
+  // clears this device. The page asks again itself and, without an answer,
+  // says that it didn't load (no-answer.ts). Nothing opens up by this: the
+  // database checks the login on every query. An action isn't even started.
+  if (!user && loginUnknown(error)) {
+    return isAction ? new NextResponse('no answer', { status: 503, headers: { 'content-type': 'text/plain' } }) : supabaseResponse
+  }
 
   if (!user && !isPublicPath(request.nextUrl.pathname)) {
-    // Sent by a page that was opened while logged in, which keeps what was
-    // typed and asks for the login itself (lib/login-ended.ts). The type is
+    // The page asks for the login itself (lib/login-ended.ts). The type is
     // exactly this, or Next.js doesn't read the text.
-    if (request.method === 'POST' && request.headers.has('next-action')) {
+    if (isAction) {
       return new NextResponse(SIGNED_OUT, { status: 401, headers: { 'content-type': 'text/plain' } })
     }
     // Remember where they were heading, so login can bring them back (e.g. a

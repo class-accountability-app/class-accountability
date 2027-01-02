@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import ja from '@/messages/ja.json'
 import en from '@/messages/en.json'
-import { PUSH_TEXT, announcementText, pollCreatedText, dueSoonText, checkinDueText, pollVoteText, meetingCancelledText, meetingFixedText, meetingReminderText, pushText, stalledTaskText } from './push-text'
+import { PUSH_TEXT, announcementText, pollCreatedText, dueSoonText, checkinDueText, pollVoteText, meetingCancelledText, meetingFixedText, meetingMovedText, meetingReminderText, pushText, stalledTaskText, taskGivenText, taskStuckText } from './push-text'
 
 describe('pushText', () => {
   it('names the sender in Japanese', () => {
@@ -74,6 +74,25 @@ describe('pushText', () => {
     expect(meetingFixedText('en', at).body).toBe('Your team’s meeting is set for Thu, Oct 8, 4:30 PM')
     expect(meetingCancelledText('ja', at).body).toBe('10月8日(木) 16:30の打ち合わせは、とりやめになりました')
     expect(meetingCancelledText('en', at).body).toBe('The meeting on Thu, Oct 8, 4:30 PM was called off')
+  })
+
+  it('tells of a meeting that moved by its new time alone (0077)', () => {
+    const at = new Date('2026-10-08T07:30:00Z')
+    expect(meetingMovedText('ja', at).body).toBe('打ち合わせの日時が変わりました：10月8日(木) 16:30')
+    expect(meetingMovedText('en', at).body).toBe('Your team’s meeting has moved to Thu, Oct 8, 4:30 PM')
+  })
+
+  it('tells the new owner of their task, several as one push (0077)', () => {
+    expect(taskGivenText('ja', ['スライド']).body).toBe('「スライド」の担当になりました')
+    expect(taskGivenText('en', ['$& deck']).body).toBe('“$& deck” is now your task')
+    expect(taskGivenText('ja', ['a', 'b', 'c']).body).toBe('3件のタスクの担当になりました')
+    expect(taskGivenText('en', ['a', 'b', 'c']).body).toBe('3 tasks are now yours')
+  })
+
+  it('says who asks for help, never with what (0077)', () => {
+    expect(taskStuckText('ja', 'LIN').body).toBe('LINさんがチームに助けを求めています')
+    expect(taskStuckText('en', 'LIN').body).toBe('LIN is asking your team for help')
+    expect(taskStuckText('ja', null).body).toBe('チームの仲間が助けを求めています')
   })
 
   it('names a stalled task literally, with no numbers of progress', () => {

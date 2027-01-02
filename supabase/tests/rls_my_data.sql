@@ -37,11 +37,11 @@ begin
       'private.google_credentials.user_id', 'private.research_excluded_users.user_id',
       'private.organizer_licenses.user_id', 'private.payments.organizer_id',
       -- left out on purpose: the classes list shows it (role), the team's shared
-      -- notes and who fixed or called off its meetings (0076), and records that
-      -- only run the app (so is private.team_changes, 0075, which hangs on the
+      -- notes, who fixed or called off its meetings (0076) and who gave a
+      -- teammate their task (0077), and records that only run the app (so is private.team_changes, 0075, which hangs on the
       -- class membership and goes once it is read)
       'public.classes.created_by', 'public.meeting_notes.updated_by', 'public.meeting_polls.decided_by',
-      'public.push_events.user_id', 'private.google_sync_requests.user_id',
+      'public.project_tasks.given_by', 'public.push_events.user_id', 'private.google_sync_requests.user_id',
       'private.daily_use.user_id'
     ]);
   if missing is not null then raise exception 'FAIL: my_data() says nothing about %', missing; end if;

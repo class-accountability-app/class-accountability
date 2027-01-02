@@ -232,6 +232,8 @@ export async function acceptInvitation(invitationId: string): Promise<ActionResu
       error: toErrorKey('acceptInvitation', error, {
         [DB_CODES.onePodPerClass]: inPod,
         [DB_CODES.organizerNoPod]: 'organizerNoPod',
+        // Someone else got the last seat a moment ago (0077).
+        [DB_CODES.teamFull]: 'podFull',
       }),
     }
   }
@@ -274,6 +276,39 @@ export async function declineInvitation(invitationId: string): Promise<ActionRes
 
   revalidatePath(`/classes/${invitation.class_id}`)
   revalidatePath(`/classes/${invitation.class_id}/project`)
+  revalidatePath('/')
+  return { error: null }
+}
+
+// An invitation or a request to join that I sent and nobody has answered
+// (0077). The database lets only its sender delete it, and only while it waits.
+export async function takeBackInvitation(classId: string, invitationId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: 'signedOut' }
+  }
+
+  const { data, error } = await supabase
+    .from('pod_invitations')
+    .delete()
+    .eq('id', invitationId)
+    .eq('inviter_id', user.id)
+    .select('id')
+
+  if (error) {
+    return { error: toErrorKey('takeBackInvitation', error) }
+  }
+  // Without loading the page again: the row would go, and why with it.
+  if (data.length === 0) {
+    return { error: 'invitationAnswered' }
+  }
+
+  revalidatePath(`/classes/${classId}`)
+  revalidatePath(`/classes/${classId}/project`)
   revalidatePath('/')
   return { error: null }
 }
