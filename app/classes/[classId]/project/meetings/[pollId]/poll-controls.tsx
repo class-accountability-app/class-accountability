@@ -8,8 +8,9 @@ import { POLL_ANSWERS, type PollAnswer } from '@/lib/meeting-poll'
 import { trySend } from '@/lib/try-send'
 import { FormError } from '@/components/form-errors'
 import { ConfirmDelete } from '@/components/confirm-delete'
-import { primaryButtonClass } from '@/components/buttons'
-import { answerPoll, cancelPoll, confirmPoll } from '../actions'
+import { focusHeading, useStepFocus } from '@/components/use-step-focus'
+import { primaryButtonClass, secondaryButtonClass, smallButtonClass, wrappingButtonClass } from '@/components/buttons'
+import { answerPoll, cancelPoll, changeMeetingTime, confirmPoll } from '../actions'
 
 const MARK: Record<PollAnswer, string> = { yes: '○', maybe: '△', no: '✕' }
 
@@ -174,7 +175,8 @@ export function VoteGrid({
 
 // Pick the meeting time: the best time is preselected, any time can be chosen.
 // Until I choose one myself, the box follows the answers: a tap on ○ above can
-// change which time is best.
+// change which time is best. It asks before it fixes the time (2027-01-02): the
+// button stands right under the answers, and everyone is told.
 export function ConfirmPoll({
   classId,
   pollId,
@@ -194,8 +196,29 @@ export function ConfirmPoll({
   const [picked, setPicked] = useState<string | null>(null)
   // A time I picked can pass while this page is open.
   const choice = (options.some((o) => o.id === picked) ? picked : defaultOptionId) ?? options[0]?.id ?? ''
+  const [asking, setAsking] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLParagraphElement>(asking)
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
+  const chosen = options.find((o) => o.id === choice)
+
+  const confirm = () =>
+    startTransition(async () => {
+      setError(null)
+      const result = await trySend(confirmPoll(classId, pollId, choice))
+      if (result.error) {
+        setError(result.error)
+        // Read again: that time leaves the list.
+        if (result.error === 'pollTimePassed') {
+          setAsking(false)
+          router.refresh()
+        }
+        return
+      }
+      // A different page comes next: start at its top (app/layout.tsx).
+      focusHeading('main')
+      router.refresh()
+    })
 
   return (
     <form
@@ -203,16 +226,7 @@ export function ConfirmPoll({
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)
-        startTransition(async () => {
-          const result = await trySend(confirmPoll(classId, pollId, choice))
-          if (result.error) {
-            setError(result.error)
-            // Read again: that time leaves the list.
-            if (result.error === 'pollTimePassed') router.refresh()
-            return
-          }
-          router.refresh()
-        })
+        setAsking(true)
       }}
     >
       <label htmlFor={`${id}-choice`} className="text-sm font-semibold text-ink">
@@ -221,6 +235,7 @@ export function ConfirmPoll({
       <select
         id={`${id}-choice`}
         value={choice}
+        disabled={asking}
         onChange={(e) => setPicked(e.target.value)}
         className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
       >
@@ -242,9 +257,184 @@ export function ConfirmPoll({
             {o.cost}
           </p>
         ))}
-      <button type="submit" disabled={isPending || !choice} className={`${primaryButtonClass} h-[52px] w-full`}>
-        {isPending ? tCommon('working') : t('vote.confirm')}
-      </button>
+      {asking && chosen ? (
+        <div role="group" aria-labelledby={`${id}-ask`} className="rule-card flex flex-col px-5 py-5">
+          <p ref={stepRef} id={`${id}-ask`} tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
+            {t('vote.confirmTitle', { when: chosen.label })}
+          </p>
+          <p className="text-sm leading-7 text-ink">{t('vote.confirmBody')}</p>
+          <div className="flex flex-wrap gap-3 pt-3.5">
+            <button type="button" disabled={isPending} className={primaryButtonClass} onClick={confirm}>
+              {isPending ? tCommon('working') : t('vote.confirmYes')}
+            </button>
+            <button type="button" disabled={isPending} className={secondaryButtonClass} onClick={() => setAsking(false)}>
+              {t('vote.confirmNotYet')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button ref={openerRef} type="submit" disabled={!choice} className={`${primaryButtonClass} h-[52px] w-full`}>
+          {t('vote.confirm')}
+        </button>
+      )}
+      <FormError error={error} />
+    </form>
+  )
+}
+
+const OTHER = 'other'
+
+// 日時を変える on a meeting that is fixed (0077): one of the poll's other times,
+// with its answers, or any other. Until now the only way was to call the
+// meeting off and ask everyone again.
+export function ChangeTime({
+  classId,
+  pollId,
+  options,
+  today,
+}: {
+  classId: string
+  pollId: string
+  // The times still to come, without the one it has now. `cost` as above.
+  options: { id: string; label: string; cost: string; everyone: boolean }[]
+  today: string
+}) {
+  const t = useTranslations('project')
+  const tCommon = useTranslations('common')
+  const router = useRouter()
+  const id = useId()
+  const [open, setOpen] = useState(false)
+  const { openerRef, stepRef } = useStepFocus<HTMLParagraphElement>(open)
+  const [choice, setChoice] = useState('')
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('')
+  const [moved, setMoved] = useState(false)
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<ErrorKey | null>(null)
+  // Nothing to choose from: straight to the date and the time.
+  const other = options.length === 0 || choice === OTHER
+  const chosen = options.find((o) => o.id === choice)
+
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3">
+        <button
+          ref={openerRef}
+          type="button"
+          className={smallButtonClass}
+          onClick={() => {
+            setMoved(false)
+            setError(null)
+            setChoice('')
+            setOpen(true)
+          }}
+        >
+          {t('meeting.move')}
+        </button>
+        <p role="status" className="text-[13px] leading-7 font-semibold text-status-active">
+          {moved ? t('meeting.moved') : ''}
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      role="group"
+      aria-labelledby={`${id}-title`}
+      className="rule-card flex flex-col gap-2.5 px-5 py-5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!other && !chosen) {
+          setError('meetingTimeRequired')
+          return
+        }
+        startTransition(async () => {
+          setError(null)
+          const result = await trySend(changeMeetingTime(classId, pollId, other ? { date, time } : { optionId: choice }))
+          if (result.error) {
+            setError(result.error)
+            return
+          }
+          setMoved(true)
+          setOpen(false)
+          router.refresh()
+        })
+      }}
+    >
+      <p ref={stepRef} id={`${id}-title`} tabIndex={-1} className="font-heading text-[17px] leading-7 font-bold text-ink outline-none">
+        {t('meeting.moveTitle')}
+      </p>
+      <p className="text-[13px] leading-7 text-muted">{t('meeting.moveBody')}</p>
+      {options.length > 0 && (
+        <>
+          <label htmlFor={`${id}-choice`} className="text-sm font-semibold text-ink">
+            {t('meeting.moveLabel')}
+          </label>
+          <select
+            id={`${id}-choice`}
+            value={choice}
+            onChange={(e) => setChoice(e.target.value)}
+            className="h-12 w-full rounded-lg border border-outline bg-surface px-3.5 text-base text-ink"
+          >
+            <option value="" disabled>
+              {t('meeting.movePick')}
+            </option>
+            {options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+            <option value={OTHER}>{t('meeting.moveOther')}</option>
+          </select>
+        </>
+      )}
+      {chosen && (
+        <p
+          role="status"
+          className={`rounded-lg px-3 py-2 text-sm leading-7 text-ink [overflow-wrap:anywhere] ${chosen.everyone ? 'bg-tint-olive' : 'bg-tint-hudson'}`}
+        >
+          {chosen.cost}
+        </p>
+      )}
+      {other && (
+        <div className="flex flex-wrap gap-2">
+          <div className="flex min-w-40 flex-1 flex-col gap-1">
+            <label htmlFor={`${id}-date`} className="text-sm font-semibold text-ink">
+              {t('poll.otherDate')}
+            </label>
+            <input
+              id={`${id}-date`}
+              type="date"
+              min={today}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="h-12 rounded-lg border border-outline bg-surface px-3 text-base text-ink"
+            />
+          </div>
+          <div className="flex w-32 flex-col gap-1">
+            <label htmlFor={`${id}-time`} className="text-sm font-semibold text-ink">
+              {t('poll.otherClock')}
+            </label>
+            <input
+              id={`${id}-time`}
+              type="time"
+              step={300}
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              className="h-12 rounded-lg border border-outline bg-surface px-3 text-base text-ink"
+            />
+          </div>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-3 pt-1.5">
+        <button type="submit" disabled={isPending} className={`${primaryButtonClass} ${wrappingButtonClass}`}>
+          {isPending ? tCommon('working') : t('meeting.moveYes')}
+        </button>
+        <button type="button" disabled={isPending} className={secondaryButtonClass} onClick={() => setOpen(false)}>
+          {t('meeting.moveKeep')}
+        </button>
+      </div>
       <FormError error={error} />
     </form>
   )

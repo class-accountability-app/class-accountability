@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, useTransition } from 'react'
+import { useId, useState, useSyncExternalStore, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ErrorKey } from '@/lib/errors'
@@ -11,10 +11,11 @@ import { FormError } from '@/components/form-errors'
 import { focusHeading, useStepFocus } from '@/components/use-step-focus'
 import { primaryButtonClass, secondaryButtonClass, smallButtonClass, wrappingButtonClass } from '@/components/buttons'
 import { SmallArrow } from '@/components/small-arrow'
-import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, writeInApp } from './actions'
+import { addTemplateTasks, claimTask, finishProject, handOverTask, setTaskStatus, setTaskStuck, shareOutTasks, takeBackTask, writeInApp } from './actions'
 import { PROJECT_TEMPLATE_KEYS, type ProjectTemplateKey } from '@/lib/project-templates'
 import { markFinishSeen } from '@/lib/finished-notice'
 import { trySend } from '@/lib/try-send'
+import { forgetHandOver, lastHandOver, rememberHandOver, subscribeHandOver, type HandedOver } from '@/lib/handed-over'
 
 // The first line of one of my tasks: a round check that finishes it with one
 // tap, its title, and its status. The select stays for 未着手 and 進行中 (native:
@@ -302,24 +303,50 @@ export function TemplateTasksForm({ classId, projectId }: { classId: string; pro
   )
 }
 
+const NOBODY = 'nobody'
+
 // 担当を変える on one of my tasks: folded away until wanted, then a teammate
-// (or nobody) and one button. Not offered on a task written in Study Pods.
+// (or nobody) and one button. Nobody is chosen for you. Not offered on a task
+// written in Study Pods. The task leaves this list at once; HandedOverNote has
+// the way back.
 export function HandOverControl({
   classId,
   taskId,
+  title,
   teammates,
 }: {
   classId: string
   taskId: string
+  title: string
   teammates: { id: string; name: string }[]
 }) {
   const t = useTranslations('project')
   const tCommon = useTranslations('common')
   const router = useRouter()
   const id = useId()
-  const [to, setTo] = useState(teammates[0]?.id ?? '')
+  const [to, setTo] = useState('')
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
+
+  function submit() {
+    if (!to) {
+      setError('handOverPick')
+      return
+    }
+    startTransition(async () => {
+      setError(null)
+      const owner = to === NOBODY ? null : to
+      const result = await trySend(handOverTask(classId, taskId, owner))
+      if (result.error) setError(result.error)
+      else {
+        rememberHandOver({ taskId, title, to: owner, toName: teammates.find((m) => m.id === owner)?.name ?? '' })
+        focusHeading('my-tasks-heading')
+        // 取り消す comes up under that title, which may be far up by now.
+        document.getElementById('my-tasks-heading')?.scrollIntoView({ block: 'nearest' })
+      }
+      router.refresh()
+    })
+  }
 
   return (
     <details className="pb-1">
@@ -335,36 +362,81 @@ export function HandOverControl({
           <select
             id={id}
             value={to}
-            onChange={(e) => setTo(e.target.value)}
+            onChange={(e) => {
+              setTo(e.target.value)
+              setError(null)
+            }}
+            aria-describedby={`${id}-hint`}
             className="h-11 min-w-0 flex-1 truncate rounded-lg border border-outline bg-surface px-3 text-base text-ink"
           >
+            <option value="" disabled>
+              {t('handOver.pick')}
+            </option>
             {teammates.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
               </option>
             ))}
-            <option value="">{t('handOver.nobody')}</option>
+            <option value={NOBODY}>{t('handOver.nobody')}</option>
           </select>
-          <button
-            type="button"
-            disabled={isPending}
-            className={`${secondaryButtonClass} h-11 px-4 text-sm`}
-            onClick={() =>
-              startTransition(async () => {
-                setError(null)
-                const result = await trySend(handOverTask(classId, taskId, to || null))
-                if (result.error) setError(result.error)
-                router.refresh()
-              })
-            }
-          >
+          <button type="button" disabled={isPending} className={`${secondaryButtonClass} h-11 px-4 text-sm`} onClick={submit}>
             {isPending ? tCommon('working') : t('handOver.submit')}
           </button>
         </div>
-        <p className="text-[13px] leading-6 text-muted">{t('handOver.hint')}</p>
+        <p id={`${id}-hint`} className="text-[13px] leading-6 text-muted">
+          {t('handOver.hint')}
+        </p>
         <FormError error={error} />
       </div>
     </details>
+  )
+}
+
+// What I just handed over, over my own tasks, with 取り消す (0077). `owners`:
+// who has each task now, so it goes away once the new owner passes it on.
+export function HandedOverNote({ classId, owners }: { classId: string; owners: Record<string, string | null> }) {
+  const t = useTranslations('project.handOver')
+  const tCommon = useTranslations('common')
+  const router = useRouter()
+  const last = useSyncExternalStore(subscribeHandOver, lastHandOver, () => null)
+  const [back, setBack] = useState<string | null>(null)
+  const [isPending, startTransition] = useTransition()
+  const [error, setError] = useState<ErrorKey | null>(null)
+  const shown = last && last.taskId in owners && owners[last.taskId] === last.to ? last : null
+
+  function undo(task: HandedOver) {
+    startTransition(async () => {
+      setError(null)
+      const result = task.to === null ? await trySend(claimTask(classId, task.taskId)) : await trySend(takeBackTask(classId, task.taskId))
+      // Without loading the page again: the line would go, and why with it.
+      if (result.error) {
+        setError(result.error)
+        return
+      }
+      forgetHandOver()
+      setBack(task.title)
+      focusHeading('my-tasks-heading')
+      router.refresh()
+    })
+  }
+
+  // The live region stays on the page, so a screen reader hears what is put in.
+  return (
+    <div role="status" className="empty:hidden">
+      {shown ? (
+        <div className="rule-card flex flex-wrap items-center justify-between gap-x-3 px-5 py-3">
+          <p className="min-w-0 flex-[1_1_12rem] text-sm leading-7 text-ink [overflow-wrap:anywhere]">
+            {shown.to === null ? t('doneNobody', { title: shown.title }) : t('done', { title: shown.title, name: shown.toName })}
+          </p>
+          <button type="button" disabled={isPending} className={smallButtonClass} onClick={() => undo(shown)}>
+            {isPending ? tCommon('working') : t('undo')}
+          </button>
+          <FormError error={error} />
+        </div>
+      ) : (
+        back && <p className="px-0.5 text-sm leading-7 text-status-active [overflow-wrap:anywhere]">{t('undone', { title: back })}</p>
+      )}
+    </div>
   )
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { CONTACT_EMAIL, MY_DATA_PATH, dataDeletionHref } from '@/lib/contact'
 import { logServerError } from '@/lib/errors'
 import { smallButtonClass } from '@/components/buttons'
@@ -20,7 +20,7 @@ type OrganizedClass = { class_id: string; classes: { join_code: string } | null 
 // organizer of an open class that still has students is told to close it first
 // instead (0064; delete_my_account refuses them too, SP004).
 export default async function DeleteAccountPage() {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

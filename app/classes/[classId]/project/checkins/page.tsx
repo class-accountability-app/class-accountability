@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatDate } from '@/lib/date'
 import { feedRounds, missingCheckins, previousRoundStart, roundLastDay } from '@/lib/checkin'
 import { snapshotItems } from '@/lib/project-board'
@@ -30,7 +30,7 @@ export default async function CheckinFeedPage({
   searchParams: Promise<{ round?: string }>
 }) {
   const [{ classId }, { round: which }] = await Promise.all([params, searchParams])
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -198,7 +198,7 @@ export async function BoardTaskRow({
                 </summary>
                 <div className="flex flex-col border-l-2 border-border pl-3">
                   {stuckNote === null && <StuckControl classId={classId} taskId={task.id} note={null} />}
-                  {task.inputMode === 'manual' && <HandOverControl classId={classId} taskId={task.id} teammates={teammates} />}
+                  {task.inputMode === 'manual' && <HandOverControl classId={classId} taskId={task.id} title={task.title} teammates={teammates} />}
                 </div>
               </details>
               {editLink}

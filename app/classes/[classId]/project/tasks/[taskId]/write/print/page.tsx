@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { secondaryButtonClass } from '@/components/buttons'
 import type { JSONContent } from '@tiptap/core'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { EMPTY_DOCUMENT } from '@/lib/doc-schema'
 import { DocView } from '@/components/doc-view'
 import { PrintButton } from '@/components/print-button'
@@ -16,7 +16,7 @@ type Params = Promise<{ classId: string; taskId: string }>
 // the file after it (期末レポート.pdf).
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { taskId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function PrintPage({ params }: { params: Params }) {
   await connection()
   const { classId, taskId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

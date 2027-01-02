@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatDate, formatDateWithWeekday, formatTimeAgo, tokyoDaysUntil, tokyoToday } from '@/lib/date'
 import { deadlinePassed, isOverdue, isTaskFinished, projectPercent } from '@/lib/project-stats'
 import { latestCheckins, visibleTotal, type CheckinRow } from '@/lib/project-board'
@@ -10,10 +10,11 @@ import { checkinStatus } from '@/lib/checkin'
 import { ProgressBar } from '@/components/progress-bar'
 import { ClassAnnouncements } from '@/components/class-announcements'
 import { primaryButtonClass, projectPillClass, projectPillOpenClass, secondaryButtonClass, smallButtonClass } from '@/components/buttons'
-import { STATUS_PILL_CLASS, loadLiveTotals, loadMyPodProject, pillDue, taskValueText, type TaskRow } from '@/app/classes/[classId]/project/load'
+import { STATUS_PILL_CLASS, loadLiveTotals, loadMyPodProject, loadStuck, pillDue, taskValueText, type TaskRow } from '@/app/classes/[classId]/project/load'
 import { chosenStart, formatMeeting, isUpcoming, loadPolls } from '@/app/classes/[classId]/project/meetings/load'
 import { WriteInAppButton } from '@/app/classes/[classId]/project/task-controls'
 import { OpenSourceButton } from '@/components/project/open-source-button'
+import { StuckCard } from '@/components/project/stuck-card'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
 import { DeadlinePassedCard } from '@/components/project/deadline-passed-card'
 import { TeamStatus } from '@/components/team/team-status'
@@ -41,7 +42,7 @@ export async function ProjectHome({
   others: { classId: string; className: string; title: string; deadline: string | null }[]
   locale: Locale
 }) {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const [t, tProject, tCommon] = await Promise.all([
     getTranslations('home'),
     getTranslations('project'),
@@ -55,11 +56,11 @@ export async function ProjectHome({
   // (as in the board's loadBoard).
   const tasksRead = supabase
     .from('project_tasks')
-    .select('id, title, owner_id, metric, unit, target_amount, status, due, input_mode')
+    .select('id, title, owner_id, metric, unit, target_amount, status, due, input_mode, given_by, given_at')
     .eq('project_id', project.id)
     .order('position')
     .order('created_at')
-    .then(({ data }) => (data as TaskRow[] | null) ?? [])
+    .then(({ data }) => (data as (TaskRow & { given_by: string | null; given_at: string | null })[] | null) ?? [])
   // Which of my tasks count from Google (no numbers here, 0023).
   const readSources = async () => {
     const ids = (await tasksRead).map((x) => x.id)
@@ -68,7 +69,7 @@ export async function ProjectHome({
     return (data as SourceRow[] | null) ?? []
   }
 
-  const [tasks, { totals: liveTotals, teamLive }, sourceRows, { data: checkinRows }, polls, { data: nudgeRows }, { data: presenceRows }, { data: awayRows }, { data: myPresence }] = await Promise.all([
+  const [tasks, { totals: liveTotals, teamLive }, sourceRows, { data: checkinRows }, polls, { data: nudgeRows }, { data: presenceRows }, { data: awayRows }, { data: myPresence }, stuck] = await Promise.all([
     tasksRead,
     loadLiveTotals(supabase, project.id, tasksRead, userId),
     readSources(),
@@ -87,6 +88,7 @@ export async function ProjectHome({
     supabase.rpc('team_presence', { p_pod: pod.podId }),
     supabase.rpc('team_away', { p_pod: pod.podId }),
     supabase.from('member_presence').select('share_online').eq('user_id', userId).maybeSingle(),
+    loadStuck(supabase, pod.podId),
   ])
   const sourceOf = new Map(sourceRows.map((r) => [r.task_id, r]))
   const linked = new Set(sourceOf.keys())
@@ -95,6 +97,7 @@ export async function ProjectHome({
       (r): CheckinRow => ({ userId: r.user_id, roundStart: r.round_start, createdAt: r.created_at, snapshot: r.snapshot })
     )
   )
+  const now = new Date()
   const boardTasks = tasks.map((x) => {
     const shown = visibleTotal({ id: x.id, ownerId: x.owner_id, metric: x.metric }, userId, liveTotals, latest, teamLive)
     return {
@@ -109,9 +112,10 @@ export async function ProjectHome({
       title: x.title,
       unit: x.unit,
       inputMode: x.input_mode,
+      // Who gave it to me, for the first three days (0077).
+      givenBy: x.given_by && x.given_at && now.getTime() - new Date(x.given_at).getTime() < 3 * 24 * 60 * 60 * 1000 ? x.given_by : null,
     }
   })
-  const now = new Date()
   const number = new Intl.NumberFormat(locale)
   const percent = projectPercent(boardTasks)
   const mine = openFirst(boardTasks.filter((x) => x.ownerId === userId))
@@ -199,6 +203,8 @@ export async function ProjectHome({
         />
       )}
 
+      <StuckCard podId={pod.podId} me={userId} projectId={project.id} tasks={stuck} names={nameOf} />
+
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-7">
           <section aria-labelledby="home-my-tasks" className="rule-card tint-penna flex flex-col gap-3 px-5 py-5">
@@ -222,6 +228,11 @@ export async function ProjectHome({
                           {tProject(`status.${task.status}`)}
                         </span>
                       </div>
+                      {task.givenBy && task.status !== 'done' && (
+                        <p className="text-[13px] leading-6 text-ink [overflow-wrap:anywhere]">
+                          {tProject('handOver.givenBy', { name: nameOf.get(task.givenBy) ?? tCommon('unknownPerson') })}
+                        </p>
+                      )}
                       {value && task.targetAmount !== null && (
                         <div className="flex h-5 items-center">
                           <ProgressBar value={task.shownTotal ?? 0} max={task.targetAmount} valueText={value} />
@@ -290,11 +301,11 @@ export async function ProjectHome({
             <section aria-labelledby="home-checkin" className="rule-card flex flex-col px-5 py-5">
               <p className="font-meta text-xs leading-7 font-bold tracking-[0.04em] text-muted">{tProject('checkin.kicker')}</p>
               <h3 id="home-checkin" className="font-heading text-[17px] leading-7 font-bold text-ink">
-                {formatDateWithWeekday(round.dueOn, locale)}
+                {formatDateWithWeekday(round.nextDueOn, locale)}
               </h3>
               <p className="text-[13px] leading-7 text-muted">
                 {round.submitted
-                  ? tProject('checkin.done', { date: formatDate(round.nextRoundStart, locale) })
+                  ? tProject('checkin.done', { from: formatDate(round.nextRoundStart, locale) })
                   : round.daysUntilDue > 0
                     ? tProject('checkin.left', { count: round.daysUntilDue })
                     : tProject('checkin.today')}

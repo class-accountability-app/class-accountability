@@ -10,5 +10,6 @@ it('the service worker knows every kind of push', () => {
   )
   const known = quoted(readFileSync('public/sw.js', 'utf8').match(/const PUSH_KINDS = \[([^\]]+)\]/)?.[1])
   expect(sent.length).toBeGreaterThan(5)
-  expect([...known].sort()).toEqual(['nudge', ...sent].sort())
+  // 'morning' is no kind of the queue: several of its rows in one push (0077).
+  expect([...known].sort()).toEqual(['nudge', 'morning', ...sent].sort())
 })

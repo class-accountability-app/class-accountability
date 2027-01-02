@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { safeNextPath } from '@/lib/auth/next-path'
 import { accountType } from '@/lib/account-type'
 import { CLASS_PLAN_PRICE_YEN } from '@/lib/class-plan'
@@ -37,7 +37,7 @@ export default async function WelcomePage({
   const { next: rawNext, role: rawRole } = await searchParams
   const next = safeNextPath(typeof rawNext === 'string' ? rawNext : null)
 
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

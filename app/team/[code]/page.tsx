@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { EmptyState, emptyActionClass } from '@/components/empty-state'
 import { StudentsOnly } from '@/components/teacher/students-only'
 import { accountType } from '@/lib/account-type'
@@ -30,7 +30,7 @@ type PodByCode = {
 // are in the team, never names. Already in it: straight to the project.
 export default async function TeamJoinPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

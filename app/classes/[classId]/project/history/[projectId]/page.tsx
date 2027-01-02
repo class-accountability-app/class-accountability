@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatPastDate } from '@/lib/date'
 import { projectPercent, type TaskLike } from '@/lib/project-stats'
 import { tidyTotal } from '@/lib/project-board'
@@ -20,7 +20,7 @@ export const generateMetadata = () => pageTitle('history')
 // RLS shows it only to the team's current members; nothing new is stored.
 export default async function ProjectWrapUp({ params }: { params: Promise<{ classId: string; projectId: string }> }) {
   const { classId, projectId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

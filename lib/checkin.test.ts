@@ -29,7 +29,14 @@ describe('checkinStatus', () => {
       daysUntilDue: 3,
       submitted: false,
       nextRoundStart: '2026-10-09',
+      nextDueOn: '2026-10-08',
     })
+  })
+
+  it('puts the next round on the card once this one is shared', () => {
+    const s = checkinStatus('2026-10-01', 4, ['2026-10-05'], at('2026-10-05T03:00:00Z'))
+    expect(s.dueOn).toBe('2026-10-08')
+    expect(s.nextDueOn).toBe('2026-10-12')
   })
 
   it('is due today on the last day of the round', () => {

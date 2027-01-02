@@ -426,6 +426,8 @@ export function rosterRows(c: DemoClass): RosterRow[] {
         pod_id: team?.id ?? null,
         team_no: team ? teamNo(c, team.id) : null,
         team_name: team?.name ?? null,
+        // Shown only to tell two students of one name apart; nobody is here.
+        joined_at: '2026-10-01T00:00:00Z',
       }
     })
     .sort((a, b) => (a.team_no ?? 0) - (b.team_no ?? 0) || byText(a.display_name, b.display_name))
@@ -553,9 +555,12 @@ export function projectReport(c: DemoClass, projectId: string, now: Date = new D
   }
 }
 
-// class_milestone_status() (0038)
+// class_milestone_status() (0038, 0077)
 export function milestoneRows(c: DemoClass, now: Date = new Date()) {
-  const percents = summaryRows(c, now).filter((r) => r.has_project).map((r) => r.percent)
+  // One per team, its furthest project (0077).
+  const best = new Map<number, number>()
+  for (const r of summaryRows(c, now)) if (r.has_project) best.set(r.team_no, Math.max(best.get(r.team_no) ?? 0, r.percent))
+  const percents = [...best.values()]
   return [...c.milestones]
     .sort((a, b) => byText(a.due, b.due) || byText(a.title, b.title))
     .map((m) => ({

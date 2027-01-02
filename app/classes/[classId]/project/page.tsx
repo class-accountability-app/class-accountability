@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { isTeamFull } from '@/lib/team-size'
 import { loadTeamLimit } from '../team-limit'
 import { formatDate, formatTimeAgo, tokyoDaysUntil } from '@/lib/date'
@@ -19,7 +19,7 @@ import { loadMyPodProject, pillDue, taskValueText } from './load'
 import { loadBoard } from './board/load'
 import { stillAhead, timesToAnswer } from '@/lib/meeting-poll'
 import { chosenStart, formatMeeting, isUpcoming } from './meetings/load'
-import { FinishProjectButton, ShareOutButton, TemplateTasksForm } from './task-controls'
+import { FinishProjectButton, HandedOverNote, ShareOutButton, TemplateTasksForm } from './task-controls'
 import { GoogleSyncOnOpen } from './google-controls'
 import { BoardTaskRow } from './board/task-row'
 import { PlanCards } from './board/plan-cards'
@@ -27,6 +27,7 @@ import { GoogleCard } from './board/google-card'
 import { TeamLinks } from '@/components/project/team-links'
 import { WhatChanged, type ChangeItem } from '@/components/project/what-changed'
 import { boardActivity } from '@/lib/board-activity'
+import { StuckCard } from '@/components/project/stuck-card'
 import { ProjectSwitcher } from '@/components/project/project-switcher'
 import { PastProjects, type PastProject } from '@/components/project/past-projects'
 import { DeadlinePassedCard } from '@/components/project/deadline-passed-card'
@@ -75,7 +76,7 @@ export default async function ProjectPage({
 }) {
   const [{ classId }, { google: googleParam }] = await Promise.all([params, searchParams])
   const googleResult = GOOGLE_RESULTS.find((r) => r === googleParam) ?? null
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -201,7 +202,8 @@ export default async function ProjectPage({
     )
   }
 
-  const { tasks, sources, lastChecked, deps, liveTotals, teamLive, polls, checkinRows, presenceRows, awayRows, linkRows, stuckNotes } = board
+  const { tasks, sources, lastChecked, deps, liveTotals, teamLive, polls, checkinRows, presenceRows, awayRows, linkRows, stuck } = board
+  const stuckNotes = new Map(stuck.map((x) => [x.id, x.note]))
   const groupDocId = [...sources.values()].find((r) => r.kind === 'doc_section')?.file_id ?? null
   // The 自動で記録 card shows on every started project; with nothing to count
   // yet it says so and points to adding a counted task.
@@ -530,6 +532,8 @@ export default async function ProjectPage({
         />
       )}
 
+      <StuckCard podId={pod.podId} me={user.id} projectId={project.id} tasks={stuck} names={nameOf} />
+
       {newsFirst && announcements}
 
       {sources.size > 0 && <GoogleSyncOnOpen />}
@@ -545,6 +549,7 @@ export default async function ProjectPage({
         <h2 id="my-tasks-heading" tabIndex={-1} className="px-0.5 font-heading text-[17px] leading-7 font-bold text-ink outline-none">
           {t('myTasks')}
         </h2>
+        <HandedOverNote classId={classId} owners={Object.fromEntries(tasks.map((x) => [x.id, x.owner_id]))} />
         {tasks.length === 0 && <TemplateTasksForm classId={classId} projectId={project.id} />}
         <div className="flex flex-col gap-7">{upFirst.map(ownerCard)}</div>
       </section>
@@ -636,7 +641,7 @@ export default async function ProjectPage({
 }
 
 // The team's finished projects, newest first (0033).
-async function loadPastProjects(supabase: Awaited<ReturnType<typeof createClient>>, podId: string): Promise<PastProject[]> {
+async function loadPastProjects(supabase: Awaited<ReturnType<typeof createPageClient>>, podId: string): Promise<PastProject[]> {
   const { data } = await supabase
     .from('projects')
     .select('id, title, finished_at')

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatDateTime } from '@/lib/date'
 import { loadMyPodProject, type TaskRow } from '../../load'
 import { DeleteTask, EditTaskForm } from './edit-task-form'
@@ -18,7 +18,7 @@ const ENTRIES_SHOWN = 50
 // correct is the database's answer (can_delete_task, can_correct_progress).
 export default async function EditTaskPage({ params }: { params: Promise<{ classId: string; taskId: string }> }) {
   const { classId, taskId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

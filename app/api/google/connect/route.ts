@@ -12,13 +12,14 @@ import { GOOGLE_SCOPE } from '@/supabase/functions/_shared/google-api'
 
 export async function GET(request: Request) {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
   const origin = await appOrigin()
+  const returnTo = safeReturnPath(new URL(request.url).searchParams.get('return'))
+  // null: nobody could tell whether they are logged in (lib/supabase/no-answer.ts).
+  const login = await supabase.auth.getUser().catch(() => null)
+  if (!login) return NextResponse.redirect(new URL(`${returnTo}?google=failed`, origin))
+  const { user } = login.data
   if (!user) return NextResponse.redirect(new URL('/login', origin))
 
-  const returnTo = safeReturnPath(new URL(request.url).searchParams.get('return'))
   const client = googleClient()
   if (!client || !tokenKey()) return NextResponse.redirect(new URL(`${returnTo}?google=unavailable`, origin))
 

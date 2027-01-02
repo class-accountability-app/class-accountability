@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { primaryButtonClass } from '@/components/buttons'
 import { PodProgressLink } from '@/components/pod-progress-link'
 import { loadMyPodProject } from '../load'
@@ -21,7 +21,7 @@ const NEWEST_PAST = 5
 // meetings that are over, whose notes the team comes back for.
 export default async function MeetingsPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

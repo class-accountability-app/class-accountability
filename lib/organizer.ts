@@ -12,6 +12,7 @@ export type RosterRow = {
   pod_id: string | null
   team_no: number | null
   team_name: string | null
+  joined_at: string
 }
 
 export type RosterTeam = { podId: string; teamNo: number; name: string | null; members: RosterRow[] }
@@ -29,6 +30,16 @@ export function groupRoster(rows: readonly RosterRow[]): { unassigned: RosterRow
   }
   const teams = [...byPod.values()].sort((a, b) => a.teamNo - b.teamNo)
   return { unassigned, teams }
+}
+
+// Two students with the same name can't be told apart in a list, and the teacher
+// may be about to take one out of the class (2027-01-02). Those, and only
+// those, get a longer name: `label` adds their team and when they joined.
+export function tellApart(rows: readonly RosterRow[], label: (row: RosterRow) => string): RosterRow[] {
+  const key = (r: RosterRow) => r.display_name.normalize('NFKC').trim().toLowerCase()
+  const count = new Map<string, number>()
+  for (const r of rows) count.set(key(r), (count.get(key(r)) ?? 0) + 1)
+  return rows.map((r) => (count.get(key(r))! > 1 ? { ...r, display_name: label(r) } : r))
 }
 
 // Moving this student leaves nobody in their team: it goes with its project.

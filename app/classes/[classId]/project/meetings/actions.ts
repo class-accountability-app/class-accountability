@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { DB_CODES, toErrorKey, type ActionResult, type ErrorKey } from '@/lib/errors'
-import { POLL_TITLE_MAX, VOTE_BY_DAYS, checkSlots, isPollAnswer, type SlotProblem } from '@/lib/meeting-poll'
+import { POLL_TITLE_MAX, VOTE_BY_DAYS, checkSlots, isPollAnswer, tokyoSlotToIso, type SlotProblem } from '@/lib/meeting-poll'
 
 // Meeting polls (0024). Creating, confirming and cancelling go through the
 // database's functions; an answer is my own row, allowed while the poll is open.
@@ -116,6 +116,45 @@ export async function confirmPoll(classId: string, pollId: string, optionId: str
 
   const { error } = await supabase.rpc('confirm_meeting_poll', { p_poll: pollId, p_option: optionId })
   if (error) return { error: toErrorKey('confirmPoll', error, { [DB_CODES.pollClosed]: 'pollClosed' }) }
+
+  refresh(classId, pollId)
+  return { error: null }
+}
+
+// Another time for a meeting that is fixed (0077): one of the poll's times, or a
+// new one as a Tokyo date and clock.
+export async function changeMeetingTime(
+  classId: string,
+  pollId: string,
+  to: { optionId: string } | { date: string; time: string }
+): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'signedOut' }
+
+  let startsAt: string | null
+  if ('optionId' in to) {
+    const { data: option } = await supabase.from('meeting_poll_options').select('starts_at').eq('id', to.optionId).maybeSingle()
+    startsAt = option?.starts_at ?? null
+    if (!startsAt) return { error: 'generic' }
+  } else {
+    startsAt = tokyoSlotToIso(to.date, to.time)
+    if (!startsAt) return { error: 'pollTimeInvalid' }
+  }
+  if (new Date(startsAt).getTime() <= Date.now()) return { error: 'pollTimePassed' }
+
+  const { error } = await supabase.rpc('change_meeting_time', { p_poll: pollId, p_starts_at: startsAt })
+  if (error) {
+    return {
+      error: toErrorKey('changeMeetingTime', error, {
+        [DB_CODES.pollClosed]: 'pollClosed',
+        [DB_CODES.pollTimesInvalid]: 'pollTimeInvalid',
+        [DB_CODES.dailyLimit]: 'meetingMoveLimit',
+      }),
+    }
+  }
 
   refresh(classId, pollId)
   return { error: null }

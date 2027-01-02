@@ -117,18 +117,22 @@ const PUSH_KINDS = [
   'meeting_reminder',
   'meeting_fixed',
   'meeting_cancelled',
+  'meeting_moved',
   'poll_created',
   'poll_vote_due',
   'checkin_due',
   'task_stalled',
   'task_due_soon',
+  'task_given',
+  'task_stuck',
+  'morning',
   'announcement',
   'weekly_digest',
   'team_inactive',
 ]
-// The only pages a push may open besides 声かけ: the project board and a
-// meeting (supabase/functions/_shared/push-path.ts; a test checks they match).
-const PUSH_PATH = /^\/classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/project(\/meetings\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)?$/
+// The only pages a push may open besides 声かけ: Home, a class, the project
+// board and a meeting (supabase/functions/_shared/push-path.ts; a test checks they match).
+const PUSH_PATH = /^\/(classes\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/project(\/meetings\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)?)?$/
 
 self.addEventListener('push', (event) => {
   let data = {}

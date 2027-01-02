@@ -110,6 +110,7 @@ test('meetings and 声かけ are accessible', async ({ signUp, t, isMobile }) =>
   await expectAccessible(page, 'the meetings')
   await page.goto(poll)
   await button(page, t('project.vote.confirm')).click()
+  await button(page, t('project.vote.confirmYes')).click()
   await expect(page.getByRole('heading', { name: t('project.meeting.agenda') })).toBeVisible()
   await expectAccessible(page, 'a fixed meeting')
   await expectNoSidewaysScroll(page)

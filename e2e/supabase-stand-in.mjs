@@ -104,9 +104,25 @@ async function auth(path, req, body) {
   return [404, { code: 404, msg: `The stand-in has no ${path}` }]
 }
 
+// An outage for one person, so that the other tests go on (helpers.ts,
+// outage()): 'login' or 'database' answers 503 to whoever is logged in with
+// this email. Like the real thing, /auth and /rest fail on their own.
+const outages = new Map()
+
 http
   .createServer((req, res) => {
-    const { pathname } = new URL(req.url, 'http://stand-in')
+    const { pathname, searchParams } = new URL(req.url, 'http://stand-in')
+
+    if (pathname === '/outage') {
+      outages.set(searchParams.get('email'), searchParams.get('of'))
+      res.writeHead(204).end()
+      return
+    }
+    const down = outages.size > 0 && outages.get(readToken(req.headers.authorization)?.email)
+    if (down && pathname.startsWith(down === 'login' ? '/auth/v1' : '/rest/v1')) {
+      res.writeHead(503, { 'content-type': 'text/plain', 'access-control-allow-origin': '*' }).end('down')
+      return
+    }
 
     if (pathname.startsWith('/rest/v1')) {
       // Logged out, supabase-js sends the public key as the token too. Supabase

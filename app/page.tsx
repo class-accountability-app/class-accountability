@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { cookies } from 'next/headers'
 import { CURRENT_PROJECT_COOKIE, parseCurrentProjects } from '@/lib/current-project'
 import { homeProjects } from '@/lib/home-project'
@@ -63,7 +63,7 @@ export default async function Home({
 }: {
   searchParams: Promise<{ deleted?: string }>
 }) {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

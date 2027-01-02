@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/config'
 import { formatPastDate } from '@/lib/date'
 import { MenuSummary } from '@/components/menu-summary'
 import { loadClosedClasses } from '../closed'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { OnClassPages } from './on-class-pages'
 
 // The bar on top of the class page and the board (2026-11-06, organizing several
@@ -13,7 +13,7 @@ import { OnClassPages } from './on-class-pages'
 // hydration and with the keyboard. Shows nothing to someone not in the class
 // (the page itself redirects them).
 export async function ClassBar({ classId }: { classId: string }) {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

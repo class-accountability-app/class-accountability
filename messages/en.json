@@ -269,7 +269,15 @@
     "inviteNotTeam": "To bring someone into your team, use the team code and QR under “Your team”, or “Invite a classmate to your team”.",
     "leaveConfirmAlone": "Leave this team? You’re the only one in it, so the team and its project go too, with everything logged and written in them. This can’t be undone. Export any text you want to keep first.",
     "leaveYesAlone": "Leave and delete the team",
-    "leaveHintAlone": "You’re the only one in this team, so if you leave, the team and its project go too."
+    "leaveHintAlone": "You’re the only one in this team, so if you leave, the team and its project go too.",
+    "invitePick": "Choose someone",
+    "inviteSent": "{name} has been invited.",
+    "sentHeading": "Invited, no answer yet",
+    "sentLine": "{name}",
+    "sentBy": "{name} (invited by {by})",
+    "takeBack": "Take back",
+    "takeBackInvite": "Take back the invitation to {name}",
+    "takeBackRequest": "Take back my request"
   },
   "units": {
     "character_count": "{count, plural, one {# character} other {# characters}}"
@@ -427,7 +435,13 @@
     "teamProjectsFull": "A team can have up to 20 projects at once. Mark one as finished before you start another.",
     "teacherCannotJoin": "A teacher account can’t join a class or team as a student.",
     "studentCannotTeach": "A student account can’t be changed into a teacher account.",
-    "teamOfOne": "Only one person is in this team now, so the team and its project would go too. Please check again."
+    "teamOfOne": "Only one person is in this team now, so the team and its project would go too. Please check again.",
+    "meetingTimeRequired": "Please choose a new time.",
+    "meetingMoveLimit": "You can change meeting times up to 10 times a day. You can change them again tomorrow.",
+    "inviteeRequired": "Please choose who to invite.",
+    "invitationAnswered": "They have already answered, so it can’t be taken back.",
+    "handOverPick": "Please choose who takes it.",
+    "takeBackTooLate": "This can’t be undone any more. Ask whoever has the task now."
   },
   "welcome": {
     "eyebrow": "Welcome",
@@ -594,7 +608,15 @@
     "teamInactive": "A team has been quiet for a week. See your class page",
     "dueSoon": "“{task}” is due tomorrow",
     "pollCreated": "{name} started a meeting poll. Give your times",
-    "pollCreatedUnknown": "A meeting poll has started. Give your times"
+    "pollCreatedUnknown": "A meeting poll has started. Give your times",
+    "meetingMoved": "Your team’s meeting has moved to {when}",
+    "morningCheckin": "Today is check-in day",
+    "morningDue": "Tasks due tomorrow: {count}",
+    "morningStalled": "Tasks with no progress for 3 days: {count}",
+    "given": "“{task}” is now your task",
+    "givenMany": "{count} tasks are now yours",
+    "stuck": "{name} is asking your team for help",
+    "stuckUnknown": "A teammate is asking your team for help"
   },
   "notFound": {
     "eyebrow": "404",
@@ -786,7 +808,7 @@
   },
   "privacy": {
     "effective": "Effective 31 October 2026",
-    "updated": "Last updated 31 December 2026",
+    "updated": "Last updated 2 January 2027",
     "title": "Privacy policy",
     "intro": "Study Pods (“the service”) is a study app built and run by a student. This page explains what the service collects, how it’s used, and who can see it.",
     "collectHeading": "1. What we collect",
@@ -795,7 +817,7 @@
     "membershipLabel": "Membership:",
     "membershipText": "the classes and teams you join",
     "contentLabel": "What you enter:",
-    "contentText": "your team project’s tasks and the progress you log (including any memo on a log), check-ins, your answers to meeting polls, nudges, and text you write with Write in Study Pods, with its history",
+    "contentText": "your team project’s tasks and the progress you log (including any memo on a log), check-ins, your answers to meeting polls and notes on meetings, nudges, and text you write with Write in Study Pods, with its history",
     "googleLabel": "If you connect Google:",
     "googleText": "the character count or number of slides of the files you choose (or of the Doc created for your group), when it was checked, and an encrypted connection token",
     "notifyLabel": "If you turn on notifications:",
@@ -816,7 +838,7 @@
     "limitedUse": "Study Pods’ use and transfer of information received from Google APIs to any other app will adhere to the <link>Google API Services User Data Policy</link>, including the Limited Use requirements.",
     "whoHeading": "4. Who can see what",
     "podLabel": "Members of your team:",
-    "podText": "your display name, the tasks you own and their numbers (visible as soon as you log), your check-ins, the one-line note when you mark a task as stuck (your teacher doesn’t see it), the day you say you’re away until (your teacher doesn’t see it), your answers to meeting polls, and your nudges. Not the memos on your logs, and not the text you write.",
+    "podText": "your display name, the tasks you own and their numbers (visible as soon as you log), your check-ins, the one-line note when you mark a task as stuck (your teacher doesn’t see it), the day you say you’re away until (your teacher doesn’t see it), your answers to meeting polls, notes on meetings (your teacher doesn’t see them), and your nudges. Not the memos on your logs, and not the text you write.",
     "classLabel": "People in the same class:",
     "classText": "your display name, so they can invite you to a team. Not your progress.",
     "devLabel": "The developer:",
@@ -833,7 +855,7 @@
     "researchHeading": "6. Research use",
     "researchText": "Study Pods is part of a university capstone project. The project report uses only aggregated usage figures that can’t identify you, such as how often progress is logged or how many people keep using the app. It never includes names, email addresses, the text of memos or comments, or text you write in Study Pods; for your writing, only character counts are used. If you don’t want your data included, email us at the address below and we’ll leave it out of the analysis; you can keep using the app. Whether you use Study Pods, and whether you opt out, has no effect on your grades.",
     "retentionHeading": "7. Keeping and deleting data",
-    "retentionText": "We keep your data while you use your account. Deleting a task or your account deletes the text written there and its history right away; backup copies are gone within 30 days. You can get a copy of the data we keep about you at any time in 設定 → Download my data. You can delete your account and its data at any time in 設定 → Delete account; it’s removed from our database immediately. You can also email us at the address below. Any copies, including backups, are gone within 30 days. Accounts with no login for one year are deleted. If the service shuts down, all data is deleted within 30 days. Logs kept by our hosting providers follow their own retention periods.",
+    "retentionText": "We keep your data while you use your account. Deleting a task or your account deletes the text written there and its history right away; backup copies are gone within 30 days. You can get a copy of the data we keep about you at any time in 設定 → Download my data. You can delete your account and its data at any time in 設定 → Delete account; it’s removed from our database immediately. You can also email us at the address below. Any copies, including backups, are gone within 30 days. An account is deleted automatically one year after the app was last opened with it (except a teacher’s with an open class that has students). If the service shuts down, all data is deleted within 30 days. Logs kept by our hosting providers follow their own retention periods.",
     "retentionPayment": "Payment records are kept for accounting and tax for as long as the law requires (up to 7 years). They stay when a class or an account is deleted, but are no longer linked to the account.",
     "contactHeading": "8. Contact",
     "changesHeading": "9. Changes to this policy",
@@ -842,7 +864,7 @@
     "priceText": "Students never pay. For teachers and others who create classes, the first class each semester is free and each further class is ¥{price, number} per semester, tax included. If the price changes, we’ll tell you in advance. Details are on the <pricing>pricing</pricing> page.",
     "back": "← Back to the home page",
     "organizerLabel": "Whoever created the class (e.g. a teacher):",
-    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team, take a student out of a team or the class, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, nudges or email addresses.",
+    "organizerText": "How many students have joined and the join link, the class's projects, and students’ display names and which team each is in. The teacher can also view each team's project (view only, nothing can be changed): tasks and who owns them, each task's progress numbers and the day it was finished, check-ins including their notes (check-ins made before noon on 14 November 2026 are not shown), meeting times and team links. The teacher can make and name teams, move a student to another team, take a student out of a team or the class, and post announcements to the whole class. They can’t see text written in Study Pods, the contents of Google Docs or other files, memos on progress entries, notes on meetings, nudges or email addresses.",
     "teamCodeLabel": "Team codes:",
     "teamCodeText": "a team’s code and QR code are shown only to that team’s members. Anyone who has the code can join that team (and, if they aren’t in the class yet, the class as a student). Any member can make a new code at any time, and the old one stops working.",
     "presenceLabel": "When you open the app, and the online dot:",
@@ -1244,7 +1266,7 @@
       "kicker": "NEXT CHECK-IN",
       "left": "{count, plural, one {# day to go} other {# days to go}}. Share your progress with the group before then.",
       "today": "Due today. Share your progress with the group.",
-      "done": "Shared. The next check-in starts {date}.",
+      "done": "Shared. You can share the next one from {from}.",
       "submit": "Check in",
       "feed": "Group check-ins",
       "title": "Check-in",
@@ -1364,7 +1386,11 @@
       "passed": "Already passed (can’t be chosen): {times}",
       "allPassed": "All the suggested times have passed",
       "allPassedBody": "This poll can’t set a time any more. Suggest new times and ask everyone again.",
-      "askAgain": "Suggest new times"
+      "askAgain": "Suggest new times",
+      "confirmTitle": "Set the meeting for {when}?",
+      "confirmBody": "Your team is told, and this poll closes. You can still change the time later.",
+      "confirmYes": "Set the time",
+      "confirmNotYet": "Not yet"
     },
     "meeting": {
       "agenda": "To talk about (from check-ins)",
@@ -1372,11 +1398,21 @@
       "checkinFirst": "Check in before the meeting",
       "cancel": "Call off this meeting",
       "cancelTitle": "Call off this meeting?",
-      "cancelBody": "It goes from everyone’s plans, and your teammates are told. This can’t be undone. To meet at another time, you can suggest new times afterwards.",
+      "cancelBody": "It goes from everyone’s plans, and your teammates are told. This can’t be undone. To move it, keep it and use “Change the time” instead.",
       "cancelYes": "Call it off",
       "keep": "Keep the meeting",
       "googleCalendar": "Add to Google Calendar",
-      "icsFile": "Calendar file (.ics)"
+      "icsFile": "Calendar file (.ics)",
+      "move": "Change the time",
+      "moveTitle": "New time",
+      "moveBody": "Your whole team is told the new time. Everyone’s answers and the notes stay. If you put it in your own calendar, change it there too.",
+      "moveLabel": "When should it be?",
+      "movePick": "Choose a time",
+      "moveOther": "A time that isn’t on the list",
+      "moveOption": "{when} ({tally})",
+      "moveYes": "Change to this time",
+      "moveKeep": "Keep it as it is",
+      "moved": "The time was changed."
     },
     "meetingCard": {
       "kicker": "NEXT MEETING",
@@ -1433,7 +1469,13 @@
       "to": "Who takes it?",
       "nobody": "Nobody for now",
       "submit": "Hand over",
-      "hint": "What has been logged stays on the task."
+      "hint": "What has been logged stays on the task. The new owner is told.",
+      "pick": "Choose someone",
+      "done": "“{title}” is now {name}’s task.",
+      "doneNobody": "“{title}” has no owner now.",
+      "undo": "Undo",
+      "undone": "“{title}” is your task again.",
+      "givenBy": "From {name}"
     },
     "shareOut": {
       "open": "Share out to the team",
@@ -1451,7 +1493,10 @@
       "placeholder": "e.g. I can't find sources",
       "submit": "Tell the team",
       "resolve": "Solved",
-      "hint": "Your teammates see this. Your teacher doesn't. Up to 80 characters."
+      "hint": "Your teammates see this and get a notification (without these words). Your teacher doesn’t see it. Up to 80 characters.",
+      "heading": "A teammate needs help",
+      "line": "{name}: “{title}”",
+      "lineIn": "{name}: “{title}” ({project})"
     },
     "toClassPage": "Class and members",
     "more": "Stuck, or handing it over",
@@ -1867,7 +1912,9 @@
       "confirmSwap": "Swap",
       "confirmMoveAlone": "Move and delete the team",
       "confirmRemoveAlone": "Take out and delete the team"
-    }
+    },
+    "sameName": "{name} ({team}, joined {joined})",
+    "sameNameNoTeam": "no team"
   },
   "teamName": {
     "unnamed": "No team name yet",
@@ -1942,7 +1989,8 @@
     "quickTaskOwner": "Owner",
     "quickTaskNobody": "Not decided yet",
     "quickTaskAdd": "Add task",
-    "quickTaskAdded": "Added “{title}”"
+    "quickTaskAdded": "Added “{title}”",
+    "orderPick": "Choose a task"
   },
   "joinClass": {
     "button": "Join a class",
@@ -2005,6 +2053,10 @@
     "linkAdded": {
       "by": "{name} added the link “{title}”",
       "plain": "The link “{title}” was added"
+    },
+    "taskGiven": {
+      "by": "{name} gave you the task “{title}”",
+      "plain": "“{title}” is now your task"
     }
   },
   "teacherAnnouncements": {

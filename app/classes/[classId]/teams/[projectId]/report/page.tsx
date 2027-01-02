@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { cache } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import type { ProjectReport } from '@/lib/project-report'
 import type { TeamBoard } from '@/lib/teacher-board'
 import { secondaryButtonClass } from '@/components/buttons'
@@ -15,7 +15,7 @@ type Params = Promise<{ classId: string; projectId: string }>
 // Both functions answer only the class's organizer (null for anyone else).
 // cache(): the title and the page share one round trip.
 const load = cache(async (projectId: string) => {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

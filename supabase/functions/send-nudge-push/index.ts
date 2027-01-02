@@ -3,7 +3,9 @@
 // 0033: check-in day; 0034: a meeting poll not yet answered; 0037: a
 // teacher's announcement; 0038: the weekly digest and the team-inactive alert;
 // 0048: a task due tomorrow; 0052: a teammate started a meeting poll; 0076: a
-// meeting was fixed or called off).
+// meeting was fixed or called off; 0077: it moved, a task was given to you, a
+// teammate is stuck). Each morning's reminders go out as one push per person
+// (_shared/morning.ts).
 //
 // Called only by our database (0018: the nudges trigger and pg_cron at
 // 07:00 JST; 0025: pg_cron with {"events": true}), never by a browser.
@@ -17,14 +19,14 @@
 import webpush from 'npm:web-push@3.6.7'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.110.2'
 import { isQuietHours } from '../_shared/quiet-hours.ts'
-import { announcementText, pollCreatedText, checkinDueText, dueSoonText, meetingCancelledText, meetingFixedText, meetingReminderText, pollVoteText, pushText, stalledTaskText, teamInactiveText, weeklyDigestText } from '../_shared/push-text.ts'
-import { classPath, meetingPath, projectPath } from '../_shared/push-path.ts'
+import { morningPush, type MorningNews } from '../_shared/morning.ts'
+import { announcementText, pollCreatedText, meetingCancelledText, meetingFixedText, meetingMovedText, meetingReminderText, pollVoteText, pushText, taskGivenText, taskStuckText, teamInactiveText } from '../_shared/push-text.ts'
+import { boardsPath, classPath, meetingPath, projectPath } from '../_shared/push-path.ts'
 import { verifySignature } from '../_shared/signature.ts'
 
 const MAX_NUDGE_AGE_MS = 10 * 60 * 1000 // a live call is for a nudge just sent
 const MAX_HELD_AGE_MS = 12 * 60 * 60 * 1000 // held overnight at most
 const MAX_EVENT_AGE_MS = 12 * 60 * 60 * 1000 // a queued push older than this is dropped
-const STALL_DAYS = 3 // matches 0025's private.queue_stalled_tasks()
 const PUSH_TTL_SECONDS = 12 * 60 * 60
 // Real bodies are under 60 bytes; anything bigger is refused before (and,
 // if Content-Length lied, right after) it is read.
@@ -101,7 +103,7 @@ type PushEvent = {
   id: string
   user_id: string
   ref_key: string
-  kind: 'meeting_reminder' | 'task_stalled' | 'checkin_due' | 'poll_vote_due' | 'announcement' | 'weekly_digest' | 'team_inactive' | 'task_due_soon' | 'poll_created' | 'meeting_fixed' | 'meeting_cancelled'
+  kind: 'meeting_reminder' | 'task_stalled' | 'checkin_due' | 'poll_vote_due' | 'announcement' | 'weekly_digest' | 'team_inactive' | 'task_due_soon' | 'poll_created' | 'meeting_fixed' | 'meeting_cancelled' | 'meeting_moved' | 'task_given' | 'task_stuck'
   poll_id: string | null
   task_id: string | null
   project_id: string | null
@@ -128,6 +130,68 @@ function roundStart(start: string, every: number, today: string): string {
   return new Date(Date.parse(start) + Math.floor(elapsed / every) * every * day).toISOString().slice(0, 10)
 }
 
+async function nameOf(db: SupabaseClient, userId: string | null): Promise<string | null> {
+  if (!userId) return null
+  const { data } = await db.from('profiles').select('display_name').eq('id', userId).maybeSingle()
+  return (data as { display_name: string | null } | null)?.display_name ?? null
+}
+
+// A task of a project that is still active, with its class. Null otherwise, and
+// when it is done or belongs to somebody else by now.
+async function openTaskOf(db: SupabaseClient, taskId: string, ownerId: string) {
+  const { data: task } = await db
+    .from('project_tasks')
+    .select('id, title, owner_id, status, due, projects(status, pairings(class_id))')
+    .eq('id', taskId)
+    .maybeSingle()
+  const project = task?.projects as unknown as { status: string; pairings: { class_id: string } | null } | null
+  if (!task || task.owner_id !== ownerId || task.status === 'done' || project?.status !== 'active' || !project.pairings) return null
+  return { id: task.id as string, title: task.title as string, due: task.due as string | null, classId: project.pairings.class_id }
+}
+
+type GivenTask = { id: string; title: string; classId: string }
+
+// 0077: a task a teammate gave them. Taken back or handed on since: not a word.
+function givenTask(db: SupabaseClient, event: PushEvent): Promise<GivenTask | null> {
+  return event.task_id ? openTaskOf(db, event.task_id, event.user_id) : Promise.resolve(null)
+}
+
+// One of the morning's reminders, if it is still true.
+async function morningNews(db: SupabaseClient, event: PushEvent): Promise<MorningNews | null> {
+  if (event.kind === 'task_stalled' && event.task_id) {
+    const task = await openTaskOf(db, event.task_id, event.user_id)
+    return task && { kind: 'task_stalled', classId: task.classId, id: task.id, task: task.title }
+  }
+  if (event.kind === 'task_due_soon' && event.task_id) {
+    // 0048: still due tomorrow (or today, if this was held overnight).
+    const task = await openTaskOf(db, event.task_id, event.user_id)
+    if (!task?.due) return null
+    const daysLeft = Math.round((Date.parse(task.due) - Date.parse(tokyoToday())) / 86_400_000)
+    return daysLeft < 0 || daysLeft > 1 ? null : { kind: 'task_due_soon', classId: task.classId, id: task.id, task: task.title }
+  }
+  if ((event.kind === 'checkin_due' || event.kind === 'weekly_digest') && event.project_id) {
+    const { data: project } = await db
+      .from('projects')
+      .select('id, status, start_date, checkin_every_days')
+      .eq('id', event.project_id)
+      .maybeSingle()
+    if (!project || project.status !== 'active') return null
+    if (event.kind === 'checkin_due') {
+      // 0033: they still haven't shared this round.
+      const { count } = await db
+        .from('project_checkins')
+        .select('id', { count: 'exact', head: true })
+        .eq('project_id', project.id)
+        .eq('user_id', event.user_id)
+        .eq('round_start', roundStart(project.start_date, project.checkin_every_days, tokyoToday()))
+      if ((count ?? 0) > 0) return null
+    }
+    const classId = await classOfProject(db, project.id)
+    return classId ? { kind: event.kind, classId } : null
+  }
+  return null
+}
+
 // 0025: claims every unsent push_events row (marking it sent first, so a
 // crash means a missed push, never a repeated one), drops stale ones, and
 // sends the rest if the situation still holds (the meeting is still on, the
@@ -143,6 +207,10 @@ async function sendEvents(db: SupabaseClient) {
     .select('*')
   // Anything older was never sent in time: mark it so it is not looked at again.
   await db.from('push_events').update({ sent_at: new Date().toISOString() }).is('sent_at', null)
+
+  const given = new Map<string, GivenTask[]>()
+  const morning = new Map<string, MorningNews[]>()
+  const put = <T>(people: Map<string, T[]>, userId: string, item: T) => people.set(userId, [...(people.get(userId) ?? []), item])
 
   for (const event of (claimed ?? []) as PushEvent[]) {
     if (event.kind === 'meeting_reminder' && event.poll_id) {
@@ -161,56 +229,49 @@ async function sendEvents(db: SupabaseClient) {
         kind: 'meeting_reminder',
         path: meetingPath(classId, poll.id),
       }))
-    } else if ((event.kind === 'meeting_fixed' || event.kind === 'meeting_cancelled') && event.poll_id) {
+    } else if ((event.kind === 'meeting_fixed' || event.kind === 'meeting_cancelled' || event.kind === 'meeting_moved') && event.poll_id) {
       // 0076: told only while it is still true (fixed and called off within one
       // night is one push) and the time is still ahead. The chosen time leaves
       // the poll when it is called off, so the queue carries it.
       const cancelled = event.kind === 'meeting_cancelled'
-      const startsAt = new Date(event.ref_key.split('@')[1] ?? '')
-      if (!(startsAt.getTime() > Date.now())) continue
-      const { data: poll } = await db.from('meeting_polls').select('id, project_id, status').eq('id', event.poll_id).maybeSingle()
+      const queued = new Date(event.ref_key.split('@')[1] ?? '')
+      const { data: poll } = await db
+        .from('meeting_polls')
+        .select('id, project_id, status, meeting_poll_options!meeting_polls_chosen_option_fk(starts_at)')
+        .eq('id', event.poll_id)
+        .maybeSingle()
       if (!poll || poll.status !== (cancelled ? 'cancelled' : 'confirmed')) continue
+      const chosen = poll.meeting_poll_options as unknown as { starts_at: string } | null
+      // 0077: fixed and then moved before this went out: only the last time
+      // counts (the queue has whole seconds, the poll may have more).
+      if (!cancelled && Math.abs(Date.parse(chosen?.starts_at ?? '') - queued.getTime()) >= 1000) continue
+      if (!(queued.getTime() > Date.now())) continue
       const classId = await classOfProject(db, poll.project_id)
       if (!classId) continue
+      const words = cancelled ? meetingCancelledText : event.kind === 'meeting_moved' ? meetingMovedText : meetingFixedText
       // A topic of its own: a phone that was off must not miss one meeting
       // because of news about another.
       await sendToUser(db, event.user_id, poll.id.replaceAll('-', ''), (locale) => ({
-        ...(cancelled ? meetingCancelledText(locale, startsAt) : meetingFixedText(locale, startsAt)),
+        ...words(locale, queued),
         kind: event.kind,
         path: meetingPath(classId, poll.id),
       }))
-    } else if (event.kind === 'task_stalled' && event.task_id) {
+    } else if (event.kind === 'task_stuck' && event.task_id) {
+      // 0077: still stuck, and both still in this team. Only who asks: the
+      // note and the task stay on the board.
       const { data: task } = await db
         .from('project_tasks')
-        .select('id, title, owner_id, status, project_id, projects(status)')
+        .select('id, owner_id, stuck_note, projects(status, pairings(class_id, pairing_members(user_id)))')
         .eq('id', event.task_id)
         .maybeSingle()
-      if (!task || task.owner_id !== event.user_id || task.status === 'done') continue
-      if ((task.projects as unknown as { status: string } | null)?.status !== 'active') continue
-      const classId = await classOfProject(db, task.project_id)
-      if (!classId) continue
-      await sendToUser(db, event.user_id, 'stalled', (locale) => ({
-        ...stalledTaskText(locale, task.title, STALL_DAYS),
-        kind: 'task_stalled',
-        path: projectPath(classId),
-      }))
-    } else if (event.kind === 'task_due_soon' && event.task_id) {
-      // 0048: still theirs, not done, still due tomorrow (or today, if this
-      // was held overnight), in a project that is still active.
-      const { data: task } = await db
-        .from('project_tasks')
-        .select('id, title, owner_id, status, due, project_id, projects(status)')
-        .eq('id', event.task_id)
-        .maybeSingle()
-      if (!task || task.owner_id !== event.user_id || task.status === 'done' || !task.due) continue
-      if ((task.projects as unknown as { status: string } | null)?.status !== 'active') continue
-      const daysLeft = Math.round((Date.parse(task.due) - Date.parse(tokyoToday())) / 86_400_000)
-      if (daysLeft < 0 || daysLeft > 1) continue
-      const classId = await classOfProject(db, task.project_id)
-      if (!classId) continue
-      await sendToUser(db, event.user_id, 'due', (locale) => ({
-        ...dueSoonText(locale, task.title),
-        kind: 'task_due_soon',
+      const project = task?.projects as unknown as { status: string; pairings: { class_id: string; pairing_members: { user_id: string }[] } | null } | null
+      if (!task?.stuck_note || !task.owner_id || project?.status !== 'active' || !project.pairings) continue
+      if (!project.pairings.pairing_members.some((m) => m.user_id === event.user_id)) continue
+      const classId = project.pairings.class_id
+      const name = await nameOf(db, task.owner_id)
+      await sendToUser(db, event.user_id, 'stuck', (locale) => ({
+        ...taskStuckText(locale, name),
+        kind: 'task_stuck',
         path: projectPath(classId),
       }))
     } else if (event.kind === 'poll_created' && event.poll_id) {
@@ -232,10 +293,7 @@ async function sendEvents(db: SupabaseClient) {
       if ((count ?? 0) > 0) continue
       const classId = await classOfProject(db, poll.project_id)
       if (!classId) continue
-      const { data: maker } = poll.created_by
-        ? await db.from('profiles').select('display_name').eq('id', poll.created_by).maybeSingle()
-        : { data: null }
-      const makerName = (maker as { display_name: string | null } | null)?.display_name ?? null
+      const makerName = await nameOf(db, poll.created_by)
       await sendToUser(db, event.user_id, 'poll', (locale) => ({
         ...pollCreatedText(locale, makerName),
         kind: 'poll_created',
@@ -277,17 +335,6 @@ async function sendEvents(db: SupabaseClient) {
         kind: 'announcement',
         path: projectPath(note.class_id),
       }))
-    } else if (event.kind === 'weekly_digest' && event.project_id) {
-      // 0038: the project is still active.
-      const { data: project } = await db.from('projects').select('id, status').eq('id', event.project_id).maybeSingle()
-      if (!project || project.status !== 'active') continue
-      const classId = await classOfProject(db, project.id)
-      if (!classId) continue
-      await sendToUser(db, event.user_id, 'digest', (locale) => ({
-        ...weeklyDigestText(locale),
-        kind: 'weekly_digest',
-        path: projectPath(classId),
-      }))
     } else if (event.kind === 'team_inactive' && event.class_id) {
       // 0038: still this class's organizer.
       const { count } = await db
@@ -303,29 +350,30 @@ async function sendEvents(db: SupabaseClient) {
         kind: 'team_inactive',
         path: classPath(classId),
       }))
-    } else if (event.kind === 'checkin_due' && event.project_id) {
-      // 0033: still active, and they still haven't shared this round.
-      const { data: project } = await db
-        .from('projects')
-        .select('id, status, start_date, checkin_every_days')
-        .eq('id', event.project_id)
-        .maybeSingle()
-      if (!project || project.status !== 'active') continue
-      const { count } = await db
-        .from('project_checkins')
-        .select('id', { count: 'exact', head: true })
-        .eq('project_id', project.id)
-        .eq('user_id', event.user_id)
-        .eq('round_start', roundStart(project.start_date, project.checkin_every_days, tokyoToday()))
-      if ((count ?? 0) > 0) continue
-      const classId = await classOfProject(db, project.id)
-      if (!classId) continue
-      await sendToUser(db, event.user_id, 'checkin', (locale) => ({
-        ...checkinDueText(locale),
-        kind: 'checkin_due',
-        path: projectPath(classId),
-      }))
+    } else if (event.kind === 'task_given' && event.task_id) {
+      const task = await givenTask(db, event)
+      if (task) put(given, event.user_id, task)
+    } else {
+      const item = await morningNews(db, event)
+      if (item) put(morning, event.user_id, item)
     }
+  }
+
+  // 0077: one push per person for what was given to them since the last run.
+  for (const [userId, tasks] of given) {
+    // Given, taken back and given again: one task.
+    const mine = [...new Map(tasks.map((task) => [task.id, task])).values()]
+    await sendToUser(db, userId, 'given', (locale) => ({
+      ...taskGivenText(locale, mine.map((task) => task.title)),
+      kind: 'task_given',
+      path: boardsPath(mine.map((task) => task.classId)),
+    }))
+  }
+
+  // 0077: and one for everything there is to say this morning.
+  for (const [userId, news] of morning) {
+    const push = morningPush(news)
+    if (push) await sendToUser(db, userId, 'morning', (locale) => ({ ...push.text(locale), kind: push.kind, path: push.path }))
   }
 }
 

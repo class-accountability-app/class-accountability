@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../load'
 import { DeleteProject, EditProjectForm } from './project-forms'
 import { pageTitle } from '@/lib/page-title'
@@ -13,7 +13,7 @@ export const generateMetadata = () => pageTitle('editProject')
 // started it, while nobody else has work in it (can_delete_project).
 export default async function EditProjectPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

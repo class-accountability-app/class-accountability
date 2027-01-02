@@ -97,6 +97,51 @@ test('Home with two classes: this semester’s project first, the other one a ta
   await expect(page.getByRole('heading', { name: /Last poster/ })).toBeVisible()
 })
 
+test('invitations: one after the other, shown, and taken back', async ({ signUp, t }) => {
+  const { classPath, joinPath } = await newClass(signUp, t)
+  const { student: yui } = await newTeam(signUp, t, joinPath, 'Yui')
+  const mio = await signUp('Mio', { path: joinPath, invited: 'class' })
+  const ren = await signUp('Ren', { path: joinPath, invited: 'class' })
+  const { page } = yui
+  await page.goto(classPath)
+
+  // Nobody is chosen for you.
+  const who = page.getByLabel(t('pods.inviteLabel'))
+  await expect(who).toHaveValue('')
+  await button(page, t('pods.invite')).click()
+  await expect(page.getByText(t('errors.inviteeRequired'))).toBeVisible()
+  for (const name of ['Mio', 'Ren']) {
+    await who.selectOption({ label: name })
+    await button(page, t('pods.invite')).click()
+    await expect(page.getByText(t('pods.inviteSent', { name }))).toBeVisible()
+    await expect(button(page, t('pods.takeBackInvite', { name }))).toBeVisible()
+    if (name === 'Mio') await expect(who).toHaveValue('')
+  }
+  await expect(page.getByText(t('pods.noOneToInvite'))).toBeVisible()
+  await expectAccessible(page, 'the class page with invitations sent')
+  await expectNoSidewaysScroll(page)
+
+  // Taken back: Mio has nothing to answer, and can be invited again.
+  await button(page, t('pods.takeBackInvite', { name: 'Mio' })).click()
+  await expect(button(page, t('pods.takeBackInvite', { name: 'Mio' }))).toHaveCount(0)
+  await expect(page.locator('#pod-heading')).toBeFocused()
+  await expect(who.locator('option', { hasText: 'Mio' })).toHaveCount(1)
+  await mio.page.goto(classPath)
+  await expect(button(mio.page, t('pods.acceptInvite'))).toHaveCount(0)
+
+  // Mio asks to join, and takes that back too.
+  await button(mio.page, t('pods.requestToJoin')).click()
+  await button(mio.page, t('pods.takeBackRequest')).click()
+  await expect(button(mio.page, t('pods.requestToJoin'))).toBeVisible()
+
+  // Ren has said yes meanwhile: too late to take it back.
+  await ren.page.goto(classPath)
+  await button(ren.page, t('pods.acceptInvite')).click()
+  await expect(button(ren.page, t('pods.leavePod'))).toBeVisible()
+  await button(page, t('pods.takeBackInvite', { name: 'Ren' })).click()
+  await expect(page.getByText(t('errors.invitationAnswered'))).toBeVisible()
+})
+
 test('a task of mine takes two lines of buttons on a phone, one on a computer', async ({ signUp, t, isMobile }) => {
   const { joinPath } = await newClass(signUp, t)
   const { student: yui, teamPath } = await newTeam(signUp, t, joinPath, 'Yui')

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/config'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { formatDate } from '@/lib/date'
 import { openFirst } from '@/lib/board-order'
 import { checkinStatus } from '@/lib/checkin'
@@ -20,7 +20,7 @@ export const generateMetadata = () => pageTitle('checkin')
 // real snapshot from the same rows in the database.
 export default async function CheckinPage({ params }: { params: Promise<{ classId: string }> }) {
   const { classId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -78,7 +78,7 @@ export default async function CheckinPage({ params }: { params: Promise<{ classI
 
         {round.submitted ? (
           <div role="status" className="rule-card flex flex-col bg-tint-olive px-5 py-5 shadow-none">
-            <p className="text-[15px] leading-7 font-semibold text-ink">✓ {t('checkin.done', { date: formatDate(round.nextRoundStart, locale) })}</p>
+            <p className="text-[15px] leading-7 font-semibold text-ink">✓ {t('checkin.done', { from: formatDate(round.nextRoundStart, locale) })}</p>
             <div className="pt-3.5">
               <Link href={`/classes/${classId}/project/checkins`} className={secondaryButtonClass}>
                 {t('checkin.feed')}

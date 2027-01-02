@@ -3,7 +3,7 @@ import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import type { JSONContent } from '@tiptap/core'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { EMPTY_DOCUMENT } from '@/lib/doc-schema'
 import { Editor } from './editor'
 
@@ -21,7 +21,7 @@ type TaskRow = {
 type DocumentRow = { content: JSONContent; version: number; updated_at: string }
 
 async function load(classId: string, taskId: string) {
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

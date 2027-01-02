@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupRoster, isLastInTeam, splitPreview, type RosterRow } from './organizer'
+import { groupRoster, isLastInTeam, splitPreview, tellApart, type RosterRow } from './organizer'
 
 const row = (id: string, pod: string | null, no: number | null, name: string | null = null): RosterRow => ({
   user_id: id,
@@ -7,9 +7,20 @@ const row = (id: string, pod: string | null, no: number | null, name: string | n
   pod_id: pod,
   team_no: no,
   team_name: name,
+  joined_at: '2026-10-01T00:00:00Z',
 })
 
 describe('organizer tools', () => {
+  it('gives a longer name to students who share one, and only to them', () => {
+    const rows = [row('1', 'p1', 1), row('2', null, null), row('3', 'p1', 1)]
+    rows[0].display_name = 'さくら'
+    rows[1].display_name = ' さくら '
+    rows[2].display_name = 'けん'
+    const named = tellApart(rows, (r) => `${r.display_name.trim()}（${r.team_no ?? 'なし'}）`)
+    expect(named.map((r) => r.display_name)).toEqual(['さくら（1）', 'さくら（なし）', 'けん'])
+    expect(named.map((r) => r.user_id)).toEqual(['1', '2', '3'])
+  })
+
   it('groups the roster: no team first, then teams in order', () => {
     const { unassigned, teams } = groupRoster([row('a', null, null), row('b', 'p2', 2), row('c', 'p1', 1, 'Sakura'), row('d', 'p2', 2)])
     expect(unassigned.map((r) => r.user_id)).toEqual(['a'])

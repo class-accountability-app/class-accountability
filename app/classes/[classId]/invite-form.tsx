@@ -18,24 +18,46 @@ export function InviteForm({
   const t = useTranslations('pods')
   const id = useId()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [selectedId, setSelectedId] = useState(eligibleClassmates[0]?.id ?? '')
+  const [selectedId, setSelectedId] = useState('')
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<ErrorKey | null>(null)
+  // Who was just invited: they leave the list, which is then nobody again.
+  const [sentTo, setSentTo] = useState<string | null>(null)
   useFocusFirstInvalid(containerRef, error)
 
+  const sent = (
+    <p role="status" className="text-[13px] leading-6 font-semibold text-status-active [overflow-wrap:anywhere]">
+      {sentTo ? t('inviteSent', { name: sentTo }) : ''}
+    </p>
+  )
+
   if (eligibleClassmates.length === 0) {
-    return <p className="text-[13px] leading-6 text-muted">{t('noOneToInvite')}</p>
+    return (
+      <div className="flex flex-col">
+        {sent}
+        <p className="text-[13px] leading-6 text-muted">{t('noOneToInvite')}</p>
+      </div>
+    )
   }
 
   const selectId = `${id}-invitee`
   const errorId = `${selectId}-error`
 
   function handleInvite() {
-    if (!selectedId) return
+    const person = eligibleClassmates.find((c) => c.id === selectedId)
+    setSentTo(null)
+    if (!person) {
+      setError('inviteeRequired')
+      return
+    }
     setError(null)
     startTransition(async () => {
-      const result = await trySend(sendInvite(podId, selectedId))
+      const result = await trySend(sendInvite(podId, person.id))
       setError(result.error)
+      if (!result.error) {
+        setSentTo(person.displayName)
+        setSelectedId('')
+      }
     })
   }
 
@@ -48,10 +70,17 @@ export function InviteForm({
         <select
           id={selectId}
           value={selectedId}
-          onChange={(e) => setSelectedId(e.target.value)}
+          onChange={(e) => {
+            setSelectedId(e.target.value)
+            setError(null)
+          }}
           className="h-11 min-w-0 flex-1 rounded-lg border border-outline bg-surface px-3 text-base text-ink"
           {...describedField(error, errorId, `${selectId}-hint`)}
         >
+          {/* Nobody is chosen for you: one tap used to invite whoever came first. */}
+          <option value="" disabled>
+            {t('invitePick')}
+          </option>
           {eligibleClassmates.map((c) => (
             <option key={c.id} value={c.id}>
               {c.displayName}
@@ -71,6 +100,7 @@ export function InviteForm({
         {t('inviteHint')}
       </p>
       <FieldError id={errorId} error={error} />
+      {sent}
     </div>
   )
 }

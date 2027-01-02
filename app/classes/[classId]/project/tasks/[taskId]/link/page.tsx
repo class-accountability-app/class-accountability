@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { primaryButtonClass } from '@/components/buttons'
 import { notFound, redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { loadMyPodProject } from '../../../load'
 import { LinkForm } from './link-form'
 import { CreateTaskDocForm } from '../../../google-controls'
@@ -18,7 +18,7 @@ export const generateMetadata = () => pageTitle('linkTask')
 // my own tasks.
 export default async function LinkTaskPage({ params }: { params: Promise<{ classId: string; taskId: string }> }) {
   const { classId, taskId } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createPageClient } from '@/lib/supabase/server'
 import { startsFirstRun } from '@/lib/first-run'
 import { readFirstRunFacts } from '@/lib/first-run-facts'
 import { StepHead } from '@/components/first-run/step-head'
@@ -32,7 +32,7 @@ type ClassByCode = {
 // A student with a name and nothing else yet sees it as step 1 of 3.
 export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params
-  const supabase = await createClient()
+  const supabase = await createPageClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

@@ -290,6 +290,28 @@ export async function handOverTask(classId: string, taskId: string, toUserId: st
   return { error: null }
 }
 
+// 取り消す after 担当を変える: the task I gave somebody comes back to me, while it
+// is still with them and not done. The database keeps who gave it (0077).
+export async function takeBackTask(classId: string, taskId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'signedOut' }
+
+  const { data, error } = await supabase
+    .from('project_tasks')
+    .update({ owner_id: user.id })
+    .eq('id', taskId)
+    .eq('given_by', user.id)
+    .neq('status', 'done')
+    .select('id')
+  if (error) return { error: toErrorKey('takeBackTask', error, { [DB_CODES.insufficientPrivilege]: 'notAllowed' }) }
+  if (data.length === 0) return { error: 'takeBackTooLate' }
+  refresh(classId)
+  return { error: null }
+}
+
 // 「困っています」 (0047): the owner of an open task says in one line what they
 // are stuck on, or clears it (note null). The database refuses anyone else and
 // stamps the time; a finished or handed-over task loses the flag by itself.

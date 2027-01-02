@@ -159,6 +159,10 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   team, other teams show 「このチームに入れてもらう」 and, once asked, 「お願い済み
   （返事待ち）」. Every member of that team then sees the name with 「チームに入れる」
   and 「断る」 at the top of the board and on Home (2027-01-01).
+  (2027-01-02, 0077) The menu in 「クラスメイトをチームに招待」 starts at
+  「えらんでください」. After 「招待を送る」 it says who was invited and lists them
+  with 「取り消す」; the other person's invitation is gone after that. 「お願い済み」
+  has 「取り消す」 too.
 - [ ] 2.y (2026-11-15, クラス tab) `A` is in exactly one class and in a team:
   tap the クラス tab. **Expect:** the team's board opens directly, not the
   class page. Under the project's due line, the small button 「クラス・メンバー」
@@ -239,6 +243,14 @@ When you're done, reset with `docs/demo-reset.md` if you want a clean demo.
   one line, 「伝える」. **Expect:** `B` sees 「困っています：…」 on that task;
   `B` has no way to clear it; `O`'s team board does not show it. `A` taps
   「解決した」, or finishes or hands over the task: the line is gone.
+  (2027-01-02, 0077) `B` also has the card 「困っている仲間がいます」 on Home and
+  near the top of the board and, with push on, 「Aさんがチームに助けを求めています」,
+  without the line itself.
+- [ ] 3.xx (2027-01-02, 0077) `A` gives a task to `B` with 「担当を変える」.
+  **Expect:** nobody is chosen beforehand; over A's tasks it says 「…をBさんに
+  渡しました」 with 「取り消す」, which brings it back. Given again and left
+  alone: `B`'s Home says 「Aさんから受け取りました」, and within 15 minutes `B`
+  gets one push, also for two tasks.
 - [ ] 3.y (0049) `A` opens 設定 → 「お休みを伝える」, picks a day within 30
   days, 「伝える」. **Expect:** `B` sees 「○日までお休み」 under A's name in
   チームのようす; `O` sees nothing about it. 「取り消す」 removes it; a day in
@@ -410,6 +422,10 @@ Docs' count of the body, not of the whole Doc when it has headings.
   `A` taps 「この打ち合わせをとりやめる」: it asks first. After 「とりやめる」 `B` gets
   「…の打ち合わせは、とりやめになりました」, `B`'s board says so under
   「前回から変わったこと」, and the page names `A`.
+- [ ] 7.3c (2027-01-02, 0077) 「この日時にきめる」. **Expect:** it asks first. On
+  the fixed meeting, 「日時を変える」 offers the poll's other times and any other.
+  After the change `B` gets 「打ち合わせの日時が変わりました：…」, and the notes and
+  answers are still there.
 - [ ] 7.x (2026-11-15) Open poll with `A`, `B`, `C` answering differently.
   **Expect:** each time lists names under 行ける / なんとか / 行けない with a bar,
   and under 未回答 whoever answered other times but not this one; the top card
@@ -438,7 +454,8 @@ Docs' count of the body, not of the whole Doc when it has headings.
 - [ ] 8.3 Tap the push. **Expect:** it opens the app at 声かけ (or the board for
   board pushes), never anywhere else.
 - [ ] 8.x (0048) Give `A` a task due tomorrow, with push on. **Expect:** at
-  09:25 JST the next morning `A`'s phone shows 「「…」の期限は明日です」 once;
+  09:00 JST the next morning `A`'s phone shows 「「…」の期限は明日です」 once
+  (with a check-in due the same day, one notification that says both: 0077);
   `B` gets nothing; a done task or a task with no owner sends nothing.
 
 ## 9. Teacher milestones and team view

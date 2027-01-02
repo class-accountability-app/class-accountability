@@ -1,10 +1,10 @@
 // 前回から変わったこと (0044): what happened on the team's board, built only
 // from things a teammate can already see there (a task added or finished, a
 // check-in shared, a meeting poll opened, a meeting fixed or called off, a
-// team link pinned). No numbers, no notes, nothing from the writing. Pure, so
+// team link pinned, a task given to me). No numbers, no notes, nothing from the writing. Pure, so
 // it is tested.
 
-export type ActivityKind = 'taskDone' | 'taskAdded' | 'checkin' | 'pollOpened' | 'meetingFixed' | 'meetingCancelled' | 'linkAdded'
+export type ActivityKind = 'taskDone' | 'taskAdded' | 'taskGiven' | 'checkin' | 'pollOpened' | 'meetingFixed' | 'meetingCancelled' | 'linkAdded'
 
 export type ActivityEvent = {
   id: string
@@ -23,7 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export type ActivityInput = {
   me: string
   projectCreatedAt: string | null
-  tasks: readonly { id: string; title: string; owner_id: string | null; created_at: string; done_at: string | null }[]
+  tasks: readonly { id: string; title: string; owner_id: string | null; created_at: string; done_at: string | null; given_by: string | null; given_at: string | null }[]
   checkins: readonly { user_id: string; created_at: string }[]
   polls: readonly {
     id: string
@@ -49,7 +49,13 @@ export function boardActivity(input: ActivityInput, now: Date): ActivityEvent[] 
     if (t.done_at && t.owner_id !== input.me) {
       events.push({ id: `done:${t.id}`, kind: 'taskDone', at: t.done_at, actorId: t.owner_id, subject: t.title })
     }
+    // Given to me (0077). Made for me counts as that alone.
+    const given = t.owner_id === input.me && t.given_at !== null && t.given_by !== input.me ? t.given_at : null
+    if (given && !t.done_at) {
+      events.push({ id: `given:${t.id}:${given}`, kind: 'taskGiven', at: given, actorId: t.given_by, subject: t.title })
+    }
     const made = new Date(t.created_at).getTime()
+    if (given === t.created_at) continue
     if (started === null || made - started > STARTING_TASKS_MS) {
       events.push({ id: `added:${t.id}`, kind: 'taskAdded', at: t.created_at, actorId: null, subject: t.title })
     }

@@ -129,7 +129,7 @@ declare
 begin
   if to_regclass('vault.secrets_stub') is null then return; end if;
   select jobid into every15 from cron.job where jobname = 'queue-meeting-reminders';
-  select jobid into daily from cron.job where jobname = 'queue-stalled-task-pushes';
+  select jobid into daily from cron.job where jobname = 'queue-morning-reminders';
   if every15 is null or daily is null then
     raise exception 'FAIL: 0068 watches jobs that no longer exist';
   end if;
